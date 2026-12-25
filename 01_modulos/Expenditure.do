@@ -647,7 +647,7 @@ foreach categ in categ categ_iva categ_ieps {
 		replace categs = strtoname(categs)
 		drop `categ'
 
-		levelsof categs, local(categs)
+		levelsof categs, local(categs) clean
 
 		* Toda categoría observada en la muestra debe existir para todo individuo:
 		* 0 si no la consumió, y prop = media global si no tiene observación. Antes
@@ -678,7 +678,7 @@ foreach categ in categ categ_iva categ_ieps {
 		replace categs = strtoname(categs)
 		drop `categ'
 
-		levelsof categs, local(categs)
+		levelsof categs, local(categs) clean
 
 		* Misma rejilla completa hogar x categoría que en 3.1 (ver nota ahí)
 		tabstat prop, stat(mean) f(%20.3fc) save
