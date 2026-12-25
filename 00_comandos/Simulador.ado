@@ -1463,7 +1463,7 @@ void simboot_run(string scalar yv,   string scalar wv,    string scalar edadv, s
 	gPS    = cellPS[pPS][infoPS[., 1]]
 	//  INCI: tamaño del hogar (personas con peso no missing en la base)
 	miembros = simboot_gsum(J(n, 1, 1), hh, max(hh))[hh]
-	hog      = cond :/ miembros
+	hog      = (simboot_gsum(cond, hh, max(hh))[hh] :> 0) :/ miembros	// el hogar cuenta completo si alguien recibe o paga
 	//  deciles: orden de y una sola vez. En ese orden los deciles de xtile son bloques
 	//  contiguos: INCI no necesita ordenar por réplica. Si decil es variable fija, su orden se calcula una vez.
 	oy = order(y, 1)
