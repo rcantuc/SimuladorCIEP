@@ -3251,11 +3251,11 @@ label var Ciclodevida "Ciclo de vida"
 *noisily Perfiles Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida")
 noisily Simulador Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida") reboot boot($bootstrap)
 
+* libro27 (entregable 4a): Ahorro se conserva (lo lee visualizations/Sankey.do) pero ya no se publica: el ahorro que se publica es el neto
+* de los hogares de la cuenta NTA (S_hh, B.8n S.14), en 01_modulos/AhorroNeto.do, que también arma la gráfica Usos *
 g Ahorro = ingbrutotot + `rowK' + `rowL' ///
 	- gastoanualTOT //- gasto_anualComprasN - gasto_anualGobierno
 label var Ahorro "Ahorro (anual)"
-*noisily Perfiles Ahorro [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ahorro")
-noisily Simulador Ahorro [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ahorro (anual)") reboot boot($bootstrap)
 
 label var cuotasTPF "Cuotas a la Seguridad Social"
 *noisily Perfiles cuotasTPF [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Cuotas a la Seguridad Social")
@@ -3281,24 +3281,6 @@ if "$nographs" == "" {
 		graph export `"${SIMROOT}/users/$id/graphs/Recursos.png"', replace name(Recursos)
 	}
 
-if "$export" == "" {
-	local graphtitle "{bf:Salidas (usos)}"
-	local graphfuente "{bf:Fuente}: Elaborado por el CIEP, con la ENIGH `=anioenigh'."
-}
-else {
-	local graphtitle ""
-	local graphfuente ""
-}
-
-	graph combine gastoanual_dec Ahorro_dec, ///
-		name(Usos, replace) ycommon xcommon
-
-	if "$export" != "" {
-		graph export `"$export/Usos.png"', replace name(Usos)
-	}
-	else {
-		graph export `"${SIMROOT}/users/$id/graphs/Usos.png"', replace name(Usos)
-	}
 }
 
 

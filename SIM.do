@@ -234,6 +234,9 @@ noisily run `"${SIMROOT}/01_modulos/Households.do"' `=anioPE'
 ** 3.2b Cuenta de Transferencias Nacionales por individuo (NTA-1; año ENIGH, anclas SCN/LIF/PEF de ese año)
 noisily run "${SIMROOT}/01_modulos/NTA.do" `=anioenigh'
 
+** 3.2c Ahorro neto de los hogares (S_hh de la cuenta NTA, B.8n S.14)
+noisily run "${SIMROOT}/01_modulos/AhorroNeto.do" `=anioenigh'
+
 ** 3.3 Perfiles de la política económica actual (Paquete Económico)
 noisily run "${SIMROOT}/01_modulos/PerfilesSim.do" `=anioPE'
 if "$hasta" == "3" exit

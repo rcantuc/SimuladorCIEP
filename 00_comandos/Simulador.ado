@@ -837,7 +837,7 @@ quietly {
 	*** Final ***
 	*************
 	use `original', clear
-	capture matrix drop SIM_PC0 SIM_INCI0
+	capture matrix drop SIM_PC0 SIM_INCI0 SIM_G0
 
 	timer off 7
 	timer list 7
@@ -885,9 +885,20 @@ program poblaciongini
 		3 `"{bf:X}: `=string(`gdeclab10',"%7.0fc")'%"'
 	label values `grupo' `grupoval'
 	label var `grupo' "deciles"
-	escalar pct `varlist'GIV = `gdeclab1'+`gdeclab2'+`gdeclab3'+`gdeclab4'+`gdeclab5'
-	escalar pct `varlist'GVIIX = `gdeclab6'+`gdeclab7'+`gdeclab8'+`gdeclab9'
-	escalar pct `varlist'GX = `gdeclab10'
+	* libro27 (entregable 4c): con el puntual de la réplica 0 (SIM_G0, simboot_run) como dis* e inc*; sin él (archivos de caché), el de las réplicas *
+	capture confirm matrix SIM_G0
+	local hayG0 = (_rc == 0)
+	if `hayG0' local hayG0 = (SIM_G0[1,1] < .)
+	if `hayG0' {
+		escalar pct `varlist'GIV = SIM_G0[1,1]
+		escalar pct `varlist'GVIIX = SIM_G0[1,2]
+		escalar pct `varlist'GX = SIM_G0[1,3]
+	}
+	else {
+		escalar pct `varlist'GIV = `gdeclab1'+`gdeclab2'+`gdeclab3'+`gdeclab4'+`gdeclab5'
+		escalar pct `varlist'GVIIX = `gdeclab6'+`gdeclab7'+`gdeclab8'+`gdeclab9'
+		escalar pct `varlist'GX = `gdeclab10'
+	}
 
 
 	***************
@@ -899,8 +910,14 @@ program poblaciongini
 		matrix `GSEX' = r(StatTotal)
 		local gsexlab`k' = `GSEX'[1,1]/`GTOT'[1,1]*100
 	}
-	escalar pct `varlist'GH = `gsexlab1'
-	escalar pct `varlist'GM = `gsexlab2'
+	if `hayG0' {
+		escalar pct `varlist'GH = SIM_G0[1,4]
+		escalar pct `varlist'GM = SIM_G0[1,5]
+	}
+	else {
+		escalar pct `varlist'GH = `gsexlab1'
+		escalar pct `varlist'GM = `gsexlab2'
+	}
 
 
 	*********************************
@@ -1432,7 +1449,9 @@ void simboot_run(string scalar yv,   string scalar wv,    string scalar edadv, s
 	real scalar Ytot, Htot, Rtot, row, last, k2, nd
 	real colvector Yd, Hd, Rd, Nd, dd
 	real matrix PCm, PERFm, INCIm, CICLOm, RECm, INCI0
-	real rowvector PC0
+	real rowvector PC0, G0
+	real colvector yg, dg
+	real scalar Gt
 
 	y    = st_data(., yv)
 	w    = editmissing(st_data(., wv), 0)
@@ -1496,6 +1515,7 @@ void simboot_run(string scalar yv,   string scalar wv,    string scalar edadv, s
 	RECm  = J(B*T, 13, .)
 	PC0   = J(1, 5, .)
 	INCI0 = J(0, 5, .)
+	G0    = J(1, 5, .)
 
 	for (b = (B == 1 ? 1 : 0); b <= B; b++) {
 		// ---- pesos de la réplica: 0 = originales (puntual); b>=1 = clusters sorteados con reemplazo dentro de estrato ----
@@ -1583,6 +1603,16 @@ void simboot_run(string scalar yv,   string scalar wv,    string scalar edadv, s
 		C75 = colsum(HOM[|76, 1 \ ., .|]  :* PERFIL[|76, 1 \ last, 1|] :* CONTBEN[|76, 1 \ last, 1|] :/ 100) + colsum(MUJ[|76, 1 \ ., .|] :* PERFIL[|76, 2 \ last, 2|] :* CONTBEN[|76, 2 \ last, 2|] :/ 100)
 		POBp = colsum(HOM) + colsum(MUJ)
 
+		// ---- libro27 (entregable 4c): reparto puntual por grupos de deciles (I-V, VI-IX, X) y por sexo, sobre las obs del CICLO ----
+		if (b == 0 | B == 1) {
+			if (rows(o2)) {
+				yg = wb[o2] :* y[o2]
+				dg = d[o2]
+				Gt = sum(yg)
+				if (Gt != 0) G0 = (sum(yg :* (dg :<= 5)), sum(yg :* ((dg :> 5) :& (dg :< 10))), sum(yg :* (dg :== 10)),
+					sum(yg :* (sexo[o2] :== 1)), sum(yg :* (sexo[o2] :== 2))) :/ Gt :* 100
+			}
+		}
 		if (b == 0 & B > 1) {
 			PC0   = (REC, FOR, POB, montopc, (POB40 != 0 ? REC40/POB40 : .))
 			INCI0 = R
@@ -1629,6 +1659,7 @@ void simboot_run(string scalar yv,   string scalar wv,    string scalar edadv, s
 	SIMBOOT_PT    = (PC0, J(1, 5, .)) \ (J(rows(INCI0), 5, .), INCI0)
 	st_matrix("SIM_PC0", PC0)
 	st_matrix("SIM_INCI0", INCI0)
+	st_matrix("SIM_G0", G0)
 }
 
 // Escribe en el dataset (vacío) en memoria uno de los resultados, con los tipos de los postfile v1.x
