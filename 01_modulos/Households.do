@@ -3052,13 +3052,42 @@ tempvar tot_integ
 egen `tot_integ' = count(edad), by(folioviv foliohog)
 
 * Deciles brutos SIMULADOR *
-egen double ing_decil_hog = sum(ingbrutotot), by(folioviv foliohog)
-g ing_decil_pc = ing_decil_hog/`tot_integ'
+* libro27 (entregable 1, decisión de Ricardo 2026-12-24): el decil se ordena con el ingreso bruto más las pensiones contributivas y la
+* Pensión del Bienestar ajustadas a cuentas nacionales (PensionNTA.ado, la regla de NTA.do §4.7). Con pensiones_en_yl = off la pensión
+* no está en ingbrutotot; Yl, Yk e ingbrutotot no cambian. Simulador.ado usa ingconpension como ingreso del «% del ingreso». *
+capture drop ingconpension
+PensionNTA, anio(`anioenigh') pensiones(`Pensiones') penbienestar(`PenBienestar')
+egen double ingconpension = rsum(ingbrutotot TpubPens TpubPAM)
+label var ingconpension "Ingreso bruto más pensiones"
+drop TpubPens TpubPAM TpubProg
+egen double ing_decil_hog = sum(ingconpension), by(folioviv foliohog)
+g double ing_decil_pc = ing_decil_hog/`tot_integ'
 
 xtile decil = ing_decil_pc [pw=factor/`tot_integ'], n(10)   // Ingreso per capita
 *xtile decil = ing_decil_hog [pw=factor/`tot_integ'], n(10) // Ingreso por hogar
 xtile quintil = ing_decil_pc [pw=factor/`tot_integ'], n(5)
 xtile percentil = ing_decil_pc [pw=factor/`tot_integ'], n(100)
+* Control (libro27): Expenditure.do leyó el decil que DecilPrevio.do dejó en master/<anioenigh>/households.dta; si el ingreso de esta corrida
+* cambió (p. ej. altimir_tope) la diferencia es esperada y la siguiente corrida la cierra *
+capture confirm file "${SIMROOT}/master/`anioenigh'/households.dta"
+if _rc == 0 {
+	tempvar decil_exp
+	preserve
+	quietly {
+		use folioviv foliohog numren decil using "${SIMROOT}/master/`anioenigh'/households.dta", clear
+		rename decil `decil_exp'
+		tempfile decexp
+		save `decexp'
+	}
+	restore
+	tempvar orden_dec
+	g long `orden_dec' = _n
+	quietly merge 1:1 (folioviv foliohog numren) using `decexp', nogen keep(master match) keepusing(`decil_exp') nolabel nonotes noreport
+	sort `orden_dec'
+	quietly count if `decil_exp' != decil
+	noisily _log aviso, tipo(Nota) texto("Deciles: `=strtrim(string(r(N), "%12.0fc"))' personas con un decil distinto del que leyó Expenditure.do (DecilPrevio.do)") ref("libro27, entregable 1")
+	drop `decil_exp' `orden_dec'
+}
 
 * Label values *
 label define decil 1 "I" 2 "II" 3 "III" 4 "IV" 5 "V" 6 "VI" 7 "VII" 8 "VIII" 9 "IX" 10 "X", modify
@@ -3154,6 +3183,7 @@ escalar mxn CuadYkNetoNac = `SumYkNeto'
 
 *noisily Perfiles ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total")
 noisily Simulador ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total") reboot boot($bootstrap)
+noisily Simulador ingconpension [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto más pensiones") reboot boot($bootstrap)
 
 *noisily Perfiles gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto anual total")
 noisily Simulador gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto total (anual)") reboot boot($bootstrap)

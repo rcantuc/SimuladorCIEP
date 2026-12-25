@@ -184,6 +184,7 @@ if _rc != 0 {
 	noisily run `"${SIMROOT}/01_modulos/Households.do"' `anioenigh'
 }
 drop if folioviv == ""
+capture drop ingconpension	// libro27: está en pesos de 2024; SIM.do §7 (y Web.Stata.do) la arman de nuevo en pesos del año
 
 tabstat factor, stat(sum) f(%20.0fc) save
 tempname pobenigh

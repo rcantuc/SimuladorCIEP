@@ -82,6 +82,7 @@
 *   τ⁺ público = EFECTIVO: pensiones contributivas y Pensión Bienestar ancladas al PEF del año (∝ ing_jubila jubilados, ∝ ing_PAM,
 *                como PerfilesSim.do) + becas/programas observados en la ENIGH (ing_benef + P101-P103/P106-P108), todo × UN factor
 *                global TauPubS14 / Σ para anclar a D.62 + D.759 de S.14 (nta_anclaTau, default on);
+*                la regla vive en 00_comandos/PensionNTA.ado, la misma que ordena los deciles en Households.do §12 (libro27);
 *                ESPECIE: el consumo público individual (D.63) por persona; COLECTIVO: ConGob − D.63 per cápita. Ambos en C.
 *   τ⁺ inter   = donativos (P039, P040) + herencias (P057) observados, + remesas (ing_remesas, anclado a ROWTrans), una sola vez.
 *   τ⁻ inter   = transferencias EN EFECTIVO otorgadas (ENIGH gastohogar 173416 ayuda a parientes y personas ajenas, 133030 ayuda a
@@ -753,28 +754,13 @@ count if `cuo' > 0
 local Ncotiz = r(N)
 
 ** 4.7 τ⁺ público en efectivo **
-if "$nta_tauCash" == "PEF" {
-	tempvar jubpub
-	g double `jubpub' = ing_jubila if jubilado == 1
-	replace `jubpub' = 0 if `jubpub' == .
-	Distribucion TpubPens, relativo(`jubpub') macro(`Pensiones')
-	Distribucion TpubPAM, relativo(ing_PAM) macro(`PenBienestar')
-}
-else {
-	g double TpubPens = ing_jubila
-	g double TpubPAM = ing_PAM
-}
-g double TpubProg = ing_benef + nta_prog_raw
 * NTA-1b pieza 5: τ⁺ público efectivo anclado a D.62 + D.759 de S.14 con UN factor global sobre cada componente
 * (pensiones, Pensión Bienestar, becas y programas); nta_anclaTau = off deja PEF/ENIGH como NTA-1 *
-tabstat TpubPens TpubPAM TpubProg [fw=factor], stat(sum) save
-local TpubEf_pre = r(StatTotal)[1,1] + r(StatTotal)[1,2] + r(StatTotal)[1,3]
-local fTau = cond(`TauPubS14' != ., `TauPubS14'/`TpubEf_pre', .)
-if "$nta_anclaTau" == "on" {
-	foreach v in TpubPens TpubPAM TpubProg {
-		replace `v' = `v'*`fTau'
-	}
-}
+* libro27 (entregable 1): la regla vive en 00_comandos/PensionNTA.ado, la misma que ordena los deciles en Households.do §12 *
+PensionNTA, anio(`anio') pensiones(`Pensiones') penbienestar(`PenBienestar') taupub(`TauPubS14') ///
+	taucash($nta_tauCash) anclatau($nta_anclaTau) prog(nta_prog_raw)
+local TpubEf_pre = r(TpubEf_pre)
+local fTau = r(fTau)
 g double TpubEf = TpubPens + TpubPAM + TpubProg
 g double TpubEsp = CpubInd
 g double TpubCol = CpubCol

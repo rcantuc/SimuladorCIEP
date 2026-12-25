@@ -117,16 +117,22 @@ quietly {
 	save `original', replace
 	replace `varlist' = `varlist'/`deflator'
 
-	capture confirm variable ingbrutotot
+	* libro27 (entregable 1): el «% del ingreso» usa el mismo ingreso que ordena los deciles (ingconpension = ingbrutotot + pensiones
+	* ajustadas a cuentas nacionales, Households.do §12) cuando está en memoria; si no, ingbrutotot. *
 	tempvar ingreso
-	if _rc != 0 {
+	local vingreso ""
+	capture confirm variable ingbrutotot, exact
+	if _rc == 0 local vingreso "ingbrutotot"
+	capture confirm variable ingconpension, exact
+	if _rc == 0 local vingreso "ingconpension"
+	if "`vingreso'" == "" {
 		g double `ingreso' = `varlist'
 		local rellabel "[Sin variable de ingreso total]"
 		label var `ingreso' "[Sin variable de ingreso total]"
 	}
 	else {
-		g double `ingreso' = ingbrutotot
-		local rellabel : variable label ingbrutotot
+		g double `ingreso' = `vingreso'
+		local rellabel : variable label `vingreso'
 		label var `ingreso' "`rellabel'"
 	}
 	replace `ingreso' = `ingreso'/`deflator'

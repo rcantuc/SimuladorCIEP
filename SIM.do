@@ -223,6 +223,7 @@ if "$hasta" == "2" exit
 ***
 
 ** 3.1 Encuesta Nacional de Ingresos y Gastos de los Hogares (Usos)
+noisily run "${SIMROOT}/01_modulos/DecilPrevio.do" `=anioenigh'		// libro27: el decil (ingreso + pensiones) que lee Expenditure.do
 noisily run "${SIMROOT}/01_modulos/Expenditure.do" `=anioPE'
 
 ** 3.2 Encuesta Nacional de Ingresos y Gastos de los Hogares (Recursos)
@@ -556,6 +557,9 @@ egen ImpuestosAportaciones = rsum(ISRPM_Sim ISRAS_Sim ISRPF_Sim CUOTAS_Sim IVA_S
 
 ** 7.2 (-) Gastos
 replace Pensiones = Pensiones + Pensión_AM
+capture drop ingconpension
+egen double ingconpension = rsum(ingbrutotot Pensiones)	// libro27: el ingreso que ordena los deciles (Households.do §12)
+label var ingconpension "Ingreso bruto más pensiones"
 capture drop Transferencias
 egen Transferencias = rsum(Pensiones IngBasico Educacion Salud OtrasInversiones)
 
