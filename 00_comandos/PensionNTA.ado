@@ -9,7 +9,9 @@
 * Regla (NTA.do header §3, «τ⁺ público»; nta_tauCash, nta_anclaTau):
 *   TpubPens = Pensiones del PEF del año (r(Pensiones), PEF by(divCIEP)) ∝ ing_jubila de los jubilados (jubilado == 1),
 *   TpubPAM  = Pensión del Bienestar del PEF (r(Pension_AM)) ∝ ing_PAM;   con taucash(ENIGH): ing_jubila e ing_PAM observados,
-*   TpubProg = ing_benef + programas P101-P103/P106-P108 de raw/ENIGH/<anio>/ingresos.dta (× 4.3333, como NTA.do §2.1),
+*   TpubProg = ing_benef + programas P101-P103/P106-P108 de raw/ENIGH/<anio>/ingresos.dta (× 4.3333, como NTA.do §2.1). Las ENIGH 2014, 2016
+*              y 2018 no traen esas claves (valen 0): sus programas van en P042-P048, dentro de ing_benef. En ellas ing_PAM sale de P044-P045,
+*              que ing_benef también incluye, y se resta para no contar dos veces la pensión de adultos mayores: max(ing_benef − ing_PAM, 0),
 *   y con anclatau(on) los tres × UN factor global fTau = (D.62 + D.759 de S.14, escalar TauPubS14 de SCN) / Σ (TpubPens + TpubPAM + TpubProg).
 *   Sin TauPubS14 (SCN sin CSI_115) el ancla no aplica: fTau = . y los tres quedan PEF/ENIGH, como NTA.do §1 con nta_anclaTau = off.
 * Lo que no le pasan lo carga igual que NTA.do §1 y §2 (PEF y SCN del año; ingresos.dta), sin cambiar los datos, el orden de las
@@ -64,6 +66,8 @@ program define PensionNTA, rclass
 		g double `jubpub' = cond(`v_jubilado' == 1 & `v_ing_jubila' < ., `v_ing_jubila', 0)
 		g double `pam' = cond(`v_ing_PAM' < ., `v_ing_PAM', 0)
 		g double `benef' = cond(`v_ing_benef' < ., `v_ing_benef', 0)
+		* Antes de 2020 Households.do toma la pensión de adultos mayores de P044-P045 (ing_PAM), que ing_benef (P042-P048) ya incluye: se resta *
+		if `anio' < 2020 replace `benef' = max(`benef' - `pam', 0)
 		if "`prog'" != "" g double `prog0' = cond(`prog' < ., `prog', 0)
 		else {
 			* 2.1 Programas no leídos por Households.do (P101-P103, P106-P108), misma anualización que ing_* (×4.3333), NTA.do §2.1 *
@@ -71,14 +75,24 @@ program define PensionNTA, rclass
 			preserve
 			use folioviv foliohog numren clave ing_tri using "${SIMROOT}/raw/ENIGH/`anio'/ingresos.dta", clear
 			keep if inlist(clave, "P101", "P102", "P103", "P106", "P107", "P108")
-			replace numren = "01" if numren == ""
-			g double `prog0' = ing_tri*4.3333
-			collapse (sum) `prog0', by(folioviv foliohog numren)
-			save `tprog'
+			local nprog = _N
+			if `nprog' > 0 {
+				replace numren = "01" if numren == ""
+				g double `prog0' = ing_tri*4.3333
+				collapse (sum) `prog0', by(folioviv foliohog numren)
+				save `tprog'
+			}
 			restore
-			merge 1:1 folioviv foliohog numren using `tprog', nogen keep(master match) keepusing(`prog0') nolabel nonotes noreport
-			replace `prog0' = 0 if `prog0' == .
-			sort `orden'
+			if `nprog' > 0 {
+				merge 1:1 folioviv foliohog numren using `tprog', nogen keep(master match) keepusing(`prog0') nolabel nonotes noreport
+				replace `prog0' = 0 if `prog0' == .
+				sort `orden'
+			}
+			else {
+				* ENIGH 2014, 2016 y 2018: esas claves no existen; los programas vienen en P042-P048, ya dentro de ing_benef *
+				g double `prog0' = 0
+				noisily _log aviso, tipo(Nota) texto("PensionNTA: la ENIGH `anio' no trae P101-P103 ni P106-P108; los programas van en ing_benef") ref("PensionNTA.ado")
+			}
 		}
 
 		** 3 τ⁺ público en efectivo (NTA.do §4.7) **
