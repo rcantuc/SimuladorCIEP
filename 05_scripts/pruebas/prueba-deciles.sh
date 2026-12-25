@@ -40,7 +40,7 @@ done
 CSV="$EVID/prueba-deciles.csv"
 {
     printf 'capture set processors 1\nset linesize 200\nsysdir set SITE "%s/"\nadopath ++SITE\nadopath ++ "%s/00_comandos"\n' "$ROOT" "$ROOT"
-    [[ -n "$ADO" ]] && printf 'adopath ++ "%s"\n' "$ADO"
+    [[ -n "$ADO" ]] && printf 'adopath ++ "%s"\t// --ado: va delante de 00_comandos para que su Simulador.ado mande\n' "$ADO"
     printf 'cd "%s"\nglobal SIMROOT "%s"\nglobal PD_BASE "%s"\nglobal PD_CSV "%s"\nrun "%s/05_scripts/pruebas/prueba-deciles.do"\n' "$ROOT" "$ROOT" "$BASE" "$CSV" "$ROOT"
 } > "$EVID/prueba-deciles-wrap.do"
 ( cd "$EVID" && "$STATA" -b do "$EVID/prueba-deciles-wrap.do" < /dev/null )
