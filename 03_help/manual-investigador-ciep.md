@@ -610,7 +610,7 @@ Corre solo como Fase 0 de cada deploy, y también a mano:
 | `./backup-vps.sh --dry-run` | Simula sin escribir nada |
 | `./backup-vps.sh --solo-poda` | Solo aplica la retención (mantenimiento) |
 
-Detalles operativos: la passphrase del cifrado gpg vive en Firefox (entrada "GPG - Backup llaves SSL VPS CIEP"); se conservan los **90 backups** más recientes (la poda es automática); y cada trimestre toca una **prueba de restauración** (descifrar el `.gpg` más reciente y verificar el contenido — decisión D.5 de governance). Un backup que nunca se ha restaurado no es un backup: es una esperanza.
+Detalles operativos: la passphrase del cifrado gpg se guarda fuera del repositorio; se conservan los **90 backups** más recientes (la poda es automática); y cada trimestre toca una **prueba de restauración** (descifrar el `.gpg` más reciente y verificar el contenido — decisión D.5 de governance). Un backup que nunca se ha restaurado no es un backup: es una esperanza.
 
 ### 10.4 Troubleshooting del VPS
 

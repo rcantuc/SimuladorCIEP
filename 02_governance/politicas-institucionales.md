@@ -15,7 +15,7 @@ Este documento reúne dos políticas que antes vivían en archivos separados de 
 
 **Por qué importa:** un secreto institucional expuesto puede comprometer datos, suplantar al CIEP frente a terceros, o cerrar el acceso a fuentes que costó años construir. El CIEP ya vivió ese escenario una vez (ver §6, bitácora de incidentes); esta política existe para que no vuelva a pasar y, si vuelve a pasar, para que la respuesta sea rápida y ordenada.
 
-**Alcance:** aplica hoy al ecosistema del Simulador Fiscal CIEP, y se extiende automáticamente a todo nuevo proyecto, servicio o iniciativa institucional del CIEP que requiera credenciales. Está escrita para ser portable a contextos institucionales hermanos (por ejemplo, la unidad de Análisis Fiscal y Sostenibilidad en Consejo Nuevo León). El cuerpo del documento es agnóstico de proyecto; el apéndice A aplica la política al caso específico del Simulador.
+**Alcance:** aplica hoy al ecosistema del Simulador Fiscal CIEP, y se extiende automáticamente a todo nuevo proyecto, servicio o iniciativa institucional del CIEP que requiera credenciales. Está escrita para ser portable a contextos institucionales hermanos (por ejemplo, la unidad de Análisis Fiscal y Sostenibilidad en Consejo Nuevo León). El documento es agnóstico de proyecto. Lo específico del CIEP (inventario, accesos e incidentes) vive en un registro interno.
 
 ---
 
@@ -28,7 +28,6 @@ Este documento reúne dos políticas que antes vivían en archivos separados de 
 5. [Procedimientos](#5-procedimientos)
 6. [Bitácora de incidentes](#6-bitácora-de-incidentes)
 7. [Compromisos institucionales pendientes](#7-compromisos-institucionales-pendientes)
-8. [Apéndice A — Aplicación a los Simuladores CIEP y su infraestructura](#apéndice-a--aplicación-a-los-simuladores-ciep-y-su-infraestructura)
 
 ---
 
@@ -249,119 +248,13 @@ Calendario sugerido (afinable con el investigador principal según riesgo del se
 
 ## 6. Bitácora de incidentes
 
-*Qué aprendes en esta sección:* el registro histórico de secretos comprometidos del CIEP, y cómo cada incidente refinó esta política.
-
-> Esta política es viva. Cada vez que un secreto se compromete, se registra aquí el incidente, no para señalar culpables sino para que la política aprenda del caso.
-
-| Fecha | Secreto afectado | Modo de exposición | Respuesta tomada | Mejora aplicada |
-|---|---|---|---|---|
-| 2018-10-29 a 2026-05-12 | Token API del Banco de Indicadores Económicos (BIE) de INEGI, cuenta institucional CIEP. | Hardcoded en `AccesoBIE.ado` y publicado en repositorio público de GitHub durante aproximadamente 7.5 años. | (1) Solicitud formal de revocación a INEGI por correo a `atencion.usuarios@inegi.org.mx` (2026-05-12). (2) Solicitud de token nuevo bajo correo distinto al original. (3) Sustitución en código (el token salió de `AccesoBIE.ado`) y reescritura de historia Git (mayo de 2026): hechas. **Cierre 2026-11-18:** el INEGI no ofrece revocación (un token por correo, permanente), así que el token expuesto puede seguir vivo; los tokens personales en uso son otros y viven solo en `set_token.do`. Riesgo residual aceptado por el investigador principal: la API es gratuita y de datos públicos, y el peor caso es consumo de cuota a nombre ajeno. | (4) Creación de esta política como respuesta institucional al incidente. (5) Decisión arquitectónica: tokens API jamás hardcoded; se leen de un archivo local gitignored (`set_token.do`, que fija la global de Stata `$BIE_API_TOKEN`; `SIM.do` §0.1 y `profile.do` §2.0), con fallback documentado: sin token `AccesoBIE` usa la consulta pública de exportación del BIE y avisa (la vía real queda por serie en `manifest.json: scn_vintage`); `pibe-32.sh` sí lo exige (el BISE no responde sin él). (6) `.gitignore` reforzado en mayo 2026 para prevenir entrada de archivos `.env` y similares al repositorio. **Nota 2026-11-18:** la decisión (5) tiene desde esta fecha una excepción única y cerrada, los tokens de cortesía de §3.4; `AccesoBIE` ya no tiene rama «sin token» (cae al de cortesía) y la consulta pública queda como respaldo en runtime. |
-| 2026-01-28 a 2026-07-09 | Llaves privadas SSL de `simuladorfiscal.ciep.mx` y `iepsaltabaco.ciep.mx` (las del certificado activo entre enero y mayo de 2026 — no las llaves activas post-mayo, que nunca estuvieron expuestas). | Colocadas en `/var/www/html/v7/ssl/` durante la renovación de certificados 2026 y quedadas ahí con permisos 664 dentro del docroot público. Servidas por HTTP durante ~5 meses: verificado con `curl -I` que el recurso respondía HTTP 200. Detectado por el reconocimiento estructural del VPS de la Fase 2 del roadmap de deployment (`reconocimiento-vps.md` §7.2, 2026-07-09) y cerrado el mismo día por el investigador principal directo en el VPS. Sin evidencia de compromiso; impacto potencial acotado a descifrado retroactivo de tráfico enero-mayo 2026, que solo contiene datos públicos por diseño del sitio. | (1) Rotación de password del usuario del VPS (`passwd`). (2) Eliminación de `/var/www/html/v7/ssl/` y verificación externa con `curl` de HTTP 404. (3) Apretar permisos de llaves activas `/etc/ssl/private/2026a/` de 644 a 640 con grupo `ssl-cert`; directorio a 710 con grupo `ssl-cert`. (4) `www-data` agregado al grupo `ssl-cert`. (5) Restart de Apache y verificación externa de HTTP 200 en ambos dominios post-restart. (6) Registro de este incidente en la presente bitácora. | (7) Aprendizaje institucional durable: **llaves privadas SSL NUNCA en docroot público, incluso temporalmente durante renovación**. La renovación de certificados debe usar directorios fuera del docroot (`/etc/ssl/private/<año>/` como convención institucional). (8) Verificación externa por `curl` es paso obligatorio después de operaciones sobre certificados o directorios de llaves. (9) El reconocimiento estructural periódico del VPS (formalizado en Fase 2 del roadmap de deployment) es el gate humano que destapó este incidente. |
-
-Nuevos incidentes se registran como filas adicionales en la tabla, en orden cronológico ascendente.
+Cada incidente se registra con fecha, modo de exposición, respuesta y mejora aplicada. El registro es interno: lo lleva el investigador principal fuera de este repositorio, que es público. Las reglas que salieron de cada incidente están en las secciones 3 a 5.
 
 ---
 
 ## 7. Compromisos institucionales pendientes
 
-*Qué aprendes en esta sección:* los compromisos que el CIEP asume al adoptar versiones específicas de esta política, con plazo explícito y criterio de revisión.
-
-Esta sección lista compromisos institucionales que el CIEP asume al adoptar versiones específicas de esta política. Cada compromiso tiene plazo razonable. Si el plazo se cumple sin resolución, la política se actualiza en una iteración nueva para reflejar la realidad (extender plazo, cambiar estrategia, o aceptar el riesgo conscientemente).
-
-### 7.1 Reducción del bus factor en Cloudways a ≥ 2
-
-**Adoptado en:** v1.1 (2026-05-14). **Plazo:** 6-12 meses. **Fecha límite:** 14 de mayo de 2027.
-
-Hasta la fecha de v1.1, la infraestructura Cloudways del CIEP tiene bus factor mixto: bus factor ≥ 2 para tareas operativas básicas (que el investigador principal puede ejecutar), y bus factor = 1 para tareas avanzadas (que solo el desarrollador externo de infraestructura Daniel Orduña conoce a fondo). El CIEP asume el compromiso de reducir el bus factor de las tareas avanzadas a ≥ 2 mediante al menos una de tres estrategias: (a) transferencia de conocimiento operativo del desarrollador externo de infraestructura al investigador principal, (b) documentación operativa escrita de las tareas avanzadas, o (c) incorporación de personal interno con capacidad de operar Cloudways.
-
-Si al cumplirse el plazo el bus factor sigue siendo 1 para tareas avanzadas, la política se actualiza para reflejar la realidad.
-
-### 7.2 — Elección e implementación de gestor de secretos institucional
-
-Reconocido explícitamente en A.6: las credenciales del VPS IONOS (simuladorfiscal.ciep.mx) hoy viven en el gestor personal del investigador principal (Firefox Password Manager con Primary Password y 2FA). Este arreglo no cumple el criterio §3.1 ("gestor institucional compartible y auditado") de esta política.
-
-**Alcance del compromiso:** elegir un gestor de secretos compartible con el equipo CIEP, migrar las credenciales del VPS, y establecer política de rotación, acceso por rol, y auditoría de accesos según §4-§5 de esta política.
-
-**Sin fecha de compromiso.** Se registra como pendiente abierto que desbloquea la propagación institucional del proceso de deployment al VPS (actualmente concentrado en el investigador principal).
-
----
-
-## Apéndice A — Aplicación a los Simuladores CIEP y su infraestructura
-
-*Qué aprendes en esta sección:* cómo los principios anteriores se aterrizan al caso concreto de los Simuladores CIEP y la infraestructura que los soporta.
-
-### A.1 Inventario de secretos de los Simuladores CIEP y su infraestructura
-
-A la fecha de esta versión (2026-05-14), los secretos asociados a los Simuladores CIEP y su infraestructura son:
-
-- **Tokens personales de la API de Indicadores del INEGI (BIE y BISE)** — uso opcional en `AccesoBIE.ado` (cuota propia, vía `set_token.do`) y requisito de `pibe-32.sh` y `refrescar-scn.sh`. Categoría: token API (§2). El token de cortesía que trae `AccesoBIE.ado` no entra en este inventario: no es un secreto (§3.4).
-- **Credenciales de la cuenta de correo `hostmaster.ciep.mx`** — usadas en la renovación del certificado SSL del sitio web público. Categoría: contraseña de correo institucional (§2).
-- **Acceso root al VPS de IONOS** — donde corre el sitio `simuladorfiscal.ciep.mx`. Categoría: credencial de infraestructura (§2).
-- **Llave privada del certificado SSL** del sitio web público. Categoría: llave SSH y certificado (§2).
-- **Credenciales de la cuenta institucional del CIEP en Cloudways** — plataforma de hosting administrado donde el CIEP opera sitios y micrositios institucionales. La cuenta tiene acceso del investigador principal **y** del desarrollador externo de infraestructura (caso fundacional: Daniel Orduña, ver A.5). Categoría: credencial de infraestructura (§2).
-
-### A.2 Quién tiene acceso (referencia a §4)
-
-| Activo | Quién tiene acceso |
-|---|---|
-| Cuenta Cloudways del CIEP (superusuario) | Investigador principal (Ricardo Cantú) + Desarrollador externo de infraestructura (Daniel Orduña) |
-| Cuenta IONOS del CIEP (VPS de los Simuladores CIEP) | Investigador principal (Ricardo Cantú) — solamente |
-| Credenciales `hostmaster.ciep.mx` y llave privada del certificado SSL | Investigador principal; rol de mantenimiento de infraestructura cuando se incorpore |
-| Token API del BIE de INEGI | Investigador principal — en migración tras incidente (ver §6) |
-
-Investigadores CIEP que solo usan los Simuladores como herramienta no tienen acceso a ninguno de los anteriores.
-
-### A.3 Estado actual del almacenamiento
-
-A la fecha de esta versión, el CIEP **no ha adoptado formalmente** un gestor de secretos institucional. En esta ventana de transición, los secretos del Simulador viven en el gestor personal del investigador principal. Esto es práctica temporal, documentada honestamente — no objetivo. El propósito de hacerla explícita aquí es que cualquier lector externo, auditor o investigador colaborador entrante entienda el estado real, no una versión idealizada.
-
-### A.4 Procedimiento de transición
-
-Cuando la administración del CIEP, en consulta con el investigador principal, formalice la adopción de una herramienta de gestor de secretos institucional:
-
-1. Crear las cuentas y la estructura de carpetas en la herramienta nueva.
-2. Migrar los secretos del Apéndice A.1 desde el gestor personal del investigador principal hacia el gestor institucional.
-3. Conceder accesos según la matriz del §4.
-4. Actualizar este apéndice (A.3 y A.4) reflejando el nuevo estado.
-5. Borrar las copias de los secretos del gestor personal del investigador principal, una vez verificada la migración.
-
-La adopción formal del gestor institucional es prerrequisito para incorporar al primer investigador colaborador con rol de mantenimiento de infraestructura. No se incorpora personal con acceso a infraestructura antes de tener el gestor institucional operativo.
-
-### A.5 Sobre Daniel Orduña como desarrollador externo de infraestructura
-
-Daniel Orduña es el primer caso del rol "desarrollador externo de infraestructura" (§4) del CIEP. Su colaboración con el CIEP precede a la formalización de esta política y se ha caracterizado por buena fe operativa y conocimiento técnico profundo de Cloudways: dominios institucionales, configuración de WordPress, micrositios y resolución histórica de incidencias.
-
-**Cambio de práctica reconocido en v1.1.** Hasta la fecha, las decisiones administrativas sobre quién recibe acceso a Cloudways se han tomado de facto por Daniel, dado su conocimiento operativo. La política v1.1 establece que hacia adelante esas decisiones las toma el investigador principal, en consulta técnica con Daniel. Esto es elevación del marco institucional, no crítica retrospectiva.
-
-**Naturaleza de esta iteración:** punto de partida, no versión final. La política v1.1 se elabora con la información disponible al investigador principal. El investigador principal va a conversar con Daniel sobre el contenido de este documento — particularmente A.5 y §5.6 — para incorporar precisiones operativas que solo Daniel conoce (qué tareas específicas hace, qué procesos sigue, cómo resuelve clases de incidencias, qué decisiones técnicas pasadas merece documentar). Esa conversación está agendada como pendiente institucional. La política v1.2 capturará el conocimiento operativo que de ella surja.
-
-**Compromiso institucional asociado:** el §7 de esta política establece el plazo de 6-12 meses para reducir el bus factor de Cloudways a ≥ 2. La conversación con Daniel descrita arriba es el primer paso de ese compromiso.
-
-### A.6 — Credenciales del VPS de simuladorfiscal.ciep.mx (IONOS)
-
-**Ubicación institucional actual:** las credenciales del VPS IONOS que sirve `simuladorfiscal.ciep.mx` (acceso por panel web + SFTP) viven en el gestor de contraseñas nativo de Firefox del investigador principal, protegido con Primary Password. Firefox Sync está activo, por lo que las credenciales también existen en los servidores de Mozilla cifradas en tránsito y al reposo bajo la master password.
-
-**Reconocimiento explícito:** este arreglo no cumple con el criterio §3.1 de esta política ("gestor institucional compartible y auditado"). Es solución intermedia consciente hasta que la institución adopte un gestor institucional formal.
-
-**Nivel de exposición actual:**
-
-- Bus factor 1: solo el investigador principal tiene acceso al VPS
-- Compromiso de la master password → compromiso de todas las credenciales guardadas en Firefox del investigador principal
-- Compromiso de la cuenta Mozilla → posible compromiso de credenciales vía Sync
-
-**Mitigaciones operativas activas:**
-
-- Primary Password activado en Firefox
-- Cuenta Mozilla con 2FA activo (verificado 2026-07-07)
-- No compartir credenciales del VPS por canales informales bajo ninguna circunstancia
-
-**Pendiente institucional abierto:** elegir gestor de secretos compartible con el equipo CIEP y migrar credenciales del VPS y demás secretos institucionales. Sin fecha de compromiso a la fecha de redacción de esta entrada.
-
-**Fecha de registro de la brecha reconocida:** 2026-07-07
-
-**Historial de rotación de la password del usuario `ciepmx` del VPS:**
-
-- 2026-07-09: rotación realizada por el investigador principal via `passwd` directo en SSH, tras el incidente de exposición de llaves SSL registrado en §6 de esta política. Guardada en Firefox Password Manager con Primary Password activo y cuenta Mozilla con 2FA verificado.
+Se siguen en el mismo registro interno.
 
 ---
 
@@ -370,9 +263,10 @@ Daniel Orduña es el primer caso del rol "desarrollador externo de infraestructu
 | Fecha | Versión | Cambios |
 |---|---|---|
 | 2026-05-12 | 1.0 | Versión inicial. Articula el principio fundacional (cero secretos en código, documentación o canales informales), define categorías de secretos, criterios para el gestor institucional, matriz de acceso por rol, cinco procedimientos operativos (incorporación, acceso temporal, salida, compromiso, rotación), y la bitácora de incidentes arrancando con la exposición histórica del token BIE (2018-2026). Diseñada para ser portable a contextos institucionales hermanos; el apéndice A aplica la política al caso específico del Simulador Fiscal CIEP. |
-| 2026-05-14 | 1.1 | Incorpora la categoría de rol **desarrollador externo de infraestructura** (§4): persona contratada por el CIEP bajo régimen externo (honorarios, contrato de servicios) que opera infraestructura institucional (hosting, dominios, sistemas de gestión de contenido) sin tocar código de los Simuladores CIEP. Acceso granular por infraestructura específica; las decisiones administrativas las toma el investigador principal en consulta técnica. Agrega **§5.6** con procedimientos de incorporación, modificación y salida del rol nuevo (la salida implica revocación inmediata más rotación de credenciales sin importar la naturaleza de la salida). Estrena **§7 (Compromisos institucionales pendientes)** con primer compromiso: reducir el bus factor de Cloudways a ≥ 2 en 6-12 meses (fecha límite 2027-05-14). Renombra el **Apéndice A** a *Aplicación a los Simuladores CIEP y su infraestructura*, agrega Cloudways al inventario (A.1), reformatea A.2 como tabla activo→acceso, e incorpora **A.5** sobre Daniel Orduña como caso fundacional del rol nuevo, con reconocimiento explícito del cambio de práctica (decisiones administrativas migran de facto a institución) y nota de que esta versión es punto de partida — la v1.2 capturará el input operativo de Daniel tras conversación pendiente. |
+| 2026-05-14 | 1.1 | Incorpora la categoría de rol **desarrollador externo de infraestructura** (§4) y su procedimiento (§5.6). |
 | 2026-11-18 | 1.1 + §3.4 | Agrega **§3.4 (Excepción única: tokens de cortesía)**: cuatro condiciones acumulativas, registro cerrado con su primera fila (token de la API de Indicadores del INEGI, `info@ciep.mx`; el valor vive solo en `AccesoBIE.ado`), hechos del token del INEGI (uno por correo, sin revocación, activación por servicio), prueba de vida con `CL_UNIT` y procedimiento de reposición. Punteros en §1, §2, §5.5 y A.1; cierre del incidente del token del BIE en §6 (sin revocación posible; riesgo residual aceptado). No consume la v1.2, reservada en A.5. |
 | 2026-11-19 | 1.1 + §3.4 | Registro de §3.4: el token de cortesía de `AccesoBIE` vive también en `paises/MX/ciep/AccesoBIE.ado` del repo privado `heei` (copia sin modificar de `v8.19.1`, propuesta `v1.1.0` de HEEI). Solo cambia la celda «Dónde vive» del registro. |
+| 2026-12-25 | 1.2 | El documento conserva solo las reglas. Lo específico de la operación pasa a un registro interno. Las reglas no cambian. |
 
 ---
 
