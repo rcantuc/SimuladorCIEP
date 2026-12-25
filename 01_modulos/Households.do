@@ -49,6 +49,12 @@
 ****                                  declarantes) ni ROWTrans. Numerico en [1, 3]; firmado 1.45 = ε* (minimo del estadistico L1 contra el ITAN 4T 2024, CUAD-3 §4.3; 1.75 es el
 ****                                  valor de del Castillo). Las chars TaltimirSal/TaltimirSelf siguen siendo ancla / Σ (factor medio); NTA.do las usa solo
 ****                                  en las alternativas pensiones_en_yl = on e ing_mixto_depurado = off, que con ε ≠ 1 son aproximadas (FLAG).
+****   altimir_tope = 0.999           «tope del factor de subreporte en el percentil 99.9» (decisión de Ricardo, 24-dic-2026; CUAD-3 §4.0, nota) — con
+****                                  ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha ×
+****                                  min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra
+****                                  igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4,
+****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de honorarios (64 millones en la ENIGH 2024) llegaba a 1,679 millones.
+****                                  FLAG: ε no se recalibró contra el ITAN con el tope puesto (paso siguiente; CUAD-3 §4.3 es sin tope).
 ****   yk_ancla = b2n_b3n_d4          «Yk = B.2n + 1/3 B.3n + D.4 neto de S.14» — Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) +
 ****                                  depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).
 ****   cap4 = fuera                   «enajenaciones fuera de la cuenta corriente» — ing_t4_cap4 con factor 1, fuera de Yl/Yk; sigue en ing_bruto_tax.
@@ -216,6 +222,8 @@ local cuad_params `"`cuad_params' "yk_ancla b2n_b3n_d4 actual" "cap4 fuera dentr
 local cuad_params `"`cuad_params' "consumo_ancla p3_s14 conhog" "consumo_precios comprador basicos" "cuotas_por_sector on off" "isrpm_incidencia propiedad negocios""'
 local cuad_params `"`cuad_params' "isr_personas_ancla d51_s14 lif" "isras_share acotado libre" "obligacion_isrpf_ancla itan_rangos enigh" "informalidad corte probabilistica""'
 local cuad_params `"`cuad_params' "ancla_formales imss lif" "iepsnp_macro divsim divciep" "ieps_relativo micro proxy""'
+* libro27 (entregable 3; decisión de Ricardo 2026-12-24, nota en CUAD-3 §4.0): tope del factor de subreporte en el percentil 99.9 *
+local cuad_params `"`cuad_params' "altimir_tope 0.999 off 0.99""'
 local cuad_linea ""
 local cuad_flag = 0
 foreach p of local cuad_params {
@@ -2362,7 +2370,7 @@ if "`altimir'" == "yes" {
 			g double `g`c'' = Taltimir`c'
 			if `eps' != 1 noisily _log aviso, tipo(FLAG) texto("altimir_elasticidad = `eps' sin efecto en `Yc': la ENIGH supera a la celda (brecha ≤ 0), factor uniforme") ref("CUAD-3 §4") rojo
 		}
-		else {
+		else if "$altimir_tope" == "off" {
 			tempvar yeps
 			g double `yeps' = `Yc'^`eps' if `Yc' > 0
 			tabstat `yeps' [aw=factor], stat(sum) save
@@ -2370,6 +2378,39 @@ if "`altimir'" == "yes" {
 			g double `g`c'' = 1 + `brecha'*`Yc'^(`eps' - 1)/`SumYeps' if `Yc' > 0
 			replace `g`c'' = 1 if `g`c'' == .
 			drop `yeps'
+		}
+		else {
+			* libro27 (entregable 3; decisión de Ricardo 2026-12-24): tope en el percentil altimir_tope. Y_cap = percentil de Y (factor) entre las
+			* personas con Y > 0 de la celda; g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1). Quien está arriba de
+			* Y_cap recibe el factor del percentil, T = g(Y_cap), y Σ w Y g = ancla por construcción (forma cerrada, sin iteraciones). *
+			tempvar yeps ymin ysin
+			quietly _pctile `Yc' [fw=factor] if `Yc' > 0, p(`=100*$altimir_tope')
+			local Ycap`c' = r(r1)
+			* Y missing cuenta como > 0 en Stata y min(., Y_cap) = Y_cap: se excluye para que su g quede en 1, como en la rama sin tope *
+			g double `ymin' = min(`Yc', `Ycap`c'') if `Yc' > 0 & `Yc' < .
+			g double `yeps' = `Yc'*`ymin'^(`eps' - 1) if `Yc' > 0 & `Yc' < .
+			tabstat `yeps' [aw=factor], stat(sum) save
+			local SumYeps = r(StatTotal)[1,1]
+			g double `g`c'' = 1 + `brecha'*`ymin'^(`eps' - 1)/`SumYeps' if `Yc' > 0 & `Yc' < .
+			replace `g`c'' = 1 if `g`c'' == .
+			local T`c' = 1 + `brecha'*`Ycap`c''^(`eps' - 1)/`SumYeps'
+			* lo que daría sin tope, solo para el aviso *
+			replace `yeps' = `Yc'^`eps' if `Yc' > 0
+			tabstat `yeps' [aw=factor], stat(sum) save
+			g double `ysin' = `Yc'*(1 + `brecha'*`Yc'^(`eps' - 1)/r(StatTotal)[1,1]) if `Yc' > 0
+			quietly summarize `ysin', meanonly
+			local maxsin`c' = r(max)
+			replace `ysin' = `Yc'*`g`c'' if `Yc' > 0
+			quietly summarize `ysin', meanonly
+			local maxcon`c' = r(max)
+			quietly summarize `Yc', meanonly
+			local maxenigh`c' = r(max)
+			quietly count if `Yc' > `Ycap`c'' & `Yc' < .
+			local nreg`c' = r(N)
+			quietly summarize factor if `Yc' > `Ycap`c'' & `Yc' < ., meanonly
+			local npers`c' = r(sum)
+			drop `yeps' `ymin' `ysin'
+			noisily _log aviso, tipo(Nota) texto("altimir_tope = $altimir_tope en `Yc': T = `=strtrim(string(`T`c'', "%7.3f"))', `=strtrim(string(`npers`c'', "%12.0fc"))' personas (`nreg`c'' registros) topadas; máximo `=strtrim(string(`maxenigh`c''/1e6, "%9.1fc"))' → `=strtrim(string(`maxsin`c''/1e6, "%9.1fc"))' sin tope → `=strtrim(string(`maxcon`c''/1e6, "%9.1fc"))' millones") ref("CUAD-3 §4.0, nota 24-dic-2026")
 		}
 	}
 	replace ing_subor = ing_subor*`gSal'
@@ -2417,6 +2458,13 @@ if "`altimir'" == "yes" {
 	noisily _log cuadro fila "D.4" "Renta de la propiedad" "1" "`MacroCap'" "`ALTIMIR0'[1,6]" "`=`MacroCap' - `ALTIMIR0'[1,6]'" "TaltimirCap" "TaltimirCap" "TaltimirCap" "TaltimirCap", nota("D.4 neto − D.442 − D.422 (b3n_d422): Distribucion ∝ ing_d4_rel entre declarantes, sin ε (sello rojo)")
 	noisily _log cuadro nota "g_i = 1 + brecha × Y_i^(ε−1) / Σ_j w_j Y_j^ε (del Castillo 2023, p. 238); con ε = 1, g_i = ancla / Σ ENIGH (Altimir uniforme, v8.17.1)"
 	noisily _log cuadro nota "altimir_elasticidad = $altimir_elasticidad (firmado 1.45 = ε* calibrado contra el ITAN, CUAD-3 §4.3); B.2n, D.4 y ROWTrans sin ε"
+	if "$altimir_tope" != "off" & `eps' != 1 {
+		foreach c in Sal Self {
+			if "`T`c''" == "" continue
+			local cod = cond("`c'" == "Sal", "D.1", "B.3n")
+			noisily _log cuadro nota "altimir_tope = $altimir_tope, `cod': Y_cap `=strtrim(string(`Ycap`c''/1e6, "%9.3fc"))' millones; T = g(Y_cap) `=strtrim(string(`T`c'', "%7.3f"))'; topadas `=strtrim(string(`npers`c'', "%12.0fc"))' personas (`nreg`c'' registros); máx. `=strtrim(string(`maxcon`c''/1e6, "%9.1fc"))' millones (sin tope `=strtrim(string(`maxsin`c''/1e6, "%9.1fc"))')"
+		}
+	}
 	noisily _log cuadro print, titulo("Brecha ENIGH–SCN repartida ∝ Y^ε por celda, sector hogares S.14, año `anioenigh'") unidad("MXN `anioenigh', miles de millones") sello("$scn_sello") ref("CUAD-3 §4")
 	escalar custom(%5.2f) CUAD3Elasticidad = `eps'
 	* Distribucion sobre una variable existente la re-escala por macro/Σ relativo (PerfilesSim la usa asi, con relativo = la misma variable);
