@@ -592,7 +592,7 @@ Esta operación es trivial (3 comandos), de baja frecuencia (por publicación o 
 | Clon de desarrollo fuera de Dropbox | **Resuelto en v8.14** con tres tipos de árbol (`runbook-deploys-ciep.md` §10.1): el clon de Dropbox es la casa de `master` y solo lee (sin operaciones pesadas ni credenciales); `~/CIEP_Simuladores/SimuladorCIEP-datos`, fuera de Dropbox, corre los rituales con los datos canónicos; cada sesión trabaja en un worktree desechable. El riesgo de corrupción de `.git/` que lo motivó está en `historico/fase-0-5-git-hygiene-audit.md`. | — |
 | Estrategia de versionado de `simulador.stpr` | **Resuelto el 2026-07-04:** se versiona, con rutas relativas al repo (§2.8; `.gitignore` l. 32–33). Desde 8.18a-2 lista cuatro archivos de `01_modulos/legacy/` que ya no existen. | Regenerarlo desde el Project Manager la próxima vez que se abra. |
 | Gestor de secretos institucional | La política existe (`politicas-institucionales.md` Parte I); falta adoptar la herramienta. | Decisión administrativa/presupuestal (1Password Business, Bitwarden, etc.). Requisito antes de incorporar al primer investigador colaborador con acceso a infraestructura. |
-| Documentación operativa del certificado SSL | Emisor, procedimiento de renovación y calendario no están escritos como runbook; las llaves se respaldan con `respaldar-vps.sh --llaves` (§7.2) y el incidente de 2026 está en `politicas-institucionales.md`. | Redactar el runbook en la próxima renovación. |
+| Documentación operativa del certificado SSL | Emisor, procedimiento de renovación y calendario no están escritos como runbook; las llaves se respaldan con `respaldar-vps.sh --llaves` (§7.2). | Redactar el runbook en la próxima renovación. |
 | Consolidación de infraestructura Cloudways / IONOS | Dualidad histórica descrita en §6.2 (endpoint Stata en Cloudways; sitios HTML en IONOS). | Decisión institucional del Ecosistema CIEP. |
 
 ### 7.1 Deployment automatizado al VPS de simuladorfiscal.ciep.mx
@@ -619,7 +619,7 @@ Estas decisiones fueron tomadas por el investigador principal el 2026-07-10 dura
 
 **D.3 — Frecuencia del backup.** Cada deploy. Es la garantía institucional de que existe backup consistente con el estado que quisiste preservar en ese momento.
 
-**D.4 — Retención.** Últimos 90 backups. Cubre ~90 deploys, con margen para detectar problemas institucionales que aparecen semanas después del deploy que los causó (referencia: el incidente SSL de 2026-01-28 llevaba 5 meses silencioso — ver `politicas-institucionales.md` §6).
+**D.4 — Retención.** Últimos 90 backups. Cubre ~90 deploys, con margen para detectar problemas institucionales que aparecen semanas después del deploy que los causó.
 
 **D.5 — Prueba de restauración.** Trimestral. Restauración a directorio temporal en la Mac del investigador principal con verificación manual. Pragmático para el primer año; la migración a Docker o VPS de pruebas queda como decisión futura si aumenta la criticidad institucional.
 

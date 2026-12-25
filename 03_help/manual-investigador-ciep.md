@@ -621,4 +621,4 @@ Detalles operativos: la passphrase del cifrado gpg se guarda fuera del repositor
 
 ### 10.5 Dónde está el detalle
 
-Esta sección es el mapa, no el territorio. El detalle vive en `02_governance/`: `arquitectura.md` §7 (pipeline y backup), `historico/bitacora-arquitectura.md` (narrativa de cada deploy) y `historico/reconocimiento-vps.md` (estructura completa del VPS al 2026-07-09).
+Esta sección es el mapa, no el territorio. El detalle vive en `02_governance/`: `arquitectura.md` §7 (pipeline y backup) y `historico/bitacora-arquitectura.md` (narrativa de cada deploy).
