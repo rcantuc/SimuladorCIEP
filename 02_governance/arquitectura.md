@@ -419,14 +419,7 @@ Los Simuladores CIEP corren sobre **dos proveedores de infraestructura distintos
 | **Cloudways**   | El sitio principal `ciep.mx` y todos sus micrositios (los blogs y secciones del sitio principal). De los Simuladores CIEP: **únicamente el sub-canal Stata `net from`** del Simulador Fiscal CIEP, que vive en la ruta `ciep.mx/simuladorfiscal/` y sirve los archivos `stata.toc`, `.ado`, `.sthlp`, `.pkg`. |
 | **IONOS (VPS)** | Los **tres sitios HTML interactivos** de los Simuladores CIEP: `simuladorfiscal.ciep.mx`, `iepsaltabaco.ciep.mx`, `tenencia.ciep.mx`.                                                                                                                                                                            |
 
-**Quién tiene acceso administrativo.** El acceso a estos dos proveedores no es simétrico, y aquí se introduce un nuevo actor en la governance: **Daniel Orduña**, primer colaborador externo formal del CIEP en infraestructura web, con acceso administrativo a Cloudways (pero no a IONOS). El acceso a IONOS sigue siendo exclusivo del investigador principal.
-
-| Proveedor       | Investigador principal (Ricardo Cantú)               | Daniel Orduña (colaborador externo de infraestructura) | Otros        |
-| ---------------- | ---------------------------------------------------- | ------------------------------------------------------ | ------------ |
-| Cloudways       | Acceso administrativo permanente.                    | Acceso administrativo permanente.                      | Sin acceso. |
-| IONOS (VPS)     | Acceso administrativo permanente (root + SSH).       | Sin acceso.                                            | Sin acceso. |
-
-Daniel Orduña no es investigador del CIEP — es un colaborador externo cuyo rol formal es de mantenimiento de infraestructura. Acceso a Cloudways, no a IONOS, no al Código del Simulador, no a credenciales del gestor de secretos del investigador principal. Esta es la primera vez que el ecosistema CIEP tiene un colaborador externo con privilegios administrativos formales sobre alguna pieza de infraestructura, y la política completa de gestión de credenciales vive en `02_governance/politicas-institucionales.md`. La adopción formal del gestor de secretos institucional sigue pendiente — ver §7.
+**Quién tiene acceso administrativo.** El acceso a los dos proveedores no es simétrico. El detalle por persona vive en un registro interno, fuera de este repositorio público; las reglas de acceso por rol están en `02_governance/politicas-institucionales.md` §4.
 
 **Decisión pendiente: consolidación de la infraestructura.** Hoy la dualidad existe por razones históricas — cada proveedor se contrató en un momento distinto, para un propósito distinto. Hay una **decisión abierta** sobre migrar el sub-canal Stata `net from` del Simulador Fiscal CIEP de Cloudways a IONOS, dejando todos los activos web de los Simuladores CIEP bajo un solo proveedor.
 
@@ -440,7 +433,7 @@ En contra de migrar:
 
 - **Trabajo de migración no trivial.** Reconfigurar URLs, redirecciones, pruebas para asegurar que `net from https://ciep.mx/simuladorfiscal/` siga funcionando para usuarios externos que ya tienen scripts apuntando ahí.
 - **Pérdida de redundancia.** Hoy el sub-canal Stata vive en infraestructura distinta a los sitios HTML; si IONOS falla, el canal de instalación Stata sigue accesible (y viceversa). Migrar todo a IONOS elimina esa redundancia.
-- **Daniel Orduña pierde campo de operación.** Su acceso administrativo es a Cloudways; migrar el canal de instalación Stata fuera de Cloudways reduce el alcance de su rol salvo que se le otorgue también acceso a IONOS, lo que requiere decidir qué tan amplio es ese rol en governance.
+- **Cambia el alcance del colaborador externo de infraestructura.** Hay que decidir qué tan amplio es ese rol.
 
 Decisión pendiente; ver §7 para el componente que la registra.
 
@@ -501,15 +494,15 @@ Para que esto funcione, el servidor necesita un **certificado SSL** (archivos di
 
 - **Nunca viven dentro del Código del Simulador.** Esto ya está protegido por el `.gitignore` (`*.key`, `*.pem`, `*.crt` y similares ignorados), pero la política se documenta aquí explícitamente: aunque alguien las copie por error a la carpeta de desarrollo, Git las ignora.
 - **Viven solo en el servidor de producción** donde el sitio web corre, con permisos de lectura restringidos al usuario que ejecuta el servidor web.
-- **El respaldo de las llaves** se guarda en el gestor de contraseñas personal del investigador principal (el CIEP no ha adoptado un gestor de secretos institucional: `politicas-institucionales.md` A.3), no en repositorios compartidos. Si el servidor se pierde, la llave se recupera de ahí.
+- **El respaldo de las llaves** se guarda cifrado, nunca en repositorios compartidos. Si el servidor se pierde, la llave se recupera de ahí.
 
 **Renovación del certificado.** ⚠️ Los certificados SSL del sitio **expiran cada 180 días** (dos días menos que seis meses) — si no se renuevan a tiempo, el sitio deja de ser accesible y el navegador muestra una advertencia de seguridad. No es automático: hay que hacerlo activamente.
 
 La renovación se hace a través del **VPS** (*Virtual Private Server* — un servidor remoto contratado en IONOS que es donde físicamente corre el sitio web). Para realizarla necesitas dos credenciales:
 
-1. **Acceso al correo `hostmaster.ciep.mx`** — la autoridad de certificación verifica el dominio enviando un desafío a esta dirección. La credencial vive en el gestor de contraseñas personal del investigador principal (`politicas-institucionales.md` A.3 y A.6; no hay gestor institucional).
+1. **Acceso al correo `hostmaster.ciep.mx`** — la autoridad de certificación verifica el dominio enviando un desafío a esta dirección.
 
-2. **Acceso root al VPS de IONOS** — para instalar el certificado renovado en el servidor. La credencial (usuario root + llave SSH) vive en el mismo gestor personal.
+2. **Acceso root al VPS de IONOS** — para instalar el certificado renovado en el servidor.
 
 **Protocolo de acceso a estas credenciales:**
 
@@ -520,7 +513,7 @@ La renovación se hace a través del **VPS** (*Virtual Private Server* — un se
 | Investigador colaborador sin ese rol | Acceso temporal con caducidad de 7 días, otorgado por el investigador principal en el gestor de secretos. Suficiente para una sesión de renovación. |
 | Cualquier otra persona | Sin acceso |
 
-**Lo que no se hace, nunca:** compartir estas credenciales por correo, Slack, mensaje, captura de pantalla, ni dictado verbal. El único canal autorizado es el gestor de contraseñas: hoy el personal del investigador principal; uno institucional cuando se adopte (`politicas-institucionales.md` §7.2).
+**Lo que no se hace, nunca:** compartir estas credenciales por correo, Slack, mensaje, captura de pantalla, ni dictado verbal. El único canal autorizado es el gestor de contraseñas.
 
 Si la fecha de expiración del certificado se acerca y nadie con acceso está disponible (vacaciones, enfermedad), el investigador principal define un suplente formal en el gestor de secretos con anticipación. **El plan de contingencia no es "alguien le pide la contraseña a Ricardo": es "alguien tiene acceso preconfigurado al gestor de secretos".**
 
@@ -598,8 +591,8 @@ Esta operación es trivial (3 comandos), de baja frecuencia (por publicación o 
 | Alta de un investigador CIEP nuevo | Manual uno-a-uno: el investigador principal instala `sysprofile.do` (plantilla `sysprofile.template.do`) y configura Python en cada máquina. El procedimiento está descrito para el investigador en `03_help/manual-investigador-ciep.md` §2, no automatizado. | Un `setup_user.sh` o equivalente; sin calendario mientras el equipo sea pequeño. |
 | Clon de desarrollo fuera de Dropbox | **Resuelto en v8.14** con tres tipos de árbol (`runbook-deploys-ciep.md` §10.1): el clon de Dropbox es la casa de `master` y solo lee (sin operaciones pesadas ni credenciales); `~/CIEP_Simuladores/SimuladorCIEP-datos`, fuera de Dropbox, corre los rituales con los datos canónicos; cada sesión trabaja en un worktree desechable. El riesgo de corrupción de `.git/` que lo motivó está en `historico/fase-0-5-git-hygiene-audit.md`. | — |
 | Estrategia de versionado de `simulador.stpr` | **Resuelto el 2026-07-04:** se versiona, con rutas relativas al repo (§2.8; `.gitignore` l. 32–33). Desde 8.18a-2 lista cuatro archivos de `01_modulos/legacy/` que ya no existen. | Regenerarlo desde el Project Manager la próxima vez que se abra. |
-| Gestor de secretos institucional | La política existe (`politicas-institucionales.md` Parte I); las credenciales del investigador principal siguen en su gestor personal. | Decisión administrativa/presupuestal (1Password Business, Bitwarden, etc.). Requisito antes de incorporar al primer investigador colaborador con acceso a infraestructura. |
-| Documentación operativa del certificado SSL | Emisor, procedimiento de renovación y calendario no están escritos como runbook; las llaves se respaldan con `respaldar-vps.sh --llaves` (§7.2) y el incidente de 2026 está en `politicas-institucionales.md`. | Redactar el runbook en la próxima renovación. |
+| Gestor de secretos institucional | La política existe (`politicas-institucionales.md` Parte I); falta adoptar la herramienta. | Decisión administrativa/presupuestal (1Password Business, Bitwarden, etc.). Requisito antes de incorporar al primer investigador colaborador con acceso a infraestructura. |
+| Documentación operativa del certificado SSL | Emisor, procedimiento de renovación y calendario no están escritos como runbook; las llaves se respaldan con `respaldar-vps.sh --llaves` (§7.2). | Redactar el runbook en la próxima renovación. |
 | Consolidación de infraestructura Cloudways / IONOS | Dualidad histórica descrita en §6.2 (endpoint Stata en Cloudways; sitios HTML en IONOS). | Decisión institucional del Ecosistema CIEP. |
 
 ### 7.1 Deployment automatizado al VPS de simuladorfiscal.ciep.mx
@@ -626,11 +619,11 @@ Estas decisiones fueron tomadas por el investigador principal el 2026-07-10 dura
 
 **D.3 — Frecuencia del backup.** Cada deploy. Es la garantía institucional de que existe backup consistente con el estado que quisiste preservar en ese momento.
 
-**D.4 — Retención.** Últimos 90 backups. Cubre ~90 deploys, con margen para detectar problemas institucionales que aparecen semanas después del deploy que los causó (referencia: el incidente SSL de 2026-01-28 llevaba 5 meses silencioso — ver `politicas-institucionales.md` §6).
+**D.4 — Retención.** Últimos 90 backups. Cubre ~90 deploys, con margen para detectar problemas institucionales que aparecen semanas después del deploy que los causó.
 
 **D.5 — Prueba de restauración.** Trimestral. Restauración a directorio temporal en la Mac del investigador principal con verificación manual. Pragmático para el primer año; la migración a Docker o VPS de pruebas queda como decisión futura si aumenta la criticidad institucional.
 
-**D.6 — Passphrase de gpg.** Passphrase aleatoria (generada por Firefox Password Manager), distinta a la password del VPS y a cualquier otra credencial CIEP. Guardada en Firefox como entrada "GPG - Backup llaves SSL VPS CIEP".
+**D.6 — Passphrase de gpg.** Aleatoria, distinta a cualquier otra credencial del CIEP, guardada fuera del repositorio.
 
 **D.7 — Estructura del backup en Dropbox.** Unificada por timestamp:
 
@@ -649,7 +642,7 @@ Dropbox-CIEP/Backups/VPS-simuladorfiscal/YYYY-MM-DD-HHMMSS/
 - **I.3 — Destino:** variable `BACKUP_ROOT` en el credentials. El path contiene espacios y el carácter `+`: toda expansión en los scripts va citada (`"${BACKUP_ROOT}"`).
 - **I.4 — Creación del deployment con privilegio mínimo (2026-10-01; complementa I.1, no la revierte):** la contraseña de `sudo` del VPS sigue siendo exclusiva del investigador principal y nunca se comparte con el agente ni se guarda en credentials. Lo único que el pipeline necesitaba de root eran dos `mkdir` + `chown` por release *minor* (Gate 4 de `publicar-vps.sh`), que hasta hoy exigían al operador en la terminal. Solución: un comando de propósito único en el VPS, `/usr/local/sbin/crear-deployment vN.M` (root:root 0755, fuente en `05_scripts/publicar/vps/crear-deployment`), que valida su argumento con expresión regular estricta, crea `/var/www/html/vN.M` y `/SIM/OUT/N.M` y los asigna a `ciepmx`; y una regla `NOPASSWD` en `/etc/sudoers.d/ciepmx-deploy` (fuente en `05_scripts/publicar/vps/ciepmx-deploy.sudoers`) **restringida a ese comando**. `publicar-vps.sh` lo invoca con `sudo -n` solo si el deployment no existe y el comando está instalado; si no, cae a la receta manual. Cualquier otro `sudo` sigue pidiendo contraseña. La instalación en el VPS (copiar el script, `visudo -f`) la hace el operador una sola vez (runbook §4b).
 
-**Estado:** operando en producción desde el 2026-07-09 (bitácoras v1.23-v1.24): primera ejecución real completada (config Apache + línea base de llaves cifradas con `--llaves`), `BACKUP_ROOT` en el credentials real, y primera prueba de restauración D.5 ejecutada de facto (descifrado + listado verificado). Pendiente: prueba de restauración trimestral de octubre 2026, que además confirmará al 100% la passphrase guardada en Firefox (en la primera prueba gpg pudo tomarla del agent).
+**Estado:** operando en producción desde el 2026-07-09 (bitácoras v1.23-v1.24): primera ejecución real completada (config Apache + línea base de llaves cifradas con `--llaves`), `BACKUP_ROOT` en el credentials real, y primera prueba de restauración D.5 ejecutada de facto (descifrado + listado verificado). Pendiente: prueba de restauración trimestral de octubre 2026, que además confirmará la passphrase.
 
 ### 7.3 Historia de los deploys al VPS
 
