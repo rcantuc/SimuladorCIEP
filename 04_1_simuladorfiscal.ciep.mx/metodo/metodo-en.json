@@ -4948,8 +4948,8 @@
    "archivos": [
     {
      "ruta": "01_modulos/Expenditure.do",
-     "sha256": "a89988c0f5a6",
-     "lineas": 1339
+     "sha256": "673b41595fdd",
+     "lineas": 1349
     }
    ],
    "orden_en_SIM": 4,
@@ -5082,7 +5082,7 @@
          "sha256 407dd6df5018",
          "",
          "",
-         "01_modulos/Expenditure.do l. 62; manifest.json assets"
+         "01_modulos/Expenditure.do l. 64; manifest.json assets"
         ],
         [
          "2022.zip",
@@ -5091,7 +5091,7 @@
          "sha256 c13fc975d19d",
          "",
          "",
-         "01_modulos/Expenditure.do l. 82; manifest.json assets"
+         "01_modulos/Expenditure.do l. 84; manifest.json assets"
         ],
         [
          "2020.zip",
@@ -5100,7 +5100,7 @@
          "sha256 3b653c5121d9",
          "",
          "",
-         "01_modulos/Expenditure.do l. 91; manifest.json assets"
+         "01_modulos/Expenditure.do l. 93; manifest.json assets"
         ],
         [
          "2018.zip",
@@ -5109,7 +5109,7 @@
          "sha256 e932f374a049",
          "",
          "",
-         "01_modulos/Expenditure.do l. 100; manifest.json assets"
+         "01_modulos/Expenditure.do l. 102; manifest.json assets"
         ],
         [
          "2016.zip",
@@ -5118,7 +5118,7 @@
          "sha256 46cd51ee9203",
          "",
          "",
-         "01_modulos/Expenditure.do l. 109; manifest.json assets"
+         "01_modulos/Expenditure.do l. 111; manifest.json assets"
         ],
         [
          "2014.zip",
@@ -5127,7 +5127,7 @@
          "sha256 488defb6cfb0",
          "",
          "",
-         "01_modulos/Expenditure.do l. 118; manifest.json assets"
+         "01_modulos/Expenditure.do l. 120; manifest.json assets"
         ],
         [
          "master/`anioenigh'/households.dta",
@@ -5136,7 +5136,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 710"
+         "01_modulos/Expenditure.do l. 720"
         ],
         [
          "master/`anioenigh'/consumption_categ_pc.dta",
@@ -5145,7 +5145,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 1009"
+         "01_modulos/Expenditure.do l. 1019"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva_pc.dta",
@@ -5154,7 +5154,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 1171"
+         "01_modulos/Expenditure.do l. 1181"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
@@ -5163,7 +5163,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 1250"
+         "01_modulos/Expenditure.do l. 1260"
         ]
        ]
       }
@@ -6063,77 +6063,77 @@
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 147"
+         "01_modulos/Expenditure.do l. 157"
         ],
         [
          "raw/temp/`anioenigh'/pre_iva.dta",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 275"
+         "01_modulos/Expenditure.do l. 285"
         ],
         [
          "raw/temp/`anioenigh'/va_por_clase_actividad.dta",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 295"
+         "01_modulos/Expenditure.do l. 305"
         ],
         [
          "raw/temp/`anioenigh'/pre_iva_final.dta",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 328"
+         "01_modulos/Expenditure.do l. 338"
         ],
         [
          "raw/temp/`anioenigh'/preconsumption.dta",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 616"
+         "01_modulos/Expenditure.do l. 626"
         ],
         [
          "master/`anioenigh'/deducciones.dta",
          "",
          "01_modulos/Households.do",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 625"
+         "01_modulos/Expenditure.do l. 635"
         ],
         [
          "master/`anioenigh'/consumption_`categ'_pc.dta",
          "",
          "01_modulos/Households.do; 01_modulos/TasasEfectivasEntidad.do",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 996"
+         "01_modulos/Expenditure.do l. 1006"
         ],
         [
          "master/`anioenigh'/expenditures.dta",
          "",
          "01_modulos/Households.do",
          "vintage-aportaciones.do",
-         "01_modulos/Expenditure.do l. 1141"
+         "01_modulos/Expenditure.do l. 1151"
         ],
         [
          "master/`anioenigh'/categ_iva.dta",
          "",
          "01_modulos/Households.do; 01_modulos/IVA_Mod.do",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 1224"
+         "01_modulos/Expenditure.do l. 1234"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
          "",
          "01_modulos/Households.do",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 1226"
+         "01_modulos/Expenditure.do l. 1236"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
          "",
          "01_modulos/Households.do",
          "no automatic protection — human gate",
-         "01_modulos/Expenditure.do l. 1332"
+         "01_modulos/Expenditure.do l. 1342"
         ]
        ]
       }
@@ -6669,7 +6669,7 @@
     {
      "seccion": 4,
      "archivo": "01_modulos/Expenditure.do",
-     "lineas": "l. 21–51",
+     "lineas": "l. 21–53",
      "nota": "header"
     },
     {
@@ -6741,7 +6741,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/Expenditure.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 52–1339)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 54–1349)",
      "nota": "what it does = section title; lines = its length"
     },
     {
@@ -6927,7 +6927,7 @@
      "n": "0.0",
      "hace": "Reconciliation II (Cuadratura II) parameters (8.16b): when unset, the signed value rules; different from the signed value = FLAG",
      "conserva": "",
-     "lineas": "l. 125–143",
+     "lineas": "l. 135–153",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6935,7 +6935,7 @@
      "n": "0.1",
      "hace": "Directories and log files",
      "conserva": "",
-     "lineas": "l. 144–149",
+     "lineas": "l. 154–159",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6943,7 +6943,7 @@
      "n": "0.2",
      "hace": "Introductory text",
      "conserva": "",
-     "lineas": "l. 150–158",
+     "lineas": "l. 160–168",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6951,7 +6951,7 @@
      "n": "1",
      "hace": "DATOS MACROECONóMICOS",
      "conserva": "",
-     "lineas": "l. 159–162",
+     "lineas": "l. 169–172",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6959,7 +6959,7 @@
      "n": "1.1",
      "hace": "National accounts (Sistema de Cuentas Nacionales)",
      "conserva": "",
-     "lineas": "l. 163–168",
+     "lineas": "l. 173–178",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6967,7 +6967,7 @@
      "n": "1.2",
      "hace": "SHCP: Datos Abiertos (open data)",
      "conserva": "",
-     "lineas": "l. 169–192",
+     "lineas": "l. 179–202",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6975,7 +6975,7 @@
      "n": "1.3",
      "hace": "Population",
      "conserva": "",
-     "lineas": "l. 193–202",
+     "lineas": "l. 203–212",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6983,7 +6983,7 @@
      "n": "2",
      "hace": "DATOS MICROECONóMICOS",
      "conserva": "",
-     "lineas": "l. 203–210",
+     "lineas": "l. 213–220",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6991,7 +6991,7 @@
      "n": "2.1",
      "hace": "Household expenditure database",
      "conserva": "",
-     "lineas": "l. 211–216",
+     "lineas": "l. 221–226",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6999,7 +6999,7 @@
      "n": "2.2",
      "hace": "Annual expenditure",
      "conserva": "",
-     "lineas": "l. 217–221",
+     "lineas": "l. 227–231",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7007,7 +7007,7 @@
      "n": "2.3",
      "hace": "Sociodemographic variables",
      "conserva": "",
-     "lineas": "l. 222–228",
+     "lineas": "l. 232–238",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7015,7 +7015,7 @@
      "n": "2.4",
      "hace": "Education spending",
      "conserva": "",
-     "lineas": "l. 229–234",
+     "lineas": "l. 239–244",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7023,7 +7023,7 @@
      "n": "2.5",
      "hace": "ISR personal deductions",
      "conserva": "",
-     "lineas": "l. 235–250",
+     "lineas": "l. 245–260",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7031,7 +7031,7 @@
      "n": "2.5",
      "hace": "ISR personal deductions",
      "conserva": "",
-     "lineas": "l. 251–269",
+     "lineas": "l. 261–279",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7039,7 +7039,7 @@
      "n": "2.6",
      "hace": "Union of IVA and IEPS codes",
      "conserva": "",
-     "lineas": "l. 270–277",
+     "lineas": "l. 280–287",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7047,7 +7047,7 @@
      "n": "2.7",
      "hace": "Value added of the last link in the chain — Censo Económico",
      "conserva": "",
-     "lineas": "l. 278–297",
+     "lineas": "l. 288–307",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7055,7 +7055,7 @@
      "n": "2.8",
      "hace": "Hierarchical merge: VA ratio → expenditure records",
      "conserva": "",
-     "lineas": "l. 298–374",
+     "lineas": "l. 308–384",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7063,7 +7063,7 @@
      "n": "2.9",
      "hace": "State and geographic location",
      "conserva": "",
-     "lineas": "l. 375–402",
+     "lineas": "l. 385–412",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7071,7 +7071,7 @@
      "n": "2.10",
      "hace": "Auxiliary variables",
      "conserva": "",
-     "lineas": "l. 403–415",
+     "lineas": "l. 413–425",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7079,7 +7079,7 @@
      "n": "2.11",
      "hace": "SNA categories",
      "conserva": "",
-     "lineas": "l. 416–527",
+     "lineas": "l. 426–537",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7087,7 +7087,7 @@
      "n": "2.12",
      "hace": "IVA categories",
      "conserva": "",
-     "lineas": "l. 528–565",
+     "lineas": "l. 538–575",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7095,7 +7095,7 @@
      "n": "2.13",
      "hace": "IEPS categories",
      "conserva": "",
-     "lineas": "l. 566–595",
+     "lineas": "l. 576–605",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7103,7 +7103,7 @@
      "n": "2.15",
      "hace": "Informality",
      "conserva": "",
-     "lineas": "l. 596–599",
+     "lineas": "l. 606–609",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7111,7 +7111,7 @@
      "n": "2.16",
      "hace": "Computation of the annual quantity",
      "conserva": "",
-     "lineas": "l. 600–610",
+     "lineas": "l. 610–620",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7119,7 +7119,7 @@
      "n": "2.18",
      "hace": "Save pre-base",
      "conserva": "",
-     "lineas": "l. 611–618",
+     "lineas": "l. 621–628",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7127,7 +7127,7 @@
      "n": "2.19",
      "hace": "ISR personal deductions",
      "conserva": "",
-     "lineas": "l. 619–633",
+     "lineas": "l. 629–643",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7135,7 +7135,7 @@
      "n": "3",
      "hace": "Integration of household + individual consumption",
      "conserva": "",
-     "lineas": "l. 634–640",
+     "lineas": "l. 644–650",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7143,7 +7143,7 @@
      "n": "3.1",
      "hace": "Consumption of individuals",
      "conserva": "",
-     "lineas": "l. 641–652",
+     "lineas": "l. 651–662",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7151,7 +7151,7 @@
      "n": "0",
      "hace": "if it did not consume it, and prop = global mean if it has no observation. Before",
      "conserva": "",
-     "lineas": "l. 653–671",
+     "lineas": "l. 663–681",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7159,7 +7159,7 @@
      "n": "3.2",
      "hace": "Household consumption",
      "conserva": "",
-     "lineas": "l. 672–695",
+     "lineas": "l. 682–705",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7167,7 +7167,7 @@
      "n": "3.3",
      "hace": "Household + individual consumption",
      "conserva": "",
-     "lineas": "l. 696–715",
+     "lineas": "l. 706–725",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7175,7 +7175,7 @@
      "n": "3.4",
      "hace": "Per capita expenditure",
      "conserva": "",
-     "lineas": "l. 716–984",
+     "lineas": "l. 726–994",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7183,7 +7183,7 @@
      "n": "3.5",
      "hace": "Consumption coefficients by age",
      "conserva": "",
-     "lineas": "l. 985–1005",
+     "lineas": "l. 995–1015",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7191,7 +7191,7 @@
      "n": "4",
      "hace": "Aggregated values",
      "conserva": "",
-     "lineas": "l. 1006–1072",
+     "lineas": "l. 1016–1082",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7199,7 +7199,7 @@
      "n": "4.1",
      "hace": "Scale factors",
      "conserva": "",
-     "lineas": "l. 1073–1113",
+     "lineas": "l. 1083–1123",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7207,7 +7207,7 @@
      "n": "4.2",
      "hace": "Table of anchors (standard §D) and gates",
      "conserva": "",
-     "lineas": "l. 1114–1138",
+     "lineas": "l. 1124–1148",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7215,7 +7215,7 @@
      "n": "4.3",
      "hace": "Save base",
      "conserva": "",
-     "lineas": "l. 1139–1151",
+     "lineas": "l. 1149–1161",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7223,7 +7223,7 @@
      "n": "5",
      "hace": "IVA",
      "conserva": "",
-     "lineas": "l. 1152–1180",
+     "lineas": "l. 1162–1190",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7231,7 +7231,7 @@
      "n": "5.1",
      "hace": "Computation of prices (8.16b: the micro base is rescaled to the anchored consumption of §4.1, ConsAncla = ConHog × TTp3)",
      "conserva": "",
-     "lineas": "l. 1181–1187",
+     "lineas": "l. 1191–1197",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7239,7 +7239,7 @@
      "n": "5.2",
      "hace": "Computation of IVA",
      "conserva": "",
-     "lineas": "l. 1188–1213",
+     "lineas": "l. 1198–1223",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7247,7 +7247,7 @@
      "n": "5.3",
      "hace": "Display of results",
      "conserva": "",
-     "lineas": "l. 1214–1233",
+     "lineas": "l. 1224–1243",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7255,7 +7255,7 @@
      "n": "6",
      "hace": "IEPS",
      "conserva": "",
-     "lineas": "l. 1234–1256",
+     "lineas": "l. 1244–1266",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7263,7 +7263,7 @@
      "n": "6.1",
      "hace": "Computation of prices (8.16b: rescaled to the anchored consumption of §4.1)",
      "conserva": "",
-     "lineas": "l. 1257–1261",
+     "lineas": "l. 1267–1271",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7271,7 +7271,7 @@
      "n": "6.2",
      "hace": "Computation of IEPS",
      "conserva": "",
-     "lineas": "l. 1262–1312",
+     "lineas": "l. 1272–1322",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7279,7 +7279,7 @@
      "n": "6.3",
      "hace": "Display of results (8.16b: the column is the micro vs macro difference, not “informality”: the micro is incomplete)",
      "conserva": "",
-     "lineas": "l. 1313–1339",
+     "lineas": "l. 1323–1349",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     }
@@ -7315,7 +7315,7 @@
      "parametro": "iepsnp_macro",
      "default": "divsim",
      "flag": "Macro non-oil IEPS = IEPSNP of divSIM (224.780)",
-     "texto": "§1.2 adds IEPS (non-oil) + IEPS (health) from divCIEP; divciep (24.075, v8.15.3) compared the micro (alcohol, tobacco, beverages, foods) against the group that does not contain it. financial), not the consumption of the quarter; the amount is declared (scalar ExpTarjetas). libro27 (deliverable 5): cards are identified with the code of the survey year itself: clave_2018 in the ENIGH 2024 (§2.8 drops clave) and the ENIGH code in earlier surveys (TB01-TB16, which only gastotarjetas.dta carries; 2014 and 2016 do not carry clave_2018 because claveiva = *2014, and §2.9b crashed with r(111)). of the expenditure records (gastospersona 0.0 %, gastohogar 0.3 %, erogaciones 0.0 %; only the TB cards match); the 2016 one carries its own catalog and matches 100 %. Without the catalog of the year there is no IVA or IEPS by good: every run of those years prints a FLAG with the measured match. There is no source in the repo to rebuild them. of consumption (D.59; they live in OTROSK of the LIF); G009-G016 and R003 (LP gas, fuels, natural gas) to 724614. (scalar IEPSNPCobertura); the LIF anchor rules in TasasEfectivas and the split goes ∝ micro IEPS (ieps_relativo).",
+     "texto": "§1.2 adds IEPS (non-oil) + IEPS (health) from divCIEP; divciep (24.075, v8.15.3) compared the micro (alcohol, tobacco, beverages, foods) against the group that does not contain it. financial), not the consumption of the quarter; the amount is declared (scalar ExpTarjetas). libro27 (deliverable 5): cards are identified with the code of the survey year itself: clave_2018 in the ENIGH 2024 (§2.8 drops clave) and the ENIGH code in earlier surveys (TB01-TB16, which only gastotarjetas.dta carries; 2014 and 2016 do not carry clave_2018 because claveiva = *2014, and §2.9b crashed with r(111)). as those surveys: it matches 100 % of the expenditure records). Up to v8.19.4 they read the one in their own .zip, which is the 2024 one (new codes) and matched 0.5 %: the value added of the last link (§2.7-§2.8, base of the IVA on exempt goods and of the IEPS) stayed at the average for almost all goods. The published .zip files do not change. Limit: the catalog carries 2014 and 2018 rates and does not reflect later changes in the law, such as the zero rate on menstrual products since 2022. A match below 50 % prints a FLAG. of consumption (D.59; they live in OTROSK of the LIF); G009-G016 and R003 (LP gas, fuels, natural gas) to 724614. (scalar IEPSNPCobertura); the LIF anchor rules in TasasEfectivas and the split goes ∝ micro IEPS (ieps_relativo).",
      "fuente": "01_modulos/Expenditure.do l. 35",
      "firmado": "divsim",
      "documento": "CUAD-1 §4.0",
@@ -7723,8 +7723,8 @@
      "fuente": "01_modulos/Expenditure.do l. 38"
     },
     {
-     "flag": "FLAG 47 (libro27, 24-Dec-2026)",
-     "texto": "clave_iva.dta of the ENIGH 2014, 2018, 2020 and 2022 is the 2024 catalog (same sha256) and matches 0.5 % of the expenditure records (gastospersona 0.0 %, gastohogar 0.3 %, erogaciones 0.0 %; only the TB cards match); the 2016 one carries its own catalog and matches 100 %. Without the catalog of the year there is no IVA or IEPS by good: every run of those years prints a FLAG with the measured match. There is no source in the repo to rebuild them. of consumption (D.59; they live in OTROSK of the LIF); G009-G016 and R003 (LP gas, fuels, natural gas) to 724614. (scalar IEPSNPCobertura); the LIF anchor rules in TasasEfectivas and the split goes ∝ micro IEPS (ieps_relativo).",
+     "flag": "FLAG 47 (libro27, 25-Dec-2026)",
+     "texto": "the ENIGH 2014, 2018, 2020 and 2022 read the clave_iva.dta catalog of the ENIGH 2016 (792 codes, the same ones as those surveys: it matches 100 % of the expenditure records). Up to v8.19.4 they read the one in their own .zip, which is the 2024 one (new codes) and matched 0.5 %: the value added of the last link (§2.7-§2.8, base of the IVA on exempt goods and of the IEPS) stayed at the average for almost all goods. The published .zip files do not change. Limit: the catalog carries 2014 and 2018 rates and does not reflect later changes in the law, such as the zero rate on menstrual products since 2022. A match below 50 % prints a FLAG. of consumption (D.59; they live in OTROSK of the LIF); G009-G016 and R003 (LP gas, fuels, natural gas) to 724614. (scalar IEPSNPCobertura); the LIF anchor rules in TasasEfectivas and the split goes ∝ micro IEPS (ieps_relativo).",
      "fuente": "01_modulos/Expenditure.do l. 43"
     }
    ],
