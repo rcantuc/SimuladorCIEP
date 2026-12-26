@@ -53,7 +53,7 @@
 ****                                  ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha ×
 ****                                  min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra
 ****                                  igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4,
-****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de honorarios (64 millones en la ENIGH 2024) llegaba a 1,679 millones.
+****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones.
 ****                                  FLAG: ε no se recalibró contra el ITAN con el tope puesto (paso siguiente; CUAD-3 §4.3 es sin tope).
 ****   yk_ancla = b2n_b3n_d4          «Yk = B.2n + 1/3 B.3n + D.4 neto de S.14» — Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) +
 ****                                  depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).
@@ -81,7 +81,7 @@
 ****   ISR asalariados + PF a D.51 S.14, ISR PM a D.51 S.11 + S.12; fila «LIF vs CSI por sector») | lif (v8.15.3); isras_share acotado [0, 1] | libre
 ****   (mediana 1.150, v8.15.3); obligacion_isrpf_ancla itan_rangos (ITAN 4T del año ENIGH; AccesoITAN) | enigh (cut-off por probit a la LIF,
 ****   v8.15.3); informalidad corte (formal = los de mayor p hasta N) | probabilistica (λ·p·obligación; no implementada en 8.16b); ancla_formales
-****   imss (N = 25,500,447 cotizantes IMSS + ISSSTE al 31-dic-2024; el residuo vs LIF es «ajuste por subreporte de ingresos altos») | lif.
+****   imss (N = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH, 05_scripts/formales-por-anio.csv; 25,500,447 en 2024) | lif.
 ****   cuotas_por_sector = on         «D.61 por sector pagador y receptor» — la cuota social y las aportaciones federales (cuotasF) son gasto del gobierno
 ****                                  (S.13 -> IMSS/ISSSTE), no contribucion de las personas: salen de cuotasTPF (§6). cuotasRCV (retiro: Afores, S.12),
 ****                                  cuotasViv (Infonavit/FOVISSSTE, S.12) y cuotasSeg (seguros sociales: S.13) viajan a NTA.do, que reparte D.61 por sector
@@ -95,7 +95,9 @@
 ****                                  con libre (v8.15.3) la mediana era 1.150 (gross-up vs cuotas) con extremos ±miles.
 ****   informalidad = corte           «formal = los de mayor p» — el corte del probit de salarios (§11.1) SE APLICA: ISR_asalariados = 0 para los informales
 ****                                  (hasta v8.15.3 formal_asalariados se calculaba y no se usaba). probabilistica (λ·p·obligacion) no esta implementada.
-****   ancla_formales = imss          «N formales = 25,500,447 cotizantes IMSS + ISSSTE (31-dic-2024)» — el corte toma a los N de mayor p; el residuo
+****   ancla_formales = imss          «N formales = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH» (25,500,447 en 2024) — el corte toma a los N de
+****                                  mayor p. N se lee de 05_scripts/formales-por-anio.csv (libro27, 25-dic-2026; hasta v8.19.4 el de 2024 se usaba en toda
+****                                  encuesta); un año sin dato usa lif con FLAG. Solo con la ENIGH 2024, donde se calibro ε, el residuo se interpreta: el residuo
 ****                                  Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0
 ****                                  (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como
 ****                                  subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif.
@@ -2642,11 +2644,26 @@ replace `isras_pre' = 0 if `isras_pre' == .
 g ISR_asalariados = `isras_pre'
 label var ISR_asalariados "ISR (retenciones por salarios; isras_share = $isras_share; formales por ancla_formales = $ancla_formales)"
 
-* CUT-OFF (informalidad = corte): formal = los de mayor p hasta N. ancla_formales = imss: N = cotizantes IMSS + ISSSTE; lif: hasta que Σ obligacion = LIF *
+* CUT-OFF (informalidad = corte): formal = los de mayor p hasta N. ancla_formales = imss: N = cotizantes IMSS + ISSSTE del año de la ENIGH; lif: hasta que Σ obligacion = LIF *
 g ISR_asa_accum = sum(ISR_asalariados*factor) if prob_salarios != .
 g double formal_accumSALN = sum(factor) if prob_salarios != .
-local NFormalesIMSS = 25500447		// IMSS 22,238,379 puestos afiliados + ISSSTE 3,262,068 trabajadores activos al 31-dic-2024 (CUAD-1 §4 bis, Tabla 4c-b)
-if "$ancla_formales" == "imss" g formal_asalariados = formal_accumSALN <= `NFormalesIMSS' & prob_salarios != .
+local ancla_f "$ancla_formales"
+if "`ancla_f'" == "imss" {
+	* Puestos afiliados al IMSS + trabajadores activos del ISSSTE al 31-dic del año de la encuesta (CUAD-1 §4 bis); sin dato del año, lif con FLAG *
+	local NFormalesIMSS = .
+	capture confirm file "${SIMROOT}/05_scripts/formales-por-anio.csv"
+	if _rc == 0 {
+		mata: _hhF = cat("${SIMROOT}/05_scripts/formales-por-anio.csv")
+		mata: _hhF = select(_hhF, substr(_hhF, 1, 5) :== "`anioenigh';")
+		mata: st_local("NFormalesIMSS", rows(_hhF) != 1 ? "." : strofreal(sum(strtoreal(tokens(subinstr(_hhF[1], ";", " "))[|2 \ 3|])), "%12.0f"))
+		mata: mata drop _hhF
+	}
+	if `NFormalesIMSS' >= . {
+		local ancla_f "lif"
+		noisily _log aviso, tipo(FLAG) texto("Households: sin formales IMSS + ISSSTE de `anioenigh' en 05_scripts/formales-por-anio.csv; ancla_formales = lif") ref("CUAD-1 §4 bis") rojo
+	}
+}
+if "`ancla_f'" == "imss" g formal_asalariados = formal_accumSALN <= `NFormalesIMSS' & prob_salarios != .
 else g formal_asalariados = ISR_asa_accum <= `ISRSalarios' & prob_salarios != .
 tabstat ISR_asalariados [aw=factor], stat(sum) save
 local oblig_total = r(StatTotal)[1,1]
@@ -2663,7 +2680,7 @@ tabstat prop_salarios if formal_asalariados == 1, stat(max) save
 tempname FORAS
 matrix `FORAS' = r(StatTotal)
 
-noisily _log aviso, tipo(SUPUESTO) texto("Formales: los `=strtrim(string(`n_formales', "%12.0fc"))' de mayor p (ancla $ancla_formales, base `=strtrim(string(`n_base', "%12.0fc"))'); informalidad asalariada `=strtrim(string((1-`FORAS'[1,1])*100, "%6.2f"))' %")
+noisily _log aviso, tipo(SUPUESTO) texto("Formales: los `=strtrim(string(`n_formales', "%12.0fc"))' de mayor p (ancla `ancla_f', base `=strtrim(string(`n_base', "%12.0fc"))'); informalidad asalariada `=strtrim(string((1-`FORAS'[1,1])*100, "%6.2f"))' %")
 escalar pct asisFORMALSalarios = (1-`FORAS'[1,1])*100
 escalar mxn ISRSalarios = `ISRSalarios'
 escalar mxn ISRASObligacion = `oblig_total'
@@ -2672,10 +2689,14 @@ escalar personas ISRASFormales = `n_formales'
 escalar mxn ISRASSubreporte = `oblig_formales' - `ISRSalarios'
 escalar pct ISRASSubreportePct = (`oblig_formales'/`ISRSalarios' - 1)*100
 * 8.17.2 (CUAD-3 §4; FLAG 27 reescrito): con el ε firmado el residuo Σ obligacion(formales) − LIF es la EVASION IDENTIFICABLE si sale ≥ 0 (entra al
-* cuadro de cuatro componentes de CUAD-1 §4 bis); si sigue < 0 se declara como subreporte residual con sello rojo. *
-escalar mxn ISRASEvasion = max(`oblig_formales' - `ISRSalarios', 0)
-if "$ancla_formales" == "imss" {
-	if `oblig_formales' - `ISRSalarios' >= 0 noisily _log aviso, tipo(Nota) texto("FLAG 27 cerrado: Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))' vs LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn (+`=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' %): evasión identificable, ε = $altimir_elasticidad") ref("CUAD-3 §4")
+* cuadro de cuatro componentes de CUAD-1 §4 bis); si sigue < 0 se declara como subreporte residual con sello rojo. Solo se lee asi con la ENIGH 2024,
+* donde se calibro ε (libro27): en las demas encuestas el residuo queda sin interpretar y ISRASEvasion no se define. *
+local lee_residuo = cond(`anioenigh' != 2024, "residuo sin interpretar, porque ε se calibró con la ENIGH 2024", ///
+	cond(`oblig_formales' >= `ISRSalarios', "evasión identificable (FLAG 27 cerrado, CUAD-3 §4)", "subreporte residual con ε = $altimir_elasticidad, sello rojo (FLAG 27, CUAD-3 §4)"))
+if `anioenigh' == 2024 escalar mxn ISRASEvasion = max(`oblig_formales' - `ISRSalarios', 0)
+if "`ancla_f'" == "imss" {
+	if `anioenigh' != 2024 noisily _log aviso, tipo(Nota) texto("Residuo sin interpretar, ENIGH `anioenigh': `=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' % de la LIF (Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))', LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn)") ref("CUAD-1 §4 bis")
+	else if `oblig_formales' - `ISRSalarios' >= 0 noisily _log aviso, tipo(Nota) texto("FLAG 27 cerrado: Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))' vs LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn (+`=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' %): evasión identificable, ε = $altimir_elasticidad") ref("CUAD-3 §4")
 	else noisily _log aviso, tipo(FLAG) num(27) texto("Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))' vs LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn (`=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' %): subreporte residual con ε = $altimir_elasticidad") ref("CUAD-3 §4") rojo
 }
 * 8.17.2 (CUAD-3 §A.4): validacion del ajuste con del Castillo 2023 (cuadro 74: funcionarios y directivos 53 mil → 282 mil MXN mensuales en 2018;
@@ -2710,10 +2731,10 @@ noisily _log cuadro col, titulo("Valor") fmt(%12.3fc)
 noisily _log cuadro col, titulo("Unidad") ancho(26)
 noisily _log cuadro fila "Elasticidad de subreporte ε (altimir_elasticidad)" "$altimir_elasticidad" "—"
 noisily _log cuadro fila "Σ obligación estatutaria de asalariados, toda la base" "`=`oblig_total'/1e9'" "miles de millones"
-noisily _log cuadro fila "Formales, ancla $ancla_formales" "`=`n_formales'/1e6'" "millones de personas"
+noisily _log cuadro fila "Formales, ancla `ancla_f'" "`=`n_formales'/1e6'" "millones de personas"
 noisily _log cuadro fila "Σ obligación de los formales" "`=`oblig_formales'/1e9'" "miles de millones"
 noisily _log cuadro fila "LIF, ISR retenciones por salarios" "`=`ISRSalarios'/1e9'" "miles de millones"
-noisily _log cuadro fila "Residuo Σ obligación formales − LIF" "`=(`oblig_formales' - `ISRSalarios')/1e9'" "miles de millones", nota("≥ 0: evasión identificable (FLAG 27 cerrado); < 0: subreporte residual, sello rojo (CUAD-3 §4)")
+noisily _log cuadro fila "Residuo Σ obligación formales − LIF" "`=(`oblig_formales' - `ISRSalarios')/1e9'" "miles de millones", nota("`lee_residuo'")
 noisily _log cuadro fila "Residuo en % de la LIF" "ISRASSubreportePct" "%"
 noisily _log cuadro fila "Gini del ingreso laboral YL por hogar" "`gini_cuad3_YL'" "—"
 noisily _log cuadro fila "Participación del 10 % superior en YL" "`top10'" "% de YL"
@@ -2888,7 +2909,7 @@ escalar pct DifISRF = (((`RESTAXS'[1,1]+`RESTAXF'[1,1]+`RESTAX'[1,1])/(`ISRSalar
 
 * 8.16b: cuadro al estandar §D (motor = Σ de los formales; factor = LIF / Σ motor es lo que TasasEfectivas y PerfilesSim aplican al repartir la LIF) *
 _tabla_anclas clear
-_tabla_anclas add, codigo(ISRAS) sector(S.13) fuente("LIF `anioenigh' · ISR Asa.") valor(`ISRSalarios') motor(`RESTAXS'[1,1]) variable(ISR_asalariados) gini(`gini_ISR_asalariados') nota("isras_share = $isras_share; informalidad = $informalidad; ancla_formales = $ancla_formales (`: di %14.0fc scalar(ISRASFormales)' formales de mayor p). Residuo Σ obligación(formales) − LIF = `: di %21.0fc scalar(ISRASSubreporte)' (`: di %6.2f scalar(ISRASSubreportePct)' %): `=cond(scalar(ISRASSubreporte) >= 0, "evasión identificable (FLAG 27 cerrado, CUAD-3 §4)", "subreporte residual con ε = $altimir_elasticidad, sello rojo (FLAG 27, CUAD-3 §4)")'")
+_tabla_anclas add, codigo(ISRAS) sector(S.13) fuente("LIF `anioenigh' · ISR Asa.") valor(`ISRSalarios') motor(`RESTAXS'[1,1]) variable(ISR_asalariados) gini(`gini_ISR_asalariados') nota("isras_share = $isras_share; informalidad = $informalidad; ancla_formales = `ancla_f' (`: di %14.0fc scalar(ISRASFormales)' formales de mayor p). Residuo Σ obligación(formales) − LIF = `: di %21.0fc scalar(ISRASSubreporte)' (`: di %6.2f scalar(ISRASSubreportePct)' %): `lee_residuo'")
 _tabla_anclas add, codigo(ISRPF) sector(S.13) fuente("LIF `anioenigh' · ISR PF") valor(`ISRFisicas') motor(`RESTAXF'[1,1]) variable(ISR_PF) gini(`gini_ISR_PF') nota("obligacion_isrpf_ancla = $obligacion_isrpf_ancla: con itan_rangos Σ motor = ITAN PF 4T (pfae + pfsae) y la LIF reescala al repartir; con enigh, cut-off por probit a la LIF")
 _tabla_anclas add, codigo(ISRPM) sector(S.13) fuente("LIF `anioenigh' · ISR PM") valor(`ISRMorales') motor(`RESTAX'[1,1]) variable(ISR_PM) gini(`gini_ISR_PM') nota("isrpm_incidencia = $isrpm_incidencia: con propiedad la LIF se reparte ∝ ing_d4_rel (regla P, sello rojo) y los negocios propios tributan como PF; con negocios, ing_bruto_tpm × 30 % con cut-off")
 _tabla_anclas add, codigo(D.51) sector(S.13) rotulo("Impuestos sobre el ingreso: ISR de la LIF") fuente("LIF `anioenigh'") valor(`ISRSalarios'+`ISRFisicas'+`ISRMorales') motor(`RESTAXS'[1,1]+`RESTAXF'[1,1]+`RESTAX'[1,1]) variable(ISR) gini(`gini_ISR') sep nota("la LIF clasifica por quien entera (retenedor); la CSI por quien soporta: D.51 S.14 y D.51 S.11 + S.12 son las anclas de NTA (isr_personas_ancla = $isr_personas_ancla)")

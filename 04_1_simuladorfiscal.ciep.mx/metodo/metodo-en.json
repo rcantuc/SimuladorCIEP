@@ -5273,6 +5273,8 @@
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-a — The components that can be computed today (bn 2024)**",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-b — Four components × formal-worker anchor (bn 2024, base v8.15.3).** The cut takes the N persons with the highest *p* (ranking from `H l.2432`); INFORMALITY = Σ liability of those left below; EVASION = Σ liability of those above − LIF 1,253.785 (residual; negative means that the engine's liability for the N formal workers does not reach actual revenue).",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-c — The four components with the base of 8.17.2 (CUAD-3: `rentas_celda = b2n`, `ing_mixto_ancla = b3n_d422`, `altimir_elasticidad = ε\\*`; bn 2024; full run of the cuad-3 session).** The ENIGH–SCN gap in D.1 and B.3n is allocated ∝ Y^ε, so the liability of those with the highest *p* (the formal workers of the `imss` cut) rises and the residual Σ liability(formal) − LIF changes size: CUAD-3 §4 rewrites it as **identifiable evasion** if it comes out ≥ 0 (FLAG 27 closed) and as residual underreporting, red seal, if it remains < 0.",
+      "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-d — Formal workers by survey year (libro27, 25-Dec-2026; ε = 1.45 with `altimir_tope = 0.999`; bn of the year).** Up to v8.19.4 `Households.do` used the 25,500,447 formal workers of 2024 for any survey: with the 2014 one the residual came out at +40.50 % and the log called it “identifiable evasion”. It now reads the figure for 31 December of the survey year from `05_scripts/formales-por-anio.csv`, which stores source, link and access date. A year without data uses `ancla_formales = lif` with a FLAG; nothing is interpolated and no other year is used.",
+      "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] The residual is interpreted only with the ENIGH 2024, which is where ε was calibrated. For the other surveys the log says “residual not interpreted” and `ISRASEvasion` is not defined. The cut-off takes whole persons of the sample, so it falls slightly below N.",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] Mechanical reading, without interpretation: (i) with `imss`/`enoe` the cut leaves 25.5/23.5 M and their liability (1,129.7/1,084.6) does not reach the LIF: the engine underestimates the liability of the most likely (CUAD-0 §4.0 C: “the statutory liability on income with uniform Altimir comes out low”), and the residual comes out negative; (ii) with `sat` the entire base fits in the taxpayer register and the whole gap is intensive; (iii) no anchor closes the four accounts with ISR by bracket, because row (0)–(0a) depends on an unbounded share and on an engine tax expenditure that is not measured against the `DRR` by item (Christmas bonus, vacation bonus, PTU, overtime, social welfare benefits, savings funds are in `exen_t4_cap1`: Σ 450.064 in the base; `exen_tot` Σ 1,406.243). What is missing to close it: `isras_share = acotado`, the tax expenditure by item from the `DRR` as a check on the engine, and SAT data by bracket **(not published for 2024)**.",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] Comparables in the v8.15.3 base (`D`): `cuotasTPF > 0` 43,074,483; `formal2 ∈ {1,3,4,6}` (IMSS) 26,390,703; `formal2 ∈ {2,5}` (ISSSTE) 4,820,969; `ing_t4_cap1 > 0` 51,028,544.",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] ---"
@@ -5506,7 +5508,7 @@
          "9",
          "`ancla_formales`",
          "**`imss`**",
-         "N = 25,500,447; the residual Σ liability(formal) − LIF is an “adjustment for underreporting of high incomes” with a red seal, **not** evasion"
+         "N = 25,500,447 with the ENIGH 2024 (the others, Table 4c-d); the residual Σ liability(formal) − LIF is an “adjustment for underreporting of high incomes” with a red seal, **not** evasion"
         ],
         [
          "10",
@@ -5702,6 +5704,96 @@
          "CUAD-3 §4, §8"
         ]
        ]
+      },
+      {
+       "titulo": "CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)",
+       "columnas": [
+        "ENIGH",
+        "IMSS, registered jobs",
+        "ISSSTE, active workers",
+        "N formal workers",
+        "Formal workers at the cut-off",
+        "Σ liability, whole base",
+        "Σ liability of the formal workers",
+        "LIF",
+        "Residual",
+        "Residual / LIF"
+       ],
+       "fuente": "02_governance/CUAD-1.md l. 183–190",
+       "filas": [
+        [
+         "2014",
+         "17,239,587",
+         "2,797,654",
+         "20,037,241",
+         "20,036,752",
+         "702.023",
+         "630.971",
+         "472.878",
+         "158.094",
+         "33.43 %"
+        ],
+        [
+         "2016",
+         "18,616,624",
+         "2,857,365",
+         "21,473,989",
+         "21,473,778",
+         "707.379",
+         "599.096",
+         "640.367",
+         "−41.271",
+         "−6.45 %"
+        ],
+        [
+         "2018",
+         "20,079,365",
+         "2,917,997",
+         "22,997,362",
+         "22,995,148",
+         "698.927",
+         "589.620",
+         "760.364",
+         "−170.744",
+         "−22.46 %"
+        ],
+        [
+         "2020",
+         "19,773,732",
+         "3,092,998",
+         "22,866,730",
+         "22,865,984",
+         "812.189",
+         "685.943",
+         "828.673",
+         "−142.730",
+         "−17.22 %"
+        ],
+        [
+         "2022",
+         "21,372,896",
+         "3,158,054",
+         "24,530,950",
+         "24,530,854",
+         "1,041.101",
+         "844.623",
+         "1,015.668",
+         "−171.045",
+         "−16.84 %"
+        ],
+        [
+         "2024",
+         "22,238,379",
+         "3,262,068",
+         "25,500,447",
+         "25,499,904",
+         "1,300.787",
+         "1,040.909",
+         "1,253.785",
+         "−212.875",
+         "−16.98 %"
+        ]
+       ]
       }
      ],
      "lista": [],
@@ -5729,7 +5821,7 @@
         "Seal",
         "Flag"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 193–216",
+       "fuente": "02_governance/CUAD-1.md l. 206–229",
        "filas": [
         [
          "1 `Alim`",
@@ -6013,7 +6105,7 @@
         "Who consumes it",
         "CI check that protects it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 274–280",
+       "fuente": "02_governance/CUAD-1.md l. 287–293",
        "filas": [
         [
          "`master/<año>/consumption_categ_pc.dta`, `consumption_categ_iva_pc.dta`, `consumption_categ_ieps_pc.dta`",
@@ -6156,7 +6248,7 @@
         "Tolerance",
         "Who checks it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 286–297",
+       "fuente": "02_governance/CUAD-1.md l. 299–310",
        "filas": [
         [
          "Σ Cpriv = P.3 S.14",
@@ -6257,7 +6349,7 @@
         "Magnitude (bn)",
         "Proposed closure"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 301–320",
+       "fuente": "02_governance/CUAD-1.md l. 314–333",
        "filas": [
         [
          "20",
@@ -6379,7 +6471,7 @@
         "Enters in",
         "Origin (commit)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 379–388",
+       "fuente": "02_governance/CUAD-1.md l. 392–401",
        "filas": [
         [
          "1. FLAG 20, consumption ×1.085868 (`Simulador.ado` deflates the variable in the dataset; cache of 16-Oct)",
@@ -6454,7 +6546,7 @@
         "Today (v8.15.3)",
         "With `master/itan-isr-rangos.dta` (8.16b)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 392–399",
+       "fuente": "02_governance/CUAD-1.md l. 405–412",
        "filas": [
         [
          "Who reads it",
@@ -6547,7 +6639,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 404–412",
+       "fuente": "02_governance/CUAD-1.md l. 417–425",
        "filas": [
         [
          "Private consumption by purpose (BIE 724600–724656)",
@@ -6609,7 +6701,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 416–427",
+       "fuente": "02_governance/CUAD-1.md l. 429–440",
        "filas": [
         [
          "Header",
@@ -6699,43 +6791,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 82–186",
+     "lineas": "l. 82–199",
      "nota": "§4 Decisions: each change of 8.16 as a parameter"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 187–271",
+     "lineas": "l. 200–284",
      "nota": "§5 Anchors"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 272–281",
+     "lineas": "l. 285–294",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 282–298",
+     "lineas": "l. 295–311",
      "nota": "§7 Identities that 8.16 must close"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 299–401",
+     "lineas": "l. 312–414",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 402–413",
+     "lineas": "l. 415–426",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 414–430",
+     "lineas": "l. 427–443",
      "nota": "§10 Provenance"
     },
     {
@@ -7822,8 +7914,8 @@
    "archivos": [
     {
      "ruta": "01_modulos/Households.do",
-     "sha256": "204f6dafac8d",
-     "lineas": 3322
+     "sha256": "1b0202623cef",
+     "lineas": 3343
     }
    ],
    "orden_en_SIM": 5,
@@ -7990,7 +8082,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 489"
+         "01_modulos/Households.do l. 491"
         ],
         [
          "master/`anioenigh'/deducciones.dta",
@@ -7999,7 +8091,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 1560"
+         "01_modulos/Households.do l. 1562"
         ],
         [
          "master/`anioenigh'/expenditures.dta",
@@ -8008,7 +8100,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3088"
+         "01_modulos/Households.do l. 3109"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
@@ -8017,7 +8109,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3089"
+         "01_modulos/Households.do l. 3110"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
@@ -8026,7 +8118,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3090"
+         "01_modulos/Households.do l. 3111"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
@@ -8035,7 +8127,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3094"
+         "01_modulos/Households.do l. 3115"
         ]
        ]
       },
@@ -8207,7 +8299,7 @@
       "ISR wage earners + PF to D.51 S.14, ISR PM to D.51 S.11 + S.12; row “LIF vs CSI by sector”) | lif (v8.15.3); isras_share acotado [0, 1] | libre",
       "(median 1.150, v8.15.3); obligacion_isrpf_ancla itan_rangos (ITAN 4T of the ENIGH year; AccesoITAN) | enigh (cut-off by probit to the LIF,",
       "v8.15.3); informalidad corte (formal = those with the highest p up to N) | probabilistica (λ·p·obligation; not implemented in 8.16b); ancla_formales",
-      "imss (N = 25,500,447 IMSS + ISSSTE contributors as of 31-Dec-2024; the residual vs LIF is “adjustment for under-reporting of high incomes”) | lif.",
+      "imss (N = IMSS + ISSSTE contributors as of 31-Dec of the ENIGH year, 05_scripts/formales-por-anio.csv; 25,500,447 in 2024) | lif.",
       "isr_personas_ancla, consumo_ancla, iepsnp_macro, ieps_relativo, consumo_precios: read by NTA.do, Expenditure.do, PerfilesSim.do and TasasEfectivas.ado.",
       "New gates (§11.5, 1e-9): Σ ISR_PF = Σ ITAN PF (pfae + pfsae) with itan_rangos; Σ ISR_PM = LIF ISR PM.",
       "Assumptions of the LISR classification (session 8.18: up to v8.17.2 they were SUPUESTO warnings in the log, one per section; they live here and the /metodo generator reads them. Text of the warnings verbatim; provenance: Households.do §2.2–§3.11 and §10.1. The SUPUESTO warnings that print run results (§11.1–§11.3: N formal, cut-off of PF and PM) remain in the log):",
@@ -9945,42 +10037,42 @@
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Households.do l. 274"
+         "01_modulos/Households.do l. 276"
         ],
         [
          "master/`anioenigh'/formal_salarios",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Households.do l. 2584"
+         "01_modulos/Households.do l. 2586"
         ],
         [
          "master/`anioenigh'/formal_fisicas",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Households.do l. 2603"
+         "01_modulos/Households.do l. 2605"
         ],
         [
          "master/`anioenigh'/formal_morales",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/Households.do l. 2620"
+         "01_modulos/Households.do l. 2622"
         ],
         [
          "master/`anioenigh'/cuadratura.do",
          "",
          "01_modulos/output.do",
          "prueba-web-batch.sh; publicar-vps.sh",
-         "01_modulos/Households.do l. 3065"
+         "01_modulos/Households.do l. 3086"
         ],
         [
          "master/`anioenigh'/households.dta",
          "",
          "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
          "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do",
-         "01_modulos/Households.do l. 3299"
+         "01_modulos/Households.do l. 3320"
         ]
        ]
       }
@@ -10432,7 +10524,7 @@
         "What it requires generically",
         "Why Mexico solves it this way"
        ],
-       "fuente": "01_modulos/Households.do l. 128–140",
+       "fuente": "01_modulos/Households.do l. 130–142",
        "filas": [
         [
          "ENIGH (biennial)",
@@ -10657,13 +10749,13 @@
     {
      "seccion": 4,
      "archivo": "01_modulos/Households.do",
-     "lineas": "l. 11–127",
+     "lineas": "l. 11–129",
      "nota": "header; Households.do §2.2–§3.11 and §10.1. The SUPUESTO (assumption) notices they print"
     },
     {
      "seccion": 9,
      "archivo": "01_modulos/Households.do",
-     "lineas": "l. 128–140",
+     "lineas": "l. 130–142",
      "nota": "header"
     },
     {
@@ -10795,7 +10887,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/Households.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 141–3322)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 143–3343)",
      "nota": "what it does = section title; lines = its length"
     },
     {
@@ -10978,7 +11070,7 @@
      "n": "0.0",
      "hace": "Reconciliation parameters (v8.15b; CUAD-0 §4 + §4.0, the sign-off). Default = SIGNED value; see the FLAGs in the header.",
      "conserva": "",
-     "lineas": "l. 217–268",
+     "lineas": "l. 219–270",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -10986,7 +11078,7 @@
      "n": "0.1",
      "hace": "Log-file",
      "conserva": "",
-     "lineas": "l. 269–277",
+     "lineas": "l. 271–279",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -10994,7 +11086,7 @@
      "n": "0.2",
      "hace": "Welcome",
      "conserva": "",
-     "lineas": "l. 278–283",
+     "lineas": "l. 280–285",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11002,7 +11094,7 @@
      "n": "1",
      "hace": "VALORES MACROS",
      "conserva": "",
-     "lineas": "l. 284–287",
+     "lineas": "l. 286–289",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11010,7 +11102,7 @@
      "n": "1.1",
      "hace": "Gross Domestic Product",
      "conserva": "",
-     "lineas": "l. 288–370",
+     "lineas": "l. 290–372",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11018,7 +11110,7 @@
      "n": "1.2",
      "hace": "Adjustments: rents and professional services",
      "conserva": "",
-     "lineas": "l. 371–388",
+     "lineas": "l. 373–390",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11026,7 +11118,7 @@
      "n": "1.3",
      "hace": "Macros: PEF",
      "conserva": "",
-     "lineas": "l. 389–444",
+     "lineas": "l. 391–446",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11034,7 +11126,7 @@
      "n": "1.4",
      "hace": "Macros: LIF",
      "conserva": "",
-     "lineas": "l. 445–531",
+     "lineas": "l. 447–533",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11042,7 +11134,7 @@
      "n": "1.5",
      "hace": "Macros: ISR",
      "conserva": "",
-     "lineas": "l. 532–616",
+     "lineas": "l. 534–618",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11050,7 +11142,7 @@
      "n": "1.6",
      "hace": "Micro 1. ENIGH. Expenditure",
      "conserva": "",
-     "lineas": "l. 617–625",
+     "lineas": "l. 619–627",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11058,7 +11150,7 @@
      "n": "2",
      "hace": "IDENTIFICAR INGRESOS CONFORME A LA LEY",
      "conserva": "",
-     "lineas": "l. 626–628",
+     "lineas": "l. 628–630",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11066,7 +11158,7 @@
      "n": "2.1",
      "hace": "Chapter VIII. \tREGIME FOR AGRICULTURAL, LIVESTOCK, FORESTRY AND FISHING ACTIVITIES",
      "conserva": "",
-     "lineas": "l. 629–630",
+     "lineas": "l. 631–632",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11074,7 +11166,7 @@
      "n": "2.2",
      "hace": "Chapter I. \tINCOME FROM WAGES AND IN GENERAL FROM THE PROVISION OF A SUBORDINATE PERSONAL SERVICE",
      "conserva": "",
-     "lineas": "l. 631",
+     "lineas": "l. 633",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11082,7 +11174,7 @@
      "n": "2.3",
      "hace": "Chapter II. \tINCOME FROM BUSINESS AND PROFESSIONAL ACTIVITIES",
      "conserva": "",
-     "lineas": "l. 632",
+     "lineas": "l. 634",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11090,7 +11182,7 @@
      "n": "2.4",
      "hace": "Chapter III.\tINCOME FROM LEASING AND IN GENERAL FROM GRANTING THE TEMPORARY USE OR ENJOYMENT OF REAL ESTATE",
      "conserva": "",
-     "lineas": "l. 633",
+     "lineas": "l. 635",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11098,7 +11190,7 @@
      "n": "2.5",
      "hace": "Chapter IV. \tINCOME FROM THE DISPOSAL OF ASSETS",
      "conserva": "",
-     "lineas": "l. 634",
+     "lineas": "l. 636",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11106,7 +11198,7 @@
      "n": "2.6",
      "hace": "Chapter V. \tINCOME FROM THE ACQUISITION OF ASSETS",
      "conserva": "",
-     "lineas": "l. 635",
+     "lineas": "l. 637",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11114,7 +11206,7 @@
      "n": "2.7",
      "hace": "Chapter VI. \tINCOME FROM INTEREST",
      "conserva": "",
-     "lineas": "l. 636",
+     "lineas": "l. 638",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11122,7 +11214,7 @@
      "n": "2.8",
      "hace": "Chapter VII.\tINCOME FROM PRIZES",
      "conserva": "",
-     "lineas": "l. 637",
+     "lineas": "l. 639",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11130,7 +11222,7 @@
      "n": "2.9",
      "hace": "Chapter VIII.\tINCOME FROM DIVIDENDS AND IN GENERAL FROM PROFITS DISTRIBUTED BY LEGAL ENTITIES",
      "conserva": "",
-     "lineas": "l. 638",
+     "lineas": "l. 640",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11138,7 +11230,7 @@
      "n": "2.10",
      "hace": "Chapter IX. \tOTHER INCOME OBTAINED BY INDIVIDUALS",
      "conserva": "",
-     "lineas": "l. 639–663",
+     "lineas": "l. 641–665",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11146,7 +11238,7 @@
      "n": "2.1",
      "hace": "Title II. Legal Entities (Personas Morales)",
      "conserva": "",
-     "lineas": "l. 664–689",
+     "lineas": "l. 666–691",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11154,7 +11246,7 @@
      "n": "2.2",
      "hace": "Title IV Individuals (Personas Fisicas)",
      "conserva": "",
-     "lineas": "l. 690–744",
+     "lineas": "l. 692–746",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11162,7 +11254,7 @@
      "n": "2.3",
      "hace": "Chapter II. INCOME FROM BUSINESS AND PROFESSIONAL ACTIVITIES",
      "conserva": "",
-     "lineas": "l. 745–755",
+     "lineas": "l. 747–757",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11170,7 +11262,7 @@
      "n": "2.4",
      "hace": "Chapter III. INCOME FROM LEASING AND IN GENERAL FROM GRANTING THE TEMPORARY USE OR ENJOYMENT OF REAL ESTATE",
      "conserva": "",
-     "lineas": "l. 756–763",
+     "lineas": "l. 758–765",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11178,7 +11270,7 @@
      "n": "2.5",
      "hace": "Chapter IV. INCOME FROM THE DISPOSAL OF ASSETS",
      "conserva": "",
-     "lineas": "l. 764–777",
+     "lineas": "l. 766–779",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11186,7 +11278,7 @@
      "n": "2.6",
      "hace": "Chapter V. INCOME FROM THE ACQUISITION OF ASSETS",
      "conserva": "",
-     "lineas": "l. 778–785",
+     "lineas": "l. 780–787",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11194,7 +11286,7 @@
      "n": "2.7",
      "hace": "Chapter VI. INCOME FROM INTEREST",
      "conserva": "",
-     "lineas": "l. 786–793",
+     "lineas": "l. 788–795",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11202,7 +11294,7 @@
      "n": "2.8",
      "hace": "Chapter VII. INCOME FROM PRIZES",
      "conserva": "",
-     "lineas": "l. 794–801",
+     "lineas": "l. 796–803",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11210,7 +11302,7 @@
      "n": "2.9",
      "hace": "Chapter VIII. INCOME FROM DIVIDENDS AND IN GENERAL FROM PROFITS DISTRIBUTED BY LEGAL ENTITIES",
      "conserva": "",
-     "lineas": "l. 802–809",
+     "lineas": "l. 804–811",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11218,7 +11310,7 @@
      "n": "2.10",
      "hace": "Chapter IX. OTHER INCOME OBTAINED BY INDIVIDUALS",
      "conserva": "",
-     "lineas": "l. 810–848",
+     "lineas": "l. 812–850",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11226,7 +11318,7 @@
      "n": "3",
      "hace": "IDENTIFY EXEMPTIONS",
      "conserva": "",
-     "lineas": "l. 849–862",
+     "lineas": "l. 851–864",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11234,7 +11326,7 @@
      "n": "3.1",
      "hace": "Title II. Legal Entities (Personas Morales)",
      "conserva": "",
-     "lineas": "l. 863–917",
+     "lineas": "l. 865–919",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11242,7 +11334,7 @@
      "n": "3.2",
      "hace": "Title IV Individuals (Personas Fisicas)",
      "conserva": "",
-     "lineas": "l. 918–1054",
+     "lineas": "l. 920–1056",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11250,7 +11342,7 @@
      "n": "3.3",
      "hace": "Chapter II. INCOME FROM BUSINESS AND PROFESSIONAL ACTIVITIES",
      "conserva": "",
-     "lineas": "l. 1055–1071",
+     "lineas": "l. 1057–1073",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11258,7 +11350,7 @@
      "n": "3.4",
      "hace": "Chapter III. INCOME FROM LEASING AND IN GENERAL FROM GRANTING THE TEMPORARY USE OR ENJOYMENT OF REAL ESTATE",
      "conserva": "",
-     "lineas": "l. 1072–1090",
+     "lineas": "l. 1074–1092",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11266,7 +11358,7 @@
      "n": "3.5",
      "hace": "Chapter IV. INCOME FROM THE DISPOSAL OF ASSETS",
      "conserva": "",
-     "lineas": "l. 1091–1145",
+     "lineas": "l. 1093–1147",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11274,7 +11366,7 @@
      "n": "3.6",
      "hace": "Chapter V. INCOME FROM THE ACQUISITION OF ASSETS",
      "conserva": "",
-     "lineas": "l. 1146–1162",
+     "lineas": "l. 1148–1164",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11282,7 +11374,7 @@
      "n": "3.7",
      "hace": "Chapter VI. INCOME FROM INTEREST",
      "conserva": "",
-     "lineas": "l. 1163–1215",
+     "lineas": "l. 1165–1217",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11290,7 +11382,7 @@
      "n": "3.8",
      "hace": "Chapter VII. INCOME FROM PRIZES",
      "conserva": "",
-     "lineas": "l. 1216–1243",
+     "lineas": "l. 1218–1245",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11298,7 +11390,7 @@
      "n": "3.9",
      "hace": "Chapter VIII. INCOME FROM DIVIDENDS AND IN GENERAL FROM PROFITS DISTRIBUTED BY LEGAL ENTITIES",
      "conserva": "",
-     "lineas": "l. 1244–1254",
+     "lineas": "l. 1246–1256",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11306,7 +11398,7 @@
      "n": "3.10",
      "hace": "Chapter IX. OTHER INCOME OBTAINED BY INDIVIDUALS",
      "conserva": "",
-     "lineas": "l. 1255–1324",
+     "lineas": "l. 1257–1326",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11314,7 +11406,7 @@
      "n": "4",
      "hace": "SUMAR LOS TOTALES DE LAS VARIABLES",
      "conserva": "",
-     "lineas": "l. 1325–1327",
+     "lineas": "l. 1327–1329",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11322,7 +11414,7 @@
      "n": "4.1",
      "hace": "Wages",
      "conserva": "",
-     "lineas": "l. 1328–1333",
+     "lineas": "l. 1330–1335",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11330,7 +11422,7 @@
      "n": "4.2",
      "hace": "Mixed",
      "conserva": "",
-     "lineas": "l. 1334–1371",
+     "lineas": "l. 1336–1373",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11338,7 +11430,7 @@
      "n": "4.3",
      "hace": "Labor",
      "conserva": "",
-     "lineas": "l. 1372–1377",
+     "lineas": "l. 1374–1379",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11346,7 +11438,7 @@
      "n": "4.4",
      "hace": "Capital",
      "conserva": "",
-     "lineas": "l. 1378–1394",
+     "lineas": "l. 1380–1396",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11354,7 +11446,7 @@
      "n": "4.5",
      "hace": "Total",
      "conserva": "",
-     "lineas": "l. 1395–1402",
+     "lineas": "l. 1397–1404",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11362,7 +11454,7 @@
      "n": "4.6",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 1403–1415",
+     "lineas": "l. 1405–1417",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11370,7 +11462,7 @@
      "n": "4.7",
      "hace": "ENIGH As Is",
      "conserva": "",
-     "lineas": "l. 1416–1543",
+     "lineas": "l. 1418–1545",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11378,7 +11470,7 @@
      "n": "5",
      "hace": "IDENTIFICAR LA FORMALIDAD",
      "conserva": "",
-     "lineas": "l. 1544–1674",
+     "lineas": "l. 1546–1676",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11386,7 +11478,7 @@
      "n": "6",
      "hace": "RECUPERAR LOS INGRESOS BRUTOS DE LOS INGRESOS POR TRABAJO SUBORDINADO",
      "conserva": "",
-     "lineas": "l. 1675–1703",
+     "lineas": "l. 1677–1705",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11394,7 +11486,7 @@
      "n": "6.1",
      "hace": "SOCIAL SECURITY CONTRIBUTIONS Employers",
      "conserva": "",
-     "lineas": "l. 1704–1923",
+     "lineas": "l. 1706–1925",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11402,7 +11494,7 @@
      "n": "6.2",
      "hace": "Gross income from subordinate employment",
      "conserva": "",
-     "lineas": "l. 1924–1975",
+     "lineas": "l. 1926–1977",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11410,7 +11502,7 @@
      "n": "6.3",
      "hace": "ISR on wages",
      "conserva": "",
-     "lineas": "l. 1976–1990",
+     "lineas": "l. 1978–1992",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11418,7 +11510,7 @@
      "n": "6.4",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 1991–2038",
+     "lineas": "l. 1993–2040",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11426,7 +11518,7 @@
      "n": "7",
      "hace": "COLA DERECHA",
      "conserva": "",
-     "lineas": "l. 2039–2131",
+     "lineas": "l. 2041–2133",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11434,7 +11526,7 @@
      "n": "8",
      "hace": "FINALIZAR BASE",
      "conserva": "",
-     "lineas": "l. 2132–2176",
+     "lineas": "l. 2134–2178",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11442,7 +11534,7 @@
      "n": "8.1",
      "hace": "Impute results to the right tail",
      "conserva": "",
-     "lineas": "l. 2177–2248",
+     "lineas": "l. 2179–2250",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11450,7 +11542,7 @@
      "n": "8.3",
      "hace": "Schooling",
      "conserva": "",
-     "lineas": "l. 2249–2303",
+     "lineas": "l. 2251–2305",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11458,7 +11550,7 @@
      "n": "9",
      "hace": "Altimirs",
      "conserva": "",
-     "lineas": "l. 2304–2482",
+     "lineas": "l. 2306–2484",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11466,7 +11558,7 @@
      "n": "10",
      "hace": "ISR recalculation",
      "conserva": "",
-     "lineas": "l. 2483–2508",
+     "lineas": "l. 2485–2510",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11474,7 +11566,7 @@
      "n": "10.1",
      "hace": "CALCULO DE ISR FINAL",
      "conserva": "",
-     "lineas": "l. 2509–2543",
+     "lineas": "l. 2511–2545",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11482,7 +11574,7 @@
      "n": "11",
      "hace": "PROBITS",
      "conserva": "",
-     "lineas": "l. 2544–2578",
+     "lineas": "l. 2546–2580",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11490,7 +11582,7 @@
      "n": "10.2",
      "hace": "Formality probit (wages)",
      "conserva": "",
-     "lineas": "l. 2579–2595",
+     "lineas": "l. 2581–2597",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11498,7 +11590,7 @@
      "n": "10.3",
      "hace": "Formality probit (individuals)",
      "conserva": "",
-     "lineas": "l. 2596–2614",
+     "lineas": "l. 2598–2616",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11506,7 +11598,7 @@
      "n": "10.4",
      "hace": "Formality probit (legal entities)",
      "conserva": "",
-     "lineas": "l. 2615–2631",
+     "lineas": "l. 2617–2633",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11514,7 +11606,7 @@
      "n": "11.1",
      "hace": "ISR SALARIOS",
      "conserva": "",
-     "lineas": "l. 2632–2726",
+     "lineas": "l. 2634–2747",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11522,7 +11614,7 @@
      "n": "11.2",
      "hace": "ISR PERSONAS FISICAS",
      "conserva": "",
-     "lineas": "l. 2727–2797",
+     "lineas": "l. 2748–2818",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11530,7 +11622,7 @@
      "n": "11.3",
      "hace": "ISR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 2798–2835",
+     "lineas": "l. 2819–2856",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11538,7 +11630,7 @@
      "n": "11.4",
      "hace": "ISR TOTAL",
      "conserva": "",
-     "lineas": "l. 2836–2851",
+     "lineas": "l. 2857–2872",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11546,7 +11638,7 @@
      "n": "11.5",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 2852–3085",
+     "lineas": "l. 2873–3106",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11554,7 +11646,7 @@
      "n": "12",
      "hace": "Descriptive variables",
      "conserva": "",
-     "lineas": "l. 3086–3322",
+     "lineas": "l. 3107–3343",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     }
@@ -11651,7 +11743,7 @@
      "parametro": "altimir_tope",
      "default": "0.999",
      "flag": "cap of the underreporting factor at the 99.9 percentile",
-     "texto": "(Ricardo's decision, 24-Dec-2026; CUAD-3 §4.0, note) — with ε ≠ 1, Y_cap = 99.9 percentile of Y (weighted with factor, persons with Y > 0 in the cell) and g_i = 1 + gap × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nobody receives a factor above T = g(Y_cap), the cell still closes at the anchor and the split among the rest follows the same rule. Alternatives 0.99 and off (no cap, v8.17.2-v8.19.4, byte-identical). Reason: with ε = 1.45 one professional-fees record (64 million in the ENIGH 2024) reached 1,679 million. FLAG: ε was not recalibrated against the ITAN with the cap in place (next step; CUAD-3 §4.3 is without cap).",
+     "texto": "(Ricardo's decision, 24-Dec-2026; CUAD-3 §4.0, note) — with ε ≠ 1, Y_cap = 99.9 percentile of Y (weighted with factor, persons with Y > 0 in the cell) and g_i = 1 + gap × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nobody receives a factor above T = g(Y_cap), the cell still closes at the anchor and the split among the rest follows the same rule. Alternatives 0.99 and off (no cap, v8.17.2-v8.19.4, byte-identical). Reason: with ε = 1.45 a record of the ENIGH 2024 with very high income reached 1,679 million. FLAG: ε was not recalibrated against the ITAN with the cap in place (next step; CUAD-3 §4.3 is without cap).",
      "fuente": "01_modulos/Households.do l. 52",
      "firmado": "0.999",
      "documento": "CUAD-3 §4.0 (note 24-Dec-2026, Ricardo's decision)",
@@ -11772,8 +11864,8 @@
     {
      "parametro": "ancla_formales",
      "default": "imss",
-     "flag": "N formal = 25,500,447 IMSS + ISSSTE contributors (31-Dec-2024)",
-     "texto": "the cut-off takes the N with the highest p; the residual Σ obligation(formal) − LIF (scalar ISRASSubreporte) is, since CUAD-3 §4 (8.17.2), the IDENTIFIABLE EVASION if it comes out ≥ 0 (FLAG 27 closed; it enters the four-component table of CUAD-1 §4 bis) and, if it remains < 0 with the signed ε, it is declared as residual under-reporting with a RED SEAL. TasasEfectivas/PerfilesSim distribute the LIF ∝ ISR_asalariados of formal workers. Alternative lif.",
+     "flag": "N formal = IMSS + ISSSTE contributors as of 31-Dec of the ENIGH year",
+     "texto": "(25,500,447 in 2024) — the cut-off takes the N with the highest p. N is read from 05_scripts/formales-por-anio.csv (libro27, 25-Dec-2026; up to v8.19.4 the 2024 figure was used for every survey); a year without data uses lif with a FLAG. The residual is interpreted only with the ENIGH 2024, where ε was calibrated: the residual Σ obligation(formal) − LIF (scalar ISRASSubreporte) is, since CUAD-3 §4 (8.17.2), the IDENTIFIABLE EVASION if it comes out ≥ 0 (FLAG 27 closed; it enters the four-component table of CUAD-1 §4 bis) and, if it remains < 0 with the signed ε, it is declared as residual under-reporting with a RED SEAL. TasasEfectivas/PerfilesSim distribute the LIF ∝ ISR_asalariados of formal workers. Alternative lif.",
      "fuente": "01_modulos/Households.do l. 98",
      "firmado": "imss",
      "documento": "CUAD-1 §4.0",
@@ -11785,7 +11877,7 @@
      "default": "itan_rangos",
      "flag": "PF ISR anchored by declared income bracket",
      "texto": "(decision 9) — master/itan-isr-rangos.dta (AccesoITAN, ITAN 4T of the ENIGH year): the statutory PF liability (ISR − wage part, with businesses) is distributed over the 11 brackets of declared annual income (PF with + without business activity, million pesos) with the ENIGH distribution within each bracket; brackets with negative revenue (refunds) and “Resto” (remainder) are distributed ∝ ENIGH; wage earners still go by the total. Alternative enigh (cut-off by probit to the LIF, v8.15.3).",
-     "fuente": "01_modulos/Households.do l. 102",
+     "fuente": "01_modulos/Households.do l. 104",
      "firmado": "itan_rangos",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.2",
@@ -12753,7 +12845,7 @@
    "limites": [
     {
      "flag": "FLAG PM ISR (Ricardo's decision, 2026-10-31; corrected in 8.16, ISR_Mod/TasasEfectivas)",
-     "texto": "the base of personas morales (legal entities; ing_bruto_tpm) is today the own businesses (P068-P081), which are taxed as PF (business activity); PM ISR is a corporate tax and its incidence on persons must go ∝ d4_relativo (rule P of CUAD-0 Table 2). and ImpNetProduccion (D.29 − D.39 BIE ∝ ing_bruto_tax + ing_bruto_tpm) are distributed explicitly in §12, outside Yl/Yk. (− D.442); components of ing_mixto = aggregate; Σ Yl = D.1 + 2/3 B.3n; Σ Yk − CCF = YAHogS14 (− D.442); GDP identity (BIE) = YL + YA + D.442 + B.5n S.11 + S.12 + B.5n S.13 + B.5n S.15 + CCF + net primary income paid abroad + BIE−CSI vintage (output.txt: CUADRATURA). Seal of the S.14 anchors: yellow (declared BIE vs CSI vintage). (S.13 -> IMSS/ISSSTE), not contributions by persons: they are removed from cuotasTPF (§6). cuotasRCV (retirement: Afores, S.12), cuotasViv (Infonavit/FOVISSSTE, S.12) and cuotasSeg (social insurance: S.13) travel to NTA.do, which distributes D.61 by receiving sector (CSI f.117 R/P of S.13, S.12, S.11, S.15). Alternative off (all to government, v8.15.3). incidence on persons follows rule P (Distribucion ∝ ing_d4_rel, §11.3); own businesses (ing_bruto_tpm, P068-P081) are taxed as PF with business activity: they enter the tariff base (§10.1) and the PF probit. TasasEfectivas uses B.2n S.11 + S.12 (net operating surplus of corporations; sign-off, decision 7 corrected 2026-11-08) as the denominator of ISRPMTE. Alternative negocios (ing_bruto_tpm × 30 %, v8.15.3). with libre (v8.15.3) the median was 1.150 (gross-up vs contributions) with extremes of ±thousands. (up to v8.15.3 formal_asalariados was computed but not used). probabilistica (λ·p·obligation) is not implemented. Σ obligation(formal) − LIF (scalar ISRASSubreporte) is, since CUAD-3 §4 (8.17.2), the IDENTIFIABLE EVASION if it comes out ≥ 0 (FLAG 27 closed; it enters the four-component table of CUAD-1 §4 bis) and, if it remains < 0 with the signed ε, it is declared as residual under-reporting with a RED SEAL. TasasEfectivas/PerfilesSim distribute the LIF ∝ ISR_asalariados of formal workers. Alternative lif. of the ENIGH year): the statutory PF liability (ISR − wage part, with businesses) is distributed over the 11 brackets of declared annual income (PF with + without business activity, million pesos) with the ENIGH distribution within each bracket; brackets with negative revenue (refunds) and “Resto” (remainder) are distributed ∝ ENIGH; wage earners still go by the total. Alternative enigh (cut-off by probit to the LIF, v8.15.3).",
+     "texto": "the base of personas morales (legal entities; ing_bruto_tpm) is today the own businesses (P068-P081), which are taxed as PF (business activity); PM ISR is a corporate tax and its incidence on persons must go ∝ d4_relativo (rule P of CUAD-0 Table 2). and ImpNetProduccion (D.29 − D.39 BIE ∝ ing_bruto_tax + ing_bruto_tpm) are distributed explicitly in §12, outside Yl/Yk. (− D.442); components of ing_mixto = aggregate; Σ Yl = D.1 + 2/3 B.3n; Σ Yk − CCF = YAHogS14 (− D.442); GDP identity (BIE) = YL + YA + D.442 + B.5n S.11 + S.12 + B.5n S.13 + B.5n S.15 + CCF + net primary income paid abroad + BIE−CSI vintage (output.txt: CUADRATURA). Seal of the S.14 anchors: yellow (declared BIE vs CSI vintage). (S.13 -> IMSS/ISSSTE), not contributions by persons: they are removed from cuotasTPF (§6). cuotasRCV (retirement: Afores, S.12), cuotasViv (Infonavit/FOVISSSTE, S.12) and cuotasSeg (social insurance: S.13) travel to NTA.do, which distributes D.61 by receiving sector (CSI f.117 R/P of S.13, S.12, S.11, S.15). Alternative off (all to government, v8.15.3). incidence on persons follows rule P (Distribucion ∝ ing_d4_rel, §11.3); own businesses (ing_bruto_tpm, P068-P081) are taxed as PF with business activity: they enter the tariff base (§10.1) and the PF probit. TasasEfectivas uses B.2n S.11 + S.12 (net operating surplus of corporations; sign-off, decision 7 corrected 2026-11-08) as the denominator of ISRPMTE. Alternative negocios (ing_bruto_tpm × 30 %, v8.15.3). with libre (v8.15.3) the median was 1.150 (gross-up vs contributions) with extremes of ±thousands. (up to v8.15.3 formal_asalariados was computed but not used). probabilistica (λ·p·obligation) is not implemented. highest p. N is read from 05_scripts/formales-por-anio.csv (libro27, 25-Dec-2026; up to v8.19.4 the 2024 figure was used for every survey); a year without data uses lif with a FLAG. The residual is interpreted only with the ENIGH 2024, where ε was calibrated: the residual Σ obligation(formal) − LIF (scalar ISRASSubreporte) is, since CUAD-3 §4 (8.17.2), the IDENTIFIABLE EVASION if it comes out ≥ 0 (FLAG 27 closed; it enters the four-component table of CUAD-1 §4 bis) and, if it remains < 0 with the signed ε, it is declared as residual under-reporting with a RED SEAL. TasasEfectivas/PerfilesSim distribute the LIF ∝ ISR_asalariados of formal workers. Alternative lif. of the ENIGH year): the statutory PF liability (ISR − wage part, with businesses) is distributed over the 11 brackets of declared annual income (PF with + without business activity, million pesos) with the ENIGH distribution within each bracket; brackets with negative revenue (refunds) and “Resto” (remainder) are distributed ∝ ENIGH; wage earners still go by the total. Alternative enigh (cut-off by probit to the LIF, v8.15.3).",
      "fuente": "01_modulos/Households.do l. 67"
     }
    ],
@@ -19179,6 +19271,8 @@
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-a — The components that can be computed today (bn 2024)**",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-b — Four components × formal-worker anchor (bn 2024, base v8.15.3).** The cut takes the N persons with the highest *p* (ranking from `H l.2432`); INFORMALITY = Σ liability of those left below; EVASION = Σ liability of those above − LIF 1,253.785 (residual; negative means that the engine's liability for the N formal workers does not reach actual revenue).",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-c — The four components with the base of 8.17.2 (CUAD-3: `rentas_celda = b2n`, `ing_mixto_ancla = b3n_d422`, `altimir_elasticidad = ε\\*`; bn 2024; full run of the cuad-3 session).** The ENIGH–SCN gap in D.1 and B.3n is allocated ∝ Y^ε, so the liability of those with the highest *p* (the formal workers of the `imss` cut) rises and the residual Σ liability(formal) − LIF changes size: CUAD-3 §4 rewrites it as **identifiable evasion** if it comes out ≥ 0 (FLAG 27 closed) and as residual underreporting, red seal, if it remains < 0.",
+      "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] **Table 4c-d — Formal workers by survey year (libro27, 25-Dec-2026; ε = 1.45 with `altimir_tope = 0.999`; bn of the year).** Up to v8.19.4 `Households.do` used the 25,500,447 formal workers of 2024 for any survey: with the 2014 one the residual came out at +40.50 % and the log called it “identifiable evasion”. It now reads the figure for 31 December of the survey year from `05_scripts/formales-por-anio.csv`, which stores source, link and access date. A year without data uses `ancla_formales = lif` with a FLAG; nothing is interpolated and no other year is used.",
+      "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] The residual is interpreted only with the ENIGH 2024, which is where ε was calibrated. For the other surveys the log says “residual not interpreted” and `ISRASEvasion` is not defined. The cut-off takes whole persons of the sample, so it falls slightly below N.",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] Mechanical reading, without interpretation: (i) with `imss`/`enoe` the cut leaves 25.5/23.5 M and their liability (1,129.7/1,084.6) does not reach the LIF: the engine underestimates the liability of the most likely (CUAD-0 §4.0 C: “the statutory liability on income with uniform Altimir comes out low”), and the residual comes out negative; (ii) with `sat` the entire base fits in the taxpayer register and the whole gap is intensive; (iii) no anchor closes the four accounts with ISR by bracket, because row (0)–(0a) depends on an unbounded share and on an engine tax expenditure that is not measured against the `DRR` by item (Christmas bonus, vacation bonus, PTU, overtime, social welfare benefits, savings funds are in `exen_t4_cap1`: Σ 450.064 in the base; `exen_tot` Σ 1,406.243). What is missing to close it: `isras_share = acotado`, the tax expenditure by item from the `DRR` as a check on the engine, and SAT data by bracket **(not published for 2024)**.",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] Comparables in the v8.15.3 base (`D`): `cuotasTPF > 0` 43,074,483; `formal2 ∈ {1,3,4,6}` (IMSS) 26,390,703; `formal2 ∈ {2,5}` (ISSSTE) 4,820,969; `ing_t4_cap1 > 0` 51,028,544.",
       "[CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)] ---"
@@ -19412,7 +19506,7 @@
          "9",
          "`ancla_formales`",
          "**`imss`**",
-         "N = 25,500,447; the residual Σ liability(formal) − LIF is an “adjustment for underreporting of high incomes” with a red seal, **not** evasion"
+         "N = 25,500,447 with the ENIGH 2024 (the others, Table 4c-d); the residual Σ liability(formal) − LIF is an “adjustment for underreporting of high incomes” with a red seal, **not** evasion"
         ],
         [
          "10",
@@ -19608,6 +19702,96 @@
          "CUAD-3 §4, §8"
         ]
        ]
+      },
+      {
+       "titulo": "CUAD-1 · §4 bis — Informality, avoidance and evasion: the four components (4c extended)",
+       "columnas": [
+        "ENIGH",
+        "IMSS, registered jobs",
+        "ISSSTE, active workers",
+        "N formal workers",
+        "Formal workers at the cut-off",
+        "Σ liability, whole base",
+        "Σ liability of the formal workers",
+        "LIF",
+        "Residual",
+        "Residual / LIF"
+       ],
+       "fuente": "02_governance/CUAD-1.md l. 183–190",
+       "filas": [
+        [
+         "2014",
+         "17,239,587",
+         "2,797,654",
+         "20,037,241",
+         "20,036,752",
+         "702.023",
+         "630.971",
+         "472.878",
+         "158.094",
+         "33.43 %"
+        ],
+        [
+         "2016",
+         "18,616,624",
+         "2,857,365",
+         "21,473,989",
+         "21,473,778",
+         "707.379",
+         "599.096",
+         "640.367",
+         "−41.271",
+         "−6.45 %"
+        ],
+        [
+         "2018",
+         "20,079,365",
+         "2,917,997",
+         "22,997,362",
+         "22,995,148",
+         "698.927",
+         "589.620",
+         "760.364",
+         "−170.744",
+         "−22.46 %"
+        ],
+        [
+         "2020",
+         "19,773,732",
+         "3,092,998",
+         "22,866,730",
+         "22,865,984",
+         "812.189",
+         "685.943",
+         "828.673",
+         "−142.730",
+         "−17.22 %"
+        ],
+        [
+         "2022",
+         "21,372,896",
+         "3,158,054",
+         "24,530,950",
+         "24,530,854",
+         "1,041.101",
+         "844.623",
+         "1,015.668",
+         "−171.045",
+         "−16.84 %"
+        ],
+        [
+         "2024",
+         "22,238,379",
+         "3,262,068",
+         "25,500,447",
+         "25,499,904",
+         "1,300.787",
+         "1,040.909",
+         "1,253.785",
+         "−212.875",
+         "−16.98 %"
+        ]
+       ]
       }
      ],
      "lista": [],
@@ -19638,7 +19822,7 @@
         "Seal",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 226–246",
+       "fuente": "02_governance/CUAD-1.md l. 239–259",
        "filas": [
         [
          "ISR on employees (`ISRAS`)",
@@ -19900,7 +20084,7 @@
         "Wage and salary withholdings (PM + PF) 2_/",
         "Other auxiliaries"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 250–264",
+       "fuente": "02_governance/CUAD-1.md l. 263–277",
        "filas": [
         [
          "Total",
@@ -20037,7 +20221,7 @@
         "Who consumes it",
         "CI check that protects it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 274–280",
+       "fuente": "02_governance/CUAD-1.md l. 287–293",
        "filas": [
         [
          "`master/<año>/consumption_categ_pc.dta`, `consumption_categ_iva_pc.dta`, `consumption_categ_ieps_pc.dta`",
@@ -20110,7 +20294,7 @@
         "Tolerance",
         "Who checks it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 286–297",
+       "fuente": "02_governance/CUAD-1.md l. 299–310",
        "filas": [
         [
          "Σ Cpriv = P.3 S.14",
@@ -20211,7 +20395,7 @@
         "Magnitude (bn)",
         "Proposed closure"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 301–320",
+       "fuente": "02_governance/CUAD-1.md l. 314–333",
        "filas": [
         [
          "20",
@@ -20333,7 +20517,7 @@
         "Enters in",
         "Origin (commit)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 379–388",
+       "fuente": "02_governance/CUAD-1.md l. 392–401",
        "filas": [
         [
          "1. FLAG 20, consumption ×1.085868 (`Simulador.ado` deflates the variable in the dataset; cache of 16-Oct)",
@@ -20408,7 +20592,7 @@
         "Today (v8.15.3)",
         "With `master/itan-isr-rangos.dta` (8.16b)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 392–399",
+       "fuente": "02_governance/CUAD-1.md l. 405–412",
        "filas": [
         [
          "Who reads it",
@@ -20458,7 +20642,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 404–412",
+       "fuente": "02_governance/CUAD-1.md l. 417–425",
        "filas": [
         [
          "Private consumption by purpose (BIE 724600–724656)",
@@ -20520,7 +20704,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 416–427",
+       "fuente": "02_governance/CUAD-1.md l. 429–440",
        "filas": [
         [
          "Header",
@@ -20598,43 +20782,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 82–186",
+     "lineas": "l. 82–199",
      "nota": "§4 Decisions: each change of 8.16 as a parameter"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 187–271",
+     "lineas": "l. 200–284",
      "nota": "§5 Anchors"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 272–281",
+     "lineas": "l. 285–294",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 282–298",
+     "lineas": "l. 295–311",
      "nota": "§7 Identities that 8.16 must close"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 299–401",
+     "lineas": "l. 312–414",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 402–413",
+     "lineas": "l. 415–426",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 414–430",
+     "lineas": "l. 427–443",
      "nota": "§10 Provenance"
     },
     {
