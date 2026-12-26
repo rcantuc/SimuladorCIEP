@@ -8322,6 +8322,8 @@
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] Ricardo firmó este memo (@ `14e6ba2`) el 2026-10-31 con un addendum de cuatro partes que fue el insumo de la sesión v8.15b. Vivió como `02_governance/CUAD-0-firma.md` hasta 8.18a-2, cuando se fundió aquí (`git log --follow` lo recupera). §B de la firma es la tabla de arriba (columna «Firmado»; la columna «Memo» dice «firma B.n»); §D es §10 bis. §A y §C, que no estaban en el memo, son estas:",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **A. Dos correcciones al memo.** 1. **Pensiones (`pensiones_en_yl`, Δ esperado).** v8.14.0 no duplica pensiones: las subcuenta. `ing_jubila` entra a `ing_subor`, absorbe parte del ancla RemSalSS, y `NTA.do` las resta después, dejando YL 751.330 bn por debajo de D.1 + ⅔ B.3n. Con `off`, el ancla D.1 se reparte solo sobre salarios y YL coincide con la celda. El +751 de la corrida alterna de v8.15b-pre es la corrección, no un efecto secundario. 2. **D.4 (Tabla 1, filas `*PM`, `cap6`, `cap8`).** La renta de la propiedad que recibe S.14 (D.41 544.940 + D.42 4,779.531 + D.44 735.471) no tiene contraparte utilizable en la ENIGH (intereses 19.335 + dividendos 2.368 crudos: <0.4 %). La partición pf/PM de honorarios y rentas (`H` l. 512–513, 522–523) era un proxy de propiedad presentado como celda; `ing_t4_cap3PM` negativo es el síntoma. Se separa lo que el principio C junta: **la celda del SCN fija el total; el relativo de reparto es un parámetro declarado**, con sello rojo cuando la encuesta no ve la partida.",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **C. Lo que 8.15b no cierra y se declara.** - Brecha de S residual (≈ +11 % sobre B.8n tras `cuotas_d614=neto`): D.5 LIF vs devengado (209), τ⁺ efectivo vs D.62 + D.7 (461), Cpriv vs P.3 (−438). Es Expenditures/TasasEfectivas → 8.16. El ancla multiplicativa de S se conserva con FLAG. - Subreporte de top incomes: `d4_relativo` lo nombra; la corrección es 9.x. - Informalidad: λ = 1.215 y 42.5 M formales implícitos vs 25.5 M cotizantes (v8.15b-pre 4c). La obligación estatutaria sobre ingreso con Altimir uniforme sale baja; **requisito de entrada de 8.16**: anclar la obligación de ISR PF a declaraciones SAT por rango de ingreso antes de descomponer informalidad/evasión.",
+      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **Nota del 24-dic-2026 — el ingreso que ordena los deciles incluye las pensiones (dos decisiones de Ricardo; sesión `libro27-cinco-cambios`, entregable 1). No modifica la firma de arriba: `pensiones_en_yl = off` sigue y la pensión no entra a Yl.**",
+      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] 1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre. 2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte).",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] - **Canal:** BIE por API, con respaldo en la consulta pública de exportación del BIE (`.aspx`) cuando la API no responde (HTTP 400 con el token desde 2026-10-31); la vía real queda declarada por serie en `manifest.json: scn_vintage.bie.<serie>.via`. - **Congelamiento:** cada descarga queda en `raw/` como asset del manifest, con sha256 y vintage (fecha de consulta + etiqueta INEGI preliminar/revisada) en el header del módulo y en `manifest.json`. El asset trae **la serie completa** que publica el BIE (las 525 series que `UpdateSCN` fusiona, no solo las 93 con consumidor: el pastcast proyecta todas), con la etiqueta INEGI en el periodo («2025 p1» = preliminar). `UpdateSCN` lee **solo** el asset (sin asset aborta; `rawwip` baja en caliente y lo declara). - **Anclas en `anioenigh`:** las celdas S.14, el PIB y LIF/PEF del año ENIGH se leen en `anioenigh`; el marco 2025–2027 del pastcast de `SCN` §1.2 parte del último año congelado del asset (`scn-celdas.md`). - **Refresco deliberado:** nunca hay lectura en caliente. Un cambio de INEGI entra solo por PR de datos (`refrescar-scn.sh --congelar --todas`, `runbook-actualizar-assets.md` §2d).",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] **Spec de `05_scripts/datos/refrescar-scn.sh` (pasos 1–5: v8.15b-pre; pasos 6–7 = `--congelar`: v8.15b, E4; v8.15.2: `--todas` y serie completa; `SCN.ado`/`AccesoBIE.ado` leen el asset de `raw/SCN/` verificado por sha256 contra `manifest.json: scn_vintage`, sello verde; sin asset `UpdateSCN` aborta, salvo `rawwip`, que descarga y lo declara, sello amarillo):**",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] ```text Uso: 05_scripts/datos/refrescar-scn.sh --comparar [--series <lista>] 1. Lee de manifest.json los assets SCN congelados (sha256, fecha de consulta, etiqueta). 2. Descarga las mismas series del BIE por API a un directorio temporal, sin tocar raw/. 3. Compara serie a serie contra el asset congelado, con tolerancia cero sobre el valor publicado. 4. Sin diferencias: imprime «sin revisión INEGI» y sale con 0. 5. Con diferencias: imprime tabla serie/año/congelado/BIE/Δ y Δ % del PIB. 6. Si INEGI revisó: escribe el asset nuevo y su sha256 en una rama de datos. 7. Abre PR de datos que mueve data_updated y declara el Δ en el CHANGELOG. 8. Nunca se invoca desde el motor; SIM.do y los .ado solo leen assets congelados. 9. Salida distinta de 0 si el BIE no responde: «no comparado» nunca equivale a «sin revisión». ```",
@@ -8332,7 +8334,7 @@
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Firma (Ricardo Cantú, PR #71, comentario del 2026-11-09T03:59Z, https://github.com/rcantuc/SimuladorCIEP/pull/71#issuecomment-6731894072), textual:**",
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] > Firmo CUAD-3 §4.0: rentas_celda = b2n (cierra FLAG 18); ing_mixto_ancla = b3n_d422; altimir_elasticidad = 1.45 (ε* calibrado al ITAN 4T 2024, meseta 1.35–1.50; aplica igual a D.1 y B.3n); estadístico L1 sobre 9 rangos; FLAG 27 abierto y declarado (−212.3 bn, no se publica evasión); FLAG 45 D.59 declarado. Pendiente para la sesión del ritual: sustituir la transcripción de CEPAL-delCastillo-2023-lecciones.md por el original. — Ricardo Cantú, 2026-11-08",
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] Los tres parámetros firmados son los defaults de `SIM.do` §0.8 desde v8.17.2 (merge `68a2375`). **FLAG 46 (añadido en el ritual, 2026-11-09):** la partición ⅔ trabajo / ⅓ capital de `ing_mixto` (`ing_mixtoL`, `ing_mixtoK`; convención NTA de CUAD-0 §3 paso 3) se aplica **también a D.422** una vez que entra a la celda de los negocios: los retiros de cuasisociedades llegan como ingreso laboral en dos tercios y como ingreso de capital en un tercio por herencia de la convención, no por un hallazgo sobre su naturaleza (en el SCN son renta de la propiedad). Es un parámetro futuro (p. ej. `d422_particion = nta | capital`); con `capital` YL bajaría 433.162 bn y YA subiría lo mismo respecto a v8.17.2. Declarado en §8.",
-      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 24-dic-2026 — `altimir_tope` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 3). No modifica la firma de arriba.** Con ε = 1.45, un registro de la ENIGH 2024 (hombre, 62 años, factor 896, 64 millones de pesos anuales de honorarios) llegaba a 1,679 millones: 26 veces su ingreso, frente a 4.3 veces del promedio del ingreso mixto; era 19.8 % del ingreso mixto del país, 6.4 % del ingreso bruto total y 87 % del ahorro neto de los hogares, y con 1.45 el rango de más de 500 millones juntaba 22.1 % de la obligación de PF contra 10.7 % en el ITAN (Tabla 3b). Ricardo decidió mantener ε = 1.45 y poner un tope en el percentil 99.9: parámetro `altimir_tope` ∈ {`0.999` (firmado), `0.99`, `off`}. Fórmula cerrada en `Households.do` §9: Y_cap = percentil `altimir_tope` de Y (ponderado con `factor`, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); quien está arriba de Y_cap recibe T = g(Y_cap) y Σ w Y g = ancla por construcción. Aplica a D.1 y a B.3n (+ D.422), como ε. Con `off` el código toma el camino de v8.17.2–v8.19.4, byte-idéntico. **Pendiente:** la recalibración de ε contra el ITAN con el tope puesto (Tabla 3b es sin tope) y la prueba de estabilidad del reparto del ahorro por sexo.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 24-dic-2026 — `altimir_tope` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 3). No modifica la firma de arriba.** Con ε = 1.45, un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones: 26 veces su ingreso, frente a 4.3 veces del promedio del ingreso mixto; era 19.8 % del ingreso mixto del país, 6.4 % del ingreso bruto total y 87 % del ahorro neto de los hogares, y con 1.45 el rango de más de 500 millones juntaba 22.1 % de la obligación de PF contra 10.7 % en el ITAN (Tabla 3b). Ricardo decidió mantener ε = 1.45 y poner un tope en el percentil 99.9: parámetro `altimir_tope` ∈ {`0.999` (firmado), `0.99`, `off`}. Fórmula cerrada en `Households.do` §9: Y_cap = percentil `altimir_tope` de Y (ponderado con `factor`, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); quien está arriba de Y_cap recibe T = g(Y_cap) y Σ w Y g = ancla por construcción. Aplica a D.1 y a B.3n (+ D.422), como ε. Con `off` el código toma el camino de v8.17.2–v8.19.4, byte-idéntico. **Opciones descartadas:** ε = 1.25 sin tope, ε = 1.00 (factor uniforme) y el tope en el percentil 99. **Resultado:** el estadístico L1 contra el ITAN (Tabla 3b) baja de 56.6 a 54.6 puntos. **Pendiente:** la recalibración de ε contra el ITAN con el tope puesto (Tabla 3b es sin tope) y la prueba de estabilidad del reparto del ahorro por sexo.",
       "[CUAD-3 · §4.1 — Rentas efectivas → B.2n (decisión 1; cierra FLAG 18)] Sustento (citas literales en §10 bis): `dC p.232` «el Sistema de Cuentas Nacionales incluye, en el rubro B.2b Excedente bruto de operación del sector Hogares (S.14), la renta de los inmuebles, más la renta imputada de las viviendas que las familias ocupan»; cuadro 69 (`dC p.233`) pone X017 «Alquiler de casas, edificios e inmuebles» (= P024/P025 de la ENIGH 2024) en el grupo de B.2b; SNA 2008 §24.55 «all the value added arising from leasing dwellings is treated as operating surplus, not mixed income». Lo que sostuvo `b3n` en v8.15b (SNA §7.9, §7.19(c); INEGI p. 33 y 45) habla del excedente de la producción por cuenta propia de servicios de vivienda y no niega que el arrendamiento a terceros sea excedente: **se leyó de más**; queda como nota en CUAD-0 §10 bis 7. Las rentas de la ENIGH son 110.753 crudos contra una celda implícita de 221.184 brutos: la ENIGH ve la mitad (sin descontar el consumo de capital fijo del arrendador, que INEGI no publica aparte).",
       "[CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)] **D.422 existe y se publica.** CSI_115, cuenta II.1.2 asignación del ingreso primario, S.14 recursos 2024: f.95 D.4 6,116.263 = f.96 D.41 544.940 + f.97 D.42 4,779.531 (= f.98 D.421 dividendos 4,129.787 + **f.99 D.422 retiros de los ingresos de cuasi sociedades 649.743**) + f.101 D.44 735.471 + f.105 D.45 56.321. `SCN.ado` lo lee como `D422Hog` con el rótulo verificado (`S` l. 2677) y lo imprime en el cuadro «Celdas CSI del sector hogares» (`Rε` l. 2989: 762.665 para 2027 proyectado; 649.743 en 2024, l. 3206).",
       "[CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)] Por qué D.422 va con los negocios y no con la renta de la propiedad: la ENIGH pregunta por el ingreso del negocio (P068–P081) o por «ganancias/utilidades» (P012/P019) sin saber si el negocio lleva cuentas completas; INEGI clasifica como cuasisociedad al que las lleva y manda su excedente a S.11 y su retiro a D.422 de S.14 (INEGI 2014 p. 12, CUAD-0 §10 bis 2). Del Castillo (`dC p.232`, cuadro 71) compara el ingreso mixto de la encuesta con B.3b + D.422. El principio B se respeta: D.422 sigue siendo un recurso de S.14 que llega a personas; cambia la regla (de P ∝ `ing_d4_rel`, sello rojo, a I ⅔ · P ⅓ con la distribución de los negocios declarados). **Sello amarillo**: la ENIGH no identifica cuasisociedades y el factor 4.28 mezcla subreporte con cobertura.",
@@ -9545,7 +9547,7 @@
          "`C1 §1.2` l. 17"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 149–176"
+       "fuente": "02_governance/CUAD-0.md l. 154–181"
       },
       {
        "titulo": "CUAD-0 · Tabla 2 — Principio B: toda partida de sector tiene regla a persona",
@@ -9861,7 +9863,7 @@
          "`C1 §2.2`"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 196–227"
+       "fuente": "02_governance/CUAD-0.md l. 201–232"
       },
       {
        "titulo": "CUAD-3",
@@ -9977,7 +9979,7 @@
          "`/NTA: Sankey NTA idéntico al JSON del motor` (dibujo vs fixture). La identidad corre en sesión: `prueba-nta-identidad.sh`"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 235–241"
+       "fuente": "02_governance/CUAD-0.md l. 240–246"
       },
       {
        "titulo": "CUAD-3",
@@ -10193,7 +10195,7 @@
          "—"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 247–264"
+       "fuente": "02_governance/CUAD-0.md l. 252–269"
       },
       {
        "titulo": "CUAD-3",
@@ -10443,7 +10445,7 @@
          "**Declarado** (Ricardo, 2026-10-31); se corrige en 8.16 (ISR_Mod/TasasEfectivas)"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 270–290"
+       "fuente": "02_governance/CUAD-0.md l. 275–295"
       },
       {
        "titulo": "CUAD-3",
@@ -10593,7 +10595,7 @@
          "Fila 12"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 294–300"
+       "fuente": "02_governance/CUAD-0.md l. 299–305"
       },
       {
        "titulo": "CUAD-3",
@@ -10695,7 +10697,7 @@
          "Aritmética de Tabla 1, `nta-identidad.txt` y CSI_115 f.114–171"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 311–323"
+       "fuente": "02_governance/CUAD-0.md l. 316–328"
       },
       {
        "titulo": "CUAD-3",
@@ -10785,43 +10787,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 73–142",
+     "lineas": "l. 73–147",
      "nota": "§4 Decisiones: cada cambio de 8.15 como parámetro"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 143–232",
+     "lineas": "l. 148–237",
      "nota": "§5 Anclas"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 233–242",
+     "lineas": "l. 238–247",
      "nota": "§6 Salidas"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 243–265",
+     "lineas": "l. 248–270",
      "nota": "§7 Identidades verificadas"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 266–291",
+     "lineas": "l. 271–296",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 292–308",
+     "lineas": "l. 297–313",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 309–336",
+     "lineas": "l. 314–341",
      "nota": "§10 Procedencia"
     },
     {
@@ -13161,6 +13163,7 @@
       "y el ingreso mixto restante se re-ancla al mismo total (lo que debería hacer el motor, v9.x). Las tres se reportan.",
       "[CUAD-2 · §4.0 — La firma (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): lo que 8.16b implementa de este memo] Donde la firma difiere de este memo, manda la firma. La firma de 2026-11-07 decide CUAD-1 (Cuadratura II) y, de este memo, solo lo que 8.16b necesita para cerrar las anclas de CUAD-1; los parámetros de §4 (`hub`, `retenido_a_personas`, `deficit_a_personas`, `isflsh_regla`, `circuito_d442`, `vintage_nodo`, `bruto_neto`, `financiamiento`, `discrepancia_gasto`) siguen **pendientes de firma** para 8.17.",
       "[CUAD-2 · §4.0 — La firma (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): lo que 8.16b implementa de este memo] Lo que 8.16b deja listo para el Sankey de la economía completa (v8.16.0):",
+      "[CUAD-2 · §4.0 — La firma (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): lo que 8.16b implementa de este memo] **Nota del 24-dic-2026 — el ahorro que se publica es el neto de los hogares de `NTA.do` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 4a). No modifica la firma de arriba.** `AhorroNeto` = `S_hh`, el ahorro de la cuenta NTA anclado a B.8n S.14 (5.661 % del PIB de 2024; `AhorroNeto.do`). El anterior era `ingbrutotot − gastoanualTOT` (`Ahorro`, `Households.do`): no sumaba las pensiones ni restaba los impuestos, y hasta la v8.14.0 contaba dos veces las remesas (dentro de `ing_mixto` y como `ing_remesas`). La variable sigue en la base porque la lee `visualizations/Sankey.do`, pero ya no se publica.",
       "[CUAD-2 · §4.0 bis — La firma de 8.17 (Ricardo, 2026-11-07; `CUAD-1-2-firma.md` §A 16, 19–23 y §B 17–18) y lo que la sesión 8.17 implementó (v8.17.0)] La fila τ⁺/inter/remesas vs D.62 + D.7 netas (+461.0 en 8.16b) se cierra por sector en §4.6–§4.9 de `NTA.do`: D.59 (21.138) ∝ alquiler imputado + vehículos a τ⁻; D.72 indemnizaciones (168.468) ∝ gasto en seguros a τ⁺; D.751 donativos a ISFLSH (274.349) ∝ gastohogar 173417 con factor 54.01 (FLAG 35: la ENIGH solo ve 5.1 bn); D.71 primas netas (116.394) ∝ `gas_pc_DiveT`; D.752 remesas enviadas (23.889) per cápita de adultos con ingreso (FLAG 36); D.759 pagada (23.578) ∝ YL + YA («Por identificar»); prestaciones privadas (442.344) separadas de las públicas ∝ pensiones. Resultado medido (corrida de la sesión): **Σ S sin ancla 1,881.607 vs B.8n S.14 1,901.026 = −19.419 (−1.0 %; esperado −0.9 %)** = ImpProd − τ⁻ indirectos LIF (−17.0) + vintage de remesas D.752 CSI vs ROWTrans BIE (−2.4); `nta_anclaS = auto` → multiplicativo con factor 1.0103 y el nodo «Ajuste a cuentas nacionales S14» del v4 es un sink de 19.4 bn (0.058 % del PIB). **Σ S de las personas = −308.425 = B.8n S.1** al peso (gate 1e-9). Consumo colectivo = P.32 S.13 (1,896.999) en vez de ConGob − D.63 (1,517.160: FLAG 15 cerrado)."
      ],
      "tablas": [
@@ -13351,7 +13354,7 @@
          "`enigh`: sin escalar, el desbalance queda en la brecha de S"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 80–91"
+       "fuente": "02_governance/CUAD-2.md l. 82–93"
       }
      ],
      "lista": [],
@@ -13530,7 +13533,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 101–119"
+       "fuente": "02_governance/CUAD-2.md l. 103–121"
       },
       {
        "titulo": "CUAD-2 · S.12 Sociedades financieras (CSI_109)",
@@ -13707,7 +13710,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 123–142"
+       "fuente": "02_governance/CUAD-2.md l. 125–144"
       },
       {
        "titulo": "CUAD-2 · S.13 Gobierno general (CSI_112)",
@@ -13884,7 +13887,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 146–165"
+       "fuente": "02_governance/CUAD-2.md l. 148–167"
       },
       {
        "titulo": "CUAD-2 · S.15 ISFLSH (CSI_118)",
@@ -14025,7 +14028,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 169–184"
+       "fuente": "02_governance/CUAD-2.md l. 171–186"
       },
       {
        "titulo": "CUAD-2 · S.2 Resto del mundo (CSI_121; signo desde México)",
@@ -14121,7 +14124,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 188–198"
+       "fuente": "02_governance/CUAD-2.md l. 190–200"
       },
       {
        "titulo": "CUAD-2 · S.14 (lo que la Tabla 2 toca de hogares, para que las identidades cierren)",
@@ -14199,7 +14202,7 @@
          "**fuera del hub**: ajuste declarado dentro de «Hogares» (D.75 entre residentes es neto cero en S.14)"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 202–214"
+       "fuente": "02_governance/CUAD-2.md l. 204–216"
       }
      ],
      "lista": [],
@@ -14306,7 +14309,7 @@
          "= `IngDisp` BIE 724037 = **81.561 %** del PIB (23,523.274 + 953.904 + 1,594.102 + 116.767 + 1,186.091 + 84.901 = 27,459.039; 0.001 de redondeo)"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 224–241"
+       "fuente": "02_governance/CUAD-2.md l. 226–243"
       },
       {
        "titulo": "CUAD-2 · 6.2 Hub → sectores (distribución secundaria; todo interno a S.1 conserva)",
@@ -14412,7 +14415,7 @@
          "enlaces menores; el receptor de D.759 de S.11 y S.12 no está en la CSI: residuo por identificar"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 247–267"
+       "fuente": "02_governance/CUAD-2.md l. 249–269"
       },
       {
        "titulo": "CUAD-2 · 6.3 Ingreso disponible → usos",
@@ -14478,7 +14481,7 @@
          "CSI_121 f.265"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 273–285"
+       "fuente": "02_governance/CUAD-2.md l. 275–287"
       },
       {
        "titulo": "CUAD-2 · 6.4 Conteo y reutilización del JSON v3 (35 nodos / 99 enlaces; `D/v3-enlaces.py`)",
@@ -14508,7 +14511,7 @@
          "De los 99 (`D/v3-enlaces.out` los agrega por par origen → destino): **64 se reutilizan tal cual** (grupos → 3 fuentes 15; 7 categorías → 5 grupos 35; El mundo → Remesas 1; Remesas → hub 1; Gobierno → Colectivo 1; Gobierno → Educación/Salud/Otros 3; Gobierno → Transferencias en efectivo 1; Transferencias en efectivo → 7 categorías 7); **≈ 30 cambian de extremo** (3 fuentes → Hogares en vez del hub; hub → 7 categorías pasa a Hogares ingreso disponible; hub → Gobierno se parte en D.5/D.61 por sector; Impuestos a productos 6; D8 6; Activos → categorías/Futuro 8); **5 desaparecen** (Otras transferencias privadas, Empresas públicas, Desahorro, Déficit público, Activos → Ajuste); los nuevos son los de §6.1–6.3 (≈ 45, uno por fila de la Tabla 2 con enlace)"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 291–297"
+       "fuente": "02_governance/CUAD-2.md l. 293–299"
       },
       {
        "titulo": "Derivado del código: lo que el módulo escribe, quién lo lee (módulos y páginas) y qué script lo protege",
@@ -14680,7 +14683,7 @@
          "1e-9 × C"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 303–317"
+       "fuente": "02_governance/CUAD-2.md l. 305–319"
       },
       {
        "titulo": "Última corrida completa (fixtures del repo)",
@@ -14952,7 +14955,7 @@
          "9.x"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 321–333"
+       "fuente": "02_governance/CUAD-2.md l. 323–335"
       }
      ],
      "lista": [],
@@ -15020,7 +15023,7 @@
          "fila 15"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 337–343"
+       "fuente": "02_governance/CUAD-2.md l. 339–345"
       }
      ],
      "lista": [],
@@ -15060,7 +15063,7 @@
          "aritmética de §5–§6 y `C1 §1.2` actualizado a v8.15.3"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 347–353"
+       "fuente": "02_governance/CUAD-2.md l. 349–355"
       }
      ],
      "lista": [],
@@ -15138,43 +15141,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 49–94",
+     "lineas": "l. 49–96",
      "nota": "§4 Decisiones: parámetros de 8.17"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 95–217",
+     "lineas": "l. 97–219",
      "nota": "§5 Tabla 2 — Principio B completo: una fila por partida de S.11, S.12, S.13, S.15 y S.2"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 218–300",
+     "lineas": "l. 220–302",
      "nota": "§6 Nodos, enlaces e identidades del Sankey de la economía completa"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 301–318",
+     "lineas": "l. 303–320",
      "nota": "§7 Identidades verificadas (8.17: medidas en la corrida de la sesión; cuadro 5 y gates de `nta-identidad.txt`, `SCN.ado` cuadro de celdas por sector, `prueba-nta-identidad.sh` D)"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 319–334",
+     "lineas": "l. 321–336",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 335–344",
+     "lineas": "l. 337–346",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 345–356",
+     "lineas": "l. 347–358",
      "nota": "§10 Procedencia"
     },
     {

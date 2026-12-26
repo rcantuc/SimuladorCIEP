@@ -8322,6 +8322,8 @@
       "[CUAD-0 · §4.0 — The sign-off (Ricardo, 2026-10-31)] Ricardo signed this memo (@ `14e6ba2`) on 2026-10-31 with a four-part addendum that was the input of session v8.15b. It lived as `02_governance/CUAD-0-firma.md` until 8.18a-2, when it was merged here (`git log --follow` recovers it). §B of the sign-off is the table above (column “Signed”; the column “Memo” says “sign-off B.n”); §D is §10 bis. §A and §C, which were not in the memo, are these:",
       "[CUAD-0 · §4.0 — The sign-off (Ricardo, 2026-10-31)] **A. Two corrections to the memo.** 1. **Pensions (`pensiones_en_yl`, expected Δ).** v8.14.0 does not double-count pensions: it under-counts them. `ing_jubila` enters `ing_subor`, absorbs part of the RemSalSS anchor, and `NTA.do` subtracts them afterwards, leaving YL 751.330 bn below D.1 + ⅔ B.3n. With `off`, the D.1 anchor is distributed only over wages and YL matches the cell. The +751 of the alternative v8.15b-pre run is the correction, not a side effect. 2. **D.4 (Table 1, rows `*PM`, `cap6`, `cap8`).** The property income received by S.14 (D.41 544.940 + D.42 4,779.531 + D.44 735.471) has no usable counterpart in the ENIGH (interest 19.335 + dividends 2.368 raw: <0.4 %). The pf/PM split of professional fees and rents (`H` l. 512–513, 522–523) was a proxy for ownership presented as a cell; negative `ing_t4_cap3PM` is the symptom. What principle C lumps together is separated: **the SCN cell fixes the total; the distribution relative is a declared parameter**, with a red seal when the survey does not see the item.",
       "[CUAD-0 · §4.0 — The sign-off (Ricardo, 2026-10-31)] **C. What 8.15b does not close and declares.** - Residual S gap (≈ +11 % over B.8n after `cuotas_d614=neto`): D.5 LIF vs accrued (209), effective τ⁺ vs D.62 + D.7 (461), Cpriv vs P.3 (−438). It belongs to Expenditures/TasasEfectivas → 8.16. The multiplicative anchor of S is kept with FLAG. - Under-reporting of top incomes: `d4_relativo` names it; the correction is 9.x. - Informality: λ = 1.215 and 42.5 M implied formal workers vs 25.5 M contributors (v8.15b-pre 4c). The statutory obligation on income with uniform Altimir comes out low; **entry requirement for 8.16**: anchor the ISR PF obligation to SAT returns by income bracket before decomposing informality/evasion.",
+      "[CUAD-0 · §4.0 — The sign-off (Ricardo, 2026-10-31)] **Note of 24-Dec-2026 — the income that ranks the deciles includes pensions (two decisions by Ricardo; session `libro27-cinco-cambios`, deliverable 1). It does not modify the signature above: `pensiones_en_yl = off` stands and the pension does not enter Yl.**",
+      "[CUAD-0 · §4.0 — The sign-off (Ricardo, 2026-10-31)] 1. *Deciles are ranked by gross income plus pensions (`ingconpension`).* The pension is part of the household’s standard of living, even though it is a transfer. With `pensiones_en_yl = off` a household living on its pension ended up in the low deciles. To speak of income before the fiscal system, `ingbrutotot` is used, under that name. 2. *The pension used for ranking is adjusted to national accounts, not as reported in the ENIGH.* The other incomes in the ranking are already adjusted that way. **Declared risk:** with the ENIGH 2024 the adjustment multiplies by 3.25 the contributory pension and by 2.24 the Pensión del Bienestar of those who did report them, and it may overstate decile X. **Discarded alternative:** ranking with the pension reported in the ENIGH. With it decile I receives 3.5 % of pensions and decile X, 9.2 %; with the adjusted one, 1.3 % and 24.2 % (pensions of `GastoPC` 2027, without the under-reporting cap).",
       "[CUAD-0 · §4 bis — SCN source policy (signed by Ricardo, 2026-10-30)] - **Channel:** BIE via API, backed by the BIE public export query (`.aspx`) when the API does not respond (HTTP 400 with the token since 2026-10-31); the actual channel is declared per series in `manifest.json: scn_vintage.bie.<serie>.via`. - **Freezing:** each download stays in `raw/` as a manifest asset, with sha256 and vintage (query date + INEGI preliminary/revised label) in the module header and in `manifest.json`. The asset carries **the complete series** that the BIE publishes (the 525 series that `UpdateSCN` merges, not only the 93 with a consumer: the pastcast projects all of them), with the INEGI label in the period (“2025 p1” = preliminary). `UpdateSCN` reads **only** the asset (without the asset it aborts; `rawwip` downloads live and declares it). - **Anchors in `anioenigh`:** the S.14 cells, the GDP and LIF/PEF of the ENIGH year are read in `anioenigh`; the 2025–2027 frame of the `SCN` §1.2 pastcast starts from the last frozen year of the asset (`scn-celdas.md`). - **Deliberate refresh:** there is never a live read. An INEGI change enters only through a data PR (`refrescar-scn.sh --congelar --todas`, `runbook-actualizar-assets.md` §2d).",
       "[CUAD-0 · §4 bis — SCN source policy (signed by Ricardo, 2026-10-30)] **Spec of `05_scripts/datos/refrescar-scn.sh` (steps 1–5: v8.15b-pre; steps 6–7 = `--congelar`: v8.15b, E4; v8.15.2: `--todas` and the full series; `SCN.ado`/`AccesoBIE.ado` read the asset from `raw/SCN/` verified by sha256 against `manifest.json: scn_vintage`, green seal; without the asset `UpdateSCN` aborts, except under `rawwip`, which downloads it and declares it, yellow seal):**",
       "[CUAD-0 · §4 bis — SCN source policy (signed by Ricardo, 2026-10-30)] ```text Uso: 05_scripts/datos/refrescar-scn.sh --comparar [--series <lista>] 1. Lee de manifest.json los assets SCN congelados (sha256, fecha de consulta, etiqueta). 2. Descarga las mismas series del BIE por API a un directorio temporal, sin tocar raw/. 3. Compara serie a serie contra el asset congelado, con tolerancia cero sobre el valor publicado. 4. Sin diferencias: imprime «sin revisión INEGI» y sale con 0. 5. Con diferencias: imprime tabla serie/año/congelado/BIE/Δ y Δ % del PIB. 6. Si INEGI revisó: escribe el asset nuevo y su sha256 en una rama de datos. 7. Abre PR de datos que mueve data_updated y declara el Δ en el CHANGELOG. 8. Nunca se invoca desde el motor; SIM.do y los .ado solo leen assets congelados. 9. Salida distinta de 0 si el BIE no responde: «no comparado» nunca equivale a «sin revisión». ```",
@@ -8332,7 +8334,7 @@
       "[CUAD-3 · §4.0 — Ricardo's decisions (2026-11-08) and what remains to be signed] **Sign-off (Ricardo Cantú, PR #71, comment of 2026-11-09T03:59Z, https://github.com/rcantuc/SimuladorCIEP/pull/71#issuecomment-6731894072), verbatim:**",
       "[CUAD-3 · §4.0 — Ricardo's decisions (2026-11-08) and what remains to be signed] > I sign CUAD-3 §4.0: rentas_celda = b2n (closes FLAG 18); ing_mixto_ancla = b3n_d422; altimir_elasticidad = 1.45 (ε* calibrated to the ITAN 4T 2024, plateau 1.35–1.50; applies equally to D.1 and B.3n); L1 statistic over 9 ranges; FLAG 27 open and declared (−212.3 bn, no evasion is published); FLAG 45 D.59 declared. Pending for the ritual session: replace the transcription of CEPAL-delCastillo-2023-lecciones.md with the original. — Ricardo Cantú, 2026-11-08",
       "[CUAD-3 · §4.0 — Ricardo's decisions (2026-11-08) and what remains to be signed] The three signed parameters are the defaults of `SIM.do` §0.8 since v8.17.2 (merge `68a2375`). **FLAG 46 (added in the ritual, 2026-11-09):** the ⅔ labor / ⅓ capital split of `ing_mixto` (`ing_mixtoL`, `ing_mixtoK`; NTA convention of CUAD-0 §3 step 3) is applied **also to D.422** once it enters the business cell: withdrawals from quasi-corporations arrive as labor income for two thirds and as capital income for one third because the convention is inherited, not because of a finding about their nature (in the SCN they are property income). It is a future parameter (e.g. `d422_particion = nta | capital`); with `capital`, YL would fall by 433.162 bn and YA would rise by the same amount relative to v8.17.2. Declared in §8.",
-      "[CUAD-3 · §4.0 — Ricardo's decisions (2026-11-08) and what remains to be signed] **Note of 24-Dec-2026 — `altimir_tope` (Ricardo's decision; session `libro27-cinco-cambios`, deliverable 3). It does not modify the sign-off above.** With ε = 1.45, one ENIGH 2024 record (man, 62 years old, factor 896, 64 million pesos a year in professional fees) reached 1,679 million: 26 times his income, against 4.3 times for the average mixed income; it was 19.8 % of the country's mixed income, 6.4 % of total gross income and 87 % of household net saving, and with 1.45 the bracket above 500 million gathered 22.1 % of the PF liability against 10.7 % in the ITAN (Table 3b). Ricardo decided to keep ε = 1.45 and cap the factor at the 99.9 percentile: parameter `altimir_tope` ∈ {`0.999` (signed), `0.99`, `off`}. Closed form in `Households.do` §9: Y_cap = `altimir_tope` percentile of Y (weighted with `factor`, persons with Y > 0 in the cell) and g_i = 1 + gap × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); whoever is above Y_cap receives T = g(Y_cap) and Σ w Y g = anchor by construction. It applies to D.1 and to B.3n (+ D.422), like ε. With `off` the code takes the v8.17.2–v8.19.4 path, byte-identical. **Pending:** recalibrating ε against the ITAN with the cap in place (Table 3b is without cap) and the stability test of the split of saving by sex.",
+      "[CUAD-3 · §4.0 — Ricardo's decisions (2026-11-08) and what remains to be signed] **Note of 24-Dec-2026 — `altimir_tope` (Ricardo's decision; session `libro27-cinco-cambios`, deliverable 3). It does not modify the sign-off above.** With ε = 1.45, one ENIGH 2024 record with very high income reached 1,679 million: 26 times its income, against 4.3 times for the average mixed income; it was 19.8 % of the country's mixed income, 6.4 % of total gross income and 87 % of household net saving, and with 1.45 the bracket above 500 million gathered 22.1 % of the PF liability against 10.7 % in the ITAN (Table 3b). Ricardo decided to keep ε = 1.45 and cap the factor at the 99.9 percentile: parameter `altimir_tope` ∈ {`0.999` (signed), `0.99`, `off`}. Closed form in `Households.do` §9: Y_cap = `altimir_tope` percentile of Y (weighted with `factor`, persons with Y > 0 in the cell) and g_i = 1 + gap × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); whoever is above Y_cap receives T = g(Y_cap) and Σ w Y g = anchor by construction. It applies to D.1 and to B.3n (+ D.422), like ε. With `off` the code takes the v8.17.2–v8.19.4 path, byte-identical. **Discarded options:** ε = 1.25 without a cap, ε = 1.00 (uniform factor) and the cap at the 99th percentile. **Result:** the L1 statistic against the ITAN (Table 3b) falls from 56.6 to 54.6 points. **Pending:** recalibrating ε against the ITAN with the cap in place (Table 3b is without cap) and the stability test of the split of saving by sex.",
       "[CUAD-3 · §4.1 — Actual rents → B.2n (decision 1; closes FLAG 18)] Support (literal quotations in §10 bis): `dC p.232` “the System of National Accounts includes, under item B.2b Gross operating surplus of the Households sector (S.14), the rent from real estate, plus the imputed rent of the dwellings that families occupy”; table 69 (`dC p.233`) puts X017 “Alquiler de casas, edificios e inmuebles” (rental of houses, buildings and real estate) (= P024/P025 of the ENIGH 2024) in the B.2b group; SNA 2008 §24.55 “all the value added arising from leasing dwellings is treated as operating surplus, not mixed income”. What supported `b3n` in v8.15b (SNA §7.9, §7.19(c); INEGI p. 33 and 45) refers to the surplus from own-account production of housing services and does not deny that leasing to third parties is surplus: **it was over-read**; this stays as a note in CUAD-0 §10 bis 7. ENIGH rents are 110.753 raw against an implicit cell of 221.184 gross: the ENIGH sees half (without deducting the landlord's consumption of fixed capital, which INEGI does not publish separately).",
       "[CUAD-3 · §4.2 — Business cell = B.3n + D.422 (decision 2)] **D.422 exists and is published.** CSI_115, account II.1.2 allocation of primary income, S.14 resources 2024: row 95 D.4 6,116.263 = row 96 D.41 544.940 + row 97 D.42 4,779.531 (= row 98 D.421 dividends 4,129.787 + **row 99 D.422 withdrawals from the income of quasi-corporations 649.743**) + row 101 D.44 735.471 + row 105 D.45 56.321. `SCN.ado` reads it as `D422Hog` with the verified label (`S` l. 2677) and prints it in the table “Celdas CSI del sector hogares” (CSI cells of the household sector) (`Rε` l. 2989: 762.665 for projected 2027; 649.743 in 2024, l. 3206).",
       "[CUAD-3 · §4.2 — Business cell = B.3n + D.422 (decision 2)] Why D.422 goes with businesses and not with property income: the ENIGH asks about business income (P068–P081) or about “ganancias/utilidades” (profits) (P012/P019) without knowing whether the business keeps complete accounts; INEGI classifies a business that does as a quasi-corporation and sends its surplus to S.11 and its withdrawals to D.422 of S.14 (INEGI 2014 p. 12, CUAD-0 §10 bis 2). Del Castillo (`dC p.232`, table 71) compares the survey's mixed income with B.3b + D.422. Principle B is respected: D.422 is still a resource of S.14 that reaches persons; what changes is the rule (from P ∝ `ing_d4_rel`, red seal, to I ⅔ · P ⅓ with the distribution of reported businesses). **Yellow seal**: the ENIGH does not identify quasi-corporations and the factor 4.28 mixes underreporting with coverage.",
@@ -9231,7 +9233,7 @@
         "Seal",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 149–176",
+       "fuente": "02_governance/CUAD-0.md l. 154–181",
        "filas": [
         [
          "`ing_subor` without pensions, l. 443, 1699–1736",
@@ -9559,7 +9561,7 @@
         "Seal",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 196–227",
+       "fuente": "02_governance/CUAD-0.md l. 201–232",
        "filas": [
         [
          "S.11 + S.12",
@@ -9945,7 +9947,7 @@
         "Who consumes it",
         "CI check that protects it"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 235–241",
+       "fuente": "02_governance/CUAD-0.md l. 240–246",
        "filas": [
         [
          "`master/<año>/households.dta`",
@@ -10095,7 +10097,7 @@
         "Result",
         "Hash"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 247–264",
+       "fuente": "02_governance/CUAD-0.md l. 252–269",
        "filas": [
         [
          "`compuerta-numeros.sh`: `output.txt` = baseline v8.14.0",
@@ -10327,7 +10329,7 @@
         "Magnitude (bn)",
         "Proposed closure"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 270–290",
+       "fuente": "02_governance/CUAD-0.md l. 275–295",
        "filas": [
         [
          "1",
@@ -10561,7 +10563,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 294–300",
+       "fuente": "02_governance/CUAD-0.md l. 299–305",
        "filas": [
         [
          "ENIGH (biennial)",
@@ -10649,7 +10651,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 311–323",
+       "fuente": "02_governance/CUAD-0.md l. 316–328",
        "filas": [
         [
          "Header",
@@ -10785,43 +10787,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 73–142",
+     "lineas": "l. 73–147",
      "nota": "§4 Decisions: each change of 8.15 as a parameter"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 143–232",
+     "lineas": "l. 148–237",
      "nota": "§5 Anchors"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 233–242",
+     "lineas": "l. 238–247",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 243–265",
+     "lineas": "l. 248–270",
      "nota": "§7 Verified identities"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 266–291",
+     "lineas": "l. 271–296",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 292–308",
+     "lineas": "l. 297–313",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 309–336",
+     "lineas": "l. 314–341",
      "nota": "§10 Provenance"
     },
     {
@@ -13161,6 +13163,7 @@
       "and the remaining mixed income is re-anchored to the same total (what the engine should do, v9.x). All three are reported.",
       "[CUAD-2 · §4.0 — The sign-off (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): what 8.16b implements from this memo] Where the sign-off differs from this memo, the sign-off governs. The sign-off of 2026-11-07 decides CUAD-1 (Reconciliation II) and, from this memo, only what 8.16b needs to close the anchors of CUAD-1; the parameters of §4 (`hub`, `retenido_a_personas`, `deficit_a_personas`, `isflsh_regla`, `circuito_d442`, `vintage_nodo`, `bruto_neto`, `financiamiento`, `discrepancia_gasto`) remain **pending sign-off** for 8.17.",
       "[CUAD-2 · §4.0 — The sign-off (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): what 8.16b implements from this memo] What 8.16b leaves ready for the whole-economy Sankey (v8.16.0):",
+      "[CUAD-2 · §4.0 — The sign-off (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): what 8.16b implements from this memo] **Note of 24-Dec-2026 — the saving that is published is the net saving of households from `NTA.do` (decision by Ricardo; session `libro27-cinco-cambios`, deliverable 4a). It does not modify the signature above.** `AhorroNeto` = `S_hh`, the saving of the NTA account anchored to B.8n S.14 (5.661 % of 2024 GDP; `AhorroNeto.do`). The previous one was `ingbrutotot − gastoanualTOT` (`Ahorro`, `Households.do`): it neither added pensions nor subtracted taxes, and up to v8.14.0 it counted remittances twice (within `ing_mixto` and as `ing_remesas`). The variable stays in the base because `visualizations/Sankey.do` reads it, but it is no longer published.",
       "[CUAD-2 · §4.0 bis — The 8.17 sign-off (Ricardo, 2026-11-07; `CUAD-1-2-firma.md` §A 16, 19–23 and §B 17–18) and what session 8.17 implemented (v8.17.0)] The row τ⁺/inter/remittances vs net D.62 + D.7 (+461.0 in 8.16b) is closed by sector in §4.6–§4.9 of `NTA.do`: D.59 (21.138) ∝ imputed rent + vehicles to τ⁻; D.72 indemnities (168.468) ∝ insurance spending to τ⁺; D.751 donations to ISFLSH (274.349) ∝ gastohogar 173417 with factor 54.01 (FLAG 35: the ENIGH only sees 5.1 bn); D.71 net premiums (116.394) ∝ `gas_pc_DiveT`; D.752 remittances sent (23.889) per capita of adults with income (FLAG 36); D.759 paid (23.578) ∝ YL + YA (“Por identificar”, to be identified); private benefits (442.344) separated from public ones ∝ pensions. Measured result (session run): **Σ S without anchor 1,881.607 vs B.8n S.14 1,901.026 = −19.419 (−1.0 %; expected −0.9 %)** = ImpProd − LIF indirect τ⁻ (−17.0) + remittance vintage D.752 CSI vs ROWTrans BIE (−2.4); `nta_anclaS = auto` → multiplicative with factor 1.0103, and the node “Ajuste a cuentas nacionales S14” (adjustment to national accounts) of v4 is a sink of 19.4 bn (0.058 % of GDP). **Σ S of persons = −308.425 = B.8n S.1** to the peso (gate 1e-9). Collective consumption = P.32 S.13 (1,896.999) instead of ConGob − D.63 (1,517.160: FLAG 15 closed)."
      ],
      "tablas": [
@@ -13289,7 +13292,7 @@
         "Implemented in `NTA.do`",
         "Alternatives that run with a FLAG"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 80–91",
+       "fuente": "02_governance/CUAD-2.md l. 82–93",
        "filas": [
         [
          "`hub`",
@@ -13375,7 +13378,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 101–119",
+       "fuente": "02_governance/CUAD-2.md l. 103–121",
        "filas": [
         [
          "B.1n net value added",
@@ -13543,7 +13546,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 123–142",
+       "fuente": "02_governance/CUAD-2.md l. 125–144",
        "filas": [
         [
          "B.1n (f.29)",
@@ -13720,7 +13723,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 146–165",
+       "fuente": "02_governance/CUAD-2.md l. 148–167",
        "filas": [
         [
          "B.1n (f.29)",
@@ -13897,7 +13900,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 169–184",
+       "fuente": "02_governance/CUAD-2.md l. 171–186",
        "filas": [
         [
          "B.1n (f.29)",
@@ -14038,7 +14041,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 188–198",
+       "fuente": "02_governance/CUAD-2.md l. 190–200",
        "filas": [
         [
          "D.1 received from abroad (f.71 U/A)",
@@ -14131,7 +14134,7 @@
         "Today",
         "Proposed"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 202–214",
+       "fuente": "02_governance/CUAD-2.md l. 204–216",
        "filas": [
         [
          "B.5n (f.110) = D.1 10,052.962 + B.3n 6,956.984 + B.2n 910.359 + net D.4 5,602.969",
@@ -14224,7 +14227,7 @@
         "Value",
         "Source / rule"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 224–241",
+       "fuente": "02_governance/CUAD-2.md l. 226–243",
        "filas": [
         [
          "Age groups (5) **[v3]** → `Ing laboral` **[v3]**",
@@ -14315,7 +14318,7 @@
         "Value",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 247–267",
+       "fuente": "02_governance/CUAD-2.md l. 249–269",
        "filas": [
         [
          "hub → `Hogares ingreso disponible` **[new]**",
@@ -14421,7 +14424,7 @@
         "Value",
         "Source / rule"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 273–285",
+       "fuente": "02_governance/CUAD-2.md l. 275–287",
        "filas": [
         [
          "`Hogares ingreso disponible` → 7 categories **[v3]** (food, housing, transport, health, education, clothing, other spending) → consuming groups (5) **[v3]**",
@@ -14486,7 +14489,7 @@
         "Group",
         "Nodes"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 291–297",
+       "fuente": "02_governance/CUAD-2.md l. 293–299",
        "filas": [
         [
          "Survive unchanged (25)",
@@ -14600,7 +14603,7 @@
         "8.17 (v8.17.0, measured)",
         "Tolerance"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 303–317",
+       "fuente": "02_governance/CUAD-2.md l. 305–319",
        "filas": [
         [
          "GDP BIE = YL + YA + D.442 + B.5n S.11+S.12 + B.5n S.13 + B.5n S.15 + CCF + ROW + vintage",
@@ -14884,7 +14887,7 @@
         "Magnitude",
         "Closure"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 321–333",
+       "fuente": "02_governance/CUAD-2.md l. 323–335",
        "filas": [
         [
          "33",
@@ -14988,7 +14991,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 337–343",
+       "fuente": "02_governance/CUAD-2.md l. 339–345",
        "filas": [
         [
          "CSI by institutional sector with S.14 and S.15 separate",
@@ -15038,7 +15041,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 347–353",
+       "fuente": "02_governance/CUAD-2.md l. 349–355",
        "filas": [
         [
          "Heading, §3",
@@ -15138,43 +15141,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 49–94",
+     "lineas": "l. 49–96",
      "nota": "§4 Decisions: parameters of 8.17"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 95–217",
+     "lineas": "l. 97–219",
      "nota": "§5 Table 2 — Principle B in full: one row per item of S.11, S.12, S.13, S.15 and S.2"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 218–300",
+     "lineas": "l. 220–302",
      "nota": "§6 Nodes, links and identities of the whole-economy Sankey"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 301–318",
+     "lineas": "l. 303–320",
      "nota": "§7 Verified identities (8.17: measured in the session's run; table 5 and gates of `nta-identidad.txt`, `SCN.ado` table of cells by sector, `prueba-nta-identidad.sh` D)"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 319–334",
+     "lineas": "l. 321–336",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 335–344",
+     "lineas": "l. 337–346",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 345–356",
+     "lineas": "l. 347–358",
      "nota": "§10 Provenance"
     },
     {

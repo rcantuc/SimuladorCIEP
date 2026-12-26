@@ -112,6 +112,11 @@ Ricardo firmó este memo (@ `14e6ba2`) el 2026-10-31 con un addendum de cuatro p
 - Subreporte de top incomes: `d4_relativo` lo nombra; la corrección es 9.x.
 - Informalidad: λ = 1.215 y 42.5 M formales implícitos vs 25.5 M cotizantes (v8.15b-pre 4c). La obligación estatutaria sobre ingreso con Altimir uniforme sale baja; **requisito de entrada de 8.16**: anclar la obligación de ISR PF a declaraciones SAT por rango de ingreso antes de descomponer informalidad/evasión.
 
+**Nota del 24-dic-2026 — el ingreso que ordena los deciles incluye las pensiones (dos decisiones de Ricardo; sesión `libro27-cinco-cambios`, entregable 1). No modifica la firma de arriba: `pensiones_en_yl = off` sigue y la pensión no entra a Yl.**
+
+1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre.
+2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte).
+
 ### §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)
 
 - **Canal:** BIE por API, con respaldo en la consulta pública de exportación del BIE (`.aspx`) cuando la API no responde (HTTP 400 con el token desde 2026-10-31); la vía real queda declarada por serie en `manifest.json: scn_vintage.bie.<serie>.via`.
