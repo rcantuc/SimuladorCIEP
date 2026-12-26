@@ -51,6 +51,26 @@ else {
 
 
 
+** Perfil y Gini de un grupo. Un grupo sin ningún valor distinto de cero (p. ej. DEUDA en las LIF 2013 y 2014) no tiene perfil: Simulador trona con
+*  r(2000) sin beneficiarios. Se omite con una nota y se borran sus réplicas y su promedio si quedaron de otro año, para que §8 no los promedie y
+*  FiscalGap no los lea como si fueran del año en curso. *
+capture program drop _perfil_grupo
+program define _perfil_grupo
+	syntax varname, ANIO(integer)
+	quietly count if `varlist' != 0 & `varlist' < .
+	if r(N) == 0 {
+		noisily _log aviso, tipo(Nota) texto("PerfilesSim: `varlist' vale cero en `anio'; sin Simulador ni Gini")
+		foreach s in REC RECprom {
+			capture erase `"${SIMROOT}/users/$id/bootstraps/$bootstrap/`varlist'`s'.dta"'
+		}
+		exit
+	}
+	noisily Simulador `varlist' if `varlist' != 0 [fw=factor], aniope(`anio') aniovp(`anio') reboot bootstrap($bootstrap)
+	noisily Gini `varlist', hogar(folioviv foliohog) factor(factor)
+end
+
+
+
 **********************
 ***                ***
 **# 1. Macros: PEF ***
@@ -182,6 +202,7 @@ capture use "${SIMROOT}/master/`anioenigh'/households.dta", clear
 if _rc != 0 {
 	noisily run "${SIMROOT}/01_modulos/Expenditure.do" `anioenigh'
 	noisily run `"${SIMROOT}/01_modulos/Households.do"' `anioenigh'
+	use "${SIMROOT}/master/`anioenigh'/households.dta", clear	// Households.do deja en memoria la base de su último Sankey (r(111))
 }
 drop if folioviv == ""
 capture drop ingconpension	// libro27: está en pesos de 2024; SIM.do §7 (y Web.Stata.do) la arman de nuevo en pesos del año
@@ -197,32 +218,27 @@ capture g pob = 1
 ** 5.4 (+) Ingreso bruto **
 Distribucion ingbrutotot, relativo(ingbrutotot) macro(`PIN')
 label var ingbrutotot "Ingreso bruto total"
-noisily Simulador ingbrutotot if ingbrutotot != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ingbrutotot, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ingbrutotot, anio(`1')
 
 
 ** 5.5 (-) Consumo total **
 Distribucion gastoanualTOT, relativo(gastoanualTOT) macro(`ConHog')
 label var gastoanualTOT "Consumo total"
-noisily Simulador gastoanualTOT if gastoanualTOT != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini gastoanualTOT, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo gastoanualTOT, anio(`1')
 
 
 ** 5.6 (*) Ingresos para el módulo ISR **
 Distribucion ing_bruto_tax, relativo(ing_bruto_tax) macro(`=`Yl'+`MixK'')
 label var ing_bruto_tax "Ingresos laborales"
-noisily Simulador ing_bruto_tax if ing_bruto_tax != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ing_bruto_tax, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ing_bruto_tax, anio(`1')
 
 Distribucion ing_subor, relativo(ing_subor) macro(`=`RemSal'+`ImpNetProduccionL'')
 label var ing_subor "Remuneración de asalariados"
-noisily Simulador ing_subor if ing_subor != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ing_subor, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ing_subor, anio(`1')
 
 Distribucion ing_bruto_tpm, relativo(ing_bruto_tpm) macro(`=`ExNOpSoc'+`ImpNet'-`IngKPublicos'')
 label var ing_bruto_tpm "Ingresos de capital privado"
-noisily Simulador ing_bruto_tpm if ing_bruto_tpm != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ing_bruto_tpm, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ing_bruto_tpm, anio(`1')
 
 
 ****************************/
@@ -231,29 +247,25 @@ noisily Gini ing_bruto_tpm, hogar(folioviv foliohog) factor(factor)
 ** (+) ISR Asalariados **
 Distribucion ISRAS, relativo(ISR_asalariados) macro(`ISRAS')
 label var ISRAS "ISR (sueldos y salarios)"
-noisily Simulador ISRAS if ISRAS != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ISRAS, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ISRAS, anio(`1')
 
 ** (+) ISR Personas Físicas **
 Distribucion ISRPF, relativo(ISR_PF) macro(`ISRPF')
 label var ISRPF "ISR (personas f{c i'}sicas)"
-noisily Simulador ISRPF if ISRPF != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ISRPF, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ISRPF, anio(`1')
 
 ** (+) Cuotas obrero-patronal IMSS **
 Distribucion CUOTAS if formal2 == 1, relativo(cuotasTP) macro(`CUOTAS')
 replace CUOTAS = 0 if CUOTAS == .
 label var CUOTAS "Cuotas IMSS"
-noisily Simulador CUOTAS if CUOTAS != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini CUOTAS, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo CUOTAS, anio(`1')
 
 ** (+) Impuestos laborales **
 egen laboral = rsum(ISRAS ISRPF CUOTAS)
 replace laboral = 0 if laboral == .
 Distribucion Laboral, relativo(laboral) macro(`=`ISRAS'+`ISRPF'+`CUOTAS'')
 label var Laboral "Impuestos laborales"
-noisily Simulador Laboral if Laboral != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Laboral, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Laboral, anio(`1')
 
 
 
@@ -263,20 +275,17 @@ noisily Gini Laboral, hogar(folioviv foliohog) factor(factor)
 ** (+) ISR Personas Morales **
 Distribucion ISRPM, relativo(ISR_PM) macro(`ISRPM')
 label var ISRPM "ISR (personas morales)"
-noisily Simulador ISRPM if ISRPM != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ISRPM, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ISRPM, anio(`1')
 
 ** (+) Otros de capital **
 Distribucion OTROSK, relativo(ISR_PM) macro(`OTROSK')
 label var OTROSK "Productos, derechos, aprovechamientos..."
-noisily Simulador OTROSK if OTROSK != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini OTROSK, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo OTROSK, anio(`1')
 
 ** (+) Impuestos de capital privado **
 Distribucion KPrivado, relativo(ISR_PM) macro(`=`OTROSK'+`ISRPM'')
 label var KPrivado "Impuestos al capital privado"
-noisily Simulador KPrivado if KPrivado != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini KPrivado, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo KPrivado, anio(`1')
 
 
 
@@ -286,8 +295,7 @@ noisily Gini KPrivado, hogar(folioviv foliohog) factor(factor)
 ** (+) IVA **
 Distribucion IVA, relativo(IVA) macro(`IVA')
 label var IVA "IVA"
-noisily Simulador IVA if IVA != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini IVA, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo IVA, anio(`1')
 
 ** (+) ISAN **
 tempvar ISANH
@@ -295,8 +303,7 @@ g `ISANH' = ISAN
 drop ISAN
 Distribucion ISAN, relativo(`ISANH') macro(`ISAN')
 label var ISAN "ISAN"
-noisily Simulador ISAN if ISAN != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ISAN, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ISAN, anio(`1')
 
 ** (+) IEPS (no petrolero) **
 * 8.16b (ieps_relativo = micro; CUAD-1 §8 bis ficha 4, FLAG 26/34): el IEPS no petrolero se reparte ∝ IEPS micro por categoria (Expenditure §6:
@@ -315,28 +322,24 @@ local rel_iepsp = cond("$ieps_relativo" == "micro", "base_iepsp", "gas_pc_Vehi")
 if "$ieps_relativo" != "micro" noisily di as err "  FLAG PerfilesSim (ieps_relativo = $ieps_relativo): IEPS repartido ∝ `rel_iepsnp' / `rel_iepsp' (proxy de v8.15.3), no ∝ el bien gravado."
 Distribucion IEPSNP, relativo(`rel_iepsnp') macro(`IEPSNP')
 label var IEPSNP "IEPS (no petrolero) ∝ `rel_iepsnp'"
-noisily Simulador IEPSNP if IEPSNP != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini IEPSNP, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo IEPSNP, anio(`1')
 
 ** (+) IEPS (petrolero) **
 Distribucion IEPSP, relativo(`rel_iepsp') macro(`IEPSP')
 label var IEPSP "IEPS (petrolero) ∝ `rel_iepsp'"
-noisily Simulador IEPSP if IEPSP != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini IEPSP, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo IEPSP, anio(`1')
 
 ** (+) Importaciones **
 Distribucion IMPORT, relativo(Importaciones) macro(`IMPORT')
 label var IMPORT "Importaciones"
-noisily Simulador IMPORT if IMPORT != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini IMPORT, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo IMPORT, anio(`1')
 
 ** (+) Impuestos al consumo **
 egen consumo = rsum(IVA ISAN IEPSNP IEPSP IMPORT)
 replace consumo = 0 if consumo == .
 Distribucion Consumo, relativo(consumo) macro(`=`IEPSP'+`IEPSNP'+`IMPORT'+`ISAN'+`IVA'')
 label var Consumo "Impuestos al consumo"
-noisily Simulador Consumo if Consumo != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Consumo, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Consumo, anio(`1')
 
 
 
@@ -346,44 +349,37 @@ noisily Gini Consumo, hogar(folioviv foliohog) factor(factor)
 ** (+) Fondo Mexicano del Petróleo **
 Distribucion FMP, relativo(pob) macro(`=`FMP'')
 label var FMP "FMP"
-noisily Simulador FMP if FMP != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini FMP, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo FMP, anio(`1')
 
 ** (+) IMSS **
 Distribucion IMSS, relativo(pob) macro(`=`IMSS'')
 label var IMSS "IMSS"
-noisily Simulador IMSS if IMSS != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini IMSS, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo IMSS, anio(`1')
 
 ** (+) ISSSTE **
 Distribucion ISSSTE, relativo(pob) macro(`=`ISSSTE'')
 label var ISSSTE "ISSSTE"
-noisily Simulador ISSSTE if ISSSTE != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ISSSTE, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ISSSTE, anio(`1')
 
 Distribucion Cuotas_ISSSTE, relativo(pob) macro(`=`Cuotas_ISSSTE'')
 label var Cuotas_ISSSTE "Cuotas_ISSSTE"
-noisily Simulador Cuotas_ISSSTE if Cuotas_ISSSTE != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Cuotas_ISSSTE, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Cuotas_ISSSTE, anio(`1')
 
 ** (+) CFE **
 Distribucion CFE, relativo(pob) macro(`=`CFE'')
 label var CFE "CFE"
-noisily Simulador CFE if CFE != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini CFE, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo CFE, anio(`1')
 
 ** (+) PEMEX **
 Distribucion PEMEX, relativo(pob) macro(`=`PEMEX'')
 label var PEMEX "PEMEX"
-noisily Simulador PEMEX if PEMEX != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini PEMEX, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo PEMEX, anio(`1')
 
 ** (+) Impuestos y aportaciones **
 capture drop ImpuestosAportaciones
 egen ImpuestosAportaciones = rsum(ISRAS ISRPF CUOTAS ISRPM OTROSK IVA IEPSNP IEPSP ISAN IMPORT)
 label var ImpuestosAportaciones "Impuestos y aportaciones"
-noisily Simulador ImpuestosAportaciones if ImpuestosAportaciones != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini ImpuestosAportaciones, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo ImpuestosAportaciones, anio(`1')
 
 
 
@@ -460,14 +456,12 @@ replace educacion = 0 if educacion == .
 
 Distribucion Educacion, relativo(educacion) macro(`Educacion')
 label var Educacion "Educación"
-noisily Simulador Educacion if Educacion != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Educacion, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Educacion, anio(`1')
 
 ** (-) Salud **
 Distribucion Salud, relativo(gas_pc_Salu) macro(`Salud')
 label var Salud "Salud"
-noisily Simulador Salud if Salud != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap) //poblacion(defunciones)
-noisily Gini Salud, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Salud, anio(`1') //poblacion(defunciones)
 
 ** (-) Pension Bienestar **
 capture rename ing_PAM ing_pam
@@ -487,8 +481,7 @@ tabstat Pension_AM [fw=factor], stat(sum) f(%20.0fc)
 
 Distribucion Pension_AM, relativo(ing_pam) macro(`PenBienestar')
 label var Pension_AM "Pensi{c o'}n para adultos mayores"
-noisily Simulador Pension_AM if Pension_AM != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Pension_AM, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Pension_AM, anio(`1')
 
 ** (-) Pensiones **
 capture drop ing_jubila_pub
@@ -500,8 +493,7 @@ capture drop Pensiones
 Distribucion Pensiones, relativo(ing_jubila_pub) macro(`Pensiones')
 replace Pensiones = Pensiones //+ Pension_AM
 label var Pensiones "Pensiones"
-noisily Simulador Pensiones if Pensiones != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Pensiones, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Pensiones, anio(`1')
 
 
 
@@ -524,41 +516,35 @@ foreach k in Aguas BajaN BajaS Campe Coahu Colim Chiap Chihu Ciuda Duran Guana /
 egen infra_entidad = rsum(Infra_*)
 Distribucion Otras_inversiones, relativo(infra_entidad) macro(`InfraT')
 label var Otras_inversiones "Otras inversiones"
-noisily Simulador Otras_inversiones if Otras_inversiones != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Otras_inversiones, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Otras_inversiones, anio(`1')
 
 ** (-) Otros gastos **
 Distribucion Otros_gastos, relativo(pob) macro(`=`OtrosGastos'')
 label var Otros_gastos "Otros gastos"
-noisily Simulador Otros_gastos if Otros_gastos != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Otros_gastos, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Otros_gastos, anio(`1')
 
 ** (-) Energía **
 Distribucion Energia, relativo(pob) macro(`=`Energía'')
 label var Energia "Energia"
-noisily Simulador Energia if Energia != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Energia, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Energia, anio(`1')
 
 ** (-) Otras Participaciones y Aportaciones **
 Distribucion Federalizado, relativo(pob) macro(`=`Federalizado'')
 label var Federalizado "Participaciones y otras aportaciones"
-noisily Simulador Federalizado if Federalizado != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini Federalizado, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo Federalizado, anio(`1')
 
 
 ** (=) Deuda **
 Distribucion DEUDA, relativo(pob) macro(`=`DEUDA'')
 label var DEUDA "Deuda"
-noisily Simulador DEUDA if DEUDA != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini DEUDA, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo DEUDA, anio(`1')
 
 
 *****************************
 ** (-) Ingreso B{c a'}sico **
 g IngBasico = 0.00000000000000000001
 label var IngBasico "Ingreso b{c a'}sico"
-noisily Simulador IngBasico if IngBasico != 0 [fw=factor], aniope(`1') aniovp(`1') reboot bootstrap($bootstrap)
-noisily Gini IngBasico, hogar(folioviv foliohog) factor(factor)
+noisily _perfil_grupo IngBasico, anio(`1')
 
 
 
