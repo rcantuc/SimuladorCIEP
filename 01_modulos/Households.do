@@ -54,7 +54,7 @@
 ****                                  min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra
 ****                                  igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4,
 ****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones.
-****                                  FLAG: ε no se recalibró contra el ITAN con el tope puesto (paso siguiente; CUAD-3 §4.3 es sin tope).
+****                                  Con el tope puesto ε se queda en 1.45 (decisión de Ricardo, 25-dic-2026; CUAD-3 §4.0, nota; §4.3 es sin tope).
 ****   yk_ancla = b2n_b3n_d4          «Yk = B.2n + 1/3 B.3n + D.4 neto de S.14» — Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) +
 ****                                  depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).
 ****   cap4 = fuera                   «enajenaciones fuera de la cuenta corriente» — ing_t4_cap4 con factor 1, fuera de Yl/Yk; sigue en ing_bruto_tax.

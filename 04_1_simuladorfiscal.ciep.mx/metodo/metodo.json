@@ -7914,7 +7914,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/Households.do",
-     "sha256": "1b0202623cef",
+     "sha256": "40cd1d1b5556",
      "lineas": 3343
     }
    ],
@@ -8334,7 +8334,10 @@
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Firma (Ricardo Cantú, PR #71, comentario del 2026-11-09T03:59Z, https://github.com/rcantuc/SimuladorCIEP/pull/71#issuecomment-6731894072), textual:**",
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] > Firmo CUAD-3 §4.0: rentas_celda = b2n (cierra FLAG 18); ing_mixto_ancla = b3n_d422; altimir_elasticidad = 1.45 (ε* calibrado al ITAN 4T 2024, meseta 1.35–1.50; aplica igual a D.1 y B.3n); estadístico L1 sobre 9 rangos; FLAG 27 abierto y declarado (−212.3 bn, no se publica evasión); FLAG 45 D.59 declarado. Pendiente para la sesión del ritual: sustituir la transcripción de CEPAL-delCastillo-2023-lecciones.md por el original. — Ricardo Cantú, 2026-11-08",
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] Los tres parámetros firmados son los defaults de `SIM.do` §0.8 desde v8.17.2 (merge `68a2375`). **FLAG 46 (añadido en el ritual, 2026-11-09):** la partición ⅔ trabajo / ⅓ capital de `ing_mixto` (`ing_mixtoL`, `ing_mixtoK`; convención NTA de CUAD-0 §3 paso 3) se aplica **también a D.422** una vez que entra a la celda de los negocios: los retiros de cuasisociedades llegan como ingreso laboral en dos tercios y como ingreso de capital en un tercio por herencia de la convención, no por un hallazgo sobre su naturaleza (en el SCN son renta de la propiedad). Es un parámetro futuro (p. ej. `d422_particion = nta | capital`); con `capital` YL bajaría 433.162 bn y YA subiría lo mismo respecto a v8.17.2. Declarado en §8.",
-      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 24-dic-2026 — `altimir_tope` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 3). No modifica la firma de arriba.** Con ε = 1.45, un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones: 26 veces su ingreso, frente a 4.3 veces del promedio del ingreso mixto; era 19.8 % del ingreso mixto del país, 6.4 % del ingreso bruto total y 87 % del ahorro neto de los hogares, y con 1.45 el rango de más de 500 millones juntaba 22.1 % de la obligación de PF contra 10.7 % en el ITAN (Tabla 3b). Ricardo decidió mantener ε = 1.45 y poner un tope en el percentil 99.9: parámetro `altimir_tope` ∈ {`0.999` (firmado), `0.99`, `off`}. Fórmula cerrada en `Households.do` §9: Y_cap = percentil `altimir_tope` de Y (ponderado con `factor`, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); quien está arriba de Y_cap recibe T = g(Y_cap) y Σ w Y g = ancla por construcción. Aplica a D.1 y a B.3n (+ D.422), como ε. Con `off` el código toma el camino de v8.17.2–v8.19.4, byte-idéntico. **Opciones descartadas:** ε = 1.25 sin tope, ε = 1.00 (factor uniforme) y el tope en el percentil 99. **Resultado:** el estadístico L1 contra el ITAN (Tabla 3b) baja de 56.6 a 54.6 puntos. **Pendiente:** la recalibración de ε contra el ITAN con el tope puesto (Tabla 3b es sin tope) y la prueba de estabilidad del reparto del ahorro por sexo.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 24-dic-2026 — `altimir_tope` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 3). No modifica la firma de arriba.** Con ε = 1.45, un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones: 26 veces su ingreso, frente a 4.3 veces del promedio del ingreso mixto; era 19.8 % del ingreso mixto del país, 6.4 % del ingreso bruto total y 87 % del ahorro neto de los hogares, y con 1.45 el rango de más de 500 millones juntaba 22.1 % de la obligación de PF contra 10.7 % en el ITAN (Tabla 3b). Ricardo decidió mantener ε = 1.45 y poner un tope en el percentil 99.9: parámetro `altimir_tope` ∈ {`0.999` (firmado), `0.99`, `off`}. Fórmula cerrada en `Households.do` §9: Y_cap = percentil `altimir_tope` de Y (ponderado con `factor`, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); quien está arriba de Y_cap recibe T = g(Y_cap) y Σ w Y g = ancla por construcción. Aplica a D.1 y a B.3n (+ D.422), como ε. Con `off` el código toma el camino de v8.17.2–v8.19.4, byte-idéntico. **Opciones descartadas:** ε = 1.25 sin tope, ε = 1.00 (factor uniforme) y el tope en el percentil 99. **Resultado:** el estadístico L1 contra el ITAN (Tabla 3b) baja de 56.6 a 54.6 puntos. La medición de ε con el tope puesto está en la nota del 25-dic-2026.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 25-dic-2026 — ε se queda en 1.45 con el tope en el percentil 99.9 (decisión de Ricardo). No modifica la firma de arriba ni ningún valor firmado.** Cinco corridas de `SIM.do` hasta §3 con `altimir_tope = 0.999`, sin réplicas y desde la misma base. L1 es el estadístico de la Tabla 3b.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] *Por qué 1.45 y no 1.75, que minimiza L1.* L1 baja en toda la malla, así que el mínimo queda en su orilla. Lo que falta arriba es lo que recortó el tope, y eso lo debe corregir la forma de la cola, no ε. Subir ε ahora y recalibrar después movería dos veces las cifras publicadas.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Límite declarado.** Con el tope y ε = 1.45 un solo registro todavía explica 30.3 % de Σ `S_hh`, y los diez más altos, 58.0 %. El total no depende de ellos: está anclado a B.8n S.14. Los repartos del ahorro entre personas sí dependen.",
       "[CUAD-3 · §4.1 — Rentas efectivas → B.2n (decisión 1; cierra FLAG 18)] Sustento (citas literales en §10 bis): `dC p.232` «el Sistema de Cuentas Nacionales incluye, en el rubro B.2b Excedente bruto de operación del sector Hogares (S.14), la renta de los inmuebles, más la renta imputada de las viviendas que las familias ocupan»; cuadro 69 (`dC p.233`) pone X017 «Alquiler de casas, edificios e inmuebles» (= P024/P025 de la ENIGH 2024) en el grupo de B.2b; SNA 2008 §24.55 «all the value added arising from leasing dwellings is treated as operating surplus, not mixed income». Lo que sostuvo `b3n` en v8.15b (SNA §7.9, §7.19(c); INEGI p. 33 y 45) habla del excedente de la producción por cuenta propia de servicios de vivienda y no niega que el arrendamiento a terceros sea excedente: **se leyó de más**; queda como nota en CUAD-0 §10 bis 7. Las rentas de la ENIGH son 110.753 crudos contra una celda implícita de 221.184 brutos: la ENIGH ve la mitad (sin descontar el consumo de capital fijo del arrendador, que INEGI no publica aparte).",
       "[CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)] **D.422 existe y se publica.** CSI_115, cuenta II.1.2 asignación del ingreso primario, S.14 recursos 2024: f.95 D.4 6,116.263 = f.96 D.41 544.940 + f.97 D.42 4,779.531 (= f.98 D.421 dividendos 4,129.787 + **f.99 D.422 retiros de los ingresos de cuasi sociedades 649.743**) + f.101 D.44 735.471 + f.105 D.45 56.321. `SCN.ado` lo lee como `D422Hog` con el rótulo verificado (`S` l. 2677) y lo imprime en el cuadro «Celdas CSI del sector hogares» (`Rε` l. 2989: 762.665 para 2027 proyectado; 649.743 en 2024, l. 3206).",
       "[CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)] Por qué D.422 va con los negocios y no con la renta de la propiedad: la ENIGH pregunta por el ingreso del negocio (P068–P081) o por «ganancias/utilidades» (P012/P019) sin saber si el negocio lleva cuentas completas; INEGI clasifica como cuasisociedad al que las lleva y manda su excedente a S.11 y su retiro a D.422 de S.14 (INEGI 2014 p. 12, CUAD-0 §10 bis 2). Del Castillo (`dC p.232`, cuadro 71) compara el ingreso mixto de la encuesta con B.3b + D.422. El principio B se respeta: D.422 sigue siendo un recurso de S.14 que llega a personas; cambia la regla (de P ∝ `ing_d4_rel`, sello rojo, a I ⅔ · P ⅓ con la distribución de los negocios declarados). **Sello amarillo**: la ENIGH no identifica cuasisociedades y el factor 4.28 mezcla subreporte con cobertura.",
@@ -8554,6 +8557,54 @@
        "fuente": "02_governance/CUAD-3.md l. 57–61"
       },
       {
+       "titulo": "CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar",
+       "columnas": [
+        "ε",
+        "L1 (pp)",
+        "ISR de más de 500 millones, % de la obligación de PF (ITAN: 10.7)",
+        "Registro más alto, % de Σ `S_hh`",
+        "Diez registros más altos, % de Σ `S_hh`"
+       ],
+       "filas": [
+        [
+         "1.35",
+         "64.2",
+         "6.6",
+         "26.2",
+         "49.9"
+        ],
+        [
+         "**1.45**",
+         "**54.6**",
+         "**7.5**",
+         "**30.3**",
+         "**58.0**"
+        ],
+        [
+         "1.55",
+         "45.2",
+         "8.4",
+         "34.6",
+         "66.4"
+        ],
+        [
+         "1.65",
+         "36.5",
+         "9.3",
+         "39.1",
+         "75.2"
+        ],
+        [
+         "1.75",
+         "29.5",
+         "10.2",
+         "43.6",
+         "84.1"
+        ]
+       ],
+       "fuente": "02_governance/CUAD-3.md l. 79–85"
+      },
+      {
        "titulo": "CUAD-3 · §4.1 — Rentas efectivas → B.2n (decisión 1; cierra FLAG 18)",
        "columnas": [
         "Concepto",
@@ -8612,7 +8663,7 @@
          "aritmética; `Rε`"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 79–90"
+       "fuente": "02_governance/CUAD-3.md l. 93–104"
       },
       {
        "titulo": "CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)",
@@ -8683,7 +8734,7 @@
          "aritmética; gate §9.1"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 98–111"
+       "fuente": "02_governance/CUAD-3.md l. 112–125"
       },
       {
        "titulo": "CUAD-3 · §4.3 — `altimir_elasticidad`: la brecha repartida ∝ Y^ε (decisión 3)",
@@ -8829,7 +8880,7 @@
          "1.1432 / 1.4368"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 121–131"
+       "fuente": "02_governance/CUAD-3.md l. 135–145"
       },
       {
        "titulo": "CUAD-3 · §4.3 — `altimir_elasticidad`: la brecha repartida ∝ Y^ε (decisión 3)",
@@ -9031,7 +9082,7 @@
          "981.034"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 135–149"
+       "fuente": "02_governance/CUAD-3.md l. 149–163"
       },
       {
        "titulo": "CUAD-3 · §4.3 — `altimir_elasticidad`: la brecha repartida ∝ Y^ε (decisión 3)",
@@ -9121,7 +9172,7 @@
          "133.5 → 132.9 → 140.0"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 161–173"
+       "fuente": "02_governance/CUAD-3.md l. 175–187"
       },
       {
        "titulo": "CUAD-3 · §4.4 — Verificación con del Castillo",
@@ -9162,7 +9213,7 @@
          "`dC p.233`; `H` §2"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 181–186"
+       "fuente": "02_governance/CUAD-3.md l. 195–200"
       },
       {
        "titulo": "CUAD-3 · §4.4 — Verificación con del Castillo",
@@ -9198,7 +9249,7 @@
          "el motor no escala transferencias a la celda D.62 + D.7 de la CSI: las ancla al PEF por programa (CUAD-0 §4, CUAD-2)"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 190–195"
+       "fuente": "02_governance/CUAD-3.md l. 204–209"
       }
      ],
      "lista": [],
@@ -9929,7 +9980,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 199–205"
+       "fuente": "02_governance/CUAD-3.md l. 213–219"
       }
      ],
      "lista": [],
@@ -10021,7 +10072,7 @@
          "`prueba-log-ancho.sh`"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 211–217"
+       "fuente": "02_governance/CUAD-3.md l. 225–231"
       },
       {
        "titulo": "Derivado del código: lo que el módulo escribe, quién lo lee (módulos y páginas) y qué script lo protege",
@@ -10309,7 +10360,7 @@
          "—"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 223–241"
+       "fuente": "02_governance/CUAD-3.md l. 237–255"
       }
      ],
      "lista": [],
@@ -10505,7 +10556,7 @@
          "Declarado (§4.0); parámetro futuro `d422_particion` (`nta`"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 245–254"
+       "fuente": "02_governance/CUAD-3.md l. 259–268"
       }
      ],
      "lista": [],
@@ -10631,7 +10682,7 @@
          "fila 2"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 258–263"
+       "fuente": "02_governance/CUAD-3.md l. 272–277"
       }
      ],
      "lista": [],
@@ -10739,7 +10790,7 @@
          "aritmética de §4.1–§4.3; `01-sim-completo/output.txt` vs `05_scripts/pruebas/fixtures/output-default.txt` (v8.17.1)"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 267–276"
+       "fuente": "02_governance/CUAD-3.md l. 281–290"
       }
      ],
      "lista": [],
@@ -10847,43 +10898,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 55–196",
+     "lineas": "l. 55–210",
      "nota": "§4 Decisiones: cada cambio de 8.17.2 como parámetro"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 197–208",
+     "lineas": "l. 211–222",
      "nota": "§5 Anclas (Tabla 1 de CUAD-0, filas que cambian)"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 209–218",
+     "lineas": "l. 223–232",
      "nota": "§6 Salidas"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 219–242",
+     "lineas": "l. 233–256",
      "nota": "§7 Identidades verificadas"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 243–255",
+     "lineas": "l. 257–269",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 256–264",
+     "lineas": "l. 270–278",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 265–289",
+     "lineas": "l. 279–303",
      "nota": "§10 Procedencia"
     },
     {
@@ -11745,7 +11796,7 @@
      "parametro": "altimir_tope",
      "default": "0.999",
      "flag": "tope del factor de subreporte en el percentil 99.9",
-     "texto": "(decisión de Ricardo, 24-dic-2026; CUAD-3 §4.0, nota) — con ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4, byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones. FLAG: ε no se recalibró contra el ITAN con el tope puesto (paso siguiente; CUAD-3 §4.3 es sin tope).",
+     "texto": "(decisión de Ricardo, 24-dic-2026; CUAD-3 §4.0, nota) — con ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4, byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones. Con el tope puesto ε se queda en 1.45 (decisión de Ricardo, 25-dic-2026; CUAD-3 §4.0, nota; §4.3 es sin tope).",
      "fuente": "01_modulos/Households.do l. 52",
      "firmado": "0.999",
      "documento": "CUAD-3 §4.0 (nota 24-dic-2026, decisión de Ricardo)",
