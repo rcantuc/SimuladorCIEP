@@ -17471,8 +17471,8 @@
    "archivos": [
     {
      "ruta": "01_modulos/PerfilesSim.do",
-     "sha256": "f6bc64dffa8d",
-     "lineas": 650
+     "sha256": "f49db38b8181",
+     "lineas": 636
     }
    ],
    "orden_en_SIM": 7,
@@ -17516,7 +17516,7 @@
          "",
          "",
          "",
-         "01_modulos/PerfilesSim.do l. 149"
+         "01_modulos/PerfilesSim.do l. 169"
         ],
         [
          "master/`anioenigh'/households.dta",
@@ -17525,7 +17525,7 @@
          "",
          "",
          "",
-         "01_modulos/PerfilesSim.do l. 181"
+         "01_modulos/PerfilesSim.do l. 201"
         ]
        ]
       }
@@ -17600,7 +17600,7 @@
          "",
          "",
          "perfilar-web.sh; prueba-web-batch.sh; publicar-vps.sh",
-         "01_modulos/PerfilesSim.do l. 616"
+         "01_modulos/PerfilesSim.do l. 602"
         ]
        ]
       }
@@ -17685,7 +17685,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/PerfilesSim.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 19–650)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 19–636)",
      "nota": "what it does = section title; lines = its length"
     },
     {
@@ -17727,120 +17727,120 @@
      "n": "1",
      "hace": "Macros: PEF",
      "conserva": "",
-     "lineas": "l. 56–62",
-     "programa": "",
+     "lineas": "l. 76–82",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "1.1",
      "hace": "Education",
      "conserva": "",
-     "lineas": "l. 63–71",
-     "programa": "",
+     "lineas": "l. 83–91",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "1.2",
      "hace": "Other spending",
      "conserva": "",
-     "lineas": "l. 72–81",
-     "programa": "",
+     "lineas": "l. 92–101",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "1.3",
      "hace": "Infrastructure",
      "conserva": "",
-     "lineas": "l. 82–121",
-     "programa": "",
+     "lineas": "l. 102–141",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "2",
      "hace": "Macros: LIF",
      "conserva": "",
-     "lineas": "l. 122–145",
-     "programa": "",
+     "lineas": "l. 142–165",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "3",
      "hace": "Population adjustment",
      "conserva": "",
-     "lineas": "l. 146–157",
-     "programa": "",
+     "lineas": "l. 166–177",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "4",
      "hace": "SCN",
      "conserva": "",
-     "lineas": "l. 158–174",
-     "programa": "",
+     "lineas": "l. 178–194",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5",
      "hace": "TOTAL INCOME - SPENDING variables",
      "conserva": "",
-     "lineas": "l. 175–179",
-     "programa": "",
+     "lineas": "l. 195–199",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.3",
      "hace": "Use the reconciled dataset",
      "conserva": "",
-     "lineas": "l. 180–196",
-     "programa": "",
+     "lineas": "l. 200–217",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.4",
      "hace": "(+) Gross income",
      "conserva": "",
-     "lineas": "l. 197–203",
-     "programa": "",
+     "lineas": "l. 218–223",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.5",
      "hace": "(-) Total consumption",
      "conserva": "",
-     "lineas": "l. 204–210",
-     "programa": "",
+     "lineas": "l. 224–229",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.6",
      "hace": "(*) Income for the ISR module",
      "conserva": "",
-     "lineas": "l. 211–568",
-     "programa": "",
+     "lineas": "l. 230–554",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "7",
      "hace": "SANKEY",
      "conserva": "",
-     "lineas": "l. 569–579",
-     "programa": "",
+     "lineas": "l. 555–565",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "7",
      "hace": "DATOS ABIERTOS",
      "conserva": "",
-     "lineas": "l. 580–622",
-     "programa": "",
+     "lineas": "l. 566–608",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "8",
      "hace": "AVERAGE OF REPLICATES (FiscalGap baseline scenario)",
      "conserva": "",
-     "lineas": "l. 623–650",
-     "programa": "",
+     "lineas": "l. 609–636",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     }
    ],
