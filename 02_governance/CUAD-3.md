@@ -1,6 +1,6 @@
 # CUAD-3 — Capítulo `Households` del método, celdas revisadas e ingresos altos: rentas efectivas a B.2n, negocios = B.3n + D.422 y brecha ENIGH–SCN repartida ∝ Y^ε (8.17.2)
 
-**Fecha:** 2026-11-08 · **Sesión:** `sesion/cuad-3` (memo + implementación; v8.17.2) · **Base:** `master` `5007066` (v8.17.1 + `_log.ado`; baseline `v8.17.0`) · **Estado:** **pendiente de firma**: Ricardo firma al leer el PR, antes del merge. Las cuatro decisiones de Ricardo del 2026-11-08 (`CEPAL-delCastillo-2023-lecciones.md` §5: 1 rentas efectivas → B.2n; 2 `ing_mixto` ancla = B.3n + D.422 S.14; 3 `altimir_elasticidad` calibrada contra el ITAN; 4 citar a del Castillo) están implementadas en esta rama con el valor propuesto aquí como default; §4 lleva cada parámetro con default, alternativas y FLAG, §7 los gates con su resultado medido y §8 los FLAGs que se cierran (18, 27) y los que se declaran.
+**Fecha:** 2026-11-08 · **Sesión:** `sesion/cuad-3` (memo + implementación; v8.17.2) · **Base:** `master` `5007066` (v8.17.1 + `_log.ado`; baseline `v8.17.0`) · **Estado:** **firmado** el 2026-11-08 e implementado en la v8.17.2 (firma textual en §4.0). Las cuatro decisiones de Ricardo del 2026-11-08 (`CEPAL-delCastillo-2023-lecciones.md` §5: 1 rentas efectivas → B.2n; 2 `ing_mixto` ancla = B.3n + D.422 S.14; 3 `altimir_elasticidad` calibrada contra el ITAN; 4 citar a del Castillo) están implementadas en esta rama con el valor propuesto aquí como default; §4 lleva cada parámetro con default, alternativas y FLAG, §7 los gates con su resultado medido y §8 los FLAGs que se cierran (18, 27) y los que se declaran.
 
 ## Encabezado
 
@@ -71,6 +71,22 @@ Las decisiones 1–4 están en `CEPAL-delCastillo-2023-lecciones.md` (adjunto or
 > Firmo CUAD-3 §4.0: rentas_celda = b2n (cierra FLAG 18); ing_mixto_ancla = b3n_d422; altimir_elasticidad = 1.45 (ε* calibrado al ITAN 4T 2024, meseta 1.35–1.50; aplica igual a D.1 y B.3n); estadístico L1 sobre 9 rangos; FLAG 27 abierto y declarado (−212.3 bn, no se publica evasión); FLAG 45 D.59 declarado. Pendiente para la sesión del ritual: sustituir la transcripción de CEPAL-delCastillo-2023-lecciones.md por el original. — Ricardo Cantú, 2026-11-08
 
 Los tres parámetros firmados son los defaults de `SIM.do` §0.8 desde v8.17.2 (merge `68a2375`). **FLAG 46 (añadido en el ritual, 2026-11-09):** la partición ⅔ trabajo / ⅓ capital de `ing_mixto` (`ing_mixtoL`, `ing_mixtoK`; convención NTA de CUAD-0 §3 paso 3) se aplica **también a D.422** una vez que entra a la celda de los negocios: los retiros de cuasisociedades llegan como ingreso laboral en dos tercios y como ingreso de capital en un tercio por herencia de la convención, no por un hallazgo sobre su naturaleza (en el SCN son renta de la propiedad). Es un parámetro futuro (p. ej. `d422_particion = nta | capital`); con `capital` YL bajaría 433.162 bn y YA subiría lo mismo respecto a v8.17.2. Declarado en §8.
+
+**Nota del 24-dic-2026 — `altimir_tope` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 3). No modifica la firma de arriba.** Con ε = 1.45, un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones: 26 veces su ingreso, frente a 4.3 veces del promedio del ingreso mixto; era 19.8 % del ingreso mixto del país, 6.4 % del ingreso bruto total y 87 % del ahorro neto de los hogares, y con 1.45 el rango de más de 500 millones juntaba 22.1 % de la obligación de PF contra 10.7 % en el ITAN (Tabla 3b). Ricardo decidió mantener ε = 1.45 y poner un tope en el percentil 99.9: parámetro `altimir_tope` ∈ {`0.999` (firmado), `0.99`, `off`}. Fórmula cerrada en `Households.do` §9: Y_cap = percentil `altimir_tope` de Y (ponderado con `factor`, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); quien está arriba de Y_cap recibe T = g(Y_cap) y Σ w Y g = ancla por construcción. Aplica a D.1 y a B.3n (+ D.422), como ε. Con `off` el código toma el camino de v8.17.2–v8.19.4, byte-idéntico. **Opciones descartadas:** ε = 1.25 sin tope, ε = 1.00 (factor uniforme) y el tope en el percentil 99. **Resultado:** el estadístico L1 contra el ITAN (Tabla 3b) baja de 56.6 a 54.6 puntos. La medición de ε con el tope puesto está en la nota del 25-dic-2026.
+
+**Nota del 25-dic-2026 — ε se queda en 1.45 con el tope en el percentil 99.9 (decisión de Ricardo). No modifica la firma de arriba ni ningún valor firmado.** Cinco corridas de `SIM.do` hasta §3 con `altimir_tope = 0.999`, sin réplicas y desde la misma base. L1 es el estadístico de la Tabla 3b.
+
+| ε | L1 (pp) | ISR de más de 500 millones, % de la obligación de PF (ITAN: 10.7) | Registro más alto, % de Σ `S_hh` | Diez registros más altos, % de Σ `S_hh` |
+|---:|---:|---:|---:|---:|
+| 1.35 | 64.2 | 6.6 | 26.2 | 49.9 |
+| **1.45** | **54.6** | **7.5** | **30.3** | **58.0** |
+| 1.55 | 45.2 | 8.4 | 34.6 | 66.4 |
+| 1.65 | 36.5 | 9.3 | 39.1 | 75.2 |
+| 1.75 | 29.5 | 10.2 | 43.6 | 84.1 |
+
+*Por qué 1.45 y no 1.75, que minimiza L1.* L1 baja en toda la malla, así que el mínimo queda en su orilla. Lo que falta arriba es lo que recortó el tope, y eso lo debe corregir la forma de la cola, no ε. Subir ε ahora y recalibrar después movería dos veces las cifras publicadas.
+
+**Límite declarado.** Con el tope y ε = 1.45 un solo registro todavía explica 30.3 % de Σ `S_hh`, y los diez más altos, 58.0 %. El total no depende de ellos: está anclado a B.8n S.14. Los repartos del ahorro entre personas sí dependen.
 
 ### §4.1 — Rentas efectivas → B.2n (decisión 1; cierra FLAG 18)
 

@@ -90,6 +90,7 @@ global alq_en_capital "off"							// CUAD-0 §4.0 · único valor; lee: Househol
 global d4_relativo "proxy_propiedad"				// CUAD-0 §4.0 · lee: Households §9, §11.3
 global ing_mixto_ancla "b3n_d422"					// CUAD-3 §4.0 · lee: Households §9, §9.1; NTA §4
 global altimir_elasticidad "1.45"					// CUAD-3 §4.0 (ε* calibrado contra el ITAN 4T 2024) · lee: Households §9 (brecha ∝ Y^ε en D.1 y B.3n; 1 = Altimir, 1.75 = del Castillo)
+global altimir_tope "0.999"							// CUAD-3 §4.0 (nota 24-dic-2026, decisión de Ricardo) · lee: Households §9 (tope del factor en el percentil 99.9; off = sin tope)
 global yk_ancla "b2n_b3n_d4"						// CUAD-0 §4.0 · lee: Households §9.1; NTA §4
 global cap4 "fuera"									// CUAD-0 §4.0 · lee: Households §9
 global suborrow "off"								// CUAD-0 §4.0 · lee: Households §9; Sankey
@@ -137,6 +138,7 @@ noisily _log param, nombre(alq_en_capital) firmado(off) doc("CUAD-0 §4.0") lee(
 noisily _log param, nombre(d4_relativo) firmado(proxy_propiedad) doc("CUAD-0 §4.0") lee("Households §9, §11.3")
 noisily _log param, nombre(ing_mixto_ancla) firmado(b3n_d422) doc("CUAD-3 §4.0") lee("Households §9, §9.1; NTA §4")
 noisily _log param, nombre(altimir_elasticidad) firmado(1.45) doc("CUAD-3 §4.0") lee("Households §9")
+noisily _log param, nombre(altimir_tope) firmado(0.999) doc("CUAD-3 §4.0") lee("Households §9")
 noisily _log param, nombre(yk_ancla) firmado(b2n_b3n_d4) doc("CUAD-0 §4.0") lee("Households §9.1; NTA §4")
 noisily _log param, nombre(cap4) firmado(fuera) doc("CUAD-0 §4.0") lee("Households §9")
 noisily _log param, nombre(suborrow) firmado(off) doc("CUAD-0 §4.0") lee("Households §9; Sankey")
@@ -223,6 +225,7 @@ if "$hasta" == "2" exit
 ***
 
 ** 3.1 Encuesta Nacional de Ingresos y Gastos de los Hogares (Usos)
+noisily run "${SIMROOT}/01_modulos/DecilPrevio.do" `=anioenigh'		// libro27: el decil (ingreso + pensiones) que lee Expenditure.do
 noisily run "${SIMROOT}/01_modulos/Expenditure.do" `=anioPE'
 
 ** 3.2 Encuesta Nacional de Ingresos y Gastos de los Hogares (Recursos)
@@ -230,6 +233,9 @@ noisily run `"${SIMROOT}/01_modulos/Households.do"' `=anioPE'
 
 ** 3.2b Cuenta de Transferencias Nacionales por individuo (NTA-1; año ENIGH, anclas SCN/LIF/PEF de ese año)
 noisily run "${SIMROOT}/01_modulos/NTA.do" `=anioenigh'
+
+** 3.2c Ahorro neto de los hogares (S_hh de la cuenta NTA, B.8n S.14)
+noisily run "${SIMROOT}/01_modulos/AhorroNeto.do" `=anioenigh'
 
 ** 3.3 Perfiles de la política económica actual (Paquete Económico)
 noisily run "${SIMROOT}/01_modulos/PerfilesSim.do" `=anioPE'
@@ -556,6 +562,9 @@ egen ImpuestosAportaciones = rsum(ISRPM_Sim ISRAS_Sim ISRPF_Sim CUOTAS_Sim IVA_S
 
 ** 7.2 (-) Gastos
 replace Pensiones = Pensiones + Pensión_AM
+capture drop ingconpension
+egen double ingconpension = rsum(ingbrutotot Pensiones)	// libro27: el ingreso que ordena los deciles (Households.do §12)
+label var ingconpension "Ingreso bruto más pensiones"
 capture drop Transferencias
 egen Transferencias = rsum(Pensiones IngBasico Educacion Salud OtrasInversiones)
 

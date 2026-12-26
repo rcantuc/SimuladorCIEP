@@ -80,7 +80,7 @@
     }
    ],
    "orden_en_SIM": 1,
-   "sim_linea": 176,
+   "sim_linea": 178,
    "sim_seccion": "1. DEMOGRAFÍA",
    "pagina": "",
    "desde_version": "8.0",
@@ -481,7 +481,7 @@
     }
    ],
    "orden_en_SIM": 2,
-   "sim_linea": 213,
+   "sim_linea": 215,
    "sim_seccion": "2. ECONOMÍA",
    "pagina": "",
    "desde_version": "8.2.1",
@@ -1159,7 +1159,7 @@
     }
    ],
    "orden_en_SIM": 3,
-   "sim_linea": 216,
+   "sim_linea": 218,
    "sim_seccion": "2. ECONOMÍA",
    "pagina": "",
    "desde_version": "8.7",
@@ -4948,12 +4948,12 @@
    "archivos": [
     {
      "ruta": "01_modulos/Expenditure.do",
-     "sha256": "f59c0397596d",
-     "lineas": 1324
+     "sha256": "673b41595fdd",
+     "lineas": 1349
     }
    ],
    "orden_en_SIM": 4,
-   "sim_linea": 226,
+   "sim_linea": 229,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "",
    "desde_version": "",
@@ -5081,7 +5081,7 @@
          "sha256 407dd6df5018",
          "",
          "",
-         "01_modulos/Expenditure.do l. 55; manifest.json assets"
+         "01_modulos/Expenditure.do l. 64; manifest.json assets"
         ],
         [
          "2022.zip",
@@ -5090,7 +5090,7 @@
          "sha256 c13fc975d19d",
          "",
          "",
-         "01_modulos/Expenditure.do l. 75; manifest.json assets"
+         "01_modulos/Expenditure.do l. 84; manifest.json assets"
         ],
         [
          "2020.zip",
@@ -5099,7 +5099,7 @@
          "sha256 3b653c5121d9",
          "",
          "",
-         "01_modulos/Expenditure.do l. 84; manifest.json assets"
+         "01_modulos/Expenditure.do l. 93; manifest.json assets"
         ],
         [
          "2018.zip",
@@ -5108,7 +5108,7 @@
          "sha256 e932f374a049",
          "",
          "",
-         "01_modulos/Expenditure.do l. 93; manifest.json assets"
+         "01_modulos/Expenditure.do l. 102; manifest.json assets"
         ],
         [
          "2016.zip",
@@ -5117,7 +5117,7 @@
          "sha256 46cd51ee9203",
          "",
          "",
-         "01_modulos/Expenditure.do l. 102; manifest.json assets"
+         "01_modulos/Expenditure.do l. 111; manifest.json assets"
         ],
         [
          "2014.zip",
@@ -5126,7 +5126,7 @@
          "sha256 488defb6cfb0",
          "",
          "",
-         "01_modulos/Expenditure.do l. 111; manifest.json assets"
+         "01_modulos/Expenditure.do l. 120; manifest.json assets"
         ],
         [
          "master/`anioenigh'/households.dta",
@@ -5135,7 +5135,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 695"
+         "01_modulos/Expenditure.do l. 720"
         ],
         [
          "master/`anioenigh'/consumption_categ_pc.dta",
@@ -5144,7 +5144,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 994"
+         "01_modulos/Expenditure.do l. 1019"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva_pc.dta",
@@ -5153,7 +5153,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 1156"
+         "01_modulos/Expenditure.do l. 1181"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
@@ -5162,7 +5162,7 @@
          "",
          "",
          "",
-         "01_modulos/Expenditure.do l. 1235"
+         "01_modulos/Expenditure.do l. 1260"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 01_modulos/Expenditure.do"
@@ -5273,6 +5273,8 @@
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-a — Los componentes que hoy se pueden calcular (bn 2024)**",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-b — Cuatro componentes × ancla de formales (bn 2024, base v8.15.3).** El corte toma a las N personas de mayor *p* (ranking de `H l.2432`); INFORMALIDAD = Σ obligación de los que quedan abajo; EVASIÓN = Σ obligación de los de arriba − LIF 1,253.785 (residual; negativa significa que la obligación del motor de los N formales no llega a la recaudación).",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-c — Los cuatro componentes con la base de 8.17.2 (CUAD-3: `rentas_celda = b2n`, `ing_mixto_ancla = b3n_d422`, `altimir_elasticidad = ε\\*`; bn 2024; corrida completa de la sesión cuad-3).** La brecha ENIGH–SCN de D.1 y B.3n se reparte ∝ Y^ε, así que la obligación de los de mayor *p* (los formales del corte `imss`) sube y el residuo Σ obligación(formales) − LIF cambia de tamaño: CUAD-3 §4 lo reescribe como **evasión identificable** si sale ≥ 0 (FLAG 27 cerrado) y como subreporte residual, sello rojo, si sigue < 0.",
+      "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-d — Formales por año de la encuesta (libro27, 25-dic-2026; ε = 1.45 con `altimir_tope = 0.999`; bn del año).** Hasta la v8.19.4 `Households.do` usaba los 25,500,447 formales de 2024 en cualquier encuesta: con la de 2014 el residuo salía +40.50 % y el log lo llamaba «evasión identificable». Ahora lee el dato del 31 de diciembre del año de la encuesta en `05_scripts/formales-por-anio.csv`, que guarda fuente, liga y fecha de consulta. Un año sin dato usa `ancla_formales = lif` con FLAG; no se interpola ni se toma otro año.",
+      "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] El residuo solo se interpreta con la ENIGH 2024, que es donde se calibró ε. En las demás encuestas el log dice «residuo sin interpretar» y `ISRASEvasion` no se define. El corte toma personas completas de la muestra, por eso queda un poco abajo de N.",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] Lectura mecánica, sin interpretar: (i) con `imss`/`enoe` el corte deja a 25.5/23.5 M y su obligación (1,129.7/1,084.6) no alcanza la LIF: el motor subestima la obligación de los más probables (CUAD-0 §4.0 C: «la obligación estatutaria sobre ingreso con Altimir uniforme sale baja»), y el residual sale negativo; (ii) con `sat` la base entera cabe en el padrón y toda la brecha es intensiva; (iii) ningún ancla cierra las cuatro cuentas con el ISR por rango, porque la fila (0)–(0a) depende de un share no acotado y de un gasto fiscal del motor que no se mide contra el `DRR` por concepto (aguinaldo, prima vacacional, PTU, horas extra, previsión social, cajas de ahorro están en `exen_t4_cap1`: Σ 450.064 en la base; `exen_tot` Σ 1,406.243). Lo que falta para cerrar: `isras_share = acotado`, el gasto fiscal por concepto del `DRR` como contraste del motor, y el SAT por rango **(no publicado para 2024)**.",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] Comparables de la base v8.15.3 (`D`): `cuotasTPF > 0` 43,074,483; `formal2 ∈ {1,3,4,6}` (IMSS) 26,390,703; `formal2 ∈ {2,5}` (ISSSTE) 4,820,969; `ing_t4_cap1 > 0` 51,028,544.",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] ---"
@@ -5505,7 +5507,7 @@
          "9",
          "`ancla_formales`",
          "**`imss`**",
-         "N = 25,500,447; el residuo Σ obligación(formales) − LIF es «ajuste por subreporte de ingresos altos» con sello rojo, **no** evasión"
+         "N = 25,500,447 con la ENIGH 2024 (las demás, Tabla 4c-d); el residuo Σ obligación(formales) − LIF es «ajuste por subreporte de ingresos altos» con sello rojo, **no** evasión"
         ],
         [
          "10",
@@ -5702,6 +5704,96 @@
         ]
        ],
        "fuente": "02_governance/CUAD-1.md l. 171–179"
+      },
+      {
+       "titulo": "CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)",
+       "columnas": [
+        "ENIGH",
+        "IMSS, puestos afiliados",
+        "ISSSTE, trabajadores activos",
+        "N formales",
+        "Formales del corte",
+        "Σ obligación, toda la base",
+        "Σ obligación de los formales",
+        "LIF",
+        "Residuo",
+        "Residuo / LIF"
+       ],
+       "filas": [
+        [
+         "2014",
+         "17,239,587",
+         "2,797,654",
+         "20,037,241",
+         "20,036,752",
+         "702.023",
+         "630.971",
+         "472.878",
+         "158.094",
+         "33.43 %"
+        ],
+        [
+         "2016",
+         "18,616,624",
+         "2,857,365",
+         "21,473,989",
+         "21,473,778",
+         "707.379",
+         "599.096",
+         "640.367",
+         "−41.271",
+         "−6.45 %"
+        ],
+        [
+         "2018",
+         "20,079,365",
+         "2,917,997",
+         "22,997,362",
+         "22,995,148",
+         "698.927",
+         "589.620",
+         "760.364",
+         "−170.744",
+         "−22.46 %"
+        ],
+        [
+         "2020",
+         "19,773,732",
+         "3,092,998",
+         "22,866,730",
+         "22,865,984",
+         "812.189",
+         "685.943",
+         "828.673",
+         "−142.730",
+         "−17.22 %"
+        ],
+        [
+         "2022",
+         "21,372,896",
+         "3,158,054",
+         "24,530,950",
+         "24,530,854",
+         "1,041.101",
+         "844.623",
+         "1,015.668",
+         "−171.045",
+         "−16.84 %"
+        ],
+        [
+         "2024",
+         "22,238,379",
+         "3,262,068",
+         "25,500,447",
+         "25,499,904",
+         "1,300.787",
+         "1,040.909",
+         "1,253.785",
+         "−212.875",
+         "−16.98 %"
+        ]
+       ],
+       "fuente": "02_governance/CUAD-1.md l. 183–190"
       }
      ],
      "lista": [],
@@ -5995,7 +6087,7 @@
          "**Descomposición:** P.3 S.15 (ISFLSH) **388.320** (CSI_118 f.166) + vintage BIE−CSI del consumo de residentes **49.749** (23,819.398 − 23,381.329 − 388.320) = 438.069. **Por rubro: (no en repo)**: la CSI no publica P.3 por finalidad ni para S.14 ni para S.15; la única apertura por finalidad (BIE 7246xx) ya es hogares + ISFLSH"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 193–216"
+       "fuente": "02_governance/CUAD-1.md l. 206–229"
       }
      ],
      "lista": [],
@@ -6045,7 +6137,7 @@
          "`compuerta-numeros.sh` byte a byte (sesión); `prueba-web-batch.sh` 47/47"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 274–280"
+       "fuente": "02_governance/CUAD-1.md l. 287–293"
       },
       {
        "titulo": "Derivado del código: lo que el módulo escribe, quién lo lee (módulos y páginas) y qué script lo protege",
@@ -6062,77 +6154,77 @@
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 140"
+         "01_modulos/Expenditure.do l. 157"
         ],
         [
          "raw/temp/`anioenigh'/pre_iva.dta",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 268"
+         "01_modulos/Expenditure.do l. 285"
         ],
         [
          "raw/temp/`anioenigh'/va_por_clase_actividad.dta",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 288"
+         "01_modulos/Expenditure.do l. 305"
         ],
         [
          "raw/temp/`anioenigh'/pre_iva_final.dta",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 321"
+         "01_modulos/Expenditure.do l. 338"
         ],
         [
          "raw/temp/`anioenigh'/preconsumption.dta",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 601"
+         "01_modulos/Expenditure.do l. 626"
         ],
         [
          "master/`anioenigh'/deducciones.dta",
          "",
          "01_modulos/Households.do",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 610"
+         "01_modulos/Expenditure.do l. 635"
         ],
         [
          "master/`anioenigh'/consumption_`categ'_pc.dta",
          "",
          "01_modulos/Households.do; 01_modulos/TasasEfectivasEntidad.do",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 981"
+         "01_modulos/Expenditure.do l. 1006"
         ],
         [
          "master/`anioenigh'/expenditures.dta",
          "",
          "01_modulos/Households.do",
          "vintage-aportaciones.do",
-         "01_modulos/Expenditure.do l. 1126"
+         "01_modulos/Expenditure.do l. 1151"
         ],
         [
          "master/`anioenigh'/categ_iva.dta",
          "",
          "01_modulos/Households.do; 01_modulos/IVA_Mod.do",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 1209"
+         "01_modulos/Expenditure.do l. 1234"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
          "",
          "01_modulos/Households.do",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 1211"
+         "01_modulos/Expenditure.do l. 1236"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
          "",
          "01_modulos/Households.do",
          "sin protección automática — gate humano",
-         "01_modulos/Expenditure.do l. 1317"
+         "01_modulos/Expenditure.do l. 1342"
         ]
        ],
        "fuente": "01_modulos/Expenditure.do; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -6228,7 +6320,7 @@
          "gate nuevo en `Households.do` §11.1"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 286–297"
+       "fuente": "02_governance/CUAD-1.md l. 299–310"
       }
      ],
      "lista": [],
@@ -6367,7 +6459,7 @@
          "declarado en 8.16b (FLAG en el log); el ancla LIF manda y el reparto va ∝ micro"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 301–320"
+       "fuente": "02_governance/CUAD-1.md l. 314–333"
       },
       {
        "titulo": "CUAD-1 · §8 bis — Diagnóstico de los hallazgos (sesión 8.16a, 2026-11-07)",
@@ -6445,7 +6537,7 @@
          "`36b86b1` 2022-08-30"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 379–388"
+       "fuente": "02_governance/CUAD-1.md l. 392–401"
       },
       {
        "titulo": "CUAD-1 · §8 ter — Plan de retiro de `ISRInformesTrimestrales.xlsx` (8.16b)",
@@ -6486,7 +6578,7 @@
          "`AccesoITAN, validar` imprime capturado vs extraído por trimestre (29 comunes hoy, 25 iguales a 0.1 mdp); al retirar: `cmp` de `DatosAbiertos.dta` antes/después restringido a 2012–2020 debe dar 0 diferencias"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 392–399"
+       "fuente": "02_governance/CUAD-1.md l. 405–412"
       }
      ],
      "lista": [],
@@ -6591,7 +6683,7 @@
          "fila 12"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 404–412"
+       "fuente": "02_governance/CUAD-1.md l. 417–425"
       }
      ],
      "lista": [],
@@ -6651,7 +6743,7 @@
          "`Simulador.ado` l. 39–110; `Expenditure.do` l. 120–135, 157–172, 330–380, 593–605, 790–830; `Households.do` l. 315–336, 2433–2439; `NTA.do` l. 534–535; `PerfilesSim.do` l. 288–294, 553–557; `TasasEfectivas.ado` l. 34–44; `DatosAbiertos.ado` l. 723–800; `git log -S` (fechas en cada ficha); `~/CIEP_Simuladores/diag-8.16a-2026-11-07/` (`r0-deflator`, `r1-expenditure-sin-cache`, `r2-isras-acotado`, `r5-accesoitan`, `probes/`)"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 416–427"
+       "fuente": "02_governance/CUAD-1.md l. 429–440"
       }
      ],
      "lista": [],
@@ -6669,13 +6761,13 @@
     {
      "seccion": 4,
      "archivo": "01_modulos/Expenditure.do",
-     "lineas": "l. 21–44",
+     "lineas": "l. 21–53",
      "nota": "header"
     },
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–122)",
+     "lineas": "§0.8–§0.8c (l. 86–123)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -6699,49 +6791,49 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 82–186",
+     "lineas": "l. 82–199",
      "nota": "§4 Decisiones: cada cambio de 8.16 como parámetro"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 187–271",
+     "lineas": "l. 200–284",
      "nota": "§5 Anclas"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 272–281",
+     "lineas": "l. 285–294",
      "nota": "§6 Salidas"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 282–298",
+     "lineas": "l. 295–311",
      "nota": "§7 Identidades que 8.16 debe cerrar"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 299–401",
+     "lineas": "l. 312–414",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 402–413",
+     "lineas": "l. 415–426",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 414–430",
+     "lineas": "l. 427–443",
      "nota": "§10 Procedencia"
     },
     {
      "seccion": 3,
      "archivo": "01_modulos/Expenditure.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 45–1324)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 54–1349)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -6927,7 +7019,7 @@
      "n": "0.0",
      "hace": "Parametros de Cuadratura II (8.16b): sueltos rige el valor firmado; distinto del firmado = FLAG",
      "conserva": "",
-     "lineas": "l. 118–136",
+     "lineas": "l. 135–153",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6935,7 +7027,7 @@
      "n": "0.1",
      "hace": "Directorios y log files",
      "conserva": "",
-     "lineas": "l. 137–142",
+     "lineas": "l. 154–159",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6943,7 +7035,7 @@
      "n": "0.2",
      "hace": "Texto introductorio",
      "conserva": "",
-     "lineas": "l. 143–151",
+     "lineas": "l. 160–168",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6951,7 +7043,7 @@
      "n": "1",
      "hace": "DATOS MACROECONóMICOS",
      "conserva": "",
-     "lineas": "l. 152–155",
+     "lineas": "l. 169–172",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6959,7 +7051,7 @@
      "n": "1.1",
      "hace": "Sistema de Cuentas Nacionales",
      "conserva": "",
-     "lineas": "l. 156–161",
+     "lineas": "l. 173–178",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6967,7 +7059,7 @@
      "n": "1.2",
      "hace": "SHCP: Datos Abiertos",
      "conserva": "",
-     "lineas": "l. 162–185",
+     "lineas": "l. 179–202",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6975,7 +7067,7 @@
      "n": "1.3",
      "hace": "Población",
      "conserva": "",
-     "lineas": "l. 186–195",
+     "lineas": "l. 203–212",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6983,7 +7075,7 @@
      "n": "2",
      "hace": "DATOS MICROECONóMICOS",
      "conserva": "",
-     "lineas": "l. 196–203",
+     "lineas": "l. 213–220",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6991,7 +7083,7 @@
      "n": "2.1",
      "hace": "Base de datos de gastos de los hogares",
      "conserva": "",
-     "lineas": "l. 204–209",
+     "lineas": "l. 221–226",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -6999,7 +7091,7 @@
      "n": "2.2",
      "hace": "Gasto anual",
      "conserva": "",
-     "lineas": "l. 210–214",
+     "lineas": "l. 227–231",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7007,7 +7099,7 @@
      "n": "2.3",
      "hace": "Variables sociodemograficas",
      "conserva": "",
-     "lineas": "l. 215–221",
+     "lineas": "l. 232–238",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7015,7 +7107,7 @@
      "n": "2.4",
      "hace": "Gasto en educación",
      "conserva": "",
-     "lineas": "l. 222–227",
+     "lineas": "l. 239–244",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7023,7 +7115,7 @@
      "n": "2.5",
      "hace": "Deducciones personales del ISR",
      "conserva": "",
-     "lineas": "l. 228–243",
+     "lineas": "l. 245–260",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7031,7 +7123,7 @@
      "n": "2.5",
      "hace": "Deducciones personales del ISR",
      "conserva": "",
-     "lineas": "l. 244–262",
+     "lineas": "l. 261–279",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7039,7 +7131,7 @@
      "n": "2.6",
      "hace": "Unión de claves de IVA y IEPS",
      "conserva": "",
-     "lineas": "l. 263–270",
+     "lineas": "l. 280–287",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7047,7 +7139,7 @@
      "n": "2.7",
      "hace": "Valor agregado del último eslabón — Censo Económico",
      "conserva": "",
-     "lineas": "l. 271–290",
+     "lineas": "l. 288–307",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7055,7 +7147,7 @@
      "n": "2.8",
      "hace": "Merge jerárquico: VA ratio → registros de gasto",
      "conserva": "",
-     "lineas": "l. 291–359",
+     "lineas": "l. 308–384",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7063,7 +7155,7 @@
      "n": "2.9",
      "hace": "Estado y ubicación geográfica",
      "conserva": "",
-     "lineas": "l. 360–387",
+     "lineas": "l. 385–412",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7071,7 +7163,7 @@
      "n": "2.10",
      "hace": "Variables auxiliares",
      "conserva": "",
-     "lineas": "l. 388–400",
+     "lineas": "l. 413–425",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7079,7 +7171,7 @@
      "n": "2.11",
      "hace": "SNA categorías",
      "conserva": "",
-     "lineas": "l. 401–512",
+     "lineas": "l. 426–537",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7087,7 +7179,7 @@
      "n": "2.12",
      "hace": "IVA categorías",
      "conserva": "",
-     "lineas": "l. 513–550",
+     "lineas": "l. 538–575",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7095,7 +7187,7 @@
      "n": "2.13",
      "hace": "IEPS categorías",
      "conserva": "",
-     "lineas": "l. 551–580",
+     "lineas": "l. 576–605",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7103,7 +7195,7 @@
      "n": "2.15",
      "hace": "Informalidad",
      "conserva": "",
-     "lineas": "l. 581–584",
+     "lineas": "l. 606–609",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7111,7 +7203,7 @@
      "n": "2.16",
      "hace": "Cálculo de la cantidad anual",
      "conserva": "",
-     "lineas": "l. 585–595",
+     "lineas": "l. 610–620",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7119,7 +7211,7 @@
      "n": "2.18",
      "hace": "Guardar pre-base",
      "conserva": "",
-     "lineas": "l. 596–603",
+     "lineas": "l. 621–628",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7127,7 +7219,7 @@
      "n": "2.19",
      "hace": "Deducciones personales del ISR",
      "conserva": "",
-     "lineas": "l. 604–618",
+     "lineas": "l. 629–643",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7135,7 +7227,7 @@
      "n": "3",
      "hace": "Integración consumo de hogares + individuos",
      "conserva": "",
-     "lineas": "l. 619–625",
+     "lineas": "l. 644–650",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7143,7 +7235,7 @@
      "n": "3.1",
      "hace": "Consumo de los individuos",
      "conserva": "",
-     "lineas": "l. 626–637",
+     "lineas": "l. 651–662",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7151,7 +7243,7 @@
      "n": "0",
      "hace": "si no la consumió, y prop = media global si no tiene observación. Antes",
      "conserva": "",
-     "lineas": "l. 638–656",
+     "lineas": "l. 663–681",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7159,7 +7251,7 @@
      "n": "3.2",
      "hace": "Consumo de los hogares",
      "conserva": "",
-     "lineas": "l. 657–680",
+     "lineas": "l. 682–705",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7167,7 +7259,7 @@
      "n": "3.3",
      "hace": "Consumo de los hogares + individuos",
      "conserva": "",
-     "lineas": "l. 681–700",
+     "lineas": "l. 706–725",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7175,7 +7267,7 @@
      "n": "3.4",
      "hace": "Gasto per cápita",
      "conserva": "",
-     "lineas": "l. 701–969",
+     "lineas": "l. 726–994",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7183,7 +7275,7 @@
      "n": "3.5",
      "hace": "Coeficientes de consumo por edades",
      "conserva": "",
-     "lineas": "l. 970–990",
+     "lineas": "l. 995–1015",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7191,7 +7283,7 @@
      "n": "4",
      "hace": "Aggregated values",
      "conserva": "",
-     "lineas": "l. 991–1057",
+     "lineas": "l. 1016–1082",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7199,7 +7291,7 @@
      "n": "4.1",
      "hace": "Factores de escala",
      "conserva": "",
-     "lineas": "l. 1058–1098",
+     "lineas": "l. 1083–1123",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7207,7 +7299,7 @@
      "n": "4.2",
      "hace": "Cuadro de anclas (estandar §D) y gates",
      "conserva": "",
-     "lineas": "l. 1099–1123",
+     "lineas": "l. 1124–1148",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7215,7 +7307,7 @@
      "n": "4.3",
      "hace": "Guardar base",
      "conserva": "",
-     "lineas": "l. 1124–1136",
+     "lineas": "l. 1149–1161",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7223,7 +7315,7 @@
      "n": "5",
      "hace": "IVA",
      "conserva": "",
-     "lineas": "l. 1137–1165",
+     "lineas": "l. 1162–1190",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7231,7 +7323,7 @@
      "n": "5.1",
      "hace": "Cálculo de precios (8.16b: la base micro se reescala al consumo anclado de §4.1, ConsAncla = ConHog × TTp3)",
      "conserva": "",
-     "lineas": "l. 1166–1172",
+     "lineas": "l. 1191–1197",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7239,7 +7331,7 @@
      "n": "5.2",
      "hace": "Cálculo del IVA",
      "conserva": "",
-     "lineas": "l. 1173–1198",
+     "lineas": "l. 1198–1223",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7247,7 +7339,7 @@
      "n": "5.3",
      "hace": "Display de resultados",
      "conserva": "",
-     "lineas": "l. 1199–1218",
+     "lineas": "l. 1224–1243",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7255,7 +7347,7 @@
      "n": "6",
      "hace": "IEPS",
      "conserva": "",
-     "lineas": "l. 1219–1241",
+     "lineas": "l. 1244–1266",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7263,7 +7355,7 @@
      "n": "6.1",
      "hace": "Cálculo de precios (8.16b: reescalado al consumo anclado de §4.1)",
      "conserva": "",
-     "lineas": "l. 1242–1246",
+     "lineas": "l. 1267–1271",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7271,7 +7363,7 @@
      "n": "6.2",
      "hace": "Cálculo del IEPS",
      "conserva": "",
-     "lineas": "l. 1247–1297",
+     "lineas": "l. 1272–1322",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     },
@@ -7279,7 +7371,7 @@
      "n": "6.3",
      "hace": "Display de resultados (8.16b: la columna es la diferencia micro vs macro, no «informalidad»: el micro esta incompleto)",
      "conserva": "",
-     "lineas": "l. 1298–1324",
+     "lineas": "l. 1323–1349",
      "programa": "",
      "archivo": "01_modulos/Expenditure.do"
     }
@@ -7294,7 +7386,7 @@
      "firmado": "p3_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §4; NTA §4; Sankey",
-     "sim_linea": 100,
+     "sim_linea": 101,
      "alternativas": "`conhog` (hoy)",
      "memo": "CUAD-1 §4"
     },
@@ -7307,7 +7399,7 @@
      "firmado": "comprador",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §0",
-     "sim_linea": 101,
+     "sim_linea": 102,
      "alternativas": "`basicos`",
      "memo": "CUAD-1 §4"
     },
@@ -7315,12 +7407,12 @@
      "parametro": "iepsnp_macro",
      "default": "divsim",
      "flag": "IEPS no petrolero macro = IEPSNP de divSIM (224.780)",
-     "texto": "§1.2 suma IEPS (no petrolero) + IEPS (salud) de divCIEP; divciep (24.075, v8.15.3) comparaba el micro (alcohol, tabaco, bebidas, alimentos) contra el grupo que no lo contiene. financiero), no el consumo del trimestre; el monto se declara (escalar ExpTarjetas). del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614. (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).",
+     "texto": "§1.2 suma IEPS (no petrolero) + IEPS (salud) de divCIEP; divciep (24.075, v8.15.3) comparaba el micro (alcohol, tabaco, bebidas, alimentos) contra el grupo que no lo contiene. financiero), no el consumo del trimestre; el monto se declara (escalar ExpTarjetas). libro27 (entregable 5): las tarjetas se identifican con la clave del propio año: clave_2018 en la ENIGH 2024 (§2.8 borra clave) y la clave de la ENIGH en las anteriores (TB01-TB16, que solo trae gastotarjetas.dta; 2014 y 2016 no traen clave_2018 porque claveiva = *2014, y §2.9b tronaba con r(111)). de esas encuestas: cruza 100 % de los registros de gasto). Hasta v8.19.4 leían el de su propio .zip, que es el de 2024 (claves nuevas) y cruzaba 0.5 %: el valor agregado del último eslabón (§2.7-§2.8, base del IVA de los bienes exentos y del IEPS) quedaba en el promedio para casi todos los bienes. Los .zip publicados no cambian. Límite: el catálogo trae tasas de 2014 y 2018 y no recoge cambios de ley posteriores, como la tasa cero a los productos de gestión menstrual desde 2022. Un cruce menor a 50 % imprime FLAG. del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614. (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).",
      "fuente": "01_modulos/Expenditure.do l. 35",
      "firmado": "divsim",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §1.2, §6",
-     "sim_linea": 109,
+     "sim_linea": 110,
      "alternativas": "`divciep` (hoy)",
      "memo": "CUAD-1 §4"
     }
@@ -7719,8 +7811,13 @@
     },
     {
      "flag": "FLAG 33 (8.16b)",
-     "texto": "gastotarjetas (TB01-TB16, sin tipo_gasto) fuera de la base del consumo: es el pago de la tarjeta (flujo financiero), no el consumo del trimestre; el monto se declara (escalar ExpTarjetas). del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614. (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).",
+     "texto": "gastotarjetas (TB01-TB16, sin tipo_gasto) fuera de la base del consumo: es el pago de la tarjeta (flujo financiero), no el consumo del trimestre; el monto se declara (escalar ExpTarjetas). libro27 (entregable 5): las tarjetas se identifican con la clave del propio año: clave_2018 en la ENIGH 2024 (§2.8 borra clave) y la clave de la ENIGH en las anteriores (TB01-TB16, que solo trae gastotarjetas.dta; 2014 y 2016 no traen clave_2018 porque claveiva = *2014, y §2.9b tronaba con r(111)).",
      "fuente": "01_modulos/Expenditure.do l. 38"
+    },
+    {
+     "flag": "FLAG 47 (libro27, 25-dic-2026)",
+     "texto": "las ENIGH 2014, 2018, 2020 y 2022 leen el catálogo clave_iva.dta de la ENIGH 2016 (792 claves, las mismas de esas encuestas: cruza 100 % de los registros de gasto). Hasta v8.19.4 leían el de su propio .zip, que es el de 2024 (claves nuevas) y cruzaba 0.5 %: el valor agregado del último eslabón (§2.7-§2.8, base del IVA de los bienes exentos y del IEPS) quedaba en el promedio para casi todos los bienes. Los .zip publicados no cambian. Límite: el catálogo trae tasas de 2014 y 2018 y no recoge cambios de ley posteriores, como la tasa cero a los productos de gestión menstrual desde 2022. Un cruce menor a 50 % imprime FLAG. del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614. (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).",
+     "fuente": "01_modulos/Expenditure.do l. 43"
     }
    ],
    "especifico_mx": [
@@ -7817,12 +7914,12 @@
    "archivos": [
     {
      "ruta": "01_modulos/Households.do",
-     "sha256": "e90058a7d201",
-     "lineas": 3262
+     "sha256": "40cd1d1b5556",
+     "lineas": 3343
     }
    ],
    "orden_en_SIM": 5,
-   "sim_linea": 229,
+   "sim_linea": 232,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "",
    "desde_version": "",
@@ -7984,7 +8081,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 481"
+         "01_modulos/Households.do l. 491"
         ],
         [
          "master/`anioenigh'/deducciones.dta",
@@ -7993,7 +8090,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 1552"
+         "01_modulos/Households.do l. 1562"
         ],
         [
          "master/`anioenigh'/expenditures.dta",
@@ -8002,7 +8099,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3040"
+         "01_modulos/Households.do l. 3109"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
@@ -8011,7 +8108,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3041"
+         "01_modulos/Households.do l. 3110"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
@@ -8020,7 +8117,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3042"
+         "01_modulos/Households.do l. 3111"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
@@ -8029,7 +8126,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3046"
+         "01_modulos/Households.do l. 3115"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 01_modulos/Households.do"
@@ -8202,7 +8299,7 @@
       "ISR asalariados + PF a D.51 S.14, ISR PM a D.51 S.11 + S.12; fila «LIF vs CSI por sector») | lif (v8.15.3); isras_share acotado [0, 1] | libre",
       "(mediana 1.150, v8.15.3); obligacion_isrpf_ancla itan_rangos (ITAN 4T del año ENIGH; AccesoITAN) | enigh (cut-off por probit a la LIF,",
       "v8.15.3); informalidad corte (formal = los de mayor p hasta N) | probabilistica (λ·p·obligación; no implementada en 8.16b); ancla_formales",
-      "imss (N = 25,500,447 cotizantes IMSS + ISSSTE al 31-dic-2024; el residuo vs LIF es «ajuste por subreporte de ingresos altos») | lif.",
+      "imss (N = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH, 05_scripts/formales-por-anio.csv; 25,500,447 en 2024) | lif.",
       "isr_personas_ancla, consumo_ancla, iepsnp_macro, ieps_relativo, consumo_precios: los leen NTA.do, Expenditure.do, PerfilesSim.do y TasasEfectivas.ado.",
       "Gates nuevos (§11.5, 1e-9): Σ ISR_PF = Σ ITAN PF (pfae + pfsae) con itan_rangos; Σ ISR_PM = LIF ISR PM.",
       "Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen resultados de la corrida (§11.1–§11.3: N formales, cut-off de PF y PM) siguen en el log):",
@@ -8225,6 +8322,8 @@
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] Ricardo firmó este memo (@ `14e6ba2`) el 2026-10-31 con un addendum de cuatro partes que fue el insumo de la sesión v8.15b. Vivió como `02_governance/CUAD-0-firma.md` hasta 8.18a-2, cuando se fundió aquí (`git log --follow` lo recupera). §B de la firma es la tabla de arriba (columna «Firmado»; la columna «Memo» dice «firma B.n»); §D es §10 bis. §A y §C, que no estaban en el memo, son estas:",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **A. Dos correcciones al memo.** 1. **Pensiones (`pensiones_en_yl`, Δ esperado).** v8.14.0 no duplica pensiones: las subcuenta. `ing_jubila` entra a `ing_subor`, absorbe parte del ancla RemSalSS, y `NTA.do` las resta después, dejando YL 751.330 bn por debajo de D.1 + ⅔ B.3n. Con `off`, el ancla D.1 se reparte solo sobre salarios y YL coincide con la celda. El +751 de la corrida alterna de v8.15b-pre es la corrección, no un efecto secundario. 2. **D.4 (Tabla 1, filas `*PM`, `cap6`, `cap8`).** La renta de la propiedad que recibe S.14 (D.41 544.940 + D.42 4,779.531 + D.44 735.471) no tiene contraparte utilizable en la ENIGH (intereses 19.335 + dividendos 2.368 crudos: <0.4 %). La partición pf/PM de honorarios y rentas (`H` l. 512–513, 522–523) era un proxy de propiedad presentado como celda; `ing_t4_cap3PM` negativo es el síntoma. Se separa lo que el principio C junta: **la celda del SCN fija el total; el relativo de reparto es un parámetro declarado**, con sello rojo cuando la encuesta no ve la partida.",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **C. Lo que 8.15b no cierra y se declara.** - Brecha de S residual (≈ +11 % sobre B.8n tras `cuotas_d614=neto`): D.5 LIF vs devengado (209), τ⁺ efectivo vs D.62 + D.7 (461), Cpriv vs P.3 (−438). Es Expenditures/TasasEfectivas → 8.16. El ancla multiplicativa de S se conserva con FLAG. - Subreporte de top incomes: `d4_relativo` lo nombra; la corrección es 9.x. - Informalidad: λ = 1.215 y 42.5 M formales implícitos vs 25.5 M cotizantes (v8.15b-pre 4c). La obligación estatutaria sobre ingreso con Altimir uniforme sale baja; **requisito de entrada de 8.16**: anclar la obligación de ISR PF a declaraciones SAT por rango de ingreso antes de descomponer informalidad/evasión.",
+      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **Nota del 24-dic-2026 — el ingreso que ordena los deciles incluye las pensiones (dos decisiones de Ricardo; sesión `libro27-cinco-cambios`, entregable 1). No modifica la firma de arriba: `pensiones_en_yl = off` sigue y la pensión no entra a Yl.**",
+      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] 1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre. 2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte).",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] - **Canal:** BIE por API, con respaldo en la consulta pública de exportación del BIE (`.aspx`) cuando la API no responde (HTTP 400 con el token desde 2026-10-31); la vía real queda declarada por serie en `manifest.json: scn_vintage.bie.<serie>.via`. - **Congelamiento:** cada descarga queda en `raw/` como asset del manifest, con sha256 y vintage (fecha de consulta + etiqueta INEGI preliminar/revisada) en el header del módulo y en `manifest.json`. El asset trae **la serie completa** que publica el BIE (las 525 series que `UpdateSCN` fusiona, no solo las 93 con consumidor: el pastcast proyecta todas), con la etiqueta INEGI en el periodo («2025 p1» = preliminar). `UpdateSCN` lee **solo** el asset (sin asset aborta; `rawwip` baja en caliente y lo declara). - **Anclas en `anioenigh`:** las celdas S.14, el PIB y LIF/PEF del año ENIGH se leen en `anioenigh`; el marco 2025–2027 del pastcast de `SCN` §1.2 parte del último año congelado del asset (`scn-celdas.md`). - **Refresco deliberado:** nunca hay lectura en caliente. Un cambio de INEGI entra solo por PR de datos (`refrescar-scn.sh --congelar --todas`, `runbook-actualizar-assets.md` §2d).",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] **Spec de `05_scripts/datos/refrescar-scn.sh` (pasos 1–5: v8.15b-pre; pasos 6–7 = `--congelar`: v8.15b, E4; v8.15.2: `--todas` y serie completa; `SCN.ado`/`AccesoBIE.ado` leen el asset de `raw/SCN/` verificado por sha256 contra `manifest.json: scn_vintage`, sello verde; sin asset `UpdateSCN` aborta, salvo `rawwip`, que descarga y lo declara, sello amarillo):**",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] ```text Uso: 05_scripts/datos/refrescar-scn.sh --comparar [--series <lista>] 1. Lee de manifest.json los assets SCN congelados (sha256, fecha de consulta, etiqueta). 2. Descarga las mismas series del BIE por API a un directorio temporal, sin tocar raw/. 3. Compara serie a serie contra el asset congelado, con tolerancia cero sobre el valor publicado. 4. Sin diferencias: imprime «sin revisión INEGI» y sale con 0. 5. Con diferencias: imprime tabla serie/año/congelado/BIE/Δ y Δ % del PIB. 6. Si INEGI revisó: escribe el asset nuevo y su sha256 en una rama de datos. 7. Abre PR de datos que mueve data_updated y declara el Δ en el CHANGELOG. 8. Nunca se invoca desde el motor; SIM.do y los .ado solo leen assets congelados. 9. Salida distinta de 0 si el BIE no responde: «no comparado» nunca equivale a «sin revisión». ```",
@@ -8235,6 +8334,10 @@
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Firma (Ricardo Cantú, PR #71, comentario del 2026-11-09T03:59Z, https://github.com/rcantuc/SimuladorCIEP/pull/71#issuecomment-6731894072), textual:**",
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] > Firmo CUAD-3 §4.0: rentas_celda = b2n (cierra FLAG 18); ing_mixto_ancla = b3n_d422; altimir_elasticidad = 1.45 (ε* calibrado al ITAN 4T 2024, meseta 1.35–1.50; aplica igual a D.1 y B.3n); estadístico L1 sobre 9 rangos; FLAG 27 abierto y declarado (−212.3 bn, no se publica evasión); FLAG 45 D.59 declarado. Pendiente para la sesión del ritual: sustituir la transcripción de CEPAL-delCastillo-2023-lecciones.md por el original. — Ricardo Cantú, 2026-11-08",
       "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] Los tres parámetros firmados son los defaults de `SIM.do` §0.8 desde v8.17.2 (merge `68a2375`). **FLAG 46 (añadido en el ritual, 2026-11-09):** la partición ⅔ trabajo / ⅓ capital de `ing_mixto` (`ing_mixtoL`, `ing_mixtoK`; convención NTA de CUAD-0 §3 paso 3) se aplica **también a D.422** una vez que entra a la celda de los negocios: los retiros de cuasisociedades llegan como ingreso laboral en dos tercios y como ingreso de capital en un tercio por herencia de la convención, no por un hallazgo sobre su naturaleza (en el SCN son renta de la propiedad). Es un parámetro futuro (p. ej. `d422_particion = nta | capital`); con `capital` YL bajaría 433.162 bn y YA subiría lo mismo respecto a v8.17.2. Declarado en §8.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 24-dic-2026 — `altimir_tope` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 3). No modifica la firma de arriba.** Con ε = 1.45, un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones: 26 veces su ingreso, frente a 4.3 veces del promedio del ingreso mixto; era 19.8 % del ingreso mixto del país, 6.4 % del ingreso bruto total y 87 % del ahorro neto de los hogares, y con 1.45 el rango de más de 500 millones juntaba 22.1 % de la obligación de PF contra 10.7 % en el ITAN (Tabla 3b). Ricardo decidió mantener ε = 1.45 y poner un tope en el percentil 99.9: parámetro `altimir_tope` ∈ {`0.999` (firmado), `0.99`, `off`}. Fórmula cerrada en `Households.do` §9: Y_cap = percentil `altimir_tope` de Y (ponderado con `factor`, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1); quien está arriba de Y_cap recibe T = g(Y_cap) y Σ w Y g = ancla por construcción. Aplica a D.1 y a B.3n (+ D.422), como ε. Con `off` el código toma el camino de v8.17.2–v8.19.4, byte-idéntico. **Opciones descartadas:** ε = 1.25 sin tope, ε = 1.00 (factor uniforme) y el tope en el percentil 99. **Resultado:** el estadístico L1 contra el ITAN (Tabla 3b) baja de 56.6 a 54.6 puntos. La medición de ε con el tope puesto está en la nota del 25-dic-2026.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Nota del 25-dic-2026 — ε se queda en 1.45 con el tope en el percentil 99.9 (decisión de Ricardo). No modifica la firma de arriba ni ningún valor firmado.** Cinco corridas de `SIM.do` hasta §3 con `altimir_tope = 0.999`, sin réplicas y desde la misma base. L1 es el estadístico de la Tabla 3b.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] *Por qué 1.45 y no 1.75, que minimiza L1.* L1 baja en toda la malla, así que el mínimo queda en su orilla. Lo que falta arriba es lo que recortó el tope, y eso lo debe corregir la forma de la cola, no ε. Subir ε ahora y recalibrar después movería dos veces las cifras publicadas.",
+      "[CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar] **Límite declarado.** Con el tope y ε = 1.45 un solo registro todavía explica 30.3 % de Σ `S_hh`, y los diez más altos, 58.0 %. El total no depende de ellos: está anclado a B.8n S.14. Los repartos del ahorro entre personas sí dependen.",
       "[CUAD-3 · §4.1 — Rentas efectivas → B.2n (decisión 1; cierra FLAG 18)] Sustento (citas literales en §10 bis): `dC p.232` «el Sistema de Cuentas Nacionales incluye, en el rubro B.2b Excedente bruto de operación del sector Hogares (S.14), la renta de los inmuebles, más la renta imputada de las viviendas que las familias ocupan»; cuadro 69 (`dC p.233`) pone X017 «Alquiler de casas, edificios e inmuebles» (= P024/P025 de la ENIGH 2024) en el grupo de B.2b; SNA 2008 §24.55 «all the value added arising from leasing dwellings is treated as operating surplus, not mixed income». Lo que sostuvo `b3n` en v8.15b (SNA §7.9, §7.19(c); INEGI p. 33 y 45) habla del excedente de la producción por cuenta propia de servicios de vivienda y no niega que el arrendamiento a terceros sea excedente: **se leyó de más**; queda como nota en CUAD-0 §10 bis 7. Las rentas de la ENIGH son 110.753 crudos contra una celda implícita de 221.184 brutos: la ENIGH ve la mitad (sin descontar el consumo de capital fijo del arrendador, que INEGI no publica aparte).",
       "[CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)] **D.422 existe y se publica.** CSI_115, cuenta II.1.2 asignación del ingreso primario, S.14 recursos 2024: f.95 D.4 6,116.263 = f.96 D.41 544.940 + f.97 D.42 4,779.531 (= f.98 D.421 dividendos 4,129.787 + **f.99 D.422 retiros de los ingresos de cuasi sociedades 649.743**) + f.101 D.44 735.471 + f.105 D.45 56.321. `SCN.ado` lo lee como `D422Hog` con el rótulo verificado (`S` l. 2677) y lo imprime en el cuadro «Celdas CSI del sector hogares» (`Rε` l. 2989: 762.665 para 2027 proyectado; 649.743 en 2024, l. 3206).",
       "[CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)] Por qué D.422 va con los negocios y no con la renta de la propiedad: la ENIGH pregunta por el ingreso del negocio (P068–P081) o por «ganancias/utilidades» (P012/P019) sin saber si el negocio lleva cuentas completas; INEGI clasifica como cuasisociedad al que las lleva y manda su excedente a S.11 y su retiro a D.422 de S.14 (INEGI 2014 p. 12, CUAD-0 §10 bis 2). Del Castillo (`dC p.232`, cuadro 71) compara el ingreso mixto de la encuesta con B.3b + D.422. El principio B se respeta: D.422 sigue siendo un recurso de S.14 que llega a personas; cambia la regla (de P ∝ `ing_d4_rel`, sello rojo, a I ⅔ · P ⅓ con la distribución de los negocios declarados). **Sello amarillo**: la ENIGH no identifica cuasisociedades y el factor 4.28 mezcla subreporte con cobertura.",
@@ -8454,6 +8557,54 @@
        "fuente": "02_governance/CUAD-3.md l. 57–61"
       },
       {
+       "titulo": "CUAD-3 · §4.0 — Las decisiones de Ricardo (2026-11-08) y lo que falta firmar",
+       "columnas": [
+        "ε",
+        "L1 (pp)",
+        "ISR de más de 500 millones, % de la obligación de PF (ITAN: 10.7)",
+        "Registro más alto, % de Σ `S_hh`",
+        "Diez registros más altos, % de Σ `S_hh`"
+       ],
+       "filas": [
+        [
+         "1.35",
+         "64.2",
+         "6.6",
+         "26.2",
+         "49.9"
+        ],
+        [
+         "**1.45**",
+         "**54.6**",
+         "**7.5**",
+         "**30.3**",
+         "**58.0**"
+        ],
+        [
+         "1.55",
+         "45.2",
+         "8.4",
+         "34.6",
+         "66.4"
+        ],
+        [
+         "1.65",
+         "36.5",
+         "9.3",
+         "39.1",
+         "75.2"
+        ],
+        [
+         "1.75",
+         "29.5",
+         "10.2",
+         "43.6",
+         "84.1"
+        ]
+       ],
+       "fuente": "02_governance/CUAD-3.md l. 79–85"
+      },
+      {
        "titulo": "CUAD-3 · §4.1 — Rentas efectivas → B.2n (decisión 1; cierra FLAG 18)",
        "columnas": [
         "Concepto",
@@ -8512,7 +8663,7 @@
          "aritmética; `Rε`"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 77–88"
+       "fuente": "02_governance/CUAD-3.md l. 93–104"
       },
       {
        "titulo": "CUAD-3 · §4.2 — Celda de negocios = B.3n + D.422 (decisión 2)",
@@ -8583,7 +8734,7 @@
          "aritmética; gate §9.1"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 96–109"
+       "fuente": "02_governance/CUAD-3.md l. 112–125"
       },
       {
        "titulo": "CUAD-3 · §4.3 — `altimir_elasticidad`: la brecha repartida ∝ Y^ε (decisión 3)",
@@ -8729,7 +8880,7 @@
          "1.1432 / 1.4368"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 119–129"
+       "fuente": "02_governance/CUAD-3.md l. 135–145"
       },
       {
        "titulo": "CUAD-3 · §4.3 — `altimir_elasticidad`: la brecha repartida ∝ Y^ε (decisión 3)",
@@ -8931,7 +9082,7 @@
          "981.034"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 133–147"
+       "fuente": "02_governance/CUAD-3.md l. 149–163"
       },
       {
        "titulo": "CUAD-3 · §4.3 — `altimir_elasticidad`: la brecha repartida ∝ Y^ε (decisión 3)",
@@ -9021,7 +9172,7 @@
          "133.5 → 132.9 → 140.0"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 159–171"
+       "fuente": "02_governance/CUAD-3.md l. 175–187"
       },
       {
        "titulo": "CUAD-3 · §4.4 — Verificación con del Castillo",
@@ -9062,7 +9213,7 @@
          "`dC p.233`; `H` §2"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 179–184"
+       "fuente": "02_governance/CUAD-3.md l. 195–200"
       },
       {
        "titulo": "CUAD-3 · §4.4 — Verificación con del Castillo",
@@ -9098,7 +9249,7 @@
          "el motor no escala transferencias a la celda D.62 + D.7 de la CSI: las ancla al PEF por programa (CUAD-0 §4, CUAD-2)"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 188–193"
+       "fuente": "02_governance/CUAD-3.md l. 204–209"
       }
      ],
      "lista": [],
@@ -9447,7 +9598,7 @@
          "`C1 §1.2` l. 17"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 149–176"
+       "fuente": "02_governance/CUAD-0.md l. 154–181"
       },
       {
        "titulo": "CUAD-0 · Tabla 2 — Principio B: toda partida de sector tiene regla a persona",
@@ -9763,7 +9914,7 @@
          "`C1 §2.2`"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 196–227"
+       "fuente": "02_governance/CUAD-0.md l. 201–232"
       },
       {
        "titulo": "CUAD-3",
@@ -9829,7 +9980,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 197–203"
+       "fuente": "02_governance/CUAD-3.md l. 213–219"
       }
      ],
      "lista": [],
@@ -9879,7 +10030,7 @@
          "`/NTA: Sankey NTA idéntico al JSON del motor` (dibujo vs fixture). La identidad corre en sesión: `prueba-nta-identidad.sh`"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 235–241"
+       "fuente": "02_governance/CUAD-0.md l. 240–246"
       },
       {
        "titulo": "CUAD-3",
@@ -9921,7 +10072,7 @@
          "`prueba-log-ancho.sh`"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 209–215"
+       "fuente": "02_governance/CUAD-3.md l. 225–231"
       },
       {
        "titulo": "Derivado del código: lo que el módulo escribe, quién lo lee (módulos y páginas) y qué script lo protege",
@@ -9938,42 +10089,42 @@
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 266"
+         "01_modulos/Households.do l. 276"
         ],
         [
          "master/`anioenigh'/formal_salarios",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 2536"
+         "01_modulos/Households.do l. 2586"
         ],
         [
          "master/`anioenigh'/formal_fisicas",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 2555"
+         "01_modulos/Households.do l. 2605"
         ],
         [
          "master/`anioenigh'/formal_morales",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 2572"
+         "01_modulos/Households.do l. 2622"
         ],
         [
          "master/`anioenigh'/cuadratura.do",
          "",
          "01_modulos/output.do",
          "prueba-web-batch.sh; publicar-vps.sh",
-         "01_modulos/Households.do l. 3017"
+         "01_modulos/Households.do l. 3086"
         ],
         [
          "master/`anioenigh'/households.dta",
          "",
          "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
-         "correr-sim.sh; publicar-vps.sh; vintage-aportaciones.do",
-         "01_modulos/Households.do l. 3239"
+         "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do",
+         "01_modulos/Households.do l. 3320"
         ]
        ],
        "fuente": "01_modulos/Households.do; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -10095,7 +10246,7 @@
          "—"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 247–264"
+       "fuente": "02_governance/CUAD-0.md l. 252–269"
       },
       {
        "titulo": "CUAD-3",
@@ -10209,7 +10360,7 @@
          "—"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 221–239"
+       "fuente": "02_governance/CUAD-3.md l. 237–255"
       }
      ],
      "lista": [],
@@ -10345,7 +10496,7 @@
          "**Declarado** (Ricardo, 2026-10-31); se corrige en 8.16 (ISR_Mod/TasasEfectivas)"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 270–290"
+       "fuente": "02_governance/CUAD-0.md l. 275–295"
       },
       {
        "titulo": "CUAD-3",
@@ -10405,7 +10556,7 @@
          "Declarado (§4.0); parámetro futuro `d422_particion` (`nta`"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 243–252"
+       "fuente": "02_governance/CUAD-3.md l. 259–268"
       }
      ],
      "lista": [],
@@ -10453,7 +10604,7 @@
          "La ENIGH trae seguridad social; probit (§10.2-10.4) mas corte por ranking contra la recaudacion LIF (§11)"
         ]
        ],
-       "fuente": "01_modulos/Households.do l. 122–134"
+       "fuente": "01_modulos/Households.do l. 130–142"
       },
       {
        "titulo": "CUAD-0",
@@ -10495,7 +10646,7 @@
          "Fila 12"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 294–300"
+       "fuente": "02_governance/CUAD-0.md l. 299–305"
       },
       {
        "titulo": "CUAD-3",
@@ -10531,7 +10682,7 @@
          "fila 2"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 256–261"
+       "fuente": "02_governance/CUAD-3.md l. 272–277"
       }
      ],
      "lista": [],
@@ -10597,7 +10748,7 @@
          "Aritmética de Tabla 1, `nta-identidad.txt` y CSI_115 f.114–171"
         ]
        ],
-       "fuente": "02_governance/CUAD-0.md l. 311–323"
+       "fuente": "02_governance/CUAD-0.md l. 316–328"
       },
       {
        "titulo": "CUAD-3",
@@ -10639,7 +10790,7 @@
          "aritmética de §4.1–§4.3; `01-sim-completo/output.txt` vs `05_scripts/pruebas/fixtures/output-default.txt` (v8.17.1)"
         ]
        ],
-       "fuente": "02_governance/CUAD-3.md l. 265–274"
+       "fuente": "02_governance/CUAD-3.md l. 281–290"
       }
      ],
      "lista": [],
@@ -10651,19 +10802,19 @@
     {
      "seccion": 4,
      "archivo": "01_modulos/Households.do",
-     "lineas": "l. 11–121",
+     "lineas": "l. 11–129",
      "nota": "header; Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen"
     },
     {
      "seccion": 9,
      "archivo": "01_modulos/Households.do",
-     "lineas": "l. 122–134",
+     "lineas": "l. 130–142",
      "nota": "header"
     },
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–122)",
+     "lineas": "§0.8–§0.8c (l. 86–123)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -10687,43 +10838,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 73–142",
+     "lineas": "l. 73–147",
      "nota": "§4 Decisiones: cada cambio de 8.15 como parámetro"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 143–232",
+     "lineas": "l. 148–237",
      "nota": "§5 Anclas"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 233–242",
+     "lineas": "l. 238–247",
      "nota": "§6 Salidas"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 243–265",
+     "lineas": "l. 248–270",
      "nota": "§7 Identidades verificadas"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 266–291",
+     "lineas": "l. 271–296",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 292–308",
+     "lineas": "l. 297–313",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-0.md",
-     "lineas": "l. 309–336",
+     "lineas": "l. 314–341",
      "nota": "§10 Procedencia"
     },
     {
@@ -10747,49 +10898,49 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 55–194",
+     "lineas": "l. 55–210",
      "nota": "§4 Decisiones: cada cambio de 8.17.2 como parámetro"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 195–206",
+     "lineas": "l. 211–222",
      "nota": "§5 Anclas (Tabla 1 de CUAD-0, filas que cambian)"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 207–216",
+     "lineas": "l. 223–232",
      "nota": "§6 Salidas"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 217–240",
+     "lineas": "l. 233–256",
      "nota": "§7 Identidades verificadas"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 241–253",
+     "lineas": "l. 257–269",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 254–262",
+     "lineas": "l. 270–278",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-3.md",
-     "lineas": "l. 263–287",
+     "lineas": "l. 279–303",
      "nota": "§10 Procedencia"
     },
     {
      "seccion": 3,
      "archivo": "01_modulos/Households.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 135–3262)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 143–3343)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -10972,7 +11123,7 @@
      "n": "0.0",
      "hace": "Parametros de Cuadratura (v8.15b; CUAD-0 §4 + §4.0, la firma). Default = valor FIRMADO; ver FLAGs del header.",
      "conserva": "",
-     "lineas": "l. 211–260",
+     "lineas": "l. 219–270",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -10980,7 +11131,7 @@
      "n": "0.1",
      "hace": "Log-file",
      "conserva": "",
-     "lineas": "l. 261–269",
+     "lineas": "l. 271–279",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -10988,7 +11139,7 @@
      "n": "0.2",
      "hace": "Bienvenida",
      "conserva": "",
-     "lineas": "l. 270–275",
+     "lineas": "l. 280–285",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -10996,7 +11147,7 @@
      "n": "1",
      "hace": "VALORES MACROS",
      "conserva": "",
-     "lineas": "l. 276–279",
+     "lineas": "l. 286–289",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11004,7 +11155,7 @@
      "n": "1.1",
      "hace": "Producto Interno Bruto",
      "conserva": "",
-     "lineas": "l. 280–362",
+     "lineas": "l. 290–372",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11012,7 +11163,7 @@
      "n": "1.2",
      "hace": "Ajustes Rentas y Servicios Profesionales",
      "conserva": "",
-     "lineas": "l. 363–380",
+     "lineas": "l. 373–390",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11020,7 +11171,7 @@
      "n": "1.3",
      "hace": "Macros: PEF",
      "conserva": "",
-     "lineas": "l. 381–436",
+     "lineas": "l. 391–446",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11028,7 +11179,7 @@
      "n": "1.4",
      "hace": "Macros: LIF",
      "conserva": "",
-     "lineas": "l. 437–523",
+     "lineas": "l. 447–533",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11036,7 +11187,7 @@
      "n": "1.5",
      "hace": "Macros: ISR",
      "conserva": "",
-     "lineas": "l. 524–608",
+     "lineas": "l. 534–618",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11044,7 +11195,7 @@
      "n": "1.6",
      "hace": "Micro 1. ENIGH. Gastos",
      "conserva": "",
-     "lineas": "l. 609–617",
+     "lineas": "l. 619–627",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11052,7 +11203,7 @@
      "n": "2",
      "hace": "IDENTIFICAR INGRESOS CONFORME A LA LEY",
      "conserva": "",
-     "lineas": "l. 618–620",
+     "lineas": "l. 628–630",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11060,7 +11211,7 @@
      "n": "2.1",
      "hace": "Capitulo VIII. \tREGIMEN DE ACTIVIDADES AGRICOLAS, GANADERAS, SILVICOLAS Y PESQUERAS",
      "conserva": "",
-     "lineas": "l. 621–622",
+     "lineas": "l. 631–632",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11068,7 +11219,7 @@
      "n": "2.2",
      "hace": "Capitulo I. \tDE LOS INGRESOS POR SALARIOS Y EN GENERAL POR LA PRESTACION DE UN SERVICIO PERSONAL SUBORDINADO",
      "conserva": "",
-     "lineas": "l. 623",
+     "lineas": "l. 633",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11076,7 +11227,7 @@
      "n": "2.3",
      "hace": "Capitulo II. \tDE LOS INGRESOS POR ACTIVIDADES EMPRESARIALES Y PROFESIONALES",
      "conserva": "",
-     "lineas": "l. 624",
+     "lineas": "l. 634",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11084,7 +11235,7 @@
      "n": "2.4",
      "hace": "Capitulo III.\tDE LOS INGRESOS POR ARRENDAMIENTO Y EN GENERAL POR OTORGAR EL USO O GOCE TEMPORAL DE BIENES INMUEBLES",
      "conserva": "",
-     "lineas": "l. 625",
+     "lineas": "l. 635",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11092,7 +11243,7 @@
      "n": "2.5",
      "hace": "Capitulo IV. \tDE LOS INGRESOS POR ENAJENACION DE BIENES",
      "conserva": "",
-     "lineas": "l. 626",
+     "lineas": "l. 636",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11100,7 +11251,7 @@
      "n": "2.6",
      "hace": "Capitulo V. \tDE LOS INGRESOS POR ADQUISICION DE BIENES",
      "conserva": "",
-     "lineas": "l. 627",
+     "lineas": "l. 637",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11108,7 +11259,7 @@
      "n": "2.7",
      "hace": "Capitulo VI. \tDE LOS INGRESOS POR INTERESES",
      "conserva": "",
-     "lineas": "l. 628",
+     "lineas": "l. 638",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11116,7 +11267,7 @@
      "n": "2.8",
      "hace": "Capitulo VII.\tDE LOS INGRESOS POR LA OBTENCION DE PREMIOS",
      "conserva": "",
-     "lineas": "l. 629",
+     "lineas": "l. 639",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11124,7 +11275,7 @@
      "n": "2.9",
      "hace": "Capitulo VIII.\tDE LOS INGRESOS POR DIVIDENDOS Y EN GENERAL POR LAS GANANCIAS DISTRIBUIDAS POR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 630",
+     "lineas": "l. 640",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11132,7 +11283,7 @@
      "n": "2.10",
      "hace": "Capitulo IX. \tDE LOS DEMAS INGRESOS QUE OBTENGAN LAS PERSONAS FISICAS",
      "conserva": "",
-     "lineas": "l. 631–655",
+     "lineas": "l. 641–665",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11140,7 +11291,7 @@
      "n": "2.1",
      "hace": "Titulo II. De las Personas Morales",
      "conserva": "",
-     "lineas": "l. 656–681",
+     "lineas": "l. 666–691",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11148,7 +11299,7 @@
      "n": "2.2",
      "hace": "Titulo IV De las Personas Fisicas",
      "conserva": "",
-     "lineas": "l. 682–736",
+     "lineas": "l. 692–746",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11156,7 +11307,7 @@
      "n": "2.3",
      "hace": "Capitulo II. DE LOS INGRESOS POR ACTIVIDADES EMPRESARIALES Y PROFESIONALES",
      "conserva": "",
-     "lineas": "l. 737–747",
+     "lineas": "l. 747–757",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11164,7 +11315,7 @@
      "n": "2.4",
      "hace": "Capitulo III. DE LOS INGRESOS POR ARRENDAMIENTO Y EN GENERAL POR OTORGAR EL USO O GOCE TEMPORAL DE BIENES INMUEBLES",
      "conserva": "",
-     "lineas": "l. 748–755",
+     "lineas": "l. 758–765",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11172,7 +11323,7 @@
      "n": "2.5",
      "hace": "Capitulo IV. DE LOS INGRESOS POR ENAJENACION DE BIENES",
      "conserva": "",
-     "lineas": "l. 756–769",
+     "lineas": "l. 766–779",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11180,7 +11331,7 @@
      "n": "2.6",
      "hace": "Capitulo V. DE LOS INGRESOS POR ADQUISICION DE BIENES",
      "conserva": "",
-     "lineas": "l. 770–777",
+     "lineas": "l. 780–787",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11188,7 +11339,7 @@
      "n": "2.7",
      "hace": "Capitulo VI. DE LOS INGRESOS POR INTERESES",
      "conserva": "",
-     "lineas": "l. 778–785",
+     "lineas": "l. 788–795",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11196,7 +11347,7 @@
      "n": "2.8",
      "hace": "Capitulo VII. DE LOS INGRESOS POR LA OBTENCION DE PREMIOS",
      "conserva": "",
-     "lineas": "l. 786–793",
+     "lineas": "l. 796–803",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11204,7 +11355,7 @@
      "n": "2.9",
      "hace": "Capitulo VIII. DE LOS INGRESOS POR DIVIDENDOS Y EN GENERAL POR LAS GANANCIAS DISBRIBUIDAS POR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 794–801",
+     "lineas": "l. 804–811",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11212,7 +11363,7 @@
      "n": "2.10",
      "hace": "Capitulo IX. DE LOS DEMAS INGRESOS QUE OBTENGAN LAS PERSONAS FISICIAS",
      "conserva": "",
-     "lineas": "l. 802–840",
+     "lineas": "l. 812–850",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11220,7 +11371,7 @@
      "n": "3",
      "hace": "IDENTIFY EXEMPTIONS",
      "conserva": "",
-     "lineas": "l. 841–854",
+     "lineas": "l. 851–864",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11228,7 +11379,7 @@
      "n": "3.1",
      "hace": "Titulo II. De las Personas Morales",
      "conserva": "",
-     "lineas": "l. 855–909",
+     "lineas": "l. 865–919",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11236,7 +11387,7 @@
      "n": "3.2",
      "hace": "Titulo IV De las Personas Fisicas",
      "conserva": "",
-     "lineas": "l. 910–1046",
+     "lineas": "l. 920–1056",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11244,7 +11395,7 @@
      "n": "3.3",
      "hace": "Capitulo II. DE LOS INGRESOS POR ACTIVIDADES EMPRESARIALES Y PROFESIONALES",
      "conserva": "",
-     "lineas": "l. 1047–1063",
+     "lineas": "l. 1057–1073",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11252,7 +11403,7 @@
      "n": "3.4",
      "hace": "Capitulo III. DE LOS INGRESOS POR ARRENDAMIENTO Y EN GENERAL POR OTORGAR EL USO O GOCE TEMPORAL DE BIENES INMUEBLES",
      "conserva": "",
-     "lineas": "l. 1064–1082",
+     "lineas": "l. 1074–1092",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11260,7 +11411,7 @@
      "n": "3.5",
      "hace": "Capitulo IV. DE LOS INGRESOS POR ENAJENACION DE BIENES",
      "conserva": "",
-     "lineas": "l. 1083–1137",
+     "lineas": "l. 1093–1147",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11268,7 +11419,7 @@
      "n": "3.6",
      "hace": "Capitulo V. DE LOS INGRESOS POR ADQUISICION DE BIENES",
      "conserva": "",
-     "lineas": "l. 1138–1154",
+     "lineas": "l. 1148–1164",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11276,7 +11427,7 @@
      "n": "3.7",
      "hace": "Capitulo VI. DE LOS INGRESOS POR INTERESES",
      "conserva": "",
-     "lineas": "l. 1155–1207",
+     "lineas": "l. 1165–1217",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11284,7 +11435,7 @@
      "n": "3.8",
      "hace": "Capitulo VII. DE LOS INGRESOS POR LA OBTENCION DE PREMIOS",
      "conserva": "",
-     "lineas": "l. 1208–1235",
+     "lineas": "l. 1218–1245",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11292,7 +11443,7 @@
      "n": "3.9",
      "hace": "Capitulo VIII. DE LOS INGRESOS POR DIVIDENDOS Y EN GENERAL POR LAS GANANCIAS DISTRIBUIDAS POR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 1236–1246",
+     "lineas": "l. 1246–1256",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11300,7 +11451,7 @@
      "n": "3.10",
      "hace": "Capitulo IX. DE LOS DEMAS INGRESOS QUE OBTENGAN LAS PERSONAS FISICIAS",
      "conserva": "",
-     "lineas": "l. 1247–1316",
+     "lineas": "l. 1257–1326",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11308,7 +11459,7 @@
      "n": "4",
      "hace": "SUMAR LOS TOTALES DE LAS VARIABLES",
      "conserva": "",
-     "lineas": "l. 1317–1319",
+     "lineas": "l. 1327–1329",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11316,7 +11467,7 @@
      "n": "4.1",
      "hace": "Sueldos",
      "conserva": "",
-     "lineas": "l. 1320–1325",
+     "lineas": "l. 1330–1335",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11324,7 +11475,7 @@
      "n": "4.2",
      "hace": "Mixto",
      "conserva": "",
-     "lineas": "l. 1326–1363",
+     "lineas": "l. 1336–1373",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11332,7 +11483,7 @@
      "n": "4.3",
      "hace": "Laboral",
      "conserva": "",
-     "lineas": "l. 1364–1369",
+     "lineas": "l. 1374–1379",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11340,7 +11491,7 @@
      "n": "4.4",
      "hace": "Capital",
      "conserva": "",
-     "lineas": "l. 1370–1386",
+     "lineas": "l. 1380–1396",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11348,7 +11499,7 @@
      "n": "4.5",
      "hace": "Total",
      "conserva": "",
-     "lineas": "l. 1387–1394",
+     "lineas": "l. 1397–1404",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11356,7 +11507,7 @@
      "n": "4.6",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 1395–1407",
+     "lineas": "l. 1405–1417",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11364,7 +11515,7 @@
      "n": "4.7",
      "hace": "ENIGH As Is",
      "conserva": "",
-     "lineas": "l. 1408–1535",
+     "lineas": "l. 1418–1545",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11372,7 +11523,7 @@
      "n": "5",
      "hace": "IDENTIFICAR LA FORMALIDAD",
      "conserva": "",
-     "lineas": "l. 1536–1666",
+     "lineas": "l. 1546–1676",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11380,7 +11531,7 @@
      "n": "6",
      "hace": "RECUPERAR LOS INGRESOS BRUTOS DE LOS INGRESOS POR TRABAJO SUBORDINADO",
      "conserva": "",
-     "lineas": "l. 1667–1695",
+     "lineas": "l. 1677–1705",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11388,7 +11539,7 @@
      "n": "6.1",
      "hace": "CUOTAS A LA SSEmpleadores",
      "conserva": "",
-     "lineas": "l. 1696–1915",
+     "lineas": "l. 1706–1925",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11396,7 +11547,7 @@
      "n": "6.2",
      "hace": "Ingresos brutos trabajo subordinado",
      "conserva": "",
-     "lineas": "l. 1916–1967",
+     "lineas": "l. 1926–1977",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11404,7 +11555,7 @@
      "n": "6.3",
      "hace": "ISR salarios",
      "conserva": "",
-     "lineas": "l. 1968–1982",
+     "lineas": "l. 1978–1992",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11412,7 +11563,7 @@
      "n": "6.4",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 1983–2030",
+     "lineas": "l. 1993–2040",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11420,7 +11571,7 @@
      "n": "7",
      "hace": "COLA DERECHA",
      "conserva": "",
-     "lineas": "l. 2031–2123",
+     "lineas": "l. 2041–2133",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11428,7 +11579,7 @@
      "n": "8",
      "hace": "FINALIZAR BASE",
      "conserva": "",
-     "lineas": "l. 2124–2168",
+     "lineas": "l. 2134–2178",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11436,7 +11587,7 @@
      "n": "8.1",
      "hace": "Imputar resultados a la Cola Derecha",
      "conserva": "",
-     "lineas": "l. 2169–2240",
+     "lineas": "l. 2179–2250",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11444,7 +11595,7 @@
      "n": "8.3",
      "hace": "Escolaridad",
      "conserva": "",
-     "lineas": "l. 2241–2295",
+     "lineas": "l. 2251–2305",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11452,7 +11603,7 @@
      "n": "9",
      "hace": "Altimirs",
      "conserva": "",
-     "lineas": "l. 2296–2434",
+     "lineas": "l. 2306–2484",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11460,7 +11611,7 @@
      "n": "10",
      "hace": "Re-calculo de ISR",
      "conserva": "",
-     "lineas": "l. 2435–2460",
+     "lineas": "l. 2485–2510",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11468,7 +11619,7 @@
      "n": "10.1",
      "hace": "CALCULO DE ISR FINAL",
      "conserva": "",
-     "lineas": "l. 2461–2495",
+     "lineas": "l. 2511–2545",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11476,7 +11627,7 @@
      "n": "11",
      "hace": "PROBITS",
      "conserva": "",
-     "lineas": "l. 2496–2530",
+     "lineas": "l. 2546–2580",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11484,7 +11635,7 @@
      "n": "10.2",
      "hace": "Probit formalidad (salarios)",
      "conserva": "",
-     "lineas": "l. 2531–2547",
+     "lineas": "l. 2581–2597",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11492,7 +11643,7 @@
      "n": "10.3",
      "hace": "Probit formalidad (fisicas)",
      "conserva": "",
-     "lineas": "l. 2548–2566",
+     "lineas": "l. 2598–2616",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11500,7 +11651,7 @@
      "n": "10.4",
      "hace": "Probit formalidad (morales)",
      "conserva": "",
-     "lineas": "l. 2567–2583",
+     "lineas": "l. 2617–2633",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11508,7 +11659,7 @@
      "n": "11.1",
      "hace": "ISR SALARIOS",
      "conserva": "",
-     "lineas": "l. 2584–2678",
+     "lineas": "l. 2634–2747",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11516,7 +11667,7 @@
      "n": "11.2",
      "hace": "ISR PERSONAS FISICAS",
      "conserva": "",
-     "lineas": "l. 2679–2749",
+     "lineas": "l. 2748–2818",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11524,7 +11675,7 @@
      "n": "11.3",
      "hace": "ISR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 2750–2787",
+     "lineas": "l. 2819–2856",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11532,7 +11683,7 @@
      "n": "11.4",
      "hace": "ISR TOTAL",
      "conserva": "",
-     "lineas": "l. 2788–2803",
+     "lineas": "l. 2857–2872",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11540,7 +11691,7 @@
      "n": "11.5",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 2804–3037",
+     "lineas": "l. 2873–3106",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11548,7 +11699,7 @@
      "n": "12",
      "hace": "Variables descriptivas",
      "conserva": "",
-     "lineas": "l. 3038–3262",
+     "lineas": "l. 3107–3343",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     }
@@ -11642,15 +11793,26 @@
      "memo": "CUAD-3 §4"
     },
     {
+     "parametro": "altimir_tope",
+     "default": "0.999",
+     "flag": "tope del factor de subreporte en el percentil 99.9",
+     "texto": "(decisión de Ricardo, 24-dic-2026; CUAD-3 §4.0, nota) — con ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4, byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones. Con el tope puesto ε se queda en 1.45 (decisión de Ricardo, 25-dic-2026; CUAD-3 §4.0, nota; §4.3 es sin tope).",
+     "fuente": "01_modulos/Households.do l. 52",
+     "firmado": "0.999",
+     "documento": "CUAD-3 §4.0 (nota 24-dic-2026, decisión de Ricardo)",
+     "lee": "Households §9 (tope del factor en el percentil 99.9; off = sin tope)",
+     "sim_linea": 93
+    },
+    {
      "parametro": "yk_ancla",
      "default": "b2n_b3n_d4",
      "flag": "Yk = B.2n + 1/3 B.3n + D.4 neto de S.14",
      "texto": "Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) + depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).",
-     "fuente": "01_modulos/Households.do l. 52",
+     "fuente": "01_modulos/Households.do l. 58",
      "firmado": "b2n_b3n_d4",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9.1; NTA §4",
-     "sim_linea": 93,
+     "sim_linea": 94,
      "alternativas": "`actual` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11659,11 +11821,11 @@
      "default": "fuera",
      "flag": "enajenaciones fuera de la cuenta corriente",
      "texto": "ing_t4_cap4 con factor 1, fuera de Yl/Yk; sigue en ing_bruto_tax.",
-     "fuente": "01_modulos/Households.do l. 54",
+     "fuente": "01_modulos/Households.do l. 60",
      "firmado": "fuera",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9",
-     "sim_linea": 94,
+     "sim_linea": 95,
      "alternativas": "`dentro` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11672,11 +11834,11 @@
      "default": "off",
      "flag": "ROW dentro de D.1",
      "texto": "D.1 S.14 (f.71) ya incluye los 52.721 bn del exterior (CSI_121 f.71): no existen ing_suborROW ni ing_capitalROW (D.4 neto S.14 ya es neto del mundo). Alternativa on (v8.14.0).",
-     "fuente": "01_modulos/Households.do l. 55",
+     "fuente": "01_modulos/Households.do l. 61",
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; Sankey",
-     "sim_linea": 95,
+     "sim_linea": 96,
      "alternativas": "`on` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11685,11 +11847,11 @@
      "default": "neto",
      "flag": "circuito D.614/D.442 neteado",
      "texto": "D.442 (f.103, 605.932) sale de la celda de ing_capital y NTA.do lo saca de YA (D.614 ya estaba fuera de las cuotas de NTA). Alternativa actual (D.442 dentro de YA; brecha de S +605.9).",
-     "fuente": "01_modulos/Households.do l. 57",
+     "fuente": "01_modulos/Households.do l. 63",
      "firmado": "neto",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §4; Sankey",
-     "sim_linea": 96,
+     "sim_linea": 97,
      "alternativas": "`actual`",
      "memo": "CUAD-0 §4"
     },
@@ -11698,11 +11860,11 @@
      "default": "off",
      "flag": "OyE fuera del hub",
      "texto": "OyE (P.11 de Pemex/CFE + D.45) no es ingreso de personas: ing_Sector_Publico no se crea; en los Sankeys entra como fila de sector «Empresas publicas → Gobierno». Alternativa on (v8.14.0). (ing_bruto_tpm) son hoy los negocios propios (P068-P081), que tributan como PF (actividad empresarial); el ISR PM es de sociedades y su incidencia a personas debe ir ∝ d4_relativo (regla P de CUAD-0 Tabla 2). e ImpNetProduccion (D.29 − D.39 BIE ∝ ing_bruto_tax + ing_bruto_tpm) se reparten explicitos en §12, fuera de Yl/Yk. (− D.442); componentes de ing_mixto = agregado; Σ Yl = D.1 + 2/3 B.3n; Σ Yk − CCF = YAHogS14 (− D.442); identidad PIB (BIE) = YL + YA + D.442 + B.5n S.11 + S.12 + B.5n S.13 + B.5n S.15 + CCF + renta primaria neta al exterior + vintage BIE−CSI (output.txt: CUADRATURA). Sello de las anclas S.14: amarillo (vintage BIE vs CSI declarado).",
-     "fuente": "01_modulos/Households.do l. 59",
+     "fuente": "01_modulos/Households.do l. 65",
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §7; Sankey",
-     "sim_linea": 97,
+     "sim_linea": 98,
      "alternativas": "`on` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11711,79 +11873,79 @@
      "default": "on",
      "flag": "D.61 por sector pagador y receptor",
      "texto": "la cuota social y las aportaciones federales (cuotasF) son gasto del gobierno (S.13 -> IMSS/ISSSTE), no contribucion de las personas: salen de cuotasTPF (§6). cuotasRCV (retiro: Afores, S.12), cuotasViv (Infonavit/FOVISSSTE, S.12) y cuotasSeg (seguros sociales: S.13) viajan a NTA.do, que reparte D.61 por sector receptor (CSI f.117 R/P de S.13, S.12, S.11, S.15). Alternativa off (todo a Gobierno, v8.15.3).",
-     "fuente": "01_modulos/Households.do l. 79",
+     "fuente": "01_modulos/Households.do l. 85",
      "firmado": "on",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §6; NTA §4; ISR_Mod",
-     "sim_linea": 102
+     "sim_linea": 103
     },
     {
      "parametro": "isrpm_incidencia",
      "default": "propiedad",
      "flag": "ISR PM ∝ d4_relativo",
      "texto": "(FLAG 19 cerrado) — el ISR de personas morales es de sociedades: la LIF fija el total y la incidencia a personas sigue la regla P (Distribucion ∝ ing_d4_rel, §11.3); los negocios propios (ing_bruto_tpm, P068-P081) tributan como PF con actividad empresarial: entran a la base de la tarifa (§10.1) y al probit de PF. TasasEfectivas usa B.2n S.11 + S.12 (excedente neto de operacion de las sociedades; firma, decision 7 corregida 2026-11-08) como denominador de ISRPMTE. Alternativa negocios (ing_bruto_tpm × 30 %, v8.15.3).",
-     "fuente": "01_modulos/Households.do l. 83",
+     "fuente": "01_modulos/Households.do l. 89",
      "firmado": "propiedad",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §10-§11; TasasEfectivas §4",
-     "sim_linea": 103
+     "sim_linea": 104
     },
     {
      "parametro": "isras_share",
      "default": "acotado",
      "flag": "parte salarial del ISR en [0, 1]",
      "texto": "(FLAG 27) — ISR_asalariados = ISR × min(max(ing_subor/(base − cuotasTPF), 0), 1); con libre (v8.15.3) la mediana era 1.150 (gross-up vs cuotas) con extremos ±miles.",
-     "fuente": "01_modulos/Households.do l. 88",
+     "fuente": "01_modulos/Households.do l. 94",
      "firmado": "acotado",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11",
-     "sim_linea": 105
+     "sim_linea": 106
     },
     {
      "parametro": "informalidad",
      "default": "corte",
      "flag": "formal = los de mayor p",
      "texto": "el corte del probit de salarios (§11.1) SE APLICA: ISR_asalariados = 0 para los informales (hasta v8.15.3 formal_asalariados se calculaba y no se usaba). probabilistica (λ·p·obligacion) no esta implementada.",
-     "fuente": "01_modulos/Households.do l. 90",
+     "fuente": "01_modulos/Households.do l. 96",
      "firmado": "corte",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.1",
-     "sim_linea": 107,
+     "sim_linea": 108,
      "alternativas": "`probabilistica` (8.16)",
      "memo": "CUAD-0 §4"
     },
     {
      "parametro": "ancla_formales",
      "default": "imss",
-     "flag": "N formales = 25,500,447 cotizantes IMSS + ISSSTE (31-dic-2024)",
-     "texto": "el corte toma a los N de mayor p; el residuo Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0 (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif.",
-     "fuente": "01_modulos/Households.do l. 92",
+     "flag": "N formales = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH",
+     "texto": "(25,500,447 en 2024) — el corte toma a los N de mayor p. N se lee de 05_scripts/formales-por-anio.csv (libro27, 25-dic-2026; hasta v8.19.4 el de 2024 se usaba en toda encuesta); un año sin dato usa lif con FLAG. Solo con la ENIGH 2024, donde se calibro ε, el residuo se interpreta: el residuo Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0 (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif.",
+     "fuente": "01_modulos/Households.do l. 98",
      "firmado": "imss",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.1",
-     "sim_linea": 108
+     "sim_linea": 109
     },
     {
      "parametro": "obligacion_isrpf_ancla",
      "default": "itan_rangos",
      "flag": "ISR PF anclado por rango de ingreso declarado",
      "texto": "(decision 9) — master/itan-isr-rangos.dta (AccesoITAN, ITAN 4T del año ENIGH): la obligacion estatutaria de PF (ISR − parte salarial, con negocios) se reparte por los 11 rangos de ingreso anual declarado (PF con + sin actividad empresarial, mdp) con la distribucion ENIGH dentro de cada rango; los rangos con recaudacion negativa (devoluciones) y «Resto» se reparten ∝ ENIGH; los asalariados siguen por total. Alternativa enigh (cut-off por probit a la LIF, v8.15.3).",
-     "fuente": "01_modulos/Households.do l. 96",
+     "fuente": "01_modulos/Households.do l. 104",
      "firmado": "itan_rangos",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.2",
-     "sim_linea": 106
+     "sim_linea": 107
     },
     {
      "parametro": "isr_personas_ancla",
      "default": "d51_s14",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 104",
+     "fuente": "SIM.do l. 105",
      "firmado": "d51_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "NTA §4; Households §11",
-     "sim_linea": 104
+     "sim_linea": 105
     }
    ],
    "anclas": [
@@ -12497,7 +12659,7 @@
     {
      "archivo": "master/`anioenigh'/households.dta",
      "consume": "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
-     "check": "correr-sim.sh; publicar-vps.sh; vintage-aportaciones.do"
+     "check": "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do"
     }
    ],
    "identidades": [
@@ -12736,8 +12898,8 @@
    "limites": [
     {
      "flag": "FLAG ISR PM (decision de Ricardo, 2026-10-31; se corrige en 8.16, ISR_Mod/TasasEfectivas)",
-     "texto": "la base de personas morales (ing_bruto_tpm) son hoy los negocios propios (P068-P081), que tributan como PF (actividad empresarial); el ISR PM es de sociedades y su incidencia a personas debe ir ∝ d4_relativo (regla P de CUAD-0 Tabla 2). e ImpNetProduccion (D.29 − D.39 BIE ∝ ing_bruto_tax + ing_bruto_tpm) se reparten explicitos en §12, fuera de Yl/Yk. (− D.442); componentes de ing_mixto = agregado; Σ Yl = D.1 + 2/3 B.3n; Σ Yk − CCF = YAHogS14 (− D.442); identidad PIB (BIE) = YL + YA + D.442 + B.5n S.11 + S.12 + B.5n S.13 + B.5n S.15 + CCF + renta primaria neta al exterior + vintage BIE−CSI (output.txt: CUADRATURA). Sello de las anclas S.14: amarillo (vintage BIE vs CSI declarado). (S.13 -> IMSS/ISSSTE), no contribucion de las personas: salen de cuotasTPF (§6). cuotasRCV (retiro: Afores, S.12), cuotasViv (Infonavit/FOVISSSTE, S.12) y cuotasSeg (seguros sociales: S.13) viajan a NTA.do, que reparte D.61 por sector receptor (CSI f.117 R/P de S.13, S.12, S.11, S.15). Alternativa off (todo a Gobierno, v8.15.3). incidencia a personas sigue la regla P (Distribucion ∝ ing_d4_rel, §11.3); los negocios propios (ing_bruto_tpm, P068-P081) tributan como PF con actividad empresarial: entran a la base de la tarifa (§10.1) y al probit de PF. TasasEfectivas usa B.2n S.11 + S.12 (excedente neto de operacion de las sociedades; firma, decision 7 corregida 2026-11-08) como denominador de ISRPMTE. Alternativa negocios (ing_bruto_tpm × 30 %, v8.15.3). con libre (v8.15.3) la mediana era 1.150 (gross-up vs cuotas) con extremos ±miles. (hasta v8.15.3 formal_asalariados se calculaba y no se usaba). probabilistica (λ·p·obligacion) no esta implementada. Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0 (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif. del año ENIGH): la obligacion estatutaria de PF (ISR − parte salarial, con negocios) se reparte por los 11 rangos de ingreso anual declarado (PF con + sin actividad empresarial, mdp) con la distribucion ENIGH dentro de cada rango; los rangos con recaudacion negativa (devoluciones) y «Resto» se reparten ∝ ENIGH; los asalariados siguen por total. Alternativa enigh (cut-off por probit a la LIF, v8.15.3).",
-     "fuente": "01_modulos/Households.do l. 61"
+     "texto": "la base de personas morales (ing_bruto_tpm) son hoy los negocios propios (P068-P081), que tributan como PF (actividad empresarial); el ISR PM es de sociedades y su incidencia a personas debe ir ∝ d4_relativo (regla P de CUAD-0 Tabla 2). e ImpNetProduccion (D.29 − D.39 BIE ∝ ing_bruto_tax + ing_bruto_tpm) se reparten explicitos en §12, fuera de Yl/Yk. (− D.442); componentes de ing_mixto = agregado; Σ Yl = D.1 + 2/3 B.3n; Σ Yk − CCF = YAHogS14 (− D.442); identidad PIB (BIE) = YL + YA + D.442 + B.5n S.11 + S.12 + B.5n S.13 + B.5n S.15 + CCF + renta primaria neta al exterior + vintage BIE−CSI (output.txt: CUADRATURA). Sello de las anclas S.14: amarillo (vintage BIE vs CSI declarado). (S.13 -> IMSS/ISSSTE), no contribucion de las personas: salen de cuotasTPF (§6). cuotasRCV (retiro: Afores, S.12), cuotasViv (Infonavit/FOVISSSTE, S.12) y cuotasSeg (seguros sociales: S.13) viajan a NTA.do, que reparte D.61 por sector receptor (CSI f.117 R/P de S.13, S.12, S.11, S.15). Alternativa off (todo a Gobierno, v8.15.3). incidencia a personas sigue la regla P (Distribucion ∝ ing_d4_rel, §11.3); los negocios propios (ing_bruto_tpm, P068-P081) tributan como PF con actividad empresarial: entran a la base de la tarifa (§10.1) y al probit de PF. TasasEfectivas usa B.2n S.11 + S.12 (excedente neto de operacion de las sociedades; firma, decision 7 corregida 2026-11-08) como denominador de ISRPMTE. Alternativa negocios (ing_bruto_tpm × 30 %, v8.15.3). con libre (v8.15.3) la mediana era 1.150 (gross-up vs cuotas) con extremos ±miles. (hasta v8.15.3 formal_asalariados se calculaba y no se usaba). probabilistica (λ·p·obligacion) no esta implementada. mayor p. N se lee de 05_scripts/formales-por-anio.csv (libro27, 25-dic-2026; hasta v8.19.4 el de 2024 se usaba en toda encuesta); un año sin dato usa lif con FLAG. Solo con la ENIGH 2024, donde se calibro ε, el residuo se interpreta: el residuo Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0 (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif. del año ENIGH): la obligacion estatutaria de PF (ISR − parte salarial, con negocios) se reparte por los 11 rangos de ingreso anual declarado (PF con + sin actividad empresarial, mdp) con la distribucion ENIGH dentro de cada rango; los rangos con recaudacion negativa (devoluciones) y «Resto» se reparten ∝ ENIGH; los asalariados siguen por total. Alternativa enigh (cut-off por probit a la LIF, v8.15.3).",
+     "fuente": "01_modulos/Households.do l. 67"
     }
    ],
    "especifico_mx": [
@@ -12829,7 +12991,7 @@
    "conteos": {
     "entradas": 17,
     "anclas": 61,
-    "decisiones": 19,
+    "decisiones": 20,
     "salidas": 16,
     "identidades": 33,
     "pasos": 73
@@ -12840,12 +13002,12 @@
    "archivos": [
     {
      "ruta": "01_modulos/NTA.do",
-     "sha256": "3641ae5f990a",
-     "lineas": 2634
+     "sha256": "d3452679f0d6",
+     "lineas": 2620
     }
    ],
    "orden_en_SIM": 6,
-   "sim_linea": 232,
+   "sim_linea": 235,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "/NTA/",
    "desde_version": "",
@@ -12940,7 +13102,7 @@
          "",
          "",
          "",
-         "01_modulos/NTA.do l. 414"
+         "01_modulos/NTA.do l. 415"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 01_modulos/NTA.do"
@@ -12977,6 +13139,7 @@
       "τ⁺ público = EFECTIVO: pensiones contributivas y Pensión Bienestar ancladas al PEF del año (∝ ing_jubila jubilados, ∝ ing_PAM,",
       "como PerfilesSim.do) + becas/programas observados en la ENIGH (ing_benef + P101-P103/P106-P108), todo × UN factor",
       "global TauPubS14 / Σ para anclar a D.62 + D.759 de S.14 (nta_anclaTau, default on);",
+      "la regla vive en 00_comandos/PensionNTA.ado, la misma que ordena los deciles en Households.do §12 (libro27);",
       "ESPECIE: el consumo público individual (D.63) por persona; COLECTIVO: ConGob − D.63 per cápita. Ambos en C.",
       "τ⁺ inter   = donativos (P039, P040) + herencias (P057) observados, + remesas (ing_remesas, anclado a ROWTrans), una sola vez.",
       "τ⁻ inter   = transferencias EN EFECTIVO otorgadas (ENIGH gastohogar 173416 ayuda a parientes y personas ajenas, 133030 ayuda a",
@@ -13051,6 +13214,7 @@
       "y el ingreso mixto restante se re-ancla al mismo total (lo que debería hacer el motor, v9.x). Las tres se reportan.",
       "[CUAD-2 · §4.0 — La firma (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): lo que 8.16b implementa de este memo] Donde la firma difiere de este memo, manda la firma. La firma de 2026-11-07 decide CUAD-1 (Cuadratura II) y, de este memo, solo lo que 8.16b necesita para cerrar las anclas de CUAD-1; los parámetros de §4 (`hub`, `retenido_a_personas`, `deficit_a_personas`, `isflsh_regla`, `circuito_d442`, `vintage_nodo`, `bruto_neto`, `financiamiento`, `discrepancia_gasto`) siguen **pendientes de firma** para 8.17.",
       "[CUAD-2 · §4.0 — La firma (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): lo que 8.16b implementa de este memo] Lo que 8.16b deja listo para el Sankey de la economía completa (v8.16.0):",
+      "[CUAD-2 · §4.0 — La firma (Ricardo, 2026-11-07; `CUAD-1-2-firma.md`): lo que 8.16b implementa de este memo] **Nota del 24-dic-2026 — el ahorro que se publica es el neto de los hogares de `NTA.do` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 4a). No modifica la firma de arriba.** `AhorroNeto` = `S_hh`, el ahorro de la cuenta NTA anclado a B.8n S.14 (5.661 % del PIB de 2024; `AhorroNeto.do`). El anterior era `ingbrutotot − gastoanualTOT` (`Ahorro`, `Households.do`): no sumaba las pensiones ni restaba los impuestos, y hasta la v8.14.0 contaba dos veces las remesas (dentro de `ing_mixto` y como `ing_remesas`). La variable sigue en la base porque la lee `visualizations/Sankey.do`, pero ya no se publica.",
       "[CUAD-2 · §4.0 bis — La firma de 8.17 (Ricardo, 2026-11-07; `CUAD-1-2-firma.md` §A 16, 19–23 y §B 17–18) y lo que la sesión 8.17 implementó (v8.17.0)] La fila τ⁺/inter/remesas vs D.62 + D.7 netas (+461.0 en 8.16b) se cierra por sector en §4.6–§4.9 de `NTA.do`: D.59 (21.138) ∝ alquiler imputado + vehículos a τ⁻; D.72 indemnizaciones (168.468) ∝ gasto en seguros a τ⁺; D.751 donativos a ISFLSH (274.349) ∝ gastohogar 173417 con factor 54.01 (FLAG 35: la ENIGH solo ve 5.1 bn); D.71 primas netas (116.394) ∝ `gas_pc_DiveT`; D.752 remesas enviadas (23.889) per cápita de adultos con ingreso (FLAG 36); D.759 pagada (23.578) ∝ YL + YA («Por identificar»); prestaciones privadas (442.344) separadas de las públicas ∝ pensiones. Resultado medido (corrida de la sesión): **Σ S sin ancla 1,881.607 vs B.8n S.14 1,901.026 = −19.419 (−1.0 %; esperado −0.9 %)** = ImpProd − τ⁻ indirectos LIF (−17.0) + vintage de remesas D.752 CSI vs ROWTrans BIE (−2.4); `nta_anclaS = auto` → multiplicativo con factor 1.0103 y el nodo «Ajuste a cuentas nacionales S14» del v4 es un sink de 19.4 bn (0.058 % del PIB). **Σ S de las personas = −308.425 = B.8n S.1** al peso (gate 1e-9). Consumo colectivo = P.32 S.13 (1,896.999) en vez de ConGob − D.63 (1,517.160: FLAG 15 cerrado)."
      ],
      "tablas": [
@@ -13241,7 +13405,7 @@
          "`enigh`: sin escalar, el desbalance queda en la brecha de S"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 80–91"
+       "fuente": "02_governance/CUAD-2.md l. 82–93"
       }
      ],
      "lista": [],
@@ -13420,7 +13584,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 101–119"
+       "fuente": "02_governance/CUAD-2.md l. 103–121"
       },
       {
        "titulo": "CUAD-2 · S.12 Sociedades financieras (CSI_109)",
@@ -13597,7 +13761,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 123–142"
+       "fuente": "02_governance/CUAD-2.md l. 125–144"
       },
       {
        "titulo": "CUAD-2 · S.13 Gobierno general (CSI_112)",
@@ -13774,7 +13938,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 146–165"
+       "fuente": "02_governance/CUAD-2.md l. 148–167"
       },
       {
        "titulo": "CUAD-2 · S.15 ISFLSH (CSI_118)",
@@ -13915,7 +14079,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 169–184"
+       "fuente": "02_governance/CUAD-2.md l. 171–186"
       },
       {
        "titulo": "CUAD-2 · S.2 Resto del mundo (CSI_121; signo desde México)",
@@ -14011,7 +14175,7 @@
          "amarillo"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 188–198"
+       "fuente": "02_governance/CUAD-2.md l. 190–200"
       },
       {
        "titulo": "CUAD-2 · S.14 (lo que la Tabla 2 toca de hogares, para que las identidades cierren)",
@@ -14089,7 +14253,7 @@
          "**fuera del hub**: ajuste declarado dentro de «Hogares» (D.75 entre residentes es neto cero en S.14)"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 202–214"
+       "fuente": "02_governance/CUAD-2.md l. 204–216"
       }
      ],
      "lista": [],
@@ -14196,7 +14360,7 @@
          "= `IngDisp` BIE 724037 = **81.561 %** del PIB (23,523.274 + 953.904 + 1,594.102 + 116.767 + 1,186.091 + 84.901 = 27,459.039; 0.001 de redondeo)"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 224–241"
+       "fuente": "02_governance/CUAD-2.md l. 226–243"
       },
       {
        "titulo": "CUAD-2 · 6.2 Hub → sectores (distribución secundaria; todo interno a S.1 conserva)",
@@ -14302,7 +14466,7 @@
          "enlaces menores; el receptor de D.759 de S.11 y S.12 no está en la CSI: residuo por identificar"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 247–267"
+       "fuente": "02_governance/CUAD-2.md l. 249–269"
       },
       {
        "titulo": "CUAD-2 · 6.3 Ingreso disponible → usos",
@@ -14368,7 +14532,7 @@
          "CSI_121 f.265"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 273–285"
+       "fuente": "02_governance/CUAD-2.md l. 275–287"
       },
       {
        "titulo": "CUAD-2 · 6.4 Conteo y reutilización del JSON v3 (35 nodos / 99 enlaces; `D/v3-enlaces.py`)",
@@ -14398,7 +14562,7 @@
          "De los 99 (`D/v3-enlaces.out` los agrega por par origen → destino): **64 se reutilizan tal cual** (grupos → 3 fuentes 15; 7 categorías → 5 grupos 35; El mundo → Remesas 1; Remesas → hub 1; Gobierno → Colectivo 1; Gobierno → Educación/Salud/Otros 3; Gobierno → Transferencias en efectivo 1; Transferencias en efectivo → 7 categorías 7); **≈ 30 cambian de extremo** (3 fuentes → Hogares en vez del hub; hub → 7 categorías pasa a Hogares ingreso disponible; hub → Gobierno se parte en D.5/D.61 por sector; Impuestos a productos 6; D8 6; Activos → categorías/Futuro 8); **5 desaparecen** (Otras transferencias privadas, Empresas públicas, Desahorro, Déficit público, Activos → Ajuste); los nuevos son los de §6.1–6.3 (≈ 45, uno por fila de la Tabla 2 con enlace)"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 291–297"
+       "fuente": "02_governance/CUAD-2.md l. 293–299"
       },
       {
        "titulo": "Derivado del código: lo que el módulo escribe, quién lo lee (módulos y páginas) y qué script lo protege",
@@ -14415,49 +14579,49 @@
          "",
          "01_modulos/Households.do; NTA/index.php",
          "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-sitio-nta.sh; verificar-identidad-valores.py; verificar-solo-display.py",
-         "01_modulos/NTA.do l. 1231"
+         "01_modulos/NTA.do l. 1217"
         ],
         [
          "`dirnta'/nta-grupoedad.json",
          "",
          "NTA/index.php",
          "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.do; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar.sh",
-         "01_modulos/NTA.do l. 1345"
+         "01_modulos/NTA.do l. 1331"
         ],
         [
          "`dirnta'/nta-quinquenio-sexo.json",
          "",
          "",
          "manifiesto-default.py; prueba-manifiesto-default.sh; publicar-vps.sh",
-         "01_modulos/NTA.do l. 1392"
+         "01_modulos/NTA.do l. 1378"
         ],
         [
          "users/$id/SankeyNTA/sankey-v2-grupoedad.json",
          "",
          "",
          "prueba-manifiesto-default.sh; prueba-nta-identidad.sh",
-         "01_modulos/NTA.do l. 1638"
+         "01_modulos/NTA.do l. 1624"
         ],
         [
          "users/$id/SankeyNTA/sankey-v3-grupoedad.json",
          "",
          "NTA/index.php",
          "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar.sh",
-         "01_modulos/NTA.do l. 1935"
+         "01_modulos/NTA.do l. 1921"
         ],
         [
          "users/$id/SankeyNTA/sankey-v4-economia.json",
          "",
          "NTA/index.php",
          "manifiesto-default.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar-vps.sh",
-         "01_modulos/NTA.do l. 2359"
+         "01_modulos/NTA.do l. 2345"
         ],
         [
          "`dirnta'/nta-panel-grupoedad-sexo.json",
          "",
          "NTA/index.php",
          "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh",
-         "01_modulos/NTA.do l. 2491"
+         "01_modulos/NTA.do l. 2477"
         ]
        ],
        "fuente": "01_modulos/NTA.do; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -14570,7 +14734,7 @@
          "1e-9 × C"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 303–317"
+       "fuente": "02_governance/CUAD-2.md l. 305–319"
       },
       {
        "titulo": "Última corrida completa (fixtures del repo)",
@@ -14842,7 +15006,7 @@
          "9.x"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 321–333"
+       "fuente": "02_governance/CUAD-2.md l. 323–335"
       }
      ],
      "lista": [],
@@ -14868,7 +15032,7 @@
          "NTA México (perfiles publicados) para contraste"
         ]
        ],
-       "fuente": "01_modulos/NTA.do l. 140–143"
+       "fuente": "01_modulos/NTA.do l. 141–144"
       },
       {
        "titulo": "CUAD-2",
@@ -14910,7 +15074,7 @@
          "fila 15"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 337–343"
+       "fuente": "02_governance/CUAD-2.md l. 339–345"
       }
      ],
      "lista": [],
@@ -14950,7 +15114,7 @@
          "aritmética de §5–§6 y `C1 §1.2` actualizado a v8.15.3"
         ]
        ],
-       "fuente": "02_governance/CUAD-2.md l. 347–353"
+       "fuente": "02_governance/CUAD-2.md l. 349–355"
       }
      ],
      "lista": [],
@@ -14980,31 +15144,31 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/NTA.do",
-     "lineas": "l. 60–99",
+     "lineas": "l. 60–100",
      "nota": "header"
     },
     {
      "seccion": 4,
      "archivo": "01_modulos/NTA.do",
-     "lineas": "l. 100–135",
+     "lineas": "l. 101–136",
      "nota": "header"
     },
     {
      "seccion": 6,
      "archivo": "01_modulos/NTA.do",
-     "lineas": "l. 136–139",
+     "lineas": "l. 137–140",
      "nota": "header"
     },
     {
      "seccion": 9,
      "archivo": "01_modulos/NTA.do",
-     "lineas": "l. 140–143",
+     "lineas": "l. 141–144",
      "nota": "header"
     },
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–122)",
+     "lineas": "§0.8–§0.8c (l. 86–123)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -15028,49 +15192,49 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 49–94",
+     "lineas": "l. 49–96",
      "nota": "§4 Decisiones: parámetros de 8.17"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 95–217",
+     "lineas": "l. 97–219",
      "nota": "§5 Tabla 2 — Principio B completo: una fila por partida de S.11, S.12, S.13, S.15 y S.2"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 218–300",
+     "lineas": "l. 220–302",
      "nota": "§6 Nodos, enlaces e identidades del Sankey de la economía completa"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 301–318",
+     "lineas": "l. 303–320",
      "nota": "§7 Identidades verificadas (8.17: medidas en la corrida de la sesión; cuadro 5 y gates de `nta-identidad.txt`, `SCN.ado` cuadro de celdas por sector, `prueba-nta-identidad.sh` D)"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 319–334",
+     "lineas": "l. 321–336",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 335–344",
+     "lineas": "l. 337–346",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-2.md",
-     "lineas": "l. 345–356",
+     "lineas": "l. 347–358",
      "nota": "§10 Procedencia"
     },
     {
      "seccion": 3,
      "archivo": "01_modulos/NTA.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 144–2634)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 145–2620)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -15145,7 +15309,7 @@
      "n": "0",
      "hace": "Parámetros declarados",
      "conserva": "",
-     "lineas": "l. 151–182",
+     "lineas": "l. 152–183",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15153,7 +15317,7 @@
      "n": "8.17",
      "hace": "(CUAD-2 §4 firmado; SIM.do §0.8c): parametros del Sankey de la economia completa. Los lee este modulo (§4.6c, §4.5, §7d).",
      "conserva": "",
-     "lineas": "l. 183–199",
+     "lineas": "l. 184–200",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15161,7 +15325,7 @@
      "n": "1",
      "hace": "Macros del año: SCN, LIF, PEF",
      "conserva": "",
-     "lineas": "l. 200–283",
+     "lineas": "l. 201–284",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15169,7 +15333,7 @@
      "n": "8.17",
      "hace": "(CUAD-2 §6.4; SCN.ado SCNSectores): celdas por sector del Sankey de la economia completa. Si SCN no las trae (SCN.dta anterior a 8.17), el hub",
      "conserva": "",
-     "lineas": "l. 284–380",
+     "lineas": "l. 285–381",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15177,7 +15341,7 @@
      "n": "2",
      "hace": "Micro: households.dta + lo que falta de la ENIGH cruda",
      "conserva": "",
-     "lineas": "l. 381–384",
+     "lineas": "l. 382–385",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15185,7 +15349,7 @@
      "n": "2.1",
      "hace": "Programas no leídos por Households.do (P101-P103, P106-P108), misma anualización que ing_* (×4.3333)",
      "conserva": "",
-     "lineas": "l. 385–394",
+     "lineas": "l. 386–395",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15193,7 +15357,7 @@
      "n": "2.2",
      "hace": "Transferencias en efectivo otorgadas por el hogar (gastohogar; anualización ×4 como Expenditure.do)",
      "conserva": "",
-     "lineas": "l. 395–407",
+     "lineas": "l. 396–408",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15201,7 +15365,7 @@
      "n": "2.3",
      "hace": "Parentesco (jefe del hogar)",
      "conserva": "",
-     "lineas": "l. 408–412",
+     "lineas": "l. 409–413",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15209,7 +15373,7 @@
      "n": "2.4",
      "hace": "Base conciliada del motor",
      "conserva": "",
-     "lineas": "l. 413–465",
+     "lineas": "l. 414–466",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15217,7 +15381,7 @@
      "n": "3",
      "hace": "Factores Altimir (vivos en la sesión o reconstruidos de la base)",
      "conserva": "",
-     "lineas": "l. 466–509",
+     "lineas": "l. 467–510",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15225,7 +15389,7 @@
      "n": "4",
      "hace": "Componentes por persona",
      "conserva": "",
-     "lineas": "l. 510–513",
+     "lineas": "l. 511–514",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15233,7 +15397,7 @@
      "n": "4.1",
      "hace": "Lo que viaja dentro de ing_mixto y no es ingreso factorial (crudo; ing_t4_cap9 ya está × TaltimirSelf)",
      "conserva": "",
-     "lineas": "l. 514–542",
+     "lineas": "l. 515–543",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15241,7 +15405,7 @@
      "n": "4.2",
      "hace": "YL (v8.14, CONC-1 §6.1: Yl = ing_subor + ing_mixtoL y ing_mixtoL = ⅔ ing_mixto trae ⅔ de los impuestos netos a los productos",
      "conserva": "",
-     "lineas": "l. 543–548",
+     "lineas": "l. 544–549",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15249,7 +15413,7 @@
      "n": "4.3",
      "hace": "YA (neto de depreciación; alquiler imputado al jefe; con ROW; SIN los impuestos netos a los productos que Altimir",
      "conserva": "",
-     "lineas": "l. 549–588",
+     "lineas": "l. 550–589",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15257,7 +15421,7 @@
      "n": "4.4",
      "hace": "Consumo privado (precios de comprador; residentes)",
      "conserva": "",
-     "lineas": "l. 589–598",
+     "lineas": "l. 590–599",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15265,7 +15429,7 @@
      "n": "4.5",
      "hace": "Consumo público en especie: educación (perfil de matrícula, PerfilesSim.do l. 365-443, macros PEF del año)",
      "conserva": "",
-     "lineas": "l. 599–635",
+     "lineas": "l. 600–636",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15273,7 +15437,7 @@
      "n": "8.17",
      "hace": "(CUAD-2 §5 S.13; hub = inbd): el consumo colectivo es P.32 del gobierno general (CSI_112 f.168), no ConGob BIE − D.63 (que mezclaba el vintage",
      "conserva": "",
-     "lineas": "l. 636–653",
+     "lineas": "l. 637–654",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15281,7 +15445,7 @@
      "n": "4.6",
      "hace": "τ⁻ público = lo que los hogares pagan en S.14 (NTA-1b, pieza 2): ISR de personas físicas (asalariados con",
      "conserva": "",
-     "lineas": "l. 654–721",
+     "lineas": "l. 655–722",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15289,7 +15453,7 @@
      "n": "8.17",
      "hace": "(CUAD-2; cierre de la fila D.5): D.59 otros impuestos corrientes pagados por los hogares (predial y tenencia, fuera del consumo desde 8.16b) es τ⁻",
      "conserva": "",
-     "lineas": "l. 722–754",
+     "lineas": "l. 723–755",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15297,7 +15461,7 @@
      "n": "4.7",
      "hace": "τ⁺ público en efectivo",
      "conserva": "",
-     "lineas": "l. 755–849",
+     "lineas": "l. 756–835",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15305,7 +15469,7 @@
      "n": "4.8",
      "hace": "Transferencias privadas entre hogares",
      "conserva": "",
-     "lineas": "l. 850–854",
+     "lineas": "l. 836–840",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15313,7 +15477,7 @@
      "n": "8.17",
      "hace": "(CUAD-2 §6.2): indemnizaciones de seguros no de vida recibidas por los hogares (D.72, CSI_115 f.143) ∝ gasto en seguros (dentro de gas_pc_DiveT)",
      "conserva": "",
-     "lineas": "l. 855–862",
+     "lineas": "l. 841–848",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15321,7 +15485,7 @@
      "n": "4.9",
      "hace": "Reparto a los adultos con ingreso ∝ (YL + YA): peso común para S y para lo otorgado",
      "conserva": "",
-     "lineas": "l. 863–874",
+     "lineas": "l. 849–860",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15329,7 +15493,7 @@
      "n": "8.17",
      "hace": "(inter_hogar = balance): lo otorgado entre hogares (173416, 133030) se escala a lo recibido (P039 + P040 + P057): D.75 entre residentes es neto",
      "conserva": "",
-     "lineas": "l. 875–891",
+     "lineas": "l. 861–877",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15337,7 +15501,7 @@
      "n": "8.17",
      "hace": "(CUAD-2 §6.2, cierre de la fila D.7 pagada por S.14 = 438.209 bn): transferencias corrientes pagadas a otros sectores. Donativos a ISFLSH D.751",
      "conserva": "",
-     "lineas": "l. 892–924",
+     "lineas": "l. 878–910",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15345,7 +15509,7 @@
      "n": "4.10",
      "hace": "S: residual del hogar, a los adultos ∝ (YL + YA)",
      "conserva": "",
-     "lineas": "l. 925–930",
+     "lineas": "l. 911–916",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15353,7 +15517,7 @@
      "n": "4.11",
      "hace": "Σ S micro vs AhorroHog (B.8n S.14). S_sinancla es el residual; la identidad y Σ intra = 0 se exigen SIN ancla.",
      "conserva": "",
-     "lineas": "l. 931–979",
+     "lineas": "l. 917–965",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15361,7 +15525,7 @@
      "n": "4.12",
      "hace": "Intra-hogar: el único residual (con S sin ancla: Σ por hogar = 0 en todos los modos)",
      "conserva": "",
-     "lineas": "l. 980–985",
+     "lineas": "l. 966–971",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15369,7 +15533,7 @@
      "n": "4.13",
      "hace": "Cortes",
      "conserva": "",
-     "lineas": "l. 986–1036",
+     "lineas": "l. 972–1022",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15377,7 +15541,7 @@
      "n": "5",
      "hace": "Gates internos (por persona y por hogar)",
      "conserva": "",
-     "lineas": "l. 1037–1091",
+     "lineas": "l. 1023–1077",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15385,7 +15549,7 @@
      "n": "8.17",
      "hace": "(prompt Bloque 3): Σ S de las personas = B.8n S.1 con los defaults firmados (retenido on, deficit ≠ off, ISFLSH per capita, ancla ≠ off)",
      "conserva": "",
-     "lineas": "l. 1092–1129",
+     "lineas": "l. 1078–1115",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15393,7 +15557,7 @@
      "n": "8.17",
      "hace": "(CUAD-2 §7): anclas por sector de la fila τ y de lo atribuido",
      "conserva": "",
-     "lineas": "l. 1130–1150",
+     "lineas": "l. 1116–1136",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15401,7 +15565,7 @@
      "n": "6",
      "hace": "Agregados: grupo de edad (escalares) y quinquenio × sexo",
      "conserva": "",
-     "lineas": "l. 1151–1224",
+     "lineas": "l. 1137–1210",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15409,7 +15573,7 @@
      "n": "6.1",
      "hace": "Tabla de identidad (texto; bn MXN). 8.16b: al estandar de la firma CUAD-1-2 §D (columnas de ancho fijo, separador de miles, notas al pie",
      "conserva": "",
-     "lineas": "l. 1225–1340",
+     "lineas": "l. 1211–1326",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15417,7 +15581,7 @@
      "n": "6.2",
      "hace": "JSON por grupo de edad",
      "conserva": "",
-     "lineas": "l. 1341–1388",
+     "lineas": "l. 1327–1374",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15425,7 +15589,7 @@
      "n": "6.3",
      "hace": "JSON quinquenio × sexo (desde el colapsado)",
      "conserva": "",
-     "lineas": "l. 1389–1425",
+     "lineas": "l. 1375–1411",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15433,7 +15597,7 @@
      "n": "7",
      "hace": "Sankey v2 (solo el JSON; contrato nuevo, users/$id/SankeyNTA/sankey-v2-grupoedad.json)",
      "conserva": "",
-     "lineas": "l. 1426–2601",
+     "lineas": "l. 1412–2587",
      "programa": "",
      "archivo": "01_modulos/NTA.do"
     },
@@ -15441,7 +15605,7 @@
      "n": "8",
      "hace": "Guardar la cuenta por persona",
      "conserva": "",
-     "lineas": "l. 2602–2634",
+     "lineas": "l. 2588–2620",
      "programa": "_ntanum",
      "archivo": "01_modulos/NTA.do"
     }
@@ -15452,11 +15616,11 @@
      "default": "inbd",
      "flag": "",
      "texto": "(hub = ingreso nacional disponible BIE 724037, 81.561 % PIB 2024; los sectores entran con su B.5n) | ing_nacional (lado hogares, v3; el v4 no se emite).",
-     "fuente": "01_modulos/NTA.do l. 103",
+     "fuente": "01_modulos/NTA.do l. 104",
      "firmado": "inbd",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d",
-     "sim_linea": 113,
+     "sim_linea": 114,
      "alternativas": "`ing_nacional` (hoy)",
      "memo": "CUAD-2 §4"
     },
@@ -15465,11 +15629,11 @@
      "default": "on",
      "flag": "",
      "texto": "(B.5n y B.8n de S.11 + S.12 llegan a personas ∝ ing_d4_rel, regla P, sello rojo; «Sociedades» visible en medio) | off (nodo de sector sin edad).",
-     "fuente": "01_modulos/NTA.do l. 105",
+     "fuente": "01_modulos/NTA.do l. 106",
      "firmado": "on",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4, §7d",
-     "sim_linea": 114,
+     "sim_linea": 115,
      "alternativas": "`on`",
      "memo": "CUAD-2 §4"
     },
@@ -15478,11 +15642,11 @@
      "default": "per_capita",
      "flag": "",
      "texto": "(B.8n S.13, −1,157.268, a todas las personas por igual, C) | tau_menos (∝ τ⁻ de cada persona) | off (solo «Financiamiento → Gobierno»).",
-     "fuente": "01_modulos/NTA.do l. 107",
+     "fuente": "01_modulos/NTA.do l. 108",
      "firmado": "per_capita",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4, §7d",
-     "sim_linea": 115,
+     "sim_linea": 116,
      "alternativas": "`per_capita`, `tau_menos`",
      "memo": "CUAD-2 §4"
     },
@@ -15491,11 +15655,11 @@
      "default": "sector",
      "flag": "",
      "texto": "(ISFLSH con nodo propio: B.5n al hub, D.751 de hogares, D.63 a categorías, B.8n a personas per cápita) | hogares | d63_perfil (no implementados en 8.17).",
-     "fuente": "01_modulos/NTA.do l. 109",
+     "fuente": "01_modulos/NTA.do l. 110",
      "firmado": "sector",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d (solo sector implementado)",
-     "sim_linea": 116,
+     "sim_linea": 117,
      "alternativas": "`hogares`, `d63_perfil`",
      "memo": "CUAD-2 §4"
     },
@@ -15504,11 +15668,11 @@
      "default": "neto",
      "flag": "",
      "texto": "(D.442 → Hogares como fila de sector y D.614 fuera de las cuotas a Afores) | bruto (cuotas a S.12 con D.614).",
-     "fuente": "01_modulos/NTA.do l. 111",
+     "fuente": "01_modulos/NTA.do l. 112",
      "firmado": "neto",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4, §7d",
-     "sim_linea": 117,
+     "sim_linea": 118,
      "alternativas": "`bruto`",
      "memo": "CUAD-2 §4"
     },
@@ -15517,11 +15681,11 @@
      "default": "si",
      "flag": "",
      "texto": "(nodo «Vintage BIE vs CSI» al hub, NNI, y sink tras el hub, Σ B.6n CSI vs INBD BIE) | absorbido (se suma a Hogares).",
-     "fuente": "01_modulos/NTA.do l. 112",
+     "fuente": "01_modulos/NTA.do l. 113",
      "firmado": "si",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d",
-     "sim_linea": 118,
+     "sim_linea": 119,
      "alternativas": "`absorbido`",
      "memo": "CUAD-2 §4"
     },
@@ -15530,11 +15694,11 @@
      "default": "neto",
      "flag": "",
      "texto": "(hub neto de CCF; PIN como origen) | bruto (CCF por sector hasta la formación de capital; no implementado en 8.17).",
-     "fuente": "01_modulos/NTA.do l. 113",
+     "fuente": "01_modulos/NTA.do l. 114",
      "firmado": "neto",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d (solo neto implementado)",
-     "sim_linea": 119,
+     "sim_linea": 120,
      "alternativas": "`bruto`",
      "memo": "CUAD-2 §4"
     },
@@ -15543,11 +15707,11 @@
      "default": "un_nodo_4",
      "flag": "",
      "texto": "(un solo nodo fuente «Financiamiento deuda y venta de activos»: desahorro de hogares, S.11 + S.12 y S.13) | por_sector (un nodo por sector) | un_nodo_2 (= un_nodo_4 con FLAG: sin S.11 + S.12 no conserva).",
-     "fuente": "01_modulos/NTA.do l. 114",
+     "fuente": "01_modulos/NTA.do l. 115",
      "firmado": "un_nodo_4",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d",
-     "sim_linea": 120,
+     "sim_linea": 121,
      "alternativas": "`un_nodo_2` (lado hogares), `por_sector`",
      "memo": "CUAD-2 §4"
     },
@@ -15556,11 +15720,11 @@
      "default": "fuera",
      "flag": "",
      "texto": "(el Sankey es cuenta corriente: INBD = C + B.8n) | nodo (solo con la formación de capital; no implementado en 8.17).",
-     "fuente": "01_modulos/NTA.do l. 116",
+     "fuente": "01_modulos/NTA.do l. 117",
      "firmado": "fuera",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d (solo fuera implementado)",
-     "sim_linea": 121,
+     "sim_linea": 122,
      "alternativas": "`nodo`",
      "memo": "CUAD-2 §4"
     },
@@ -15569,11 +15733,11 @@
      "default": "balance",
      "flag": "",
      "texto": "(lo otorgado entre hogares, ENIGH 173416 + 133030, se escala a lo recibido P039 + P040 + P057: D.75 entre residentes neto cero, como el SCN; sello rojo) | enigh (sin escalar: el desbalance 193.7 bn queda en la brecha de S).",
-     "fuente": "01_modulos/NTA.do l. 117",
+     "fuente": "01_modulos/NTA.do l. 118",
      "firmado": "balance",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4",
-     "sim_linea": 122,
+     "sim_linea": 123,
      "alternativas": "`enigh`: sin escalar, el desbalance queda en la brecha de S",
      "memo": "CUAD-2 §4"
     },
@@ -15582,49 +15746,49 @@
      "default": "auto",
      "flag": "",
      "texto": "multiplicativo si |Σ S − B.8n|/B.8n ≤ 15 %, si no off | \"off\" | \"aditivo\" | \"multiplicativo\".",
-     "fuente": "01_modulos/NTA.do l. 121"
+     "fuente": "01_modulos/NTA.do l. 122"
     },
     {
      "parametro": "nta_YA",
      "default": "S14",
      "flag": "",
      "texto": "total de YA a B.2n + 1/3 B.3n + D.4 neto ∝ YA del motor | \"motor\".",
-     "fuente": "01_modulos/NTA.do l. 122"
+     "fuente": "01_modulos/NTA.do l. 123"
     },
     {
      "parametro": "nta_cuotas",
      "default": "S14",
      "flag": "",
      "texto": "D.61 − D.614 | \"LIF\" CUOTAS IMSS como PerfilesSim.",
-     "fuente": "01_modulos/NTA.do l. 123"
+     "fuente": "01_modulos/NTA.do l. 124"
     },
     {
      "parametro": "nta_d8",
      "default": "yl_cotizantes",
      "flag": "",
      "texto": "D.8 ∝ YL de personas con cuotas > 0 | \"per_capita_adultos\".",
-     "fuente": "01_modulos/NTA.do l. 124"
+     "fuente": "01_modulos/NTA.do l. 125"
     },
     {
      "parametro": "nta_anclaTau",
      "default": "on",
      "flag": "",
      "texto": "τ⁺ efectivo × factor a D.62 + D.759 | \"off\" PEF/ENIGH.      nta_alqu (\"jefe\") | \"motor\".",
-     "fuente": "01_modulos/NTA.do l. 125"
+     "fuente": "01_modulos/NTA.do l. 126"
     },
     {
      "parametro": "nta_tauCash",
      "default": "PEF",
      "flag": "",
      "texto": "pensiones y PAM al PEF | \"ENIGH\" observadas.   nta_otorgado (\"efectivo\") | \"todo\" (incluye T901-T915).",
-     "fuente": "01_modulos/NTA.do l. 129"
+     "fuente": "01_modulos/NTA.do l. 130"
     },
     {
      "parametro": "nta_mixto",
      "default": "crudo",
      "flag": "",
      "texto": "las transferencias y flujos financieros que viajan dentro de ing_mixto se restan de YL/YA a su valor",
-     "fuente": "01_modulos/NTA.do l. 130"
+     "fuente": "01_modulos/NTA.do l. 131"
     },
     {
      "parametro": "pensiones_en_yl",
@@ -15664,77 +15828,77 @@
      "default": "b2n_b3n_d4",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 93",
+     "fuente": "SIM.do l. 94",
      "firmado": "b2n_b3n_d4",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9.1; NTA §4",
-     "sim_linea": 93
+     "sim_linea": 94
     },
     {
      "parametro": "cuotas_d614",
      "default": "neto",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 96",
+     "fuente": "SIM.do l. 97",
      "firmado": "neto",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §4; Sankey",
-     "sim_linea": 96
+     "sim_linea": 97
     },
     {
      "parametro": "oye_en_hub",
      "default": "off",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 97",
+     "fuente": "SIM.do l. 98",
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §7; Sankey",
-     "sim_linea": 97
+     "sim_linea": 98
     },
     {
      "parametro": "consumo_ancla",
      "default": "p3_s14",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 100",
+     "fuente": "SIM.do l. 101",
      "firmado": "p3_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §4; NTA §4; Sankey",
-     "sim_linea": 100
+     "sim_linea": 101
     },
     {
      "parametro": "cuotas_por_sector",
      "default": "on",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 102",
+     "fuente": "SIM.do l. 103",
      "firmado": "on",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §6; NTA §4; ISR_Mod",
-     "sim_linea": 102
+     "sim_linea": 103
     },
     {
      "parametro": "isr_personas_ancla",
      "default": "d51_s14",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 104",
+     "fuente": "SIM.do l. 105",
      "firmado": "d51_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "NTA §4; Households §11",
-     "sim_linea": 104
+     "sim_linea": 105
     },
     {
      "parametro": "ieps_relativo",
      "default": "micro",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 110",
+     "fuente": "SIM.do l. 111",
      "firmado": "micro",
      "documento": "CUAD-1 §4.0",
      "lee": "PerfilesSim §6; NTA §4",
-     "sim_linea": 110
+     "sim_linea": 111
     }
    ],
    "anclas": [
@@ -17358,12 +17522,12 @@
    "archivos": [
     {
      "ruta": "01_modulos/PerfilesSim.do",
-     "sha256": "e73d3d335186",
-     "lineas": 649
+     "sha256": "f49db38b8181",
+     "lineas": 636
     }
    ],
    "orden_en_SIM": 7,
-   "sim_linea": 235,
+   "sim_linea": 241,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "",
    "desde_version": "",
@@ -17402,7 +17566,7 @@
          "",
          "",
          "",
-         "01_modulos/PerfilesSim.do l. 149"
+         "01_modulos/PerfilesSim.do l. 169"
         ],
         [
          "master/`anioenigh'/households.dta",
@@ -17411,7 +17575,7 @@
          "",
          "",
          "",
-         "01_modulos/PerfilesSim.do l. 181"
+         "01_modulos/PerfilesSim.do l. 201"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 01_modulos/PerfilesSim.do"
@@ -17486,7 +17650,7 @@
          "",
          "",
          "perfilar-web.sh; prueba-web-batch.sh; publicar-vps.sh",
-         "01_modulos/PerfilesSim.do l. 615"
+         "01_modulos/PerfilesSim.do l. 602"
         ]
        ],
        "fuente": "01_modulos/PerfilesSim.do; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -17566,13 +17730,13 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–122)",
+     "lineas": "§0.8–§0.8c (l. 86–123)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
      "seccion": 3,
      "archivo": "01_modulos/PerfilesSim.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 19–649)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 19–636)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -17614,120 +17778,120 @@
      "n": "1",
      "hace": "Macros: PEF",
      "conserva": "",
-     "lineas": "l. 56–62",
-     "programa": "",
+     "lineas": "l. 76–82",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "1.1",
      "hace": "Educación",
      "conserva": "",
-     "lineas": "l. 63–71",
-     "programa": "",
+     "lineas": "l. 83–91",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "1.2",
      "hace": "Otros gastos",
      "conserva": "",
-     "lineas": "l. 72–81",
-     "programa": "",
+     "lineas": "l. 92–101",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "1.3",
      "hace": "Infraestructura",
      "conserva": "",
-     "lineas": "l. 82–121",
-     "programa": "",
+     "lineas": "l. 102–141",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "2",
      "hace": "Macros: LIF",
      "conserva": "",
-     "lineas": "l. 122–145",
-     "programa": "",
+     "lineas": "l. 142–165",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "3",
      "hace": "Ajuste Población",
      "conserva": "",
-     "lineas": "l. 146–157",
-     "programa": "",
+     "lineas": "l. 166–177",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "4",
      "hace": "SCN",
      "conserva": "",
-     "lineas": "l. 158–174",
-     "programa": "",
+     "lineas": "l. 178–194",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5",
      "hace": "Variables INGRESOS - GASTOS TOTALES",
      "conserva": "",
-     "lineas": "l. 175–179",
-     "programa": "",
+     "lineas": "l. 195–199",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.3",
      "hace": "Usar base de datos conciliada",
      "conserva": "",
-     "lineas": "l. 180–195",
-     "programa": "",
+     "lineas": "l. 200–217",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.4",
      "hace": "(+) Ingreso bruto",
      "conserva": "",
-     "lineas": "l. 196–202",
-     "programa": "",
+     "lineas": "l. 218–223",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.5",
      "hace": "(-) Consumo total",
      "conserva": "",
-     "lineas": "l. 203–209",
-     "programa": "",
+     "lineas": "l. 224–229",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "5.6",
      "hace": "(*) Ingresos para el módulo ISR",
      "conserva": "",
-     "lineas": "l. 210–567",
-     "programa": "",
+     "lineas": "l. 230–554",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "7",
      "hace": "SANKEY",
      "conserva": "",
-     "lineas": "l. 568–578",
-     "programa": "",
+     "lineas": "l. 555–565",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "7",
      "hace": "DATOS ABIERTOS",
      "conserva": "",
-     "lineas": "l. 579–621",
-     "programa": "",
+     "lineas": "l. 566–608",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     },
     {
      "n": "8",
      "hace": "PROMEDIO DE RÉPLICAS (escenario base de FiscalGap)",
      "conserva": "",
-     "lineas": "l. 622–649",
-     "programa": "",
+     "lineas": "l. 609–636",
+     "programa": "_perfil_grupo",
      "archivo": "01_modulos/PerfilesSim.do"
     }
    ],
@@ -17737,11 +17901,11 @@
      "default": "micro",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 110",
+     "fuente": "SIM.do l. 111",
      "firmado": "micro",
      "documento": "CUAD-1 §4.0",
      "lee": "PerfilesSim §6; NTA §4",
-     "sim_linea": 110
+     "sim_linea": 111
     }
    ],
    "anclas": [],
@@ -17795,7 +17959,7 @@
     }
    ],
    "orden_en_SIM": 8,
-   "sim_linea": 244,
+   "sim_linea": 250,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "8.1",
@@ -18257,7 +18421,7 @@
     }
    ],
    "orden_en_SIM": 9,
-   "sim_linea": 339,
+   "sim_linea": 345,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "",
@@ -18492,7 +18656,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–122)",
+     "lineas": "§0.8–§0.8c (l. 86–123)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -18560,11 +18724,11 @@
      "default": "on",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 102",
+     "fuente": "SIM.do l. 103",
      "firmado": "on",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §6; NTA §4; ISR_Mod",
-     "sim_linea": 102
+     "sim_linea": 103
     }
    ],
    "anclas": [],
@@ -18646,7 +18810,7 @@
     }
    ],
    "orden_en_SIM": 10,
-   "sim_linea": 389,
+   "sim_linea": 395,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "",
@@ -18931,7 +19095,7 @@
     }
    ],
    "orden_en_SIM": 11,
-   "sim_linea": 398,
+   "sim_linea": 404,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "8.1",
@@ -19161,6 +19325,8 @@
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-a — Los componentes que hoy se pueden calcular (bn 2024)**",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-b — Cuatro componentes × ancla de formales (bn 2024, base v8.15.3).** El corte toma a las N personas de mayor *p* (ranking de `H l.2432`); INFORMALIDAD = Σ obligación de los que quedan abajo; EVASIÓN = Σ obligación de los de arriba − LIF 1,253.785 (residual; negativa significa que la obligación del motor de los N formales no llega a la recaudación).",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-c — Los cuatro componentes con la base de 8.17.2 (CUAD-3: `rentas_celda = b2n`, `ing_mixto_ancla = b3n_d422`, `altimir_elasticidad = ε\\*`; bn 2024; corrida completa de la sesión cuad-3).** La brecha ENIGH–SCN de D.1 y B.3n se reparte ∝ Y^ε, así que la obligación de los de mayor *p* (los formales del corte `imss`) sube y el residuo Σ obligación(formales) − LIF cambia de tamaño: CUAD-3 §4 lo reescribe como **evasión identificable** si sale ≥ 0 (FLAG 27 cerrado) y como subreporte residual, sello rojo, si sigue < 0.",
+      "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] **Tabla 4c-d — Formales por año de la encuesta (libro27, 25-dic-2026; ε = 1.45 con `altimir_tope = 0.999`; bn del año).** Hasta la v8.19.4 `Households.do` usaba los 25,500,447 formales de 2024 en cualquier encuesta: con la de 2014 el residuo salía +40.50 % y el log lo llamaba «evasión identificable». Ahora lee el dato del 31 de diciembre del año de la encuesta en `05_scripts/formales-por-anio.csv`, que guarda fuente, liga y fecha de consulta. Un año sin dato usa `ancla_formales = lif` con FLAG; no se interpola ni se toma otro año.",
+      "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] El residuo solo se interpreta con la ENIGH 2024, que es donde se calibró ε. En las demás encuestas el log dice «residuo sin interpretar» y `ISRASEvasion` no se define. El corte toma personas completas de la muestra, por eso queda un poco abajo de N.",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] Lectura mecánica, sin interpretar: (i) con `imss`/`enoe` el corte deja a 25.5/23.5 M y su obligación (1,129.7/1,084.6) no alcanza la LIF: el motor subestima la obligación de los más probables (CUAD-0 §4.0 C: «la obligación estatutaria sobre ingreso con Altimir uniforme sale baja»), y el residual sale negativo; (ii) con `sat` la base entera cabe en el padrón y toda la brecha es intensiva; (iii) ningún ancla cierra las cuatro cuentas con el ISR por rango, porque la fila (0)–(0a) depende de un share no acotado y de un gasto fiscal del motor que no se mide contra el `DRR` por concepto (aguinaldo, prima vacacional, PTU, horas extra, previsión social, cajas de ahorro están en `exen_t4_cap1`: Σ 450.064 en la base; `exen_tot` Σ 1,406.243). Lo que falta para cerrar: `isras_share = acotado`, el gasto fiscal por concepto del `DRR` como contraste del motor, y el SAT por rango **(no publicado para 2024)**.",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] Comparables de la base v8.15.3 (`D`): `cuotasTPF > 0` 43,074,483; `formal2 ∈ {1,3,4,6}` (IMSS) 26,390,703; `formal2 ∈ {2,5}` (ISSSTE) 4,820,969; `ing_t4_cap1 > 0` 51,028,544.",
       "[CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)] ---"
@@ -19393,7 +19559,7 @@
          "9",
          "`ancla_formales`",
          "**`imss`**",
-         "N = 25,500,447; el residuo Σ obligación(formales) − LIF es «ajuste por subreporte de ingresos altos» con sello rojo, **no** evasión"
+         "N = 25,500,447 con la ENIGH 2024 (las demás, Tabla 4c-d); el residuo Σ obligación(formales) − LIF es «ajuste por subreporte de ingresos altos» con sello rojo, **no** evasión"
         ],
         [
          "10",
@@ -19590,6 +19756,96 @@
         ]
        ],
        "fuente": "02_governance/CUAD-1.md l. 171–179"
+      },
+      {
+       "titulo": "CUAD-1 · §4 bis — Informalidad, elusión y evasión: los cuatro componentes (4c ampliado)",
+       "columnas": [
+        "ENIGH",
+        "IMSS, puestos afiliados",
+        "ISSSTE, trabajadores activos",
+        "N formales",
+        "Formales del corte",
+        "Σ obligación, toda la base",
+        "Σ obligación de los formales",
+        "LIF",
+        "Residuo",
+        "Residuo / LIF"
+       ],
+       "filas": [
+        [
+         "2014",
+         "17,239,587",
+         "2,797,654",
+         "20,037,241",
+         "20,036,752",
+         "702.023",
+         "630.971",
+         "472.878",
+         "158.094",
+         "33.43 %"
+        ],
+        [
+         "2016",
+         "18,616,624",
+         "2,857,365",
+         "21,473,989",
+         "21,473,778",
+         "707.379",
+         "599.096",
+         "640.367",
+         "−41.271",
+         "−6.45 %"
+        ],
+        [
+         "2018",
+         "20,079,365",
+         "2,917,997",
+         "22,997,362",
+         "22,995,148",
+         "698.927",
+         "589.620",
+         "760.364",
+         "−170.744",
+         "−22.46 %"
+        ],
+        [
+         "2020",
+         "19,773,732",
+         "3,092,998",
+         "22,866,730",
+         "22,865,984",
+         "812.189",
+         "685.943",
+         "828.673",
+         "−142.730",
+         "−17.22 %"
+        ],
+        [
+         "2022",
+         "21,372,896",
+         "3,158,054",
+         "24,530,950",
+         "24,530,854",
+         "1,041.101",
+         "844.623",
+         "1,015.668",
+         "−171.045",
+         "−16.84 %"
+        ],
+        [
+         "2024",
+         "22,238,379",
+         "3,262,068",
+         "25,500,447",
+         "25,499,904",
+         "1,300.787",
+         "1,040.909",
+         "1,253.785",
+         "−212.875",
+         "−16.98 %"
+        ]
+       ],
+       "fuente": "02_governance/CUAD-1.md l. 183–190"
       }
      ],
      "lista": [],
@@ -19869,7 +20125,7 @@
          "CSI_106/109/112/115/118 f.52, 58"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 226–246"
+       "fuente": "02_governance/CUAD-1.md l. 239–259"
       },
       {
        "titulo": "CUAD-1 · Tabla 1b — Impuestos y cuotas → quién paga (una fila por impuesto de `TasasEfectivas`)",
@@ -20001,7 +20257,7 @@
          "6,229.0"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 250–264"
+       "fuente": "02_governance/CUAD-1.md l. 263–277"
       }
      ],
      "lista": [],
@@ -20051,7 +20307,7 @@
          "`compuerta-numeros.sh` byte a byte (sesión); `prueba-web-batch.sh` 47/47"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 274–280"
+       "fuente": "02_governance/CUAD-1.md l. 287–293"
       },
       {
        "titulo": "Derivado del código: lo que el módulo escribe, quién lo lee (módulos y páginas) y qué script lo protege",
@@ -20164,7 +20420,7 @@
          "gate nuevo en `Households.do` §11.1"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 286–297"
+       "fuente": "02_governance/CUAD-1.md l. 299–310"
       }
      ],
      "lista": [],
@@ -20303,7 +20559,7 @@
          "declarado en 8.16b (FLAG en el log); el ancla LIF manda y el reparto va ∝ micro"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 301–320"
+       "fuente": "02_governance/CUAD-1.md l. 314–333"
       },
       {
        "titulo": "CUAD-1 · §8 bis — Diagnóstico de los hallazgos (sesión 8.16a, 2026-11-07)",
@@ -20381,7 +20637,7 @@
          "`36b86b1` 2022-08-30"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 379–388"
+       "fuente": "02_governance/CUAD-1.md l. 392–401"
       },
       {
        "titulo": "CUAD-1 · §8 ter — Plan de retiro de `ISRInformesTrimestrales.xlsx` (8.16b)",
@@ -20422,7 +20678,7 @@
          "`AccesoITAN, validar` imprime capturado vs extraído por trimestre (29 comunes hoy, 25 iguales a 0.1 mdp); al retirar: `cmp` de `DatosAbiertos.dta` antes/después restringido a 2012–2020 debe dar 0 diferencias"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 392–399"
+       "fuente": "02_governance/CUAD-1.md l. 405–412"
       }
      ],
      "lista": [],
@@ -20484,7 +20740,7 @@
          "fila 12"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 404–412"
+       "fuente": "02_governance/CUAD-1.md l. 417–425"
       }
      ],
      "lista": [],
@@ -20544,7 +20800,7 @@
          "`Simulador.ado` l. 39–110; `Expenditure.do` l. 120–135, 157–172, 330–380, 593–605, 790–830; `Households.do` l. 315–336, 2433–2439; `NTA.do` l. 534–535; `PerfilesSim.do` l. 288–294, 553–557; `TasasEfectivas.ado` l. 34–44; `DatosAbiertos.ado` l. 723–800; `git log -S` (fechas en cada ficha); `~/CIEP_Simuladores/diag-8.16a-2026-11-07/` (`r0-deflator`, `r1-expenditure-sin-cache`, `r2-isras-acotado`, `r5-accesoitan`, `probes/`)"
         ]
        ],
-       "fuente": "02_governance/CUAD-1.md l. 416–427"
+       "fuente": "02_governance/CUAD-1.md l. 429–440"
       }
      ],
      "lista": [],
@@ -20556,7 +20812,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–122)",
+     "lineas": "§0.8–§0.8c (l. 86–123)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -20580,43 +20836,43 @@
     {
      "seccion": 4,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 82–186",
+     "lineas": "l. 82–199",
      "nota": "§4 Decisiones: cada cambio de 8.16 como parámetro"
     },
     {
      "seccion": 5,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 187–271",
+     "lineas": "l. 200–284",
      "nota": "§5 Anclas"
     },
     {
      "seccion": 6,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 272–281",
+     "lineas": "l. 285–294",
      "nota": "§6 Salidas"
     },
     {
      "seccion": 7,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 282–298",
+     "lineas": "l. 295–311",
      "nota": "§7 Identidades que 8.16 debe cerrar"
     },
     {
      "seccion": 8,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 299–401",
+     "lineas": "l. 312–414",
      "nota": "§8 Límites conocidos"
     },
     {
      "seccion": 9,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 402–413",
+     "lineas": "l. 415–426",
      "nota": "§9 Específico de México"
     },
     {
      "seccion": 10,
      "archivo": "02_governance/CUAD-1.md",
-     "lineas": "l. 414–430",
+     "lineas": "l. 427–443",
      "nota": "§10 Procedencia"
     },
     {
@@ -20954,11 +21210,11 @@
      "default": "propiedad",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 103",
+     "fuente": "SIM.do l. 104",
      "firmado": "propiedad",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §10-§11; TasasEfectivas §4",
-     "sim_linea": 103,
+     "sim_linea": 104,
      "alternativas": "`negocios` (hoy; FLAG 19)",
      "memo": "CUAD-1 §4"
     }
@@ -21463,7 +21719,7 @@
     }
    ],
    "orden_en_SIM": 12,
-   "sim_linea": 408,
+   "sim_linea": 414,
    "sim_seccion": "5. SISTEMA FISCAL: EGRESOS",
    "pagina": "",
    "desde_version": "8.1",
@@ -22556,7 +22812,7 @@
     }
    ],
    "orden_en_SIM": 13,
-   "sim_linea": 465,
+   "sim_linea": 471,
    "sim_seccion": "5. SISTEMA FISCAL: EGRESOS",
    "pagina": "",
    "desde_version": "8.15.1",
@@ -22774,7 +23030,7 @@
     }
    ],
    "orden_en_SIM": 14,
-   "sim_linea": 468,
+   "sim_linea": 474,
    "sim_seccion": "5. SISTEMA FISCAL: EGRESOS",
    "pagina": "",
    "desde_version": "8.0",
@@ -22910,7 +23166,7 @@
          "users/$id/gastos.dta",
          "",
          "00_comandos/FiscalGap.ado",
-         "perfilar-web.py; vintage-aportaciones.do",
+         "perfilar-web.py; prueba-deciles.do; vintage-aportaciones.do",
          "00_comandos/GastoPC.ado l. 1551"
         ]
        ],
@@ -23561,7 +23817,7 @@
     {
      "archivo": "users/$id/gastos.dta",
      "consume": "00_comandos/FiscalGap.ado",
-     "check": "perfilar-web.py; vintage-aportaciones.do"
+     "check": "perfilar-web.py; prueba-deciles.do; vintage-aportaciones.do"
     }
    ],
    "identidades": [],
@@ -23605,7 +23861,7 @@
     }
    ],
    "orden_en_SIM": 15,
-   "sim_linea": 529,
+   "sim_linea": 535,
    "sim_seccion": "6. SISTEMA FISCAL: DEUDA",
    "pagina": "",
    "desde_version": "8.0",
@@ -24007,12 +24263,12 @@
    "archivos": [
     {
      "ruta": "00_comandos/Simulador.ado",
-     "sha256": "9766c07975f7",
-     "lineas": 1680
+     "sha256": "260c9a2c10e4",
+     "lineas": 1717
     }
    ],
    "orden_en_SIM": 16,
-   "sim_linea": 586,
+   "sim_linea": 595,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "2.0.1",
@@ -24051,7 +24307,7 @@
          "",
          "",
          "",
-         "00_comandos/Simulador.ado l. 409"
+         "00_comandos/Simulador.ado l. 415"
         ],
         [
          "users/$id/bootstraps/`bootstrap'/`varlist'PT.dta",
@@ -24060,7 +24316,7 @@
          "",
          "",
          "",
-         "00_comandos/Simulador.ado l. 460"
+         "00_comandos/Simulador.ado l. 466"
         ],
         [
          "users/$id/bootstraps/`bootstrap'/`varlist'REC.dta",
@@ -24069,7 +24325,7 @@
          "",
          "",
          "",
-         "00_comandos/Simulador.ado l. 1245"
+         "00_comandos/Simulador.ado l. 1268"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 00_comandos/Simulador.ado"
@@ -24122,14 +24378,14 @@
          "",
          "",
          "sin protección automática — gate humano",
-         "00_comandos/Simulador.ado l. 803"
+         "00_comandos/Simulador.ado l. 809"
         ],
         [
          "users/$id/aportaciones-nacional.json",
          "",
          "",
          "contrato-32.py; correr-sim.sh",
-         "00_comandos/Simulador.ado l. 1194"
+         "00_comandos/Simulador.ado l. 1217"
         ]
        ],
        "fuente": "00_comandos/Simulador.ado; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -24209,7 +24465,7 @@
     {
      "seccion": 3,
      "archivo": "00_comandos/Simulador.ado",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 45–1680)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 45–1717)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -24284,7 +24540,7 @@
      "n": "0.3",
      "hace": "Texto introductorio",
      "conserva": "",
-     "lineas": "l. 98–136",
+     "lineas": "l. 98–142",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24292,7 +24548,7 @@
      "n": "1",
      "hace": "Archivos POST",
      "conserva": "",
-     "lineas": "l. 137–152",
+     "lineas": "l. 143–158",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24300,7 +24556,7 @@
      "n": "1.1",
      "hace": "Variables de control",
      "conserva": "",
-     "lineas": "l. 153–159",
+     "lineas": "l. 159–165",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24308,7 +24564,7 @@
      "n": "1.2",
      "hace": "Archivos",
      "conserva": "",
-     "lineas": "l. 160–199",
+     "lineas": "l. 166–205",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24316,7 +24572,7 @@
      "n": "1.3",
      "hace": "Bootstrap",
      "conserva": "",
-     "lineas": "l. 200–326",
+     "lineas": "l. 206–332",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24324,7 +24580,7 @@
      "n": "1.4",
      "hace": "Post close",
      "conserva": "",
-     "lineas": "l. 327–477",
+     "lineas": "l. 333–483",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24332,7 +24588,7 @@
      "n": "2",
      "hace": "Monto per capita",
      "conserva": "",
-     "lineas": "l. 478–483",
+     "lineas": "l. 484–489",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24340,7 +24596,7 @@
      "n": "2.1",
      "hace": "Intervalo de confianza",
      "conserva": "",
-     "lineas": "l. 484–498",
+     "lineas": "l. 490–504",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24348,7 +24604,7 @@
      "n": "2.2",
      "hace": "Resultados globales",
      "conserva": "",
-     "lineas": "l. 499–530",
+     "lineas": "l. 505–536",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24356,7 +24612,7 @@
      "n": "3",
      "hace": "Perfiles",
      "conserva": "",
-     "lineas": "l. 531–536",
+     "lineas": "l. 537–542",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24364,7 +24620,7 @@
      "n": "3.1",
      "hace": "Texto bootstrap",
      "conserva": "",
-     "lineas": "l. 537–543",
+     "lineas": "l. 543–549",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24372,7 +24628,7 @@
      "n": "3.2",
      "hace": "Variables de los perfiles",
      "conserva": "",
-     "lineas": "l. 544–643",
+     "lineas": "l. 550–649",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24380,7 +24636,7 @@
      "n": "4",
      "hace": "Incidencia",
      "conserva": "",
-     "lineas": "l. 644–655",
+     "lineas": "l. 650–661",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24388,7 +24644,7 @@
      "n": "4.1",
      "hace": "Por hogar",
      "conserva": "",
-     "lineas": "l. 656–676",
+     "lineas": "l. 662–682",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24396,7 +24652,7 @@
      "n": "4.2",
      "hace": "Distribucion",
      "conserva": "",
-     "lineas": "l. 677–695",
+     "lineas": "l. 683–701",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24404,7 +24660,7 @@
      "n": "4.3",
      "hace": "Incidencia",
      "conserva": "",
-     "lineas": "l. 696–741",
+     "lineas": "l. 702–747",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24412,7 +24668,7 @@
      "n": "5",
      "hace": "CICLO DE VIDA",
      "conserva": "",
-     "lineas": "l. 742–756",
+     "lineas": "l. 748–762",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24420,7 +24676,7 @@
      "n": "5.1",
      "hace": "Piramide de la variable",
      "conserva": "",
-     "lineas": "l. 757–763",
+     "lineas": "l. 763–769",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24428,7 +24684,7 @@
      "n": "6",
      "hace": "RECAUDACION",
      "conserva": "",
-     "lineas": "l. 764–808",
+     "lineas": "l. 770–814",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24436,7 +24692,7 @@
      "n": "7",
      "hace": "Gráficas combinadas",
      "conserva": "",
-     "lineas": "l. 809–853",
+     "lineas": "l. 815–859",
      "programa": "Simulador",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24444,7 +24700,7 @@
      "n": "1",
      "hace": "Variable total",
      "conserva": "",
-     "lineas": "l. 854–860",
+     "lineas": "l. 860–866",
      "programa": "poblaciongini",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24452,7 +24708,7 @@
      "n": "2",
      "hace": "Deciles",
      "conserva": "",
-     "lineas": "l. 861–887",
+     "lineas": "l. 867–904",
      "programa": "poblaciongini",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24460,7 +24716,7 @@
      "n": "3",
      "hace": "Sexo",
      "conserva": "",
-     "lineas": "l. 888–931",
+     "lineas": "l. 905–954",
      "programa": "poblaciongini",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24468,7 +24724,7 @@
      "n": "5",
      "hace": "Graphs",
      "conserva": "",
-     "lineas": "l. 932–951",
+     "lineas": "l. 955–974",
      "programa": "poblaciongini",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24476,7 +24732,7 @@
      "n": "1",
      "hace": "Valores agregados",
      "conserva": "",
-     "lineas": "l. 952–1016",
+     "lineas": "l. 975–1039",
      "programa": "graphpiramide",
      "archivo": "00_comandos/Simulador.ado"
     },
@@ -24484,7 +24740,7 @@
      "n": "2",
      "hace": "GRAFICAS",
      "conserva": "",
-     "lineas": "l. 1017–1680",
+     "lineas": "l. 1040–1717",
      "programa": "graphpiramide",
      "archivo": "00_comandos/Simulador.ado"
     }
@@ -24527,12 +24783,12 @@
    "archivos": [
     {
      "ruta": "00_comandos/FiscalGap.ado",
-     "sha256": "a1102bd2a5b2",
-     "lineas": 1304
+     "sha256": "10ccedaf90f2",
+     "lineas": 1309
     }
    ],
    "orden_en_SIM": 17,
-   "sim_linea": 604,
+   "sim_linea": 613,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "",
@@ -24732,7 +24988,7 @@
     {
      "seccion": 3,
      "archivo": "00_comandos/FiscalGap.ado",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 13–1304)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 13–1309)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -24979,7 +25235,7 @@
      "n": "5.12",
      "hace": "(VP/infinito de gastos retirados 2026-09-12, misma decision que 4.6;",
      "conserva": "",
-     "lineas": "l. 1089–1106",
+     "lineas": "l. 1089–1111",
      "programa": "FiscalGap",
      "archivo": "00_comandos/FiscalGap.ado"
     },
@@ -24987,7 +25243,7 @@
      "n": "7",
      "hace": "Fiscal Gap: Balance",
      "conserva": "",
-     "lineas": "l. 1107–1133",
+     "lineas": "l. 1112–1138",
      "programa": "FiscalGap",
      "archivo": "00_comandos/FiscalGap.ado"
     },
@@ -24995,7 +25251,7 @@
      "n": "6",
      "hace": "Fiscal Gap: Cuenta Generacional",
      "conserva": "",
-     "lineas": "l. 1134–1304",
+     "lineas": "l. 1139–1309",
      "programa": "FiscalGap",
      "archivo": "00_comandos/FiscalGap.ado"
     }
@@ -25033,7 +25289,7 @@
     }
    ],
    "orden_en_SIM": 18,
-   "sim_linea": 608,
+   "sim_linea": 617,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "",
@@ -25395,7 +25651,7 @@
     }
    ],
    "orden_en_SIM": 19,
-   "sim_linea": 614,
+   "sim_linea": 623,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "/entidades/",
    "desde_version": "",
@@ -25865,7 +26121,7 @@
     }
    ],
    "orden_en_SIM": 20,
-   "sim_linea": 625,
+   "sim_linea": 634,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "",

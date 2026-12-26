@@ -75,6 +75,8 @@ Lo que 8.16b deja listo para el Sankey de la economía completa (v8.16.0):
 | Cuota social y aportaciones federales (`cuotasF`) | fuera de las cuotas de las personas: son S.13 → S.13 (D.73/D.62), como pide la Tabla 1b de CUAD-1 | `Households.do` §6 |
 | Fila τ⁺ vs D.62 + D.7 netas (+461.011) | **sigue abierta**: donativos a ISFLSH, primas, remesas enviadas y D.759 privado son de este memo (`isflsh_regla`, S.12); por eso la brecha de Σ S sin ancla de 8.16b la lleva íntegra (+24.5 %; CUAD-1 §7, `nta-identidad.txt` cuadro 3) y `NTA.do` lleva `brecha_max = 30 %` con FLAG hasta que este memo la cierre | 8.17 |
 
+**Nota del 24-dic-2026 — el ahorro que se publica es el neto de los hogares de `NTA.do` (decisión de Ricardo; sesión `libro27-cinco-cambios`, entregable 4a). No modifica la firma de arriba.** `AhorroNeto` = `S_hh`, el ahorro de la cuenta NTA anclado a B.8n S.14 (5.661 % del PIB de 2024; `AhorroNeto.do`). El anterior era `ingbrutotot − gastoanualTOT` (`Ahorro`, `Households.do`): no sumaba las pensiones ni restaba los impuestos, y hasta la v8.14.0 contaba dos veces las remesas (dentro de `ing_mixto` y como `ing_remesas`). La variable sigue en la base porque la lee `visualizations/Sankey.do`, pero ya no se publica.
+
 ### §4.0 bis — La firma de 8.17 (Ricardo, 2026-11-07; `CUAD-1-2-firma.md` §A 16, 19–23 y §B 17–18) y lo que la sesión 8.17 implementó (v8.17.0)
 
 | Parámetro (`SIM.do` §0.8c) | Firmado | Implementado en `NTA.do` | Alternativas que corren con FLAG |

@@ -400,6 +400,9 @@ egen ImpuestosAportaciones = rsum(ISRPM_Sim ISRAS_Sim ISRPF_Sim CUOTAS_Sim IVA_S
 
 ** 7.2 (-) Gastos
 replace Pensiones = Pensiones + Pensión_AM
+capture drop ingconpension
+egen double ingconpension = rsum(ingbrutotot Pensiones)	// libro27: el ingreso que ordena los deciles (Households.do §12)
+label var ingconpension "Ingreso bruto más pensiones"
 capture drop Transferencias
 egen Transferencias = rsum(Pensiones IngBasico Educacion Salud OtrasInversiones)
 
