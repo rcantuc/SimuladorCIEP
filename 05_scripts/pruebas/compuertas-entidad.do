@@ -44,12 +44,14 @@ foreach ent of global entidadesL {
 *** 2 Testigo NL: 90 celdas dis<fam>nle<dec> por decil estatal ***
 noisily di _newline in g "{bf:compuertas-entidad 2/2: reconstrucción de dis<fam>nle<dec> (Nuevo León, decil estatal)}"
 quietly {
-	use folioviv foliohog factor edad ingbrutotot AlTrabajo AlConsumo AlCapital ImpuestosAportaciones ///
+	use folioviv foliohog numren factor edad AlTrabajo AlConsumo AlCapital ImpuestosAportaciones ///
 		IVA_Sim IEPSNP_Sim IEPSP_Sim ISAN_Sim IMPORT_Sim using `"${SIMROOT}/users/$id/aportaciones.dta"', clear
 	keep if substr(folioviv, 1, 2) == "19"
+	merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`=anioenigh'/households.dta", ///
+		keepusing(ingconpension) assert(match using) keep(match) nogen nolabel nonotes noreport	// el ingreso que ordena (Households.do §12)
 	tempvar toti ingh ingpc wh
 	egen `toti' = count(edad), by(folioviv foliohog)
-	egen double `ingh' = total(ingbrutotot), by(folioviv foliohog)
+	egen double `ingh' = total(ingconpension), by(folioviv foliohog)
 	g double `ingpc' = `ingh'/`toti'
 	g double `wh' = factor/`toti'
 	xtile decilE = `ingpc' [pw=`wh'], n(10)
@@ -100,7 +102,7 @@ quietly {
 	tempname fj
 	file open `fj' using `"`evidencia'/statajson_entidad-nl.json"', write replace text
 	file write `fj' `"{"esquema":"ciep.testigo.entidad-nl/v1","nodo":"entidad-nl","titulo":"Testigo NL: participacion (%) de cada decil estatal en 9 familias de impuestos de residentes de Nuevo Leon (dis<fam>nle<dec>)","' _n
-	file write `fj' `""definicion":"decil estatal = xtile de ingbrutotot per capita del hogar con pw = factor/tot_integ sobre users/<id>/aportaciones.dta filtrado a folioviv 19 (Households.do §12); share = sum(var*factor del decil)/sum(var*factor de NL)*100; familias: AlTrabajo AlConsumo AlCapital ImpAport (ImpuestosAportaciones) IVA IEPSNP IEPSP ISAN IMPORT (*_Sim)","' _n
+	file write `fj' `""definicion":"decil estatal = xtile de ingconpension (ingreso bruto mas pensiones, master/<anioenigh>/households.dta) per capita del hogar con pw = factor/tot_integ sobre users/<id>/aportaciones.dta filtrado a folioviv 19 (Households.do §12); share = sum(var*factor del decil)/sum(var*factor de NL)*100; familias: AlTrabajo AlConsumo AlCapital ImpAport (ImpuestosAportaciones) IVA IEPSNP IEPSP ISAN IMPORT (*_Sim)","' _n
 	file write `fj' `""procedencia":{"origen":"05_scripts/pruebas/compuertas-entidad.do §2 (sesion de SIM.do)","anioPE":`=anioPE',"anioenigh":`=anioenigh',"commit":"`commit'","quintil_distinto_de_ceil_decil_entre_2":`nq',"generado_en":"`c(current_date)' `c(current_time)'"},"' _n
 	file write `fj' `""escalares":{"' _n
 	forvalues i = 1/`=_N' {

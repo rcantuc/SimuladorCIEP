@@ -10123,8 +10123,8 @@
         [
          "master/`anioenigh'/households.dta",
          "",
-         "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
-         "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do",
+         "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do; 01_modulos/visualizations/CicloEntidad.do; 01_modulos/visualizations/SankeySF.do",
+         "compuertas-entidad.do; correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do",
          "01_modulos/Households.do l. 3320"
         ]
        ]
@@ -12658,8 +12658,8 @@
     },
     {
      "archivo": "master/`anioenigh'/households.dta",
-     "consume": "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
-     "check": "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do"
+     "consume": "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do; 01_modulos/visualizations/CicloEntidad.do; 01_modulos/visualizations/SankeySF.do",
+     "check": "compuertas-entidad.do; correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do"
     }
    ],
    "identidades": [
@@ -25284,8 +25284,8 @@
    "archivos": [
     {
      "ruta": "01_modulos/visualizations/SankeySF.do",
-     "sha256": "5eaad5d5debd",
-     "lineas": 507
+     "sha256": "a5793744eb77",
+     "lineas": 527
     }
    ],
    "orden_en_SIM": 18,
@@ -25331,7 +25331,16 @@
          "",
          "",
          "",
-         "01_modulos/visualizations/SankeySF.do l. 60"
+         "01_modulos/visualizations/SankeySF.do l. 63"
+        ],
+        [
+         "master/`=anioenigh'/households.dta",
+         "engine product (01_modulos/Households.do)",
+         "2026-11-08",
+         "",
+         "",
+         "",
+         "01_modulos/visualizations/SankeySF.do l. 85"
         ]
        ]
       }
@@ -25406,7 +25415,7 @@
          "",
          "01_modulos/NTA.do; NTA/index.php; entidades/NL (_entidad.php); index.php (js/stataCalcula.js)",
          "compuertas-entidad.py; manifiesto-default.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-entidades.js; prueba-sitio-entidades.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar-vps.sh; publicar.sh",
-         "01_modulos/visualizations/SankeySF.do l. 503"
+         "01_modulos/visualizations/SankeySF.do l. 523"
         ]
        ]
       }
@@ -25509,7 +25518,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/visualizations/SankeySF.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 12–507)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 12–527)",
      "nota": "what it does = section title; lines = its length"
     },
     {
@@ -25541,6 +25550,15 @@
      "llave": "",
      "sello": "",
      "tabla": "Derived from the code: manifest assets (ensure_asset) and products of other modules (use master/)"
+    },
+    {
+     "base": "master/`=anioenigh'/households.dta",
+     "fuente": "engine product (01_modulos/Households.do)",
+     "vintage": "2026-11-08",
+     "variables": "",
+     "llave": "",
+     "sello": "",
+     "tabla": "Derived from the code: manifest assets (ensure_asset) and products of other modules (use master/)"
     }
    ],
    "pasos": [
@@ -25548,7 +25566,7 @@
      "n": "1",
      "hace": "National accounts (Sistema de Cuentas Nacionales)",
      "conserva": "",
-     "lineas": "l. 204–507",
+     "lineas": "l. 222–527",
      "programa": "_SFsellos",
      "archivo": "01_modulos/visualizations/SankeySF.do"
     }
@@ -25623,7 +25641,7 @@
    "limites": [],
    "especifico_mx": [],
    "conteos": {
-    "entradas": 1,
+    "entradas": 2,
     "anclas": 0,
     "decisiones": 0,
     "salidas": 3,
@@ -25646,8 +25664,8 @@
     },
     {
      "ruta": "01_modulos/visualizations/CicloEntidad.do",
-     "sha256": "3890687aa67c",
-     "lineas": 304
+     "sha256": "cf33ba4f8e5e",
+     "lineas": 306
     }
    ],
    "orden_en_SIM": 19,
@@ -25704,6 +25722,15 @@
          "",
          "",
          "01_modulos/visualizations/CicloEntidad.do l. 87"
+        ],
+        [
+         "master/`=anioenigh'/households.dta",
+         "engine product (01_modulos/Households.do)",
+         "2026-11-08",
+         "",
+         "",
+         "",
+         "01_modulos/visualizations/CicloEntidad.do l. 140"
         ]
        ]
       }
@@ -25791,7 +25818,7 @@
       "grupos breakdown by group of deciles (same fields, without top1)",
       "The grid is complete (23 five-year groups × 2 sexes × groups): cells without sample go with",
       "n = 0 and zeros, they are never omitted (no silent gaps).",
-      "Series: groups of NATIONAL deciles I-V / VI-IX / X, like the national one (local grupos = \"decil\"; the code keeps \"quintil\" = STATE quintile and \"ninguno\" = a single series in case it is decided to change). Seals: n < 100 persons per five-year group × sex cell, top1 > 25 %."
+      "Series: groups of NATIONAL deciles I-V / VI-IX / X, like the national one (local grupos = \"decil\"; the code keeps \"quintil\" = STATE quintile (gross income plus pensions, as in SankeySF.do) and \"ninguno\" = a single series in case it is decided to change). Seals: n < 100 persons per five-year group × sex cell, top1 > 25 %."
      ],
      "tablas": [
       {
@@ -25956,7 +25983,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/visualizations/CicloEntidad.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 48–304)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 48–306)",
      "nota": "what it does = section title; lines = its length"
     },
     {
@@ -25986,6 +26013,15 @@
     {
      "base": "users/$id/aportaciones.dta",
      "fuente": "engine product",
+     "vintage": "2026-11-08",
+     "variables": "",
+     "llave": "",
+     "sello": "",
+     "tabla": "Derived from the code: manifest assets (ensure_asset) and products of other modules (use master/)"
+    },
+    {
+     "base": "master/`=anioenigh'/households.dta",
+     "fuente": "engine product (01_modulos/Households.do)",
      "vintage": "2026-11-08",
      "variables": "",
      "llave": "",
@@ -26046,7 +26082,7 @@
      "n": "3",
      "hace": "Filter to the state",
      "conserva": "",
-     "lineas": "l. 132–175",
+     "lineas": "l. 132–177",
      "programa": "",
      "archivo": "01_modulos/visualizations/CicloEntidad.do"
     },
@@ -26054,7 +26090,7 @@
      "n": "4",
      "hace": "Five-year age group × sex × group cells (complete grid)",
      "conserva": "",
-     "lineas": "l. 176–222",
+     "lineas": "l. 178–224",
      "programa": "",
      "archivo": "01_modulos/visualizations/CicloEntidad.do"
     },
@@ -26062,7 +26098,7 @@
      "n": "5",
      "hace": "JSON",
      "conserva": "",
-     "lineas": "l. 223–304",
+     "lineas": "l. 225–306",
      "programa": "",
      "archivo": "01_modulos/visualizations/CicloEntidad.do"
     }
@@ -26103,7 +26139,7 @@
     }
    ],
    "conteos": {
-    "entradas": 2,
+    "entradas": 3,
     "anclas": 0,
     "decisiones": 0,
     "salidas": 4,

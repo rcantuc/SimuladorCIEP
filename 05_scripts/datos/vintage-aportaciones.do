@@ -151,10 +151,18 @@ label var AportacionesNetas "Ciclo de vida de las aportaciones netas"
 foreach k of varlist AportacionesNetas {
 	noisily Simulador `k' if `k' != 0 [fw=factor], aniovp(`=aniovp') aniope(`=anioPE') $nographs reboot title("") bootstrap(1)
 }
+
+* El ingreso que ordena los quintiles estatales de la banda (SankeySF.do): ingconpension de Households.do §12, el de los deciles nacionales *
+tempvar orden
+g long `orden' = _n
+merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anio'/households.dta", ///
+	keepusing(ingconpension) assert(match using) keep(match) nogen nolabel nonotes noreport
+sort `orden'
+drop `orden'
 save `"${SIMROOT}/users/$id/aportaciones.dta"', replace
 
 *** Compuerta: lo que la banda lee (SankeySF.do _SFsellos: llave, factor, edad, ingreso, cortes y las 9 familias) ***
-foreach v in folioviv foliohog numren factor edad ingbrutotot grupoedad sexo rural escol ///
+foreach v in folioviv foliohog numren factor edad ingbrutotot ingconpension grupoedad sexo rural escol ///
 	AlTrabajo AlConsumo AlCapital ImpuestosAportaciones Educacion Salud Pensiones IngBasico OtrasInversiones {
 	confirm variable `v'
 }

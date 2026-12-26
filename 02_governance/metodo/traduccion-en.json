@@ -1954,7 +1954,7 @@
  "Separar quién decide (método) de quién ejecuta (código); decisión = parámetro + FLAG": "Separate who decides (method) from who executes (code); decision = parameter + FLAG",
  "Serie BIE": "BIE series",
  "Serie anual de ingresos (sin VP/infinito: retirados 2026-09-12; la": "Annual revenue series (no PV/infinity: removed 2026-09-12; the",
- "Series: grupos de deciles NACIONALES I-V / VI-IX / X, como el nacional (local grupos = \"decil\"; el código conserva \"quintil\" = quintil ESTATAL y \"ninguno\" = una sola serie por si se decide cambiar). Sellos: n < 100 personas por celda quinquenio × sexo, top1 > 25 %.": "Series: groups of NATIONAL deciles I-V / VI-IX / X, like the national one (local grupos = \"decil\"; the code keeps \"quintil\" = STATE quintile and \"ninguno\" = a single series in case it is decided to change). Seals: n < 100 persons per five-year group × sex cell, top1 > 25 %.",
+ "Series: grupos de deciles NACIONALES I-V / VI-IX / X, como el nacional (local grupos = \"decil\"; el código conserva \"quintil\" = quintil ESTATAL (ingreso bruto más pensiones, como SankeySF.do) y \"ninguno\" = una sola serie por si se decide cambiar). Sellos: n < 100 personas por celda quinquenio × sexo, top1 > 25 %.": "Series: groups of NATIONAL deciles I-V / VI-IX / X, like the national one (local grupos = \"decil\"; the code keeps \"quintil\" = STATE quintile (gross income plus pensions, as in SankeySF.do) and \"ninguno\" = a single series in case it is decided to change). Seals: n < 100 persons per five-year group × sex cell, top1 > 25 %.",
  "Servicios de transporte": "Transport services",
  "Servicios dentales": "Dental services",
  "Servicios financieros": "Financial services",
