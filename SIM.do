@@ -47,6 +47,7 @@ capture mkdir "${SIMROOT}/users/$id"
 //global textbook "textbook"						// SCALAR TO LATEX
 //global rawwip "rawwip"							// RAW EN WORK-IN-PROGRESS
 //global hasta "3"									// PARO TEMPRANO (1–7)
+//global prueba_salud "on"							// PRUEBA salud_reparto: uso contra bolsillo (solo imprime; al cerrar §5 con hasta = "5" o al final)
 //global export "/Users/ricardo/Library/CloudStorage/Dropbox-CIEP/UniversoCIEP/3. Recursos/3.1. Paquetes Económicos/Paquete Económico 2027/4. Documento CIEP/images"
 global algebra "algebra"							// FORMA CERRADA SOBRE ESCALARES ("" = ruta micro, solo para auditar paridad)
 
@@ -96,6 +97,7 @@ global cap4 "fuera"									// CUAD-0 §4.0 · lee: Households §9
 global suborrow "off"								// CUAD-0 §4.0 · lee: Households §9; Sankey
 global cuotas_d614 "neto"							// CUAD-0 §4.0 · lee: Households §9; NTA §4; Sankey
 global oye_en_hub "off"								// CUAD-0 §4.0 · lee: Households §9; NTA §7; Sankey
+global salud_reparto "bolsillo"						// decisión de Ricardo, 25-dic-2026 · lee: GastoPC §2.2, §4; NTA §4.5 (uso = según la institución donde se atendió cada quien, SaludUso.ado; pasa a uso al cortar la versión)
 
 ** 0.8b Cuadratura II (v8.16.0, 2026-11-08; CUAD-1 §4, firmado en CUAD-1-2-firma.md §B):
 global consumo_ancla "p3_s14"						// CUAD-1 §4.0 · lee: Expenditure §4; NTA §4; Sankey
@@ -144,6 +146,7 @@ noisily _log param, nombre(cap4) firmado(fuera) doc("CUAD-0 §4.0") lee("Househo
 noisily _log param, nombre(suborrow) firmado(off) doc("CUAD-0 §4.0") lee("Households §9; Sankey")
 noisily _log param, nombre(cuotas_d614) firmado(neto) doc("CUAD-0 §4.0") lee("Households §9; NTA §4; Sankey")
 noisily _log param, nombre(oye_en_hub) firmado(off) doc("CUAD-0 §4.0") lee("Households §9; NTA §7; Sankey")
+noisily _log param, nombre(salud_reparto) firmado(bolsillo) doc("25-dic-2026") lee("GastoPC §2.2, §4; NTA §4.5")
 noisily _log param, nombre(consumo_ancla) firmado(p3_s14) doc("CUAD-1 §4.0") lee("Expenditure §4; NTA §4; Sankey")
 noisily _log param, nombre(consumo_precios) firmado(comprador) doc("CUAD-1 §4.0") lee("Expenditure §0")
 noisily _log param, nombre(cuotas_por_sector) firmado(on) doc("CUAD-1 §4.0") lee("Households §6; NTA §4; ISR_Mod")
@@ -472,6 +475,7 @@ noisily Precache, aniope(`=anioPE') aniovp(`=aniovp')
 
 ** 5.2 Gasto per cápita **
 noisily GastoPC educacion salud pensiones energia resto transferencias, aniope(`=anioPE') aniovp(`=aniovp') cache
+if "$hasta" == "5" & "$prueba_salud" == "on" noisily run "${SIMROOT}/05_scripts/pruebas/prueba-salud-reparto.do"
 if "$hasta" == "5" exit
 
 
@@ -632,3 +636,4 @@ timer off 1
 noisily _log modulo "TOUCH-DOWN  ·  SIM.do completo"
 noisily _log tiempo, timer(1) texto("SIM.do")
 if "$output" == "output" run "${SIMROOT}/01_modulos/output.do"
+if "$prueba_salud" == "on" noisily run "${SIMROOT}/05_scripts/pruebas/prueba-salud-reparto.do"

@@ -1,0 +1,14 @@
+# salud-costos-2024.csv — costos unitarios y consultas por tipo del IMSS, 2024. Archivo congelado; separador «;». Lo lee SaludUso.ado para calcular h, la parte del costo que es de hospital.
+# Costos: Diario Oficial de la Federación, 14-dic-2023, acuerdo ACDO.AS3.HCT.281123/311.P.DF (pesos de 2024). Consultas: Memoria Estadística 2024 del IMSS, cuadro IV.3.
+# costo_especialidad_3n no entra a h: el cuadro IV.3 no separa las consultas de especialidad por nivel y todas llevan el costo de segundo nivel. Datos entregados por Ricardo Cantú, 25-dic-2026.
+clave;valor;unidad;concepto
+costo_medicina_familiar;1174;pesos;Consulta de medicina familiar
+costo_dental;1040;pesos;Consulta dental
+costo_especialidad_2n;1772;pesos;Consulta de especialidad, segundo nivel
+costo_urgencias_2n;2369;pesos;Urgencias, segundo nivel
+costo_especialidad_3n;2795;pesos;Consulta de especialidad, tercer nivel
+costo_dia_hospital;12926;pesos;Día de hospitalización
+consultas_medicina_familiar;96054934;consultas;Medicina familiar
+consultas_especialidad;23762522;consultas;Especialidad
+consultas_urgencias;18029122;consultas;Urgencias
+consultas_dental;6227161;consultas;Dental

@@ -18,6 +18,16 @@ Formato de cada entrada:
 
 ## [Unreleased]
 
+### Salud pública según quién la usó, en prueba y apagada (rama `noche/salud-y-pareto`, 2026-12-26)
+
+**No mueve números:** el parámetro nuevo entra con el valor que reproduce el reparto actual. Sin cambio de versión, línea base ni valores firmados. Decisión de Ricardo del 25-dic-2026.
+
+- **Comandos — `salud_reparto` ∈ {`bolsillo` (default), `uso`} en `SIM.do` §0.8:** con `uso`, el gasto de cada institución se reparte entre quienes se atendieron en ella en los últimos 12 meses (ENIGH, `servmed_*`), con el peso por edad y sexo de los registros administrativos de 2024. Lo leen `GastoPC.ado` §2.2 y §4, y `NTA.do` §4.5. Los totales por institución y los montos por derechohabiente no cambian. El criterio viaja con la base que hace `Precache`, así que el sitio usa siempre el del batch.
+- **Comandos — `00_comandos/SaludUso.ado` (con `.sthlp`):** la regla en un solo lugar. `$salud_h` sustituye la parte del costo que es de hospital, para sensibilidad.
+- **Datos — `05_scripts/salud-uso-2024.csv` y `05_scripts/salud-costos-2024.csv`:** egresos y días (DGIS), consultas del ISSSTE (Anuario 2024, cuadro 18.3), y costos unitarios y consultas del IMSS (DOF 14-dic-2023; Memoria Estadística, cuadro IV.3), congelados y con su fuente.
+- **Institucional — `05_scripts/pruebas/prueba-salud-reparto.do`:** se corre con `global prueba_salud "on"`; solo imprime.
+- **Pendiente:** `PerfilesSim.do` §6 también reparte `Salud` según el gasto de bolsillo (alimenta la proyección de `FiscalGap`) y no lee el parámetro. `/metodo` no se regeneró.
+
 ### Del libro 2027 al motor: deciles con pensión, pesos por hogar, tope del subreporte en el percentil 99.9, ahorro neto y deuda en el libro (rama `sesion/libro27-cinco-cambios`, 2026-12-24)
 
 **Mueve números; sin bump de manifest ni de baseline** (la versión v8.20.0, su línea base y el release commit son de la sesión de release). `gate-numeros` ROJO esperado: ver «Δ de cifras» abajo. Decisiones de Ricardo del 24-dic-2026 (entregables 1 y 3).
