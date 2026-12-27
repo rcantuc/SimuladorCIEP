@@ -14784,13 +14784,13 @@
         [
          "residual máximo por persona (MXN)",
          "1e-9",
-         "2.00e-07",
+         "5.47e-08",
          "beffa2a"
         ],
         [
          "Σ intra-hogar nacional (MXN)",
          "1e-9",
-         "-0.00",
+         "0.00",
          "beffa2a"
         ],
         [
@@ -14862,13 +14862,13 @@
         [
          "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
          "1e-9",
-         "0.12",
+         "0.11",
          "beffa2a"
         ],
         [
          "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
          "1e-9",
-         "0.12",
+         "0.11",
          "beffa2a"
         ],
         [
@@ -14904,7 +14904,7 @@
         [
          "Futuro − Financiamiento + ajuste S.14 = B.8n S.1 (MXN)",
          "1e-9",
-         "0.18",
+         "0.17",
          "beffa2a"
         ],
         [
@@ -14916,7 +14916,7 @@
         [
          "conservación en los 35 nodos intermedios (reldif máx)",
          "1e-9",
-         "2.24e-14",
+         "2.49e-14",
          "beffa2a"
         ]
        ],
@@ -17310,14 +17310,14 @@
     {
      "nombre": "residual máximo por persona (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "2.00e-07",
+     "resultado": "5.47e-08",
      "hash": "beffa2a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 92"
     },
     {
      "nombre": "Σ intra-hogar nacional (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "-0.00",
+     "resultado": "0.00",
      "hash": "beffa2a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 93"
     },
@@ -17401,14 +17401,14 @@
     {
      "nombre": "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "0.12",
+     "resultado": "0.11",
      "hash": "beffa2a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 246"
     },
     {
      "nombre": "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "0.12",
+     "resultado": "0.11",
      "hash": "beffa2a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 247"
     },
@@ -17450,7 +17450,7 @@
     {
      "nombre": "Futuro − Financiamiento + ajuste S.14 = B.8n S.1 (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "0.18",
+     "resultado": "0.17",
      "hash": "beffa2a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 254"
     },
@@ -17464,7 +17464,7 @@
     {
      "nombre": "conservación en los 35 nodos intermedios (reldif máx)",
      "tolerancia": "1e-9",
-     "resultado": "2.24e-14",
+     "resultado": "2.49e-14",
      "hash": "beffa2a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 256"
     }
