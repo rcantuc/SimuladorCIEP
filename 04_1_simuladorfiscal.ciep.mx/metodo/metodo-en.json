@@ -14750,175 +14750,175 @@
          "compuerta-numeros.sh: SankeyNTA/decil: 143 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/grupoedad: 88 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/sexo: 55 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/rural: 66 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/escol: 88 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: numbers gate GREEN",
          "byte for byte",
          "RESULT — numbers gate GREEN (output.txt byte-identical; 10 sankeys within 1e-9)",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "maximum residual by person (MXN)",
          "1e-9",
          "5.47e-08",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "national intra-household Σ (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ S − B.8n S.14 with anchor (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ Cpriv − P.3 S.14 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ personal ISR − D.51 S.14 (MXN)",
          "1e-9",
          "-0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ ISR PM − D.51 S.11 + S.12 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ contributions to S.13 − D.61 recipient S.13 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ contributions to S.12 − D.61 recipient S.12 − D.614 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ contributions to S.11 − D.61 recipient S.11 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ contributions to S.15 − D.61 recipient S.15 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "nta-identidad.txt: result of the gates",
          "",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "hub = INBD BIE 724037 − CCF (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "hub = B.5n S.1 CSI + ROWTrans BIE + NNI vintage (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
          "1e-9",
          "0.11",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
          "1e-9",
          "0.11",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Gobierno: inflows − financing − paid = B.6n S.13 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Sociedades: inflows − financing − paid = B.6n S.11 + S.12 (MXN)",
          "1e-9",
          "-0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "ISFLSH: inflows − financing − paid = B.6n S.15 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ B.6n by sector = B.6n S.1 CSI (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Uses: Σ B.6n = Σ P.3 + Σ B.8n CSI (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Futuro − Financiamiento + S.14 adjustment = B.8n S.1 (MXN)",
          "1e-9",
          "0.17",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "CSI Financiamiento: Σ B.9 < 0 = Σ B.9 > 0 + rest of the world (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "conservation at the 35 intermediate nodes (max reldif)",
          "1e-9",
          "2.49e-14",
-         "beffa2a"
+         "b90962a"
         ]
        ]
       }
@@ -17269,203 +17269,203 @@
      "nombre": "compuerta-numeros.sh: SankeyNTA/decil: 143 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/grupoedad: 88 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/sexo: 55 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/rural: 66 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/escol: 88 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: numbers gate GREEN",
      "tolerancia": "byte for byte",
      "resultado": "RESULT — numbers gate GREEN (output.txt byte-identical; 10 sankeys within 1e-9)",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "maximum residual by person (MXN)",
      "tolerancia": "1e-9",
      "resultado": "5.47e-08",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 92"
     },
     {
      "nombre": "national intra-household Σ (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 93"
     },
     {
      "nombre": "Σ S − B.8n S.14 with anchor (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 94"
     },
     {
      "nombre": "Σ Cpriv − P.3 S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 95"
     },
     {
      "nombre": "Σ personal ISR − D.51 S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "-0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 96"
     },
     {
      "nombre": "Σ ISR PM − D.51 S.11 + S.12 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 97"
     },
     {
      "nombre": "Σ contributions to S.13 − D.61 recipient S.13 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 98"
     },
     {
      "nombre": "Σ contributions to S.12 − D.61 recipient S.12 − D.614 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 99"
     },
     {
      "nombre": "Σ contributions to S.11 − D.61 recipient S.11 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 100"
     },
     {
      "nombre": "Σ contributions to S.15 − D.61 recipient S.15 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 101"
     },
     {
      "nombre": "nta-identidad.txt: result of the gates",
      "tolerancia": "",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 102"
     },
     {
      "nombre": "hub = INBD BIE 724037 − CCF (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 244"
     },
     {
      "nombre": "hub = B.5n S.1 CSI + ROWTrans BIE + NNI vintage (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 245"
     },
     {
      "nombre": "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.11",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 246"
     },
     {
      "nombre": "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.11",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 247"
     },
     {
      "nombre": "Gobierno: inflows − financing − paid = B.6n S.13 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 248"
     },
     {
      "nombre": "Sociedades: inflows − financing − paid = B.6n S.11 + S.12 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "-0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 249"
     },
     {
      "nombre": "ISFLSH: inflows − financing − paid = B.6n S.15 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 250"
     },
     {
      "nombre": "Σ B.6n by sector = B.6n S.1 CSI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 251"
     },
     {
      "nombre": "Uses: Σ B.6n = Σ P.3 + Σ B.8n CSI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 253"
     },
     {
      "nombre": "Futuro − Financiamiento + S.14 adjustment = B.8n S.1 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.17",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 254"
     },
     {
      "nombre": "CSI Financiamiento: Σ B.9 < 0 = Σ B.9 > 0 + rest of the world (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 255"
     },
     {
      "nombre": "conservation at the 35 intermediate nodes (max reldif)",
      "tolerancia": "1e-9",
      "resultado": "2.49e-14",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 256"
     }
    ],
@@ -25441,37 +25441,37 @@
          "compuerta-numeros.sh: SankeySF/decil: 104 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/grupoedad: 60 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/sexo: 40 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/rural: 48 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/escol: 64 links within 1e-9",
          "1e-9 relative",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: numbers gate GREEN",
          "byte for byte",
          "RESULT — numbers gate GREEN (output.txt byte-identical; 10 sankeys within 1e-9)",
-         "beffa2a"
+         "b90962a"
         ]
        ]
       }
@@ -25599,42 +25599,42 @@
      "nombre": "compuerta-numeros.sh: SankeySF/decil: 104 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/grupoedad: 60 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/sexo: 40 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/rural: 48 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/escol: 64 links within 1e-9",
      "tolerancia": "1e-9 relative",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: numbers gate GREEN",
      "tolerancia": "byte for byte",
      "resultado": "RESULT — numbers gate GREEN (output.txt byte-identical; 10 sankeys within 1e-9)",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     }
    ],
@@ -26249,13 +26249,13 @@
          "compuerta-numeros.sh: output.txt byte-identical to the baseline",
          "byte for byte",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: numbers gate GREEN",
          "byte for byte",
          "RESULT — numbers gate GREEN (output.txt byte-identical; 10 sankeys within 1e-9)",
-         "beffa2a"
+         "b90962a"
         ]
        ]
       }
@@ -26371,14 +26371,14 @@
      "nombre": "compuerta-numeros.sh: output.txt byte-identical to the baseline",
      "tolerancia": "byte for byte",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: numbers gate GREEN",
      "tolerancia": "byte for byte",
      "resultado": "RESULT — numbers gate GREEN (output.txt byte-identical; 10 sankeys within 1e-9)",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     }
    ],

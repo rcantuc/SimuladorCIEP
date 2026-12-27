@@ -35,12 +35,12 @@
     "donde": "escol Educación→Posgrado (n=102)"
    },
    "top1_te": {
-    "pct": 14.670022,
+    "pct": 13.24819,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 4.776381406691376,
+   "neto_pct_pibe": 4.800701869278538,
    "pibe_pesos": 517276492888.0297,
-   "neto_pesos": 24707098227.49,
+   "neto_pesos": 24832902263.41,
    "tabla_32_coincide": true,
    "url": "/entidades/Ags"
   },
@@ -78,12 +78,12 @@
     "donde": "rural Indígena→Imp al capital (n=162)"
    },
    "top1_te": {
-    "pct": 37.599004,
+    "pct": 29.857285,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 8.775633581428707,
+   "neto_pct_pibe": 8.770677189852941,
    "pibe_pesos": 1509205628672.7034,
-   "neto_pesos": 132442355962.61,
+   "neto_pesos": 132367553821.97,
    "tabla_32_coincide": true,
    "url": "/entidades/BC"
   },
@@ -97,7 +97,7 @@
    "share_pob": 0.00673648,
    "sellos_conteo": {
     "sankeys_micro": [
-     19,
+     18,
      156
     ],
     "ciclo": [
@@ -109,24 +109,24 @@
      10
     ]
    },
-   "sellos_texto": "19/156 / 20/46 / 0/10",
+   "sellos_texto": "18/156 / 20/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 15,
+    "sankeys_micro": 14,
     "ciclo": 18,
     "tasas": 0,
-    "total": 33
+    "total": 32
    },
    "top1_n100": {
     "pct": 44.18695244111078,
     "donde": "escol Sin escolaridad→Imp al capital (n=228)"
    },
    "top1_te": {
-    "pct": 9.198255,
+    "pct": 7.861329,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 10.7903941110791,
+   "neto_pct_pibe": 10.760175011524165,
    "pibe_pesos": 302248879278.9288,
-   "neto_pesos": 32613845270.52,
+   "neto_pesos": 32522508380.78,
    "tabla_32_coincide": true,
    "url": "/entidades/BCS"
   },
@@ -164,12 +164,12 @@
     "donde": "ciclo Hombres 45-49 recibe (n=260)"
    },
    "top1_te": {
-    "pct": 11.345011,
+    "pct": 9.584483,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 0.10618131863375309,
+   "neto_pct_pibe": 0.11718496428122974,
    "pibe_pesos": 534444016675.55396,
-   "neto_pesos": 567479704.27,
+   "neto_pesos": 626288030.04,
    "tabla_32_coincide": true,
    "url": "/entidades/Camp"
   },
@@ -203,16 +203,16 @@
     "total": 27
    },
    "top1_n100": {
-    "pct": 43.99791,
+    "pct": 40.763827,
     "donde": "TE ISRPF (n=13841)"
    },
    "top1_te": {
-    "pct": 43.99791,
+    "pct": 40.763827,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 5.234007434066062,
+   "neto_pct_pibe": 5.251333401003066,
    "pibe_pesos": 1435643830586.518,
-   "neto_pesos": 75141704819.61,
+   "neto_pesos": 75390443995.03,
    "tabla_32_coincide": true,
    "url": "/entidades/Coah"
   },
@@ -246,16 +246,16 @@
     "total": 25
    },
    "top1_n100": {
-    "pct": 43.379046,
+    "pct": 42.790353,
     "donde": "TE ISRPF (n=10201)"
    },
    "top1_te": {
-    "pct": 43.379046,
+    "pct": 42.790353,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 3.361374273252963,
+   "neto_pct_pibe": 3.305380377081036,
    "pibe_pesos": 257334843776.51132,
-   "neto_pesos": 8649987234.82,
+   "neto_pesos": 8505895429.58,
    "tabla_32_coincide": true,
    "url": "/entidades/Col"
   },
@@ -269,7 +269,7 @@
    "share_pob": 0.04499776,
    "sellos_conteo": {
     "sankeys_micro": [
-     14,
+     15,
      156
     ],
     "ciclo": [
@@ -277,28 +277,28 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "14/156 / 19/46 / 1/10",
+   "sellos_texto": "15/156 / 19/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 13,
+    "sankeys_micro": 14,
     "ciclo": 17,
     "tasas": 0,
-    "total": 30
+    "total": 31
    },
    "top1_n100": {
     "pct": 39.21145177288506,
     "donde": "grupoedad De 18 a 24→Imp al capital (n=489)"
    },
    "top1_te": {
-    "pct": 25.933297,
+    "pct": 23.362439,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": -9.193919576875533,
+   "neto_pct_pibe": -9.18204288069517,
    "pibe_pesos": 635561313460.948,
-   "neto_pesos": -58432996021.33,
+   "neto_pesos": -58357512335.09,
    "tabla_32_coincide": true,
    "url": "/entidades/Chis"
   },
@@ -312,7 +312,7 @@
    "share_pob": 0.02982577,
    "sellos_conteo": {
     "sankeys_micro": [
-     6,
+     5,
      156
     ],
     "ciclo": [
@@ -324,7 +324,7 @@
      10
     ]
    },
-   "sellos_texto": "6/156 / 14/46 / 0/10",
+   "sellos_texto": "5/156 / 14/46 / 0/10",
    "celdas_n_menor": {
     "sankeys_micro": 5,
     "ciclo": 13,
@@ -336,12 +336,12 @@
     "donde": "ciclo Hombres 50-54 recibe (n=466)"
    },
    "top1_te": {
-    "pct": 17.930585,
+    "pct": 15.628492,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 5.492701392657713,
+   "neto_pct_pibe": 5.498583648907265,
    "pibe_pesos": 1495865375658.473,
-   "neto_pesos": 82163418321.08,
+   "neto_pesos": 82251408955.62,
    "tabla_32_coincide": true,
    "url": "/entidades/Chih"
   },
@@ -359,7 +359,7 @@
      156
     ],
     "ciclo": [
-     15,
+     16,
      46
     ],
     "tasas": [
@@ -367,7 +367,7 @@
      10
     ]
    },
-   "sellos_texto": "8/156 / 15/46 / 0/10",
+   "sellos_texto": "8/156 / 16/46 / 0/10",
    "celdas_n_menor": {
     "sankeys_micro": 7,
     "ciclo": 15,
@@ -379,12 +379,12 @@
     "donde": "escol Sin escolaridad→Imp al capital (n=186)"
    },
    "top1_te": {
-    "pct": 17.613641,
+    "pct": 12.374094,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 2.0602088276558947,
+   "neto_pct_pibe": 2.0430790634118323,
    "pibe_pesos": 5989137941761.962,
-   "neto_pesos": 123388748576.67,
+   "neto_pesos": 122362823366.99,
    "tabla_32_coincide": true,
    "url": "/entidades/CDMX"
   },
@@ -422,12 +422,12 @@
     "donde": "escol Educación→Posgrado (n=113)"
    },
    "top1_te": {
-    "pct": 18.126535,
+    "pct": 14.974721,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 1.2372898649493145,
+   "neto_pct_pibe": 1.2563819351673675,
    "pibe_pesos": 519611973987.6821,
-   "neto_pesos": 6429106291.21,
+   "neto_pesos": 6528310974.15,
    "tabla_32_coincide": true,
    "url": "/entidades/Dgo"
   },
@@ -449,11 +449,11 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "23/156 / 18/46 / 1/10",
+   "sellos_texto": "23/156 / 18/46 / 0/10",
    "celdas_n_menor": {
     "sankeys_micro": 22,
     "ciclo": 15,
@@ -465,12 +465,12 @@
     "donde": "ciclo Hombres 55-59 recibe (n=244)"
    },
    "top1_te": {
-    "pct": 28.062048,
+    "pct": 24.858619,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 1.612364046984989,
+   "neto_pct_pibe": 1.6147190243513618,
    "pibe_pesos": 1814013477006.3252,
-   "neto_pesos": 29248501110.71,
+   "neto_pesos": 29291220717.52,
    "tabla_32_coincide": true,
    "url": "/entidades/Gto"
   },
@@ -484,7 +484,7 @@
    "share_pob": 0.02766362,
    "sellos_conteo": {
     "sankeys_micro": [
-     14,
+     15,
      156
     ],
     "ciclo": [
@@ -492,28 +492,28 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "14/156 / 17/46 / 1/10",
+   "sellos_texto": "15/156 / 17/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 13,
+    "sankeys_micro": 14,
     "ciclo": 16,
     "tasas": 0,
-    "total": 29
+    "total": 30
    },
    "top1_n100": {
-    "pct": 47.85337953144731,
-    "donde": "escol Sin escolaridad→Imp al trabajo (n=191)"
+    "pct": 47.48611564463106,
+    "donde": "escol Sin escolaridad→Imp al trabajo (n=190)"
    },
    "top1_te": {
-    "pct": 25.53465,
+    "pct": 17.784001,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": -3.5061377507998626,
+   "neto_pct_pibe": -3.463684212738148,
    "pibe_pesos": 524747593811.5318,
-   "neto_pesos": -18398373483.04,
+   "neto_pesos": -18175599563.57,
    "tabla_32_coincide": true,
    "url": "/entidades/Gro"
   },
@@ -551,12 +551,12 @@
     "donde": "ciclo Mujeres 0-4 aporta (n=178)"
    },
    "top1_te": {
-    "pct": 19.493241,
+    "pct": 16.04853,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": -0.10027905931911482,
+   "neto_pct_pibe": -0.07927193964584799,
    "pibe_pesos": 722921639771.5875,
-   "neto_pesos": -724939019.98,
+   "neto_pesos": -573074005.97,
    "tabla_32_coincide": true,
    "url": "/entidades/Hgo"
   },
@@ -594,12 +594,12 @@
     "donde": "ciclo Hombres 55-59 recibe (n=159)"
    },
    "top1_te": {
-    "pct": 15.009461,
+    "pct": 11.802801,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 6.603730733776232,
+   "neto_pct_pibe": 6.589149542634202,
    "pibe_pesos": 3007514453890.175,
-   "neto_pesos": 198608156314.31,
+   "neto_pesos": 198169624883.16,
    "tabla_32_coincide": true,
    "url": "/entidades/Jal"
   },
@@ -640,9 +640,9 @@
     "pct": 11.088963,
     "impuesto": "ISAN"
    },
-   "neto_pct_pibe": 4.375932327773164,
+   "neto_pct_pibe": 4.389707731122828,
    "pibe_pesos": 3626065280609.1455,
-   "neto_pesos": 158674162840.33,
+   "neto_pesos": 159173667958.46,
    "tabla_32_coincide": true,
    "url": "/entidades/EdoMex"
   },
@@ -656,7 +656,7 @@
    "share_pob": 0.03793948,
    "sellos_conteo": {
     "sankeys_micro": [
-     17,
+     18,
      156
     ],
     "ciclo": [
@@ -668,24 +668,24 @@
      10
     ]
    },
-   "sellos_texto": "17/156 / 20/46 / 1/10",
+   "sellos_texto": "18/156 / 20/46 / 1/10",
    "celdas_n_menor": {
-    "sankeys_micro": 16,
+    "sankeys_micro": 17,
     "ciclo": 18,
     "tasas": 0,
-    "total": 34
+    "total": 35
    },
    "top1_n100": {
-    "pct": 67.915134,
+    "pct": 65.070517,
     "donde": "TE ISRPF (n=7317)"
    },
    "top1_te": {
-    "pct": 67.915134,
+    "pct": 65.070517,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 4.4260953564929615,
+   "neto_pct_pibe": 4.457391248124702,
    "pibe_pesos": 1102740499660.1345,
-   "neto_pesos": 48808346049.62,
+   "neto_pesos": 49153458521.38,
    "tabla_32_coincide": true,
    "url": "/entidades/Mich"
   },
@@ -707,11 +707,11 @@
      46
     ],
     "tasas": [
-     0,
+     1,
      10
     ]
    },
-   "sellos_texto": "17/156 / 16/46 / 0/10",
+   "sellos_texto": "17/156 / 16/46 / 1/10",
    "celdas_n_menor": {
     "sankeys_micro": 16,
     "ciclo": 15,
@@ -723,12 +723,12 @@
     "donde": "ciclo Hombres 55-59 recibe (n=211)"
    },
    "top1_te": {
-    "pct": 23.284546,
+    "pct": 28.780906,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": -0.3313941852415563,
+   "neto_pct_pibe": -0.28749067860989963,
    "pibe_pesos": 411899741909.498,
-   "neto_pesos": -1365011793.71,
+   "neto_pesos": -1184173363.21,
    "tabla_32_coincide": true,
    "url": "/entidades/Mor"
   },
@@ -742,7 +742,7 @@
    "share_pob": 0.0095377,
    "sellos_conteo": {
     "sankeys_micro": [
-     17,
+     18,
      156
     ],
     "ciclo": [
@@ -750,28 +750,28 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "17/156 / 19/46 / 1/10",
+   "sellos_texto": "18/156 / 19/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 15,
+    "sankeys_micro": 16,
     "ciclo": 18,
     "tasas": 0,
-    "total": 33
+    "total": 34
    },
    "top1_n100": {
     "pct": 38.00885093694684,
     "donde": "grupoedad De 18 a 24→Imp al capital (n=435)"
    },
    "top1_te": {
-    "pct": 27.029499,
+    "pct": 22.813712,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 1.9579062326873249,
+   "neto_pct_pibe": 1.976364392184158,
    "pibe_pesos": 271368113898.5347,
-   "neto_pesos": 5313133215.55,
+   "neto_pesos": 5363222774.83,
    "tabla_32_coincide": true,
    "url": "/entidades/Nay"
   },
@@ -805,16 +805,16 @@
     "total": 23
    },
    "top1_n100": {
-    "pct": 63.49569436964053,
+    "pct": 66.51393689805671,
     "donde": "grupoedad De 65 y más→Imp al trabajo (n=280)"
    },
    "top1_te": {
-    "pct": 55.139051,
+    "pct": 53.522572,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 6.770037218236034,
+   "neto_pct_pibe": 6.757034021469248,
    "pibe_pesos": 3231482553598.41,
-   "neto_pesos": 218772571579.42,
+   "neto_pesos": 218352375544.49,
    "tabla_32_coincide": true,
    "url": "/entidades/NL"
   },
@@ -848,16 +848,16 @@
     "total": 27
    },
    "top1_n100": {
-    "pct": 39.587306,
+    "pct": 41.449949,
     "donde": "ciclo Hombres 70-74 aporta (n=124)"
    },
    "top1_te": {
-    "pct": 20.194977,
+    "pct": 21.902821,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": -3.2703083525623593,
+   "neto_pct_pibe": -3.210178681423718,
    "pibe_pesos": 741851677565.1107,
-   "neto_pesos": -24260837375.04,
+   "neto_pesos": -23814764400.98,
    "tabla_32_coincide": true,
    "url": "/entidades/Oax"
   },
@@ -895,12 +895,12 @@
     "donde": "ciclo Hombres 50-54 recibe (n=191)"
    },
    "top1_te": {
-    "pct": 16.868807,
+    "pct": 13.429785,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 2.513854995457445,
+   "neto_pct_pibe": 2.5206488852872306,
    "pibe_pesos": 1400001765115.44,
-   "neto_pesos": 35194014308.85,
+   "neto_pesos": 35289128886.38,
    "tabla_32_coincide": true,
    "url": "/entidades/Pue"
   },
@@ -914,7 +914,7 @@
    "share_pob": 0.01947265,
    "sellos_conteo": {
     "sankeys_micro": [
-     10,
+     8,
      156
     ],
     "ciclo": [
@@ -926,24 +926,24 @@
      10
     ]
    },
-   "sellos_texto": "10/156 / 18/46 / 1/10",
+   "sellos_texto": "8/156 / 18/46 / 1/10",
    "celdas_n_menor": {
-    "sankeys_micro": 8,
+    "sankeys_micro": 7,
     "ciclo": 16,
     "tasas": 0,
-    "total": 24
+    "total": 23
    },
    "top1_n100": {
     "pct": 34.962702,
     "donde": "ciclo Hombres 50-54 recibe (n=360)"
    },
    "top1_te": {
-    "pct": 31.263297,
+    "pct": 30.157839,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 9.128393280504412,
+   "neto_pct_pibe": 9.123333364862768,
    "pibe_pesos": 955724551019.0204,
-   "neto_pesos": 87242295695.35,
+   "neto_pesos": 87193936839.3,
    "tabla_32_coincide": true,
    "url": "/entidades/Qro"
   },
@@ -957,7 +957,7 @@
    "share_pob": 0.01470309,
    "sellos_conteo": {
     "sankeys_micro": [
-     20,
+     18,
      156
     ],
     "ciclo": [
@@ -965,28 +965,28 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "20/156 / 21/46 / 1/10",
+   "sellos_texto": "18/156 / 21/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 19,
+    "sankeys_micro": 17,
     "ciclo": 20,
     "tasas": 0,
-    "total": 39
+    "total": 37
    },
    "top1_n100": {
-    "pct": 39.02484734048856,
+    "pct": 39.25159392657486,
     "donde": "grupoedad De 65 y más→Imp al trabajo (n=129)"
    },
    "top1_te": {
-    "pct": 25.248833,
+    "pct": 24.220961,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 9.798187167603981,
+   "neto_pct_pibe": 9.809132967152962,
    "pibe_pesos": 548777487311.0872,
-   "neto_pesos": 53770245340.41,
+   "neto_pesos": 53830313424.15,
    "tabla_32_coincide": true,
    "url": "/entidades/QRoo"
   },
@@ -1004,7 +1004,7 @@
      156
     ],
     "ciclo": [
-     17,
+     16,
      46
     ],
     "tasas": [
@@ -1012,7 +1012,7 @@
      10
     ]
    },
-   "sellos_texto": "14/156 / 17/46 / 0/10",
+   "sellos_texto": "14/156 / 16/46 / 0/10",
    "celdas_n_menor": {
     "sankeys_micro": 13,
     "ciclo": 16,
@@ -1024,12 +1024,12 @@
     "donde": "grupoedad De 5 a 17→Imp al capital (n=512)"
    },
    "top1_te": {
-    "pct": 15.177461,
+    "pct": 12.844322,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 1.3617082338050452,
+   "neto_pct_pibe": 1.37424750285139,
    "pibe_pesos": 940119305721.2046,
-   "neto_pesos": 12801681993.6,
+   "neto_pesos": 12919566082.7,
    "tabla_32_coincide": true,
    "url": "/entidades/SLP"
   },
@@ -1051,11 +1051,11 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "13/156 / 14/46 / 1/10",
+   "sellos_texto": "13/156 / 14/46 / 0/10",
    "celdas_n_menor": {
     "sankeys_micro": 13,
     "ciclo": 14,
@@ -1063,16 +1063,16 @@
     "total": 27
    },
    "top1_n100": {
-    "pct": 26.113203,
+    "pct": 22.9753,
     "donde": "TE ISRPF (n=11297)"
    },
    "top1_te": {
-    "pct": 26.113203,
+    "pct": 22.9753,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 1.9123272649402585,
+   "neto_pct_pibe": 1.9075910305223556,
    "pibe_pesos": 859092982833.3733,
-   "neto_pesos": 16428669341.91,
+   "neto_pesos": 16387980684.38,
    "tabla_32_coincide": true,
    "url": "/entidades/Sin"
   },
@@ -1086,7 +1086,7 @@
    "share_pob": 0.02347595,
    "sellos_conteo": {
     "sankeys_micro": [
-     15,
+     14,
      156
     ],
     "ciclo": [
@@ -1098,24 +1098,24 @@
      10
     ]
    },
-   "sellos_texto": "15/156 / 17/46 / 0/10",
+   "sellos_texto": "14/156 / 17/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 13,
+    "sankeys_micro": 12,
     "ciclo": 16,
     "tasas": 0,
-    "total": 29
+    "total": 28
    },
    "top1_n100": {
     "pct": 32.84117725243481,
     "donde": "rural Indígena→Imp al capital (n=302)"
    },
    "top1_te": {
-    "pct": 21.960953,
+    "pct": 15.923178,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 5.783815544120404,
+   "neto_pct_pibe": 5.760636818190273,
    "pibe_pesos": 1301013493837.6145,
-   "neto_pesos": 75248220687.68,
+   "neto_pesos": 74946662335.63,
    "tabla_32_coincide": true,
    "url": "/entidades/Son"
   },
@@ -1143,22 +1143,22 @@
    },
    "sellos_texto": "19/156 / 22/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 18,
+    "sankeys_micro": 17,
     "ciclo": 18,
     "tasas": 0,
-    "total": 36
+    "total": 35
    },
    "top1_n100": {
     "pct": 44.329785,
     "donde": "ciclo Hombres 40-44 recibe (n=243)"
    },
    "top1_te": {
-    "pct": 13.942388,
+    "pct": 14.333452,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 2.2544328659722934,
+   "neto_pct_pibe": 2.260140967069788,
    "pibe_pesos": 772694506205.3712,
-   "neto_pesos": 17419878901.46,
+   "neto_pesos": 17463985085.05,
    "tabla_32_coincide": true,
    "url": "/entidades/Tab"
   },
@@ -1192,16 +1192,16 @@
     "total": 37
    },
    "top1_n100": {
-    "pct": 49.973105,
+    "pct": 34.778967,
     "donde": "TE ISRPF (n=7499)"
    },
    "top1_te": {
-    "pct": 49.973105,
+    "pct": 34.778967,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 2.1852823685170817,
+   "neto_pct_pibe": 2.1894153362975945,
    "pibe_pesos": 1212850088910.2014,
-   "neto_pesos": 26504199149.5,
+   "neto_pesos": 26554325852.9,
    "tabla_32_coincide": true,
    "url": "/entidades/Tamps"
   },
@@ -1242,9 +1242,9 @@
     "pct": 11.57873,
     "impuesto": "ISAN"
    },
-   "neto_pct_pibe": 0.5360096733994666,
+   "neto_pct_pibe": 0.555923120556376,
    "pibe_pesos": 236960240751.28586,
-   "neto_pesos": 1270129812.54,
+   "neto_pesos": 1317316764.86,
    "tabla_32_coincide": true,
    "url": "/entidades/Tlax"
   },
@@ -1258,7 +1258,7 @@
    "share_pob": 0.06214458,
    "sellos_conteo": {
     "sankeys_micro": [
-     13,
+     14,
      156
     ],
     "ciclo": [
@@ -1270,7 +1270,7 @@
      10
     ]
    },
-   "sellos_texto": "13/156 / 16/46 / 1/10",
+   "sellos_texto": "14/156 / 16/46 / 1/10",
    "celdas_n_menor": {
     "sankeys_micro": 12,
     "ciclo": 14,
@@ -1278,16 +1278,16 @@
     "total": 26
    },
    "top1_n100": {
-    "pct": 50.38089175197763,
+    "pct": 50.29651635745107,
     "donde": "escol Sin escolaridad→Imp al trabajo (n=101)"
    },
    "top1_te": {
-    "pct": 46.538253,
+    "pct": 36.511215,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": -7.856610195776844,
+   "neto_pct_pibe": -7.874718068447141,
    "pibe_pesos": 1682029105037.9692,
-   "neto_pesos": -132150470162.35,
+   "neto_pesos": -132455049850.96,
    "tabla_32_coincide": true,
    "url": "/entidades/Ver"
   },
@@ -1301,7 +1301,7 @@
    "share_pob": 0.01826856,
    "sellos_conteo": {
     "sankeys_micro": [
-     19,
+     18,
      156
     ],
     "ciclo": [
@@ -1309,28 +1309,28 @@
      46
     ],
     "tasas": [
-     1,
+     0,
      10
     ]
    },
-   "sellos_texto": "19/156 / 17/46 / 1/10",
+   "sellos_texto": "18/156 / 17/46 / 0/10",
    "celdas_n_menor": {
-    "sankeys_micro": 15,
+    "sankeys_micro": 14,
     "ciclo": 15,
     "tasas": 0,
-    "total": 30
+    "total": 29
    },
    "top1_n100": {
-    "pct": 31.909029,
+    "pct": 31.818962,
     "donde": "ciclo Mujeres 75-79 aporta (n=100)"
    },
    "top1_te": {
-    "pct": 31.120018,
+    "pct": 23.632417,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 1.6745596588086953,
+   "neto_pct_pibe": 1.656031536899102,
    "pibe_pesos": 652890124384.5305,
-   "neto_pesos": 10933034639.29,
+   "neto_pesos": 10812066361.11,
    "tabla_32_coincide": true,
    "url": "/entidades/Yuc"
   },
@@ -1344,7 +1344,7 @@
    "share_pob": 0.01276636,
    "sellos_conteo": {
     "sankeys_micro": [
-     19,
+     20,
      155
     ],
     "ciclo": [
@@ -1356,24 +1356,24 @@
      10
     ]
    },
-   "sellos_texto": "19/155 / 16/46 / 1/10",
+   "sellos_texto": "20/155 / 16/46 / 1/10",
    "celdas_n_menor": {
-    "sankeys_micro": 17,
+    "sankeys_micro": 18,
     "ciclo": 16,
     "tasas": 0,
-    "total": 33
+    "total": 34
    },
    "top1_n100": {
-    "pct": 53.33314727781179,
-    "donde": "grupoedad De 65 y más→Imp al trabajo (n=178)"
+    "pct": 43.25710689389691,
+    "donde": "grupoedad De 65 y más→Imp al trabajo (n=179)"
    },
    "top1_te": {
-    "pct": 39.50963,
+    "pct": 28.796169,
     "impuesto": "ISRPF"
    },
-   "neto_pct_pibe": 0.715430195354785,
+   "neto_pct_pibe": 0.7062016060992635,
    "pibe_pesos": 416714621046.97833,
-   "neto_pesos": 2981302227.43,
+   "neto_pesos": 2942845346.68,
    "tabla_32_coincide": true,
    "url": "/entidades/Zac"
   }
@@ -1404,9 +1404,9 @@
  "faltan": [],
  "procedencia": {
   "generador": "generar-entidades.py v1.0 (v8.13.0)",
-  "commit": "2a9fa6e",
+  "commit": "b90962a",
   "tabla_md": "contrato-32.md",
   "pibe32": "entidades-pibe32.json",
-  "generado_el": "2026-11-08 23:32:01"
+  "generado_el": "2026-12-27 11:14:09"
  }
 }
