@@ -362,8 +362,10 @@ quietly {
 				if _rc != 0 {
 					capture confirm file `"${SIMROOT}/raw/ENIGH/`=anioenigh'/concentrado.dta"'
 					if _rc == 0 {
+						_cola_llave enigh	// cola_pareto parte registros: cada pieza conserva la UPM y el estrato de su hogar
 						merge m:1 (folioviv foliohog) using `"${SIMROOT}/raw/ENIGH/`=anioenigh'/concentrado.dta"', ///
 							nogen keepusing(upm est_dis) keep(master match)
+						_cola_llave partida
 					}
 				}
 				capture confirm variable upm est_dis

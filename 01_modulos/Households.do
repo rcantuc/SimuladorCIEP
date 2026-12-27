@@ -55,6 +55,11 @@
 ****                                  igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4,
 ****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones.
 ****                                  Con el tope puesto ε se queda en 1.45 (decisión de Ricardo, 25-dic-2026; CUAD-3 §4.0, nota; §4.3 es sin tope).
+****   cola_pareto = off              EN PRUEBA, sin firma (25-dic-2026; 00_comandos/ColaPareto.ado) — con un número α > 1, arriba de un umbral el ingreso
+****                                  de cola_pareto_celda (ing_mixto | ing_subor | ambas) es el de una Pareto de forma α que empieza donde termina el
+****                                  cuerpo; ε sigue repartiendo la brecha y la celda cierra a su ancla. Sustituye al tope, no a ε. El umbral
+****                                  (cola_pareto_umbral = auto) minimiza la distancia KS. Parte los hogares altos en piezas con factor entero
+****                                  y llave foliohog + "c" + pieza (_cola_llave.ado). Mide: 01_modulos/ColaPareto.do con prueba_cola = on.
 ****   yk_ancla = b2n_b3n_d4          «Yk = B.2n + 1/3 B.3n + D.4 neto de S.14» — Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) +
 ****                                  depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).
 ****   cap4 = fuera                   «enajenaciones fuera de la cuenta corriente» — ing_t4_cap4 con factor 1, fuera de Yl/Yk; sigue en ing_bruto_tax.
@@ -254,6 +259,20 @@ if $altimir_elasticidad < 1 | $altimir_elasticidad > 3 {
 }
 local cuad_linea "`cuad_linea' altimir_elasticidad=$altimir_elasticidad"
 if $altimir_elasticidad != `cuad3_eps_firmado' local cuad_flag = 1
+* Cola de Pareto, en prueba (25-dic-2026; header §4, cola_pareto): off | α > 1. Con off no entra a cuad_params: la base queda igual que sin el parámetro *
+if "$cola_pareto" == "" global cola_pareto "off"
+if "$cola_pareto_celda" == "" global cola_pareto_celda "ing_mixto"
+if "$cola_pareto_umbral" == "" global cola_pareto_umbral "auto"
+if "$cola_pareto" != "off" {
+	local ok = inlist("$cola_pareto_celda", "ing_mixto", "ing_subor", "ambas") & real("$cola_pareto") > 1 & real("$cola_pareto") < . ///
+		& ("$cola_pareto_umbral" == "auto" | (real("$cola_pareto_umbral") > 0 & real("$cola_pareto_umbral") < 1))
+	if `ok' == 0 {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Households: cola_pareto = $cola_pareto (off | α > 1), celda $cola_pareto_celda (ing_mixto | ing_subor | ambas), umbral $cola_pareto_umbral (auto | p)") ref("ColaPareto.ado") rojo
+		exit 198
+	}
+	local cuad_linea "`cuad_linea' cola_pareto=$cola_pareto cola_pareto_celda=$cola_pareto_celda cola_pareto_umbral=$cola_pareto_umbral"
+	local cuad_flag = 1
+}
 if "$cap3_particion" != "" {
 	noisily _log aviso, tipo(IMPORTANTE) texto("Households: cap3_particion no existe desde v8.15b (decisión 3: honorarios y rentas íntegros, sin partición pf/PM)") ref("CUAD-0 §4.0") rojo
 	exit 198
@@ -2358,6 +2377,10 @@ if "`altimir'" == "yes" {
 	* g_i = ancla / Σ = Taltimir (uniforme: Altimir 1975/1987) y el codigo toma ese camino literal, byte-identico a v8.17.1 (gate de la sesion).
 	* B.2n, D.4 y ROWTrans no llevan ε (D.4 va por d4_relativo entre declarantes). Una sola rutina para las dos celdas. *
 	local eps = $altimir_elasticidad
+	if "$prueba_cola" == "on" {
+		g double cola_y_subor = ing_subor	// ENIGH sin ajustar: los lee 01_modulos/ColaPareto.do
+		g double cola_y_mixto = ing_mixto
+	}
 	tempvar gSal gSelf
 	foreach c in Sal Self {
 		if "`c'" == "Sal" {
@@ -2368,7 +2391,12 @@ if "`altimir'" == "yes" {
 			local Yc ing_mixto
 			local brecha = `MixAncla' - `ALTIMIR0'[1,2]
 		}
-		if `eps' == 1 | `brecha' <= 0 {
+		if "$cola_pareto" != "off" & inlist("$cola_pareto_celda", "`Yc'", "ambas") {
+			* En prueba: arriba de un umbral, Pareto de forma α en lugar del tope; parte los registros altos (ColaPareto.ado) *
+			noisily ColaPareto `Yc', ancla(`=cond("`c'" == "Sal", `D1Hog', `MixAncla')') alfa($cola_pareto) elasticidad(`eps') ///
+				tope($altimir_tope) umbral($cola_pareto_umbral) generate(`g`c'')
+		}
+		else if `eps' == 1 | `brecha' <= 0 {
 			g double `g`c'' = Taltimir`c'
 			if `eps' != 1 noisily _log aviso, tipo(FLAG) texto("altimir_elasticidad = `eps' sin efecto en `Yc': la ENIGH supera a la celda (brecha ≤ 0), factor uniforme") ref("CUAD-3 §4") rojo
 		}
@@ -2415,11 +2443,16 @@ if "`altimir'" == "yes" {
 			noisily _log aviso, tipo(Nota) texto("altimir_tope = $altimir_tope en `Yc': T = `=strtrim(string(`T`c'', "%7.3f"))', `=strtrim(string(`npers`c'', "%12.0fc"))' personas (`nreg`c'' registros) topadas; máximo `=strtrim(string(`maxenigh`c''/1e6, "%9.1fc"))' → `=strtrim(string(`maxsin`c''/1e6, "%9.1fc"))' sin tope → `=strtrim(string(`maxcon`c''/1e6, "%9.1fc"))' millones") ref("CUAD-3 §4.0, nota 24-dic-2026")
 		}
 	}
+	if "$cola_pareto" != "off" recast double ing_subor ing_mixtoL ing_mixtoK
 	replace ing_subor = ing_subor*`gSal'
 	* ing_mixto, sus componentes y sus exenciones (ing_x y exen_x) con el mismo g_i de la persona: los componentes siguen sumando el agregado *
 	local mixpat : subinstr global cuad_mixbase "ing_" "*_", all
 	foreach k of varlist ing_mixto* `mixpat' {
 		replace `k' = `k'*`gSelf'
+	}
+	if "$cola_pareto" != "off" {
+		replace ing_mixtoL = ing_mixto*2/3
+		replace ing_mixtoK = ing_mixto/3
 	}
 	* Cuadro CUAD-3 §4: ε por celda y el factor g_i en la mediana, p90 y p99 de Y (g es monotono en Y, asi que sus percentiles son los de Y) *
 	noisily _log cuadro clear
@@ -2774,6 +2807,11 @@ if "$obligacion_isrpf_ancla" == "itan_rangos" {
 		local S = 0
 		capture tabstat `pfobl' [aw=factor] if rango_itan == `r', stat(sum) save
 		if _rc == 0 local S = r(StatTotal)[1,1]
+		if "$prueba_cola" == "on" {
+			if `r' == 1 matrix COLA_PF = J(11, 2, .)	// ITAN y obligación del motor por rango: los lee 01_modulos/ColaPareto.do
+			matrix COLA_PF[`r', 1] = `ITANPF_`r''
+			matrix COLA_PF[`r', 2] = `S'
+		}
 		if `ITANPF_`r'' >= 0 & `S' > 0 {
 			replace ISR_PF = `pfobl'*`ITANPF_`r''/`S' if rango_itan == `r'
 			_tabla_anclas add, codigo(`r') sector(S.14) rotulo("Declarado `rg' mil MXN") fuente("ITAN 4T `anioenigh' · itanfp02") valor(`ITANPF_`r'') motor(`S') variable(ISR_PF)
@@ -3106,13 +3144,16 @@ noisily _log linea "Remesas: Σ ing_remesas `=strtrim(string(`SumRem'/1e9, "%12.
 *********************************/
 **# 12. Variables descriptivas ***
 **********************************
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/expenditures.dta", nogen keepus(gas_pc_*)
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_iva.dta", nogen keepus(IVA)
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps.dta", nogen keepus(IEPS)
+_cola_llave enigh	// cola_pareto parte registros: el gasto se cruza con la llave de la ENIGH; con off, 1:1 y sin cambios
+local cruce "`r(cruce)'"
+merge `cruce' (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/expenditures.dta", nogen keepus(gas_pc_*)
+merge `cruce' (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_iva.dta", nogen keepus(IVA)
+merge `cruce' (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps.dta", nogen keepus(IEPS)
 * 8.16b (ieps_relativo = micro; CUAD-1 §8 bis ficha 4, FLAG 26/34): el relativo del IEPS petrolero es el gasto en gasolinas y combustibles de la base
 * micro pre-ancla (consumption_categ_ieps_pc.dta, categorias del IEPS), como en TasasEfectivasMicro.ado; el del no petrolero es IEPS (micro por categoria).
 * Se agregan en una variable para que PerfilesSim.do y NTA.do la lean de households.dta; no entra a gastoanualTOT (no es gas_pc_*). *
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", nogen keepus(gas_pc_Gasolinas gas_pc_Combustibles) keep(master match)
+merge `cruce' (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", nogen keepus(gas_pc_Gasolinas gas_pc_Combustibles) keep(master match)
+_cola_llave partida
 egen double base_iepsp = rsum(gas_pc_Gasolinas gas_pc_Combustibles)
 label var base_iepsp "Relativo del IEPS petrolero: gasto per capita en gasolinas y combustibles (categorias IEPS, pre-ancla; ieps_relativo = micro)"
 drop gas_pc_Gasolinas gas_pc_Combustibles

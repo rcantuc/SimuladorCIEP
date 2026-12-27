@@ -84,7 +84,9 @@ program define PensionNTA, rclass
 			}
 			restore
 			if `nprog' > 0 {
-				merge 1:1 folioviv foliohog numren using `tprog', nogen keep(master match) keepusing(`prog0') nolabel nonotes noreport
+				_cola_llave enigh	// cola_pareto parte registros; sin ellos, 1:1 y sin cambios
+				merge `r(cruce)' folioviv foliohog numren using `tprog', nogen keep(master match) keepusing(`prog0') nolabel nonotes noreport
+				_cola_llave partida
 				replace `prog0' = 0 if `prog0' == .
 				sort `orden'
 			}

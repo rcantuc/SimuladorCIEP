@@ -18,6 +18,15 @@ Formato de cada entrada:
 
 ## [Unreleased]
 
+### Cola de ingresos altos con Pareto, en prueba y apagada (rama `noche/cola-pareto`, 2026-12-26)
+
+**No mueve números: `cola_pareto = off` por omisión.** Sin cambio de valores firmados, línea base ni versión. Decisión de Ricardo del 25-dic-2026: probar Pareto en lugar del tope, en su propio PR; adoptarla o no queda pendiente.
+
+- **Datos — parámetro `cola_pareto` (`SIM.do` §0.8; `Households.do` §9; `00_comandos/ColaPareto.ado`, nuevo):** con un número α > 1, arriba de un umbral el ingreso de `cola_pareto_celda` (`ing_mixto`, `ing_subor` o `ambas`) es el de una Pareto de forma α. ε sigue repartiendo la brecha y la celda cierra a su ancla en forma cerrada. El umbral (`cola_pareto_umbral = auto`) minimiza la distancia de Kolmogorov-Smirnov; también acepta un percentil.
+- **Datos — registros partidos:** los hogares de la cola se parten en piezas con factor entero, que suman el factor original, y llave propia (`foliohog` + `c` + pieza). `00_comandos/_cola_llave.ado` (nuevo) regresa la llave de la ENIGH en los cruces de `Households.do` §12, `NTA.do` §2.4, `PensionNTA.ado` y `Simulador.ado` (UPM y estrato del remuestreo).
+- **Institucional — `01_modulos/ColaPareto.do` (nuevo; `SIM.do` §3.3, solo con `prueba_cola = on`):** estima α con el ISR por rango del ITAN y mide la concentración del ahorro neto, la distancia al ITAN, el Gini y el ahorro por decil y sexo. `cola_base` recibe otra `nta-persona.dta` para seguir los mismos registros entre corridas. Solo imprime.
+- **Pendiente:** `TasasEfectivasMicro.ado` (corridas por entidad) cruza el gasto con la llave de la pieza; con `cola_pareto` encendido hay que pasarlo por `_cola_llave`.
+
 ### Del libro 2027 al motor: deciles con pensión, pesos por hogar, tope del subreporte en el percentil 99.9, ahorro neto y deuda en el libro (rama `sesion/libro27-cinco-cambios`, 2026-12-24)
 
 **Mueve números; sin bump de manifest ni de baseline** (la versión v8.20.0, su línea base y el release commit son de la sesión de release). `gate-numeros` ROJO esperado: ver «Δ de cifras» abajo. Decisiones de Ricardo del 24-dic-2026 (entregables 1 y 3).
