@@ -63,8 +63,10 @@ chown root:"$USUARIO" "$casa/.ssh/authorized_keys"; chmod 640 "$casa/.ssh/author
 
 echo "3. Sitio de Apache en el puerto $PUERTO"
 printf '%s' "$c1" | htpasswd -iBc "$CLAVES" ciep 2>/dev/null
-unset c1 c2
-chown root:www-data "$CLAVES"; chmod 640 "$CLAVES"
+# el grupo con que corre Apache no es el mismo en todos los servidores: se le pregunta
+grupo="$(apache2ctl -t -D DUMP_RUN_CFG 2>/dev/null | sed -n 's/^Group: name="\([^"]*\)".*/\1/p')"
+[[ -n "$grupo" ]] || alto "no pude saber con qué grupo corre Apache."
+chown "root:$grupo" "$CLAVES"; chmod 640 "$CLAVES"
 [[ -e "$CONF" ]] && cp -p "$CONF" "$CONF.anterior"
 deshacer() {
     trap - ERR
@@ -121,8 +123,17 @@ systemctl reload apache2
 sleep 2
 [[ "$(codigo 443 /)" == "$ANTES" ]] || { echo "La página pública dejó de responder como antes ($ANTES)." >&2; deshacer; }
 [[ "$(codigo $PUERTO /)" == 401 ]] || { echo "El preview no pidió contraseña." >&2; deshacer; }
+# con la contraseña tiene que abrir; va por la entrada estándar para que no quede a la vista en la lista de procesos
+esc="${c1//\\/\\\\}"; esc="${esc//\"/\\\"}"
+con_clave="$(printf 'user = "ciep:%s"\n' "$esc" | curl --noproxy '*' -sk -K - -o /dev/null -w '%{http_code}' --max-time 15 --resolve "$DOMINIO:$PUERTO:127.0.0.1" "https://$DOMINIO:$PUERTO/" || true)"
+unset c1 c2 esc
+if [[ ! "$con_clave" =~ ^200$ ]]; then
+    echo "Con la contraseña correcta el preview respondió $con_clave. Lo último de su bitácora:" >&2
+    grep ':error\]' /var/log/apache2/error_preview.log | tail -n 3 >&2 || true
+    deshacer
+fi
 trap - ERR
 
 echo "4. Cortafuegos del servidor"
 if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then ufw allow "$PUERTO/tcp" >/dev/null && echo "   ufw: puerto $PUERTO abierto"; else echo "   ufw no está activo: nada que abrir"; fi
-echo "SERVIDOR LISTO: la página pública responde igual y el preview pide contraseña."
+echo "SERVIDOR LISTO: la página pública responde igual y el preview abre con la contraseña."
