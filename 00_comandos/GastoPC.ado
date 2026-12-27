@@ -650,7 +650,7 @@ quietly {
 			local reparto : char _dta[salud_reparto]
 			if "`reparto'" == "" local reparto "bolsillo"
 			if "$salud_reparto" != "" & "$salud_reparto" != "`reparto'" {
-				noisily _log aviso, tipo(IMPORTANTE) texto("GastoPC: la base se hizo con salud_reparto = `reparto' y la sesión pide $salud_reparto; corre Precache") ref("SIM.do §5.1b") rojo
+				noisily _log aviso, tipo(IMPORTANTE) texto("GastoPC: la base se hizo con salud_reparto = `reparto' y la sesión pide $salud_reparto; corre PerfilesSim y Precache") ref("SIM.do §3.3, §5.1b") rojo
 				exit 198
 			}
 			local uso = "`reparto'" == "uso"

@@ -4,6 +4,7 @@
 {viewerjumpto "Sintaxis" "SaludUso##syntax"}{...}
 {viewerjumpto "Opciones" "SaludUso##options"}{...}
 {viewerjumpto "Resultados" "SaludUso##results"}{...}
+{viewerjumpto "Decisiones" "SaludUso##decisions"}{...}
 {viewerjumpto "Límites" "SaludUso##limits"}{...}
 
 {title:SaludUso — peso de cada persona en el gasto público en salud, según dónde se atendió}
@@ -22,7 +23,8 @@ Ricardo Cantú Calderón {c |} {browse "mailto:ricardocantu@ciep.mx":ricardocant
 {cmd:SaludUso} crea, para cada persona de la base en memoria, su peso en el gasto público en salud de cada
 institución: {bf:uso_imss}, {bf:uso_issste}, {bf:uso_ssa} (Secretaría de Salud e IMSS-Bienestar) y {bf:uso_pemdef}
 (Pemex, Defensa y Marina). Cada peso, multiplicado por {it:factor}, suma 1. Es la regla
-{cmd:salud_reparto = uso} de {cmd:SIM.do} §0.8; la usan {cmd:GastoPC} y {cmd:NTA.do} §4.5.
+{cmd:salud_reparto = uso} de {cmd:SIM.do} §0.8; la usan {cmd:GastoPC}, {cmd:NTA.do} §4.5 y {cmd:PerfilesSim.do} §5,
+que alimenta la proyección de {cmd:FiscalGap}.
 {p_end}
 
 {pstd}
@@ -55,11 +57,21 @@ En {cmd:r()}: {cmd:r(h)}, {cmd:r(h_issste)} (la que saldría con los datos del I
 {cmd:r(celdas)}, con registros, usuarios, afiliados, días, consultas, perfil y peso por institución, sexo y edad.
 {p_end}
 
+{marker decisions}{...}
+{title:Decisiones}
+
+{phang}{bf:INSABI.} En las ENIGH 2020 y 2022, quien se atendió en el INSABI ({it:servmed_12}) cuenta en Secretaría de
+Salud e IMSS-Bienestar. Si la encuesta no trae esa clave, no se usa.{p_end}
+{phang}{bf:Parte de hospital del ISSSTE.} Se usa la {it:h} del IMSS, 0.4004, como en todas las instituciones. Con los
+días y consultas del ISSSTE saldría 0.4195; no se usa porque el ISSSTE no publica consultas por tipo.{p_end}
+{phang}{bf:Sin seguridad social.} Es quien no está afiliado al IMSS, ISSSTE, ISSSTE estatal, Pemex, Defensa, Marina
+ni a «otros». Con esa población se estiman las consultas de Secretaría de Salud e IMSS-Bienestar.{p_end}
+
 {marker limits}{...}
 {title:Límites}
 
 {pstd}
 Solo el ISSSTE publica consultas por edad y sexo; para las demás instituciones se usan sus consultas por afiliado
-y los afiliados propios. La {it:h} del IMSS se usa en todas. {it:servmed_7} incluye al DIF y a otros servicios
-públicos. La ENIGH pregunta por el último problema de salud, no por todas las atenciones del año.
+y los afiliados propios. {it:servmed_7} incluye al DIF y a otros servicios públicos. La ENIGH pregunta por el
+último problema de salud, no por todas las atenciones del año.
 {p_end}

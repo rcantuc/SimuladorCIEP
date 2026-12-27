@@ -7,6 +7,8 @@
 *   B. Reparto por decil, edad y sexo: bolsillo, uso y uso con h de 0.2 y 0.6; Gini.
 *   C. Cuenta NTA (CpubSalud), solo cuando la corrida es uso.
 *   D. Escalares que cambian entre una corrida completa con bolsillo y otra con uso (compara contra la última que se hizo con el otro valor).
+*   E. Proyección (corrida completa): el perfil de PerfilesSim suma lo mismo y no da nada a quien no se atendió; el gasto en salud que proyecta
+*      FiscalGap, año por año, contra la última corrida con el otro valor (users/$id/prueba-salud-proyeccion-<valor>.dta).
 local base "$id"
 local idbase0 "$idbase"
 local reparto0 "$salud_reparto"
@@ -214,6 +216,68 @@ noisily _log gate, texto("Por derechohabiente: uso = bolsillo") a(`=("`pc_uso'" 
 noisily _log linea "Control negativo: con bolsillo reciben gasto `=strtrim(string(`control', "%12.0fc"))' de los `=strtrim(string(`fuera', "%12.0fc"))' registros sin atención pública"
 noisily _log linea "Diferencias máximas en pesos: partidas `=string(`d_inst', "%9.1e")', forma cerrada `=string(`d_alg', "%9.1e")', cache `=string(`d_web', "%9.1e")'"
 noisily _log linea "Registros con atención pública en `=`enigh' - 1' y mes desconocido (quedan fuera): `sinmes'"
+
+
+** E. Proyección: perfil de PerfilesSim (§5) y trayectoria de FiscalGap (§5.2) **
+if "$hasta" == "" {
+	preserve
+	quietly {
+		use folioviv foliohog numren factor Salud using "${SIMROOT}/master/perfiles`aniope'.dta", clear
+		summarize Salud [fw=factor], meanonly
+		local tperfil = r(sum)
+		if "`reparto0'" == "uso" {
+			merge 1:1 folioviv foliohog numren using `acum', keepus(Salud_uso) nogen
+			merge 1:1 folioviv foliohog numren using `publico', keepus(publico) nogen keep(master match)
+			count if publico != 1 & Salud != 0
+			local malperfil = r(N)
+			g double difp = abs((Salud/`tperfil')/(Salud_uso/`T_uso') - 1)*100 if Salud_uso > 0
+			summarize difp, meanonly
+			local d_perfil = r(max)
+		}
+		* La fórmula de FiscalGap §5.2 (pesos de aniovp): base × beneficiarios × tendencia económica *
+		use "${SIMROOT}/users/`base'/cache/REC_Salud.dta", clear
+		tsset anio
+		g double fg_`reparto0' = `t_sum' if anio == `aniope'
+		replace fg_`reparto0' = L.fg_`reparto0'*(contribuyentes/L.contribuyentes)*(1 + scalar(tnSalud)/100) if anio > `aniope'
+		rename (estimacion contribuyentes) (perfil_`reparto0' benef_`reparto0')
+		g double total_`reparto0' = `tperfil'
+		keep anio *_`reparto0'
+		save `"`dirb'/prueba-salud-proyeccion-`reparto0'.dta"', replace
+	}
+	if "`reparto0'" == "uso" {
+		noisily _log gate, texto("PerfilesSim: no se atendió y recibe > 0") a(`malperfil') b(0) unidad(n)
+		noisily _log linea "Por persona, el perfil que se proyecta y el reparto de GastoPC difieren a lo más `=strtrim(string(`d_perfil', "%6.2f"))' %: PEF contra los % del PIB de SIM.do §5.1"
+	}
+	capture confirm file `"`dirb'/prueba-salud-proyeccion-`contra'.dta"'
+	if _rc == 0 {
+		quietly merge 1:1 anio using `"`dirb'/prueba-salud-proyeccion-`contra'.dta"', nogen
+		noisily _log cuadro clear
+		noisily _log cuadro col, titulo("Año") flex
+		foreach v in fg benef {
+			foreach c in bolsillo uso {
+				noisily _log cuadro col, titulo("`=cond("`v'" == "fg", "Gasto", "Beneficiarios")' `c'") fmt(%14.3fc) escala(`=cond("`v'" == "fg", 1e9, 1e6)')
+			}
+			noisily _log cuadro col, titulo("Dif %") fmt(%7.3f)
+		}
+		noisily _log cuadro gate, texto("Perfil: Σ Salud, uso = bolsillo") a(`=total_uso[1]') b(`=total_bolsillo[1]')
+		numlist "`aniope'/`=`aniope'+5'"
+		foreach y in `r(numlist)' {
+			local celdas ""
+			foreach v in fg benef {
+				foreach c in bolsillo uso {
+					quietly summarize `v'_`c' if anio == `y', meanonly
+					local `c' = r(sum)
+				}
+				local celdas `"`celdas' "`bolsillo'" "`uso'" "`=(`uso'/`bolsillo' - 1)*100'""'
+				if "`v'" == "fg" noisily _log cuadro gate, texto("Gasto en salud `y': uso = bolsillo") a(`uso') b(`bolsillo')
+			}
+			noisily _log cuadro fila "`y'" `celdas'
+		}
+		noisily _log cuadro nota "Gasto = lo que proyecta FiscalGap; después de `aniope' crece con los beneficiarios y con la tendencia económica."
+		noisily _log cuadro print, titulo("E. Gasto público en salud proyectado") unidad("miles de millones de pesos de `aniovalor'; millones de personas")
+	}
+	restore
+}
 
 
 ** B. Reparto por decil, edad y sexo **

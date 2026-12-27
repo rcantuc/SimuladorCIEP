@@ -4,7 +4,8 @@
 *
 * Una sola implementación de la regla salud_reparto = uso (SIM.do §0.8; decisión de Ricardo, 25-dic-2026). La usan:
 *   NTA.do §4.5        (consumo público en salud, CpubSalud),
-*   GastoPC.ado §2.2   (benef_* de cada institución; §4 los multiplica por el presupuesto).
+*   GastoPC.ado §2.2   (benef_* de cada institución; §4 los multiplica por el presupuesto),
+*   PerfilesSim.do §5  (Salud, el perfil que FiscalGap proyecta).
 * Regla: los registros administrativos dicen cuánto va a cada edad y sexo; la ENIGH dice quién.
 *   peso_i = S_k(edad, sexo) / Usuarios_k(edad, sexo)     (Σ peso × factor = 1; monto_i = Presupuesto_k × peso_i)
 *   S_k    = (1 − h) × consultas_k / Σ consultas_k + h × días_k / Σ días_k
@@ -20,10 +21,16 @@
 * h se calcula con el IMSS: días × costo del día, contra consultas por tipo × su costo. h(#) o $salud_h la sustituyen (sensibilidad).
 * Celdas chicas: dentro de cada sexo, el grupo de edad con menos registros se une al vecino con menos registros hasta que todos tengan minreg()
 *   (100); si un sexo completo no llega, se unen los dos.
+* Decisiones (Ricardo, 27-dic-2026):
+*   - INSABI: en las ENIGH 2020 y 2022, servmed_12 se suma a Secretaría de Salud e IMSS-Bienestar. Si la encuesta no trae esa clave, no se usa.
+*   - h del ISSSTE: es la del IMSS (0.4004), como en todas las instituciones. Con los días y consultas del ISSSTE saldría 0.4195; no se usa porque el
+*     ISSSTE no publica consultas por tipo y habría que suponerle la mezcla del IMSS.
+*   - Sin seguridad social (los afiliados propios de Secretaría de Salud e IMSS-Bienestar): quien no está afiliado al IMSS (inst_1), ISSSTE (inst_2),
+*     ISSSTE estatal (inst_3), Pemex, Defensa o Marina (inst_4) ni a «otros» (inst_6; inst_5 en las encuestas sin inst_6). El conteo de
+*     derechohabientes de GastoPC.ado §2.2.1 es otro: deja al ISSSTE estatal dentro de IMSS-Bienestar.
 * Supuestos y límites:
 *   - Solo el ISSSTE publica consultas por edad y sexo. En las demás instituciones se usan sus consultas por afiliado (inst_2) de cada grupo × los
 *     afiliados propios: inst_1 (IMSS), inst_4 (Pemex, Defensa y Marina) y sin seguridad social (Secretaría de Salud e IMSS-Bienestar).
-*   - La h del IMSS se usa en todas las instituciones: ninguna otra trae consultas por tipo en estos datos.
 *   - servmed_7 incluye DIF y otros servicios públicos, además de Pemex, Defensa y Marina.
 *   - La ENIGH pregunta por la última vez que la persona tuvo un problema de salud, no por todas las veces que se atendió.
 *   - Los registros son de 2024; con otra ENIGH se usan los mismos y se avisa con FLAG.
