@@ -1119,6 +1119,23 @@ bash 05_scripts/pruebas/prueba-sitio-metodo.sh       # el gate completo: --check
 - **Deploy:** `/metodo`, `/metodo/cap0` y `/metodo/Households` están en `SITE_SMOKE_ASSETS` de `publicar-vps.sh` (esqueleto, Gate 7 y Fase 6) y `humo-calcular.sh` hace un GET por página de `metodo.json` tras el swap (índice, cap0, los capítulos y el propio JSON): rojo → rollback. `/metodo` no lee `users/ciepmx/`, así que no entra al manifiesto derivado de `manifiesto-default.py`; sus páginas son archivos del docroot y viajan en la Fase 2.
 - **Capítulos `NTA` y `Entidades`:** enlazan a `/NTA` y `/entidades` como sus salidas; no las sustituyen.
 
+## 17. El preview del sitio: ver un PR antes de publicarlo
+
+`https://simuladorfiscal.ciep.mx:8443/` enseña un cambio del sitio con contraseña, sin tocar la versión publicada.
+
+- **Cómo se usa:** se le pone la etiqueta `preview` al PR. GitHub sube el sitio de ese PR (`.github/workflows/preview.yml`) y
+  lo vuelve a subir con cada commit. Hay una sola liga: enseña el último PR etiquetado que se actualizó, y la franja morada
+  de abajo dice cuál es.
+- **Qué no hace:** publicar. Aprobar sigue siendo fusionar el PR y desplegar con `publicar-vps.sh`.
+- **Qué datos enseña:** los de producción (`/SIM/OUT/current/users`). Sirve para textos, diseño y páginas; un cambio del motor
+  no se ve aquí. «Calcular» está apagado desde Apache.
+- **Preparación, una vez:** `bash 05_scripts/publicar/vps/preparar-preview.sh`, desde la terminal de la Mac. Lo corre Ricardo.
+  Repetirlo cambia la contraseña y la llave.
+- **Límites de la llave:** solo recibe archivos en `/var/www/preview`; no ejecuta comandos ni lee.
+- **Riesgo que queda:** el PHP del preview corre en el mismo servidor y con el mismo usuario de Apache que producción. Quien
+  pueda etiquetar un PR en el repositorio puede ejecutar PHP ahí. La etiqueta solo se le pone a un PR ya leído.
+- **Para apagarlo:** `sudo a2dissite preview-simulador && sudo systemctl reload apache2`.
+
 ## Gotchas de deploy (los que ya mordieron)
 
 | Gotcha | Regla |
