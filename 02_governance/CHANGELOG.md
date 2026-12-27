@@ -27,7 +27,8 @@ Formato de cada entrada:
 - **Datos — `05_scripts/salud-uso-2024.csv` y `05_scripts/salud-costos-2024.csv`:** egresos y días (DGIS), consultas del ISSSTE (Anuario 2024, cuadro 18.3), y costos unitarios y consultas del IMSS (DOF 14-dic-2023; Memoria Estadística, cuadro IV.3), congelados y con su fuente.
 - **Institucional — `05_scripts/pruebas/prueba-salud-reparto.do`:** se corre con `global prueba_salud "on"`; solo imprime.
 - **Decisiones de Ricardo del 27-dic-2026, documentadas en `SaludUso.ado` y su `.sthlp`:** el INSABI de 2020 y 2022 cuenta en Secretaría de Salud e IMSS-Bienestar; la parte de hospital del ISSSTE es la del IMSS; «sin seguridad social» excluye a los afiliados a IMSS, ISSSTE, ISSSTE estatal, Pemex, Defensa, Marina y «otros».
-- **Pendiente:** (1) con `uso`, el gasto en salud que proyecta `FiscalGap` es igual al de `bolsillo` en 2027 y se separa después (+0.03 % en 2028, +0.21 % en 2032), porque crece con el número de beneficiarios y ese número cambia con el reparto; lo decide Ricardo antes de encender el parámetro. (2) `/metodo` no se regeneró.
+- **Decidido por Ricardo el 27-dic-2026, total proyectado:** el gasto en salud que proyecta `FiscalGap` con `uso` debe ser igual al de `bolsillo` solo en 2027. De 2028 a 2032 puede diferir, porque crece con el número y la edad de quienes usan el servicio; las diferencias medidas van de 0.028 % en 2028 a 0.211 % en 2032. La prueba exige la igualdad en 2027 e imprime las demás como dato.
+- **Pendiente:** `/metodo` no se regeneró.
 
 ### Del libro 2027 al motor: deciles con pensión, pesos por hogar, tope del subreporte en el percentil 99.9, ahorro neto y deuda en el libro (rama `sesion/libro27-cinco-cambios`, 2026-12-24)
 

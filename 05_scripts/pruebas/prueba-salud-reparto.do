@@ -269,7 +269,7 @@ if "$hasta" == "" {
 					local `c' = r(sum)
 				}
 				local celdas `"`celdas' "`bolsillo'" "`uso'" "`=(`uso'/`bolsillo' - 1)*100'""'
-				if "`v'" == "fg" noisily _log cuadro gate, texto("Gasto en salud `y': uso = bolsillo") a(`uso') b(`bolsillo')
+				if "`v'" == "fg" & `y' == `aniope' noisily _log cuadro gate, texto("Gasto en salud `y': uso = bolsillo") a(`uso') b(`bolsillo')
 			}
 			noisily _log cuadro fila "`y'" `celdas'
 		}
