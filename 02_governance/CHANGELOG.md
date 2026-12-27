@@ -16,13 +16,34 @@ Formato de cada entrada:
 - **Datos:** cambios en fuentes, actualizaciones de PEFs, LIFs, ENIGH, u otras fuentes
 - **Correcciones:** bugs corregidos que afectaban resultados o funcionamiento
 
-## [Unreleased]
+## [v8.20.0] — 2026-12-27
 
-### Del libro 2027 al motor: deciles con pensión, pesos por hogar, tope del subreporte en el percentil 99.9, ahorro neto y deuda en el libro (rama `sesion/libro27-cinco-cambios`, 2026-12-24)
+### [v8.20.0] — Los deciles se ordenan con la pensión incluida: cambia quién recibe qué, no los totales (PR #97, rama `sesion/libro27-cinco-cambios`, 2026-12-27)
 
-**Mueve números; sin bump de manifest ni de baseline** (la versión v8.20.0, su línea base y el release commit son de la sesión de release). `gate-numeros` ROJO esperado: ver «Δ de cifras» abajo. Decisiones de Ricardo del 24-dic-2026 (entregables 1 y 3).
+**Lo que cambia para quien usa el sitio**
 
-- **Datos — deciles con pensión (entregable 1, decisión de Ricardo):** el decil, el quintil y el percentil se ordenan con `ingconpension` = `ingbrutotot` + pensiones contributivas + Pensión del Bienestar ajustadas a cuentas nacionales (antes, con `pensiones_en_yl = off`, la pensión quedaba fuera del ingreso que ordena). `Yl`, `Yk` e `ingbrutotot` no cambian (Σ idénticas a v8.19.4). El «% del ingreso» de `Simulador.ado` usa el mismo ingreso cuando está en memoria. Pensiones por decil: el I pasa de 21.8 % a 1.3 % y el X de 4.6 % a 24.2 %; 205,040 personas cambian de decil.
+- **Los totales nacionales de ingresos, gasto y deuda no cambian.** Cambia quién paga y quién recibe, porque los hogares ahora se ordenan por su ingreso con la pensión incluida. Antes, un hogar que vive de su pensión aparecía entre los más pobres.
+- **Pensiones por decil, todo el país:** el decil I pasa de 21.8 % a 1.3 % del total; el decil X, de 4.6 % a 23.2 %.
+- **Pensiones por quintil, suma de los 32 estados** (`/entidades`): el quintil I pasa de 39.9 % a 3.7 %; el quintil V, de 9.9 % a 41.6 %.
+- **Riesgo declarado:** la pensión que ordena está ajustada a cuentas nacionales, no es la que reporta la encuesta. Ese ajuste puede exagerar lo que recibe el decil X (`CUAD-0.md`, nota del 24-dic-2026).
+- **«Calcular» usa la misma precisión que las cifras publicadas.** En el servidor corría en `float`; el PIB salía 5,287.22 pesos arriba, en 39.4 billones. Era la única cifra distinta.
+- **`/entidades`:** Salud y Pensiones ya traen banda de encuestas (2016 a 2024). Antes solo la tenían los demás rubros.
+- **`/metodo`:** la tabla de capítulos es nueva y más legible (PR #101).
+
+**Baseline: `v8.20.0`. Las cifras de esta versión no se comparan con las de v8.19.4 y anteriores** (`output.txt`, los 10 sankeys y las 32 entidades), por tres cambios de método, decisiones de Ricardo Cantú: (1) el ingreso que ordena deciles y quintiles incluye las pensiones; (2) el hogar cuenta completo si alguien recibe o paga; (3) el factor de subreporte tiene tope en el percentil 99.9. No cambian `INGRESOS`, `GASTOS`, `CUADRATURA`, `PIBY`, la deuda ni las proyecciones por rubro.
+
+| Cifras que cambian contra v8.19.4 | De | Cambian | Causa principal |
+|---|---:|---:|---|
+| `output.txt`: `INCD*`, `APORT*`, `PROY`, `PROYMAX` | 7,845 | 6,623 | deciles con pensión; pesos por hogar en `INCD` |
+| Sankeys del sistema fiscal, nacionales | 316 | 94 | deciles con pensión (decil); tope (los otros cortes) |
+| Sankeys de `/NTA` | 846 | 245 | deciles con pensión (decil); tope (los otros cortes) |
+| Cuentas de `/NTA` (`nta-*.json`) | 4,490 | 1,504 | tope |
+| Sankeys de las 32 entidades, por quintil | 2,048 | 1,376 | quintiles con pensión |
+| Sankeys de las 32 entidades, otros cortes | 6,783 | 832 | tope («Imp al trabajo») |
+
+**Detalle técnico**
+
+- **Datos — deciles con pensión (entregable 1, decisión de Ricardo):** el decil, el quintil y el percentil se ordenan con `ingconpension` = `ingbrutotot` + pensiones contributivas + Pensión del Bienestar ajustadas a cuentas nacionales (antes, con `pensiones_en_yl = off`, la pensión quedaba fuera del ingreso que ordena). `Yl`, `Yk` e `ingbrutotot` no cambian (Σ idénticas a v8.19.4). El «% del ingreso» de `Simulador.ado` usa el mismo ingreso cuando está en memoria. Pensiones por decil: el I pasa de 21.8 % a 1.3 % y el X de 4.6 % a 23.2 % (24.2 % sin el tope del subreporte); 205,040 personas cambian de decil.
   - `00_comandos/PensionNTA.ado` (con `.sthlp`): la regla de `NTA.do` §4.7 en un solo lugar (PEF del año ∝ `ing_jubila` de jubilados e `ing_PAM`, programas de la ENIGH, ancla D.62 + D.759 de S.14). La llaman `NTA.do` §4.7, `Households.do` §12 y `01_modulos/DecilPrevio.do`; lo que no le pasan lo carga sin dejar rastro (datos, orden, escalares, matrices y globals de la sesión). Gate: `TpubPens` y `TpubPAM` idénticos persona por persona a v8.19.4.
   - `01_modulos/DecilPrevio.do` (nuevo; `SIM.do` §3.1, antes de `Expenditure.do`): pone en `master/<anioenigh>/households.dta` el decil con el criterio nuevo, que `Expenditure.do` lee solo cuando reconstruye la caché `consumption_*_pc.dta` (con la caché hecha conserva el decil anterior; ningún módulo lee ese decil). `Households.do` §12 avisa cuántas personas difieren de `households.dta` (0 en la corrida completa).
   - `SIM.do` §7 y `Web.Stata.do` arman `ingconpension` tras sumar la Pensión del Bienestar; `PerfilesSim.do` §5.3 la borra (está en pesos de 2024).
@@ -43,7 +64,14 @@ Formato de cada entrada:
 - **Institucional — `set type double` explícito (27-dic-2026):** `SIM.do`, `Web.Stata.do`, `vintage-aportaciones.do` y los preámbulos de los guiones que corren Stata lo fijan; antes solo lo hacía `profile.do`. Un Stata que no lo carga arranca en `float`: así corría «Calcular» en producción (`PIBY` difería en 5,287.22 pesos de 39.4 billones).
 - **Datos — trabajadores formales por año de la encuesta (25-dic-2026):** `Households.do` §11.1 lee los puestos afiliados al IMSS y los trabajadores activos del ISSSTE al 31 de diciembre del año de la ENIGH en `05_scripts/formales-por-anio.csv` (nuevo; 2014, 2016, 2018, 2020, 2022 y 2024, con fuente, liga y fecha de consulta). Antes usaba los 25,500,447 de 2024 en cualquier encuesta. Un año sin dato usa `ancla_formales = lif` con FLAG. «Evasión identificable» solo se imprime con la ENIGH 2024; en las demás, «residuo sin interpretar». Con la de 2024 `households.dta` no cambia. Residuo por año: `CUAD-1.md` §4 bis, Tabla 4c-d.
 - **Institucional — `05_scripts/pruebas/prueba-deciles.sh` (gate de sesión, con Stata):** recalcula con `bootstrap(1)` en un usuario aparte las diez variables de §7 y el ahorro neto, y compara distribución, % del ingreso, pesos por hogar y reparto por sexo contra los valores de la sesión (`--reporte` con el tope puesto; `--igual-a` contra otra versión de `Simulador.ado`).
-- **Sin cambio, a propósito:** `manifest.json` (versión, baseline, assets), los fixtures de `gate-numeros`, `output.do` y la lista de llaves de `output.txt`, y el libro.
+- **Institucional — el humo del despliegue compara el PIB con la base (decisión de Ricardo, 27-dic-2026):** `humo-calcular.sh` exige que `PIBY` de «Calcular» sea el de `fixtures/output-default.txt` a 1e-12 relativo; rojo → rollback. Hasta v8.19.4 solo revisaba que existiera, y por eso el `float` de producción pasó sin aviso. `prueba-humo-calcular.sh` agrega el caso bueno y el rojo con los 5,287.22 pesos.
+- **Release:** `manifest.json` `version`/`release_tag`/`release_url_prefix` = v8.20.0, `baseline = v8.20.0`, `data_updated = 2026-12-27` (se rehicieron `households.dta`, `aportaciones.dta` y las cinco bases de la banda; los insumos crudos y sus SHA-256 no cambian); `CITATION.cff` regenerada. Fixtures de la corrida de la sesión: `output-default.txt`, `sankeys-default/`, los de NTA y el testigo de Nuevo León. Los de `/entidades`, con banda, salen del paso `c32` del ritual en un PR corto (runbook §14.1, lección 18).
+- **Sin cambio, a propósito:** los insumos crudos, `output.do`, la lista de llaves de `output.txt`, el ahorro por sexo de `/NTA` y las gráficas `GastoPC_*.png` del sitio.
+
+#### También en esta versión (ya estaban en `master`)
+
+- **Sitio:** tabla de capítulos de `/metodo` (PR #101); preview con contraseña para ver un PR antes de publicarlo (PR #104, runbook §17).
+- **Institucional:** los documentos conservan solo las reglas y la operación pasa a un registro interno (PR #98); reglas de operación al 25-dic-2026 en `AGENTS.md` (PR #99).
 
 ## [v8.19.4] — 2026-11-20
 

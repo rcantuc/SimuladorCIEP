@@ -1,9 +1,9 @@
 {
  "generador": "metodo.py v1.0 (8.18)",
  "plantilla": "02_governance/metodo/plantilla-capitulo.md",
- "version": "v8.19.4",
- "baseline": "v8.17.2",
- "data_updated": "2026-11-08",
+ "version": "v8.20.0",
+ "baseline": "v8.20.0",
+ "data_updated": "2026-12-27",
  "enigh_vintage": "2024",
  "anios": {
   "aniovp": 2027,
@@ -139,7 +139,7 @@
         [
          "Poblacion_Estimada_Mitad_Anio.zip",
          "raw/CONAPO/Poblacion_Estimada_Mitad_Anio.zip",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 e77873cd581b",
          "",
          "",
@@ -309,7 +309,7 @@
     {
      "base": "Poblacion_Estimada_Mitad_Anio.zip",
      "fuente": "raw/CONAPO/Poblacion_Estimada_Mitad_Anio.zip",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 e77873cd581b",
      "llave": "",
      "sello": "",
@@ -548,7 +548,7 @@
         [
          "master/$pais/Poblacion.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -720,7 +720,7 @@
     {
      "base": "master/$pais/Poblacion.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -1226,7 +1226,7 @@
         [
          "master/Poblaciontot.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -2908,7 +2908,7 @@
     {
      "base": "master/Poblaciontot.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -5131,7 +5131,7 @@
         [
          "master/`anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -5140,7 +5140,7 @@
         [
          "master/`anioenigh'/consumption_categ_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -5149,7 +5149,7 @@
         [
          "master/`anioenigh'/consumption_categ_iva_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -5158,7 +5158,7 @@
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -6980,7 +6980,7 @@
     {
      "base": "master/`anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -6989,7 +6989,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -6998,7 +6998,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_iva_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -7007,7 +7007,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_ieps_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -8077,7 +8077,7 @@
         [
          "master/itan-isr-rangos.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8086,7 +8086,7 @@
         [
          "master/`anioenigh'/deducciones.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8095,7 +8095,7 @@
         [
          "master/`anioenigh'/expenditures.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8104,7 +8104,7 @@
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8113,7 +8113,7 @@
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8122,7 +8122,7 @@
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8323,7 +8323,7 @@
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **A. Dos correcciones al memo.** 1. **Pensiones (`pensiones_en_yl`, Δ esperado).** v8.14.0 no duplica pensiones: las subcuenta. `ing_jubila` entra a `ing_subor`, absorbe parte del ancla RemSalSS, y `NTA.do` las resta después, dejando YL 751.330 bn por debajo de D.1 + ⅔ B.3n. Con `off`, el ancla D.1 se reparte solo sobre salarios y YL coincide con la celda. El +751 de la corrida alterna de v8.15b-pre es la corrección, no un efecto secundario. 2. **D.4 (Tabla 1, filas `*PM`, `cap6`, `cap8`).** La renta de la propiedad que recibe S.14 (D.41 544.940 + D.42 4,779.531 + D.44 735.471) no tiene contraparte utilizable en la ENIGH (intereses 19.335 + dividendos 2.368 crudos: <0.4 %). La partición pf/PM de honorarios y rentas (`H` l. 512–513, 522–523) era un proxy de propiedad presentado como celda; `ing_t4_cap3PM` negativo es el síntoma. Se separa lo que el principio C junta: **la celda del SCN fija el total; el relativo de reparto es un parámetro declarado**, con sello rojo cuando la encuesta no ve la partida.",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **C. Lo que 8.15b no cierra y se declara.** - Brecha de S residual (≈ +11 % sobre B.8n tras `cuotas_d614=neto`): D.5 LIF vs devengado (209), τ⁺ efectivo vs D.62 + D.7 (461), Cpriv vs P.3 (−438). Es Expenditures/TasasEfectivas → 8.16. El ancla multiplicativa de S se conserva con FLAG. - Subreporte de top incomes: `d4_relativo` lo nombra; la corrección es 9.x. - Informalidad: λ = 1.215 y 42.5 M formales implícitos vs 25.5 M cotizantes (v8.15b-pre 4c). La obligación estatutaria sobre ingreso con Altimir uniforme sale baja; **requisito de entrada de 8.16**: anclar la obligación de ISR PF a declaraciones SAT por rango de ingreso antes de descomponer informalidad/evasión.",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **Nota del 24-dic-2026 — el ingreso que ordena los deciles incluye las pensiones (dos decisiones de Ricardo; sesión `libro27-cinco-cambios`, entregable 1). No modifica la firma de arriba: `pensiones_en_yl = off` sigue y la pensión no entra a Yl.**",
-      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] 1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre. 2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte).",
+      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] 1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre. 2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte). Con el tope firmado, la ajustada da 1.3 % y 23.2 %.",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] - **Canal:** BIE por API, con respaldo en la consulta pública de exportación del BIE (`.aspx`) cuando la API no responde (HTTP 400 con el token desde 2026-10-31); la vía real queda declarada por serie en `manifest.json: scn_vintage.bie.<serie>.via`. - **Congelamiento:** cada descarga queda en `raw/` como asset del manifest, con sha256 y vintage (fecha de consulta + etiqueta INEGI preliminar/revisada) en el header del módulo y en `manifest.json`. El asset trae **la serie completa** que publica el BIE (las 525 series que `UpdateSCN` fusiona, no solo las 93 con consumidor: el pastcast proyecta todas), con la etiqueta INEGI en el periodo («2025 p1» = preliminar). `UpdateSCN` lee **solo** el asset (sin asset aborta; `rawwip` baja en caliente y lo declara). - **Anclas en `anioenigh`:** las celdas S.14, el PIB y LIF/PEF del año ENIGH se leen en `anioenigh`; el marco 2025–2027 del pastcast de `SCN` §1.2 parte del último año congelado del asset (`scn-celdas.md`). - **Refresco deliberado:** nunca hay lectura en caliente. Un cambio de INEGI entra solo por PR de datos (`refrescar-scn.sh --congelar --todas`, `runbook-actualizar-assets.md` §2d).",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] **Spec de `05_scripts/datos/refrescar-scn.sh` (pasos 1–5: v8.15b-pre; pasos 6–7 = `--congelar`: v8.15b, E4; v8.15.2: `--todas` y serie completa; `SCN.ado`/`AccesoBIE.ado` leen el asset de `raw/SCN/` verificado por sha256 contra `manifest.json: scn_vintage`, sello verde; sin asset `UpdateSCN` aborta, salvo `rawwip`, que descarga y lo declara, sello amarillo):**",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] ```text Uso: 05_scripts/datos/refrescar-scn.sh --comparar [--series <lista>] 1. Lee de manifest.json los assets SCN congelados (sha256, fecha de consulta, etiqueta). 2. Descarga las mismas series del BIE por API a un directorio temporal, sin tocar raw/. 3. Compara serie a serie contra el asset congelado, con tolerancia cero sobre el valor publicado. 4. Sin diferencias: imprime «sin revisión INEGI» y sale con 0. 5. Con diferencias: imprime tabla serie/año/congelado/BIE/Δ y Δ % del PIB. 6. Si INEGI revisó: escribe el asset nuevo y su sha256 en una rama de datos. 7. Abre PR de datos que mueve data_updated y declara el Δ en el CHANGELOG. 8. Nunca se invoca desde el motor; SIM.do y los .ado solo leen assets congelados. 9. Salida distinta de 0 si el BIE no responde: «no comparado» nunca equivale a «sin revisión». ```",
@@ -11057,7 +11057,7 @@
     {
      "base": "master/itan-isr-rangos.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11066,7 +11066,7 @@
     {
      "base": "master/`anioenigh'/deducciones.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11075,7 +11075,7 @@
     {
      "base": "master/`anioenigh'/expenditures.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11084,7 +11084,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_iva.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11093,7 +11093,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_ieps.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11102,7 +11102,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_ieps_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -13098,7 +13098,7 @@
         [
          "master/`anio'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -15297,7 +15297,7 @@
     {
      "base": "master/`anio'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -17562,7 +17562,7 @@
         [
          "master/Poblaciontot.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -17571,7 +17571,7 @@
         [
          "master/`anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -17757,7 +17757,7 @@
     {
      "base": "master/Poblaciontot.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -17766,7 +17766,7 @@
     {
      "base": "master/`anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -18026,7 +18026,7 @@
         [
          "LIFs.xlsx",
          "raw/LIFs/LIFs.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 7d9db942d6b2",
          "",
          "",
@@ -18198,7 +18198,7 @@
     {
      "base": "LIFs.xlsx",
      "fuente": "raw/LIFs/LIFs.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 7d9db942d6b2",
      "llave": "",
      "sello": "",
@@ -18488,7 +18488,7 @@
         [
          "master/perfiles`=anioPE'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -18701,7 +18701,7 @@
     {
      "base": "master/perfiles`=anioPE'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -18845,7 +18845,7 @@
         [
          "master/`=anioenigh'/categ_iva.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -19040,7 +19040,7 @@
     {
      "base": "master/`=anioenigh'/categ_iva.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -19219,7 +19219,7 @@
         [
          "master/perfiles`anio'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -20971,7 +20971,7 @@
     {
      "base": "master/perfiles`anio'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -21778,7 +21778,7 @@
         [
          "CP.2013.xlsx",
          "raw/PEFs/CP 2013.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 308190f140fc",
          "",
          "",
@@ -21787,7 +21787,7 @@
         [
          "CP.2014.xlsx",
          "raw/PEFs/CP 2014.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 f2032f14af61",
          "",
          "",
@@ -21796,7 +21796,7 @@
         [
          "CP.2015.xlsx",
          "raw/PEFs/CP 2015.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 33bad047cb58",
          "",
          "",
@@ -21805,7 +21805,7 @@
         [
          "CP.2016.xlsx",
          "raw/PEFs/CP 2016.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 43e5b3aeb9b0",
          "",
          "",
@@ -21814,7 +21814,7 @@
         [
          "CP.2017.xlsx",
          "raw/PEFs/CP 2017.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 60a95fb08c4c",
          "",
          "",
@@ -21823,7 +21823,7 @@
         [
          "CP.2018.xlsx",
          "raw/PEFs/CP 2018.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 4711f4f0dc3c",
          "",
          "",
@@ -21832,7 +21832,7 @@
         [
          "CP.2019.xlsx",
          "raw/PEFs/CP 2019.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 a738d62a3609",
          "",
          "",
@@ -21841,7 +21841,7 @@
         [
          "CP.2020.xlsx",
          "raw/PEFs/CP 2020.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 57a24d9e6f14",
          "",
          "",
@@ -21850,7 +21850,7 @@
         [
          "CP.2021.xlsx",
          "raw/PEFs/CP 2021.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 5ffaff85d460",
          "",
          "",
@@ -21859,7 +21859,7 @@
         [
          "CP.2022.xlsx",
          "raw/PEFs/CP 2022.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 1b4b85b3dbd7",
          "",
          "",
@@ -21868,7 +21868,7 @@
         [
          "CP.2023.xlsx",
          "raw/PEFs/CP 2023.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 96f610c6e45d",
          "",
          "",
@@ -21877,7 +21877,7 @@
         [
          "CP.2024.xlsx",
          "raw/PEFs/CP 2024.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 ebee62efe745",
          "",
          "",
@@ -21886,7 +21886,7 @@
         [
          "CuotasISSSTE.xlsx",
          "raw/PEFs/CuotasISSSTE.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 68fa8f59960a",
          "",
          "",
@@ -21895,7 +21895,7 @@
         [
          "CP.2025.xlsx",
          "raw/PEFs/CP 2025.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 6330b2a06376",
          "",
          "",
@@ -21904,7 +21904,7 @@
         [
          "Diccionario.csv",
          "raw/PEFs/Diccionario.csv",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 e6832d37746b",
          "",
          "",
@@ -21913,7 +21913,7 @@
         [
          "PEF.2026.xlsx",
          "raw/PEFs/PEF 2026.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 deff16a0c70f",
          "",
          "",
@@ -21922,7 +21922,7 @@
         [
          "PPEF.2027.xlsx",
          "raw/PEFs/PPEF 2027.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 8cb9cd83fc2e",
          "",
          "",
@@ -22099,7 +22099,7 @@
     {
      "base": "CP.2013.xlsx",
      "fuente": "raw/PEFs/CP 2013.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 308190f140fc",
      "llave": "",
      "sello": "",
@@ -22108,7 +22108,7 @@
     {
      "base": "CP.2014.xlsx",
      "fuente": "raw/PEFs/CP 2014.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 f2032f14af61",
      "llave": "",
      "sello": "",
@@ -22117,7 +22117,7 @@
     {
      "base": "CP.2015.xlsx",
      "fuente": "raw/PEFs/CP 2015.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 33bad047cb58",
      "llave": "",
      "sello": "",
@@ -22126,7 +22126,7 @@
     {
      "base": "CP.2016.xlsx",
      "fuente": "raw/PEFs/CP 2016.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 43e5b3aeb9b0",
      "llave": "",
      "sello": "",
@@ -22135,7 +22135,7 @@
     {
      "base": "CP.2017.xlsx",
      "fuente": "raw/PEFs/CP 2017.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 60a95fb08c4c",
      "llave": "",
      "sello": "",
@@ -22144,7 +22144,7 @@
     {
      "base": "CP.2018.xlsx",
      "fuente": "raw/PEFs/CP 2018.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 4711f4f0dc3c",
      "llave": "",
      "sello": "",
@@ -22153,7 +22153,7 @@
     {
      "base": "CP.2019.xlsx",
      "fuente": "raw/PEFs/CP 2019.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 a738d62a3609",
      "llave": "",
      "sello": "",
@@ -22162,7 +22162,7 @@
     {
      "base": "CP.2020.xlsx",
      "fuente": "raw/PEFs/CP 2020.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 57a24d9e6f14",
      "llave": "",
      "sello": "",
@@ -22171,7 +22171,7 @@
     {
      "base": "CP.2021.xlsx",
      "fuente": "raw/PEFs/CP 2021.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 5ffaff85d460",
      "llave": "",
      "sello": "",
@@ -22180,7 +22180,7 @@
     {
      "base": "CP.2022.xlsx",
      "fuente": "raw/PEFs/CP 2022.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 1b4b85b3dbd7",
      "llave": "",
      "sello": "",
@@ -22189,7 +22189,7 @@
     {
      "base": "CP.2023.xlsx",
      "fuente": "raw/PEFs/CP 2023.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 96f610c6e45d",
      "llave": "",
      "sello": "",
@@ -22198,7 +22198,7 @@
     {
      "base": "CP.2024.xlsx",
      "fuente": "raw/PEFs/CP 2024.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 ebee62efe745",
      "llave": "",
      "sello": "",
@@ -22207,7 +22207,7 @@
     {
      "base": "CuotasISSSTE.xlsx",
      "fuente": "raw/PEFs/CuotasISSSTE.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 68fa8f59960a",
      "llave": "",
      "sello": "",
@@ -22216,7 +22216,7 @@
     {
      "base": "CP.2025.xlsx",
      "fuente": "raw/PEFs/CP 2025.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 6330b2a06376",
      "llave": "",
      "sello": "",
@@ -22225,7 +22225,7 @@
     {
      "base": "Diccionario.csv",
      "fuente": "raw/PEFs/Diccionario.csv",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 e6832d37746b",
      "llave": "",
      "sello": "",
@@ -22234,7 +22234,7 @@
     {
      "base": "PEF.2026.xlsx",
      "fuente": "raw/PEFs/PEF 2026.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 deff16a0c70f",
      "llave": "",
      "sello": "",
@@ -22243,7 +22243,7 @@
     {
      "base": "PPEF.2027.xlsx",
      "fuente": "raw/PEFs/PPEF 2027.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 8cb9cd83fc2e",
      "llave": "",
      "sello": "",
@@ -23105,7 +23105,7 @@
         [
          "master/perfiles`aniope'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -23114,7 +23114,7 @@
         [
          "master/`anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -23305,7 +23305,7 @@
     {
      "base": "master/perfiles`aniope'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -23314,7 +23314,7 @@
     {
      "base": "master/`anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24303,7 +24303,7 @@
         [
          "master/$pais/Poblacion.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24312,7 +24312,7 @@
         [
          "users/$id/bootstraps/`bootstrap'/`varlist'PT.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24321,7 +24321,7 @@
         [
          "users/$id/bootstraps/`bootstrap'/`varlist'REC.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24486,7 +24486,7 @@
     {
      "base": "master/$pais/Poblacion.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24495,7 +24495,7 @@
     {
      "base": "users/$id/bootstraps/`bootstrap'/`varlist'PT.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24504,7 +24504,7 @@
     {
      "base": "users/$id/bootstraps/`bootstrap'/`varlist'REC.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24865,7 +24865,7 @@
         [
          "users/$id/ingresos.dta",
          "producto del motor (00_comandos/TasasEfectivas.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24874,7 +24874,7 @@
         [
          "users/$id/gastos.dta",
          "producto del motor (00_comandos/GastoPC.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25030,7 +25030,7 @@
     {
      "base": "users/$id/ingresos.dta",
      "fuente": "producto del motor (00_comandos/TasasEfectivas.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25039,7 +25039,7 @@
     {
      "base": "users/$id/gastos.dta",
      "fuente": "producto del motor (00_comandos/GastoPC.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25326,7 +25326,7 @@
         [
          "users/$id/aportaciones.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25335,7 +25335,7 @@
         [
          "master/`=anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25545,7 +25545,7 @@
     {
      "base": "users/$id/aportaciones.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25554,7 +25554,7 @@
     {
      "base": "master/`=anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25707,7 +25707,7 @@
         [
          "master/perfiles`anio'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25716,7 +25716,7 @@
         [
          "users/$id/aportaciones.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25725,7 +25725,7 @@
         [
          "master/`=anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -26004,7 +26004,7 @@
     {
      "base": "master/perfiles`anio'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -26013,7 +26013,7 @@
     {
      "base": "users/$id/aportaciones.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -26022,7 +26022,7 @@
     {
      "base": "master/`=anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",

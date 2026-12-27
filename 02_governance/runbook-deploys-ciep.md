@@ -453,7 +453,8 @@ done
 **El clic «Calcular» ya es automático**: la Fase 6 de `publicar-vps.sh` corre
 `05_scripts/pruebas/humo-calcular.sh` tras el swap (y tras 125 s de espera por el caché de
 realpath de PHP): POST del escenario default a `calculaStata.php` como lo hace el
-JS, números en la respuesta (el `output.txt` de la sesión) y los 5 `jsonSankey*.php`
+JS, números en la respuesta (el `output.txt` de la sesión), `PIBY` igual al de la base
+(`fixtures/output-default.txt`, 1e-12 relativo, desde v8.20.0: detecta un Stata en `float`) y los 5 `jsonSankey*.php`
 de ESA sesión (no el fallback `ciepmx`); y, desde v8.17.1, **un GET a cada endpoint del
 default que las páginas piden** (`05_scripts/datos/manifiesto-default.py --endpoints --entidades NL`:
 `cargaDefault.php`, los 5 `jsonSankey*.php`, `jsonSankeyNTA.php?corte=v4-economia|v3-grupoedad`
