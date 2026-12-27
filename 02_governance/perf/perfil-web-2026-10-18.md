@@ -60,7 +60,7 @@ Globals del motor: `bootstrap "250"`, `idbase "ricardo"` (Web.Stata.do:40-41); s
 | | Local (este reporte) | Producción (VPS) |
 |---|---|---|
 | Stata | StataNow 19.5 SE, `c(processors)=1`, Apple Silicon, `born 12 Aug 2026` | Stata/MP 17 rev. 2024 |
-| Disco | NVMe local, caché de archivos caliente (3 corridas seguidas) | A confirmar (reconocimiento-vps.md) |
+| Disco | NVMe local, caché de archivos caliente (3 corridas seguidas) | A confirmar |
 | Raíz | clon `SimuladorCIEP-release-v8.10.0` (el del deploy v8.11: `master/`, `raw/`, `users/ricardo/` con 41 `*RECprom.dta`) | `/SIM/OUT/current/` |
 
 **Los absolutos no se transfieren; el reparto relativo por sección sí.** Dos diferencias que pueden mover el reparto en el VPS: (a) el piso de I/O aquí es 4 % con caché caliente — en el VPS `master/PEF.dta` (1.7 GB) leído desde disco frío puede pesar varios segundos; (b) MP 17 paraleliza `collapse`/`egen`/`sort` sobre varios núcleos, y aquí corrió con 1. **No se corrió nada en el VPS**; medir ahí es decisión de Ricardo (§9 propone cómo y cuánto cuesta).

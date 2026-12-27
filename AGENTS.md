@@ -8,7 +8,7 @@
 
 ## Reglas de operación
 
-Copia del 2026-11-20. El original lo mantiene Ricardo Cantú; cuando cambie, un PR actualiza esta copia. Si esta copia y una instrucción directa de Ricardo chocan, vale la instrucción de Ricardo.
+Copia del 2026-12-25. El original lo mantiene Ricardo Cantú; cuando cambie, un PR actualiza esta copia. Si esta copia y una instrucción directa de Ricardo chocan, vale la instrucción de Ricardo.
 
 **Quién hace qué.** Ricardo: metodología, narrativa y diseño, firma y revisión en navegador. Devin: implementa, corre, verifica, corrige y ejecuta lo mecánico. Claude: arquitectura, memos-borrador, prompts, revisión adversarial y verificación en producción.
 
@@ -19,6 +19,7 @@ Copia del 2026-11-20. El original lo mantiene Ricardo Cantú; cuando cambie, un 
 4. Todo cambio entra por PR, también los documentos.
 5. Un agente por repo a la vez.
 6. Rojo significa parar y reportar; no se corrige en caliente. Vale también cuando la causa es el script de prueba. El reporte dice qué salió en rojo, en qué estado quedó producción y qué se encontró mirando sin tocar nada.
+   - Rojo es lo que falla en la corrida de compuertas sobre el candidato. Los defectos de una prueba mientras el agente la escribe se corrigen y se reportan, sin detener la sesión.
 7. Visto bueno de Ricardo:
    - Siempre para lo destructivo o irreversible.
    - Siempre que un cambio toque cifras, textos o aspecto: antes del merge y del deploy.
@@ -29,6 +30,12 @@ Copia del 2026-11-20. El original lo mantiene Ricardo Cantú; cuando cambie, un 
 10. El reporte del agente se pega en el chat del proyecto antes de cerrar el nivel.
 11. Todo humo verifica primero las huellas de lo desplegado y no envía ninguna petición si no coinciden.
 12. Salidas con secretos: hash o prefijo de cuatro caracteres, nunca el valor.
+13. Una compuerta que no produjo medición no es verde ni roja: se reintenta con límite y cada intento queda en el registro con su causa. Una diferencia medida nunca se reintenta: es rojo. Sin resultado al agotar los intentos, también es rojo.
+14. El agente cierra al terminar los procesos que abrió (navegadores, servidores de vista previa, worktrees) y lo dice en el reporte.
+15. Un control negativo que truena no cuenta como corrido. El reporte dice cuántos casos corrieron, no solo cuántos pasaron.
+16. Si un encargo cambia a propósito algo que una compuerta protegía, la compuerta se redefine en el encargo; no se apaga.
+
+**Modelos.** Fable para memos de diseño, contratos de datos, diagnósticos con decisiones de método y refactores del motor. Sonnet para lo mecánico con compuertas: fusiones, correcciones de forma y deploys.
 
 **Terminal y repositorio:**
 - El clon de Dropbox de Ricardo es intocable: ningún agente ejecuta ahí `stash`, `reset`, `checkout`, `switch`, `pull` ni `merge`.
@@ -40,6 +47,6 @@ Copia del 2026-11-20. El original lo mantiene Ricardo Cantú; cuando cambie, un 
 - Ningún número publicado se genera fuera de Stata. Ningún literal numérico en HTML.
 - Ningún número derivado se escribe a mano: sale de la serie oficial, consultada en el build y con su fecha registrada.
 - Cuadros: una fila por concepto, sin paréntesis en los rótulos, notas al pie con `^n`, columnas alineadas, 110 columnas como máximo.
-- Nada cambia en silencio. La revisión humana abre las páginas cambiadas en ambos idiomas.
+- Nada cambia en silencio. La revisión humana abre las páginas cambiadas en ambos idiomas. El reporte lista todo archivo tocado fuera del encargo, `AGENTS.md` incluido.
 - Todo archivo de datos, CSS o JavaScript propio que el sitio carga lleva sello de versión derivado del archivo o del build.
 - Versiones: parche si las cifras públicas no cambian; menor si cambian.

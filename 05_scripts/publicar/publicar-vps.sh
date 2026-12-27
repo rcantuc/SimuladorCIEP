@@ -9,9 +9,8 @@
 # sitio con un health check y hace rollback automático si falla.
 #
 # Diseño registrado en 02_governance/arquitectura.md §7.1-§7.2
-# (decisiones D.1-D.9, bitácoras v1.20-v1.21). Estructura del VPS ANTERIOR al
-# cutover a /var/www/html/current en 02_governance/historico/reconocimiento-vps.md;
-# la vigente (vN.M + symlink current) en runbook-deploys-ciep.md §4.
+# (decisiones D.1-D.9, bitácoras v1.20-v1.21). Estructura
+# vigente del VPS (vN.M + symlink current) en runbook-deploys-ciep.md §4.
 #
 # Uso:
 #   ./publicar-vps.sh <version-deployment> [--dry-run] [--force] [--skip-health]
@@ -653,11 +652,11 @@ log_ok "Fase 1b: $_g_copiadas copiada(s) desde users/ricardo/graphs/, $_g_conser
 # =============================================================================
 log_info "Fase 2: rsync del sitio PHP → $VPS_HTML_ROOT/$VPS_HTML_VERSION/"
 
-# Exclusiones (revisadas contra el diff local↔remoto de historico/reconocimiento-vps.md §6,
+# Exclusiones (revisadas contra el diff local↔remoto del 2026-07-09,
 # hecho sobre /var/www/html/v7/ antes del cutover a current):
 #   ssl/                 el clon local aún contiene material SSL de renovación;
-#                        NUNCA se propaga (incidente registrado en
-#                        politicas-institucionales.md §6)
+#                        NUNCA se propaga (regla:
+#                        politicas-institucionales.md §3)
 #   logs/                bitácoras de runtime del servidor, no código
 #   calcular_clicks.log  log suelto en la raíz del clon local
 #   .DS_Store            basura de Finder

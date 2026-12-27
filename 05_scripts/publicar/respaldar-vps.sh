@@ -76,8 +76,8 @@ Uso:
 Opciones:
   --llaves     Además de la config Apache, respalda las llaves SSL del VPS
                cifradas con gpg. Requiere teclear interactivamente la password
-               de sudo del VPS y la passphrase gpg (entrada "GPG - Backup
-               llaves SSL VPS CIEP" en el Firefox de Ricardo). Usar solo
+               de sudo del VPS y la passphrase gpg (la tiene el
+               investigador principal). Usar solo
                cuando las llaves rotan (~2 veces/año).
   --dry-run    Simula: muestra qué haría, no escribe nada (ni local ni VPS).
   --solo-poda  Solo aplica la retención de 90 backups bajo BACKUP_ROOT y
@@ -275,7 +275,7 @@ fi
 if [[ $LLAVES -eq 1 ]]; then
     log_info "Paso 3: backup de llaves SSL (modo --llaves)."
     log_warn "Este paso requiere teclear la password de sudo del VPS y después"
-    log_warn "la passphrase gpg (entrada 'GPG - Backup llaves SSL VPS CIEP' en Firefox)."
+    log_warn "la passphrase gpg (la tiene el investigador principal)."
 
     REMOTE_TAR="/tmp/ssl-backup-${TS}.tar.gz"
     LOCAL_TAR="/tmp/ssl-backup-${TS}.tar.gz"
