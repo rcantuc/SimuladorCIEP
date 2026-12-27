@@ -625,6 +625,9 @@ quietly {
 
 		if "``tok''" == "salud" | "`1'" == "" {
 
+			_GPCpropios imssbien ssa imss issste pemex issfam
+			local propiosSalud = r(propios)
+
 			** 4.1 IMSS-Bienestar **
 			capture confirm scalar imssbien
 			if _rc == 0 {
@@ -672,16 +675,16 @@ quietly {
 				PEF if anio == `aniope' & divCIEP == "Salud" & divSIM != "Inversión", anio(`aniope') by(ramo) min(0) nographs
 				local fassa = r(fassa)
 				if `fassa' == . {
-					local fassa = r(aportaciones_federales_p)
+					local fassa = r(Aportaciones_Federales_p)
 				}
 				local nosec = r(no_sectorizadas)
 				if `nosec' == . {
-					local nosec = r(entidades_no_sectorizada)
+					local nosec = r(Entidades_No_Sectorizada)
 				}
 				if `nosec' == . {
 					local nosec = 0
 				}
-				local saludbienestar = r(bienestar)
+				local saludbienestar = r(Bienestar)
 				if `saludbienestar' == . {
 					local saludbienestar = 0
 				}
@@ -738,7 +741,7 @@ quietly {
 				}
 
 				PEF if anio == `aniope' & divCIEP == "Salud" & divSIM != "Inversión", anio(`aniope') by(ramo) min(0) nographs
-				local ssa = r(salud)+`incorpo'+`adeusal'+`caneros'-`fortaINSABI'-`atencINSABI'
+				local ssa = r(Salud)+`incorpo'+`adeusal'+`caneros'-`fortaINSABI'-`atencINSABI'
 				restore
 			}
 
@@ -769,7 +772,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Salud" & divSIM != "Inversión", anio(`aniope') by(ramo) min(0) nographs
-				local imss = r(instituto_mexicano_del_s)
+				local imss = r(Instituto_Mexicano_del_S)
 				restore
 			}
 
@@ -798,7 +801,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Salud" & divSIM != "Inversión", anio(`aniope') by(ramo) min(0) nographs
-				local issste = r(instituto_de_seguridad_y)
+				local issste = r(Instituto_de_Seguridad_y)
 				restore
 			}
 
@@ -827,7 +830,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Salud" & divSIM != "Inversión", anio(`aniope') by(ramo) min(0) nographs
-				local pemex = r(petroleos_mexicanos)
+				local pemex = r(Petroleos_Mexicanos)
 				restore
 			}
 
@@ -858,7 +861,8 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Salud" & divSIM != "Inversión", anio(`aniope') by(ramo) min(0) nographs
-				local issfam = r(defensa_nacional) + r(marina)
+				local issfam = r(Defensa_Nacional) + r(Marina)
+				local netoSalud = r(Gasto_neto)
 				restore
 			}
 
@@ -912,6 +916,8 @@ quietly {
 
 
 			** 4.8 Total SALUD **
+			noisily _GPCexige imssbien ssa imss issste pemex issfam, valores(`imssbien' `ssa' `imss' `issste' `pemex' `issfam') ///
+				rubro(Salud) anio(`aniope') total(`=cond(`propiosSalud', 0, 0`netoSalud')')
 			escalar pctpib saludPIB = scalar(ssaPIB)+scalar(imssbienPIB)+scalar(imssPIB)+scalar(issstePIB)+scalar(pemexPIB)+scalar(issfamPIB)+scalar(inversPIB)
 			escalar mxnpc saludPC = (scalar(saludPIB)/100*`PIB'/`pobenigh'[1,1])/`deflator'
 			escalar mxnpc saludPob = `pobenigh'[1,1]
@@ -975,6 +981,9 @@ quietly {
 
 		if "``tok''" == "pensiones" | "`1'" == "" {
 
+			_GPCpropios penimss penisss penpeme penotro
+			local propiosPensiones = r(propios)
+
 			** 5.1 Pensión para adultos mayores **
 			capture confirm scalar pam
 			if _rc == 0 {
@@ -1004,7 +1013,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Pensiones", anio(`aniope') by(ramo) min(0) nographs
-				local penimss = r(instituto_mexicano_del_s)
+				local penimss = r(Instituto_Mexicano_del_S)
 				restore
 			}
 
@@ -1026,7 +1035,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Pensiones", anio(`aniope') by(ramo) min(0) nographs
-				local penisss = r(instituto_de_seguridad_y)
+				local penisss = r(Instituto_de_Seguridad_y)
 				restore
 			}
 
@@ -1047,7 +1056,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Pensiones", anio(`aniope') by(ramo) min(0) nographs
-				local penpeme = r(petroleos_mexicanos)
+				local penpeme = r(Petroleos_Mexicanos)
 				restore
 			}
 
@@ -1068,7 +1077,8 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Pensiones", anio(`aniope') by(ramo) min(0) nographs
-				local penotro = r(aportaciones_a_seguridad)+r(comision_federal_de_ele)
+				local penotro = r(Aportaciones_a_Seguridad)+r(Comision_Federal_de_Ele)
+				local netoPensiones = r(Gasto_neto)
 				restore
 			}
 
@@ -1081,6 +1091,8 @@ quietly {
 			_GPCsuma Pensiones `"scalar(penotroPC)*pens_otro"' `""'
 			_GPCcierra Pensiones	// v8.12 fase 2b: con algebra, una sola pasada: g Pensiones = suma de términos
 
+			noisily _GPCexige penimss penisss penpeme penotro, valores(`penimss' `penisss' `penpeme' `penotro') ///
+				rubro(Pensiones) anio(`aniope') total(`=cond(`propiosPensiones', 0, 0`netoPensiones')')
 			escalar pctpib pensionPIB = scalar(pamPIB)+scalar(penimssPIB)+scalar(penisssPIB)+scalar(penpemePIB)+scalar(penotroPIB)
 			escalar mxnpc pensionPob = scalar(pamPob)+scalar(penimssPob)+scalar(penisssPob)+scalar(penpemePob)+scalar(penotroPob)
 			escalar mxnpc pensionPC = (scalar(pensionPIB)/100*`PIB')/scalar(pensionPob)
@@ -1156,7 +1168,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Energía" & divSIM != "Inversión" & divSIM != "Costo de la deuda", by(ramo) anio(`aniope') min(0) nographs
-				local gascfe = r(comision_federal_de_ele)
+				local gascfe = r(Comision_Federal_de_Ele)
 				restore
 			}
 			escalar mxnpc gascfePC = (`gascfe'/`Energia'[1,1])/`deflator'
@@ -1175,7 +1187,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Energía" & divSIM != "Inversión" & capitulo != 9, by(ramo) anio(`aniope') min(0) nographs
-				local gaspemex = r(petroleos_mexicanos)
+				local gaspemex = r(Petroleos_Mexicanos)
 				restore
 			}
 			escalar mxnpc gaspemexPC = (`gaspemex'/`Energia'[1,1])/`deflator'
@@ -1192,7 +1204,7 @@ quietly {
 			else {
 				preserve
 				PEF if anio == `aniope' & divCIEP == "Energía" & divSIM != "Inversión" & divSIM != "Costo de la deuda", by(ramo) anio(`aniope') min(0) nographs
-				local gassener = r(Gasto_neto)-r(comision_federal_de_ele)-r(petroleos_mexicanos)
+				local gassener = r(Gasto_neto)-r(Comision_Federal_de_Ele)-r(Petroleos_Mexicanos)
 				restore
 			}
 			escalar mxnpc gassenerPC = (`gassener'/`Energia'[1,1])/`deflator'
@@ -1235,6 +1247,7 @@ quietly {
 			_GPCsuma Energia `"scalar(gascosdeuePC)"' `""'
 			_GPCcierra Energia	// v8.12 fase 2b: con algebra, una sola pasada: g Energia = suma de términos
 
+			noisily _GPCexige gascfe gaspemex gassener, valores(`gascfe' `gaspemex' `gassener') rubro(Energía) anio(`aniope')
 			escalar pctpib gasenergiaPIB = scalar(gaspemexPIB)+scalar(gascfePIB)+scalar(gassenerPIB)+scalar(gasinverfPIB)+scalar(gascosdeuePIB)
 			escalar mxnpc gasenergiaPC = scalar(gaspemexPC)+scalar(gascfePC)+scalar(gassenerPC)+scalar(gasinverfPC)+scalar(gascosdeuePC)
 			escalar mxnpc gasenergiaPob = `Energia'[1,1]
@@ -1604,3 +1617,34 @@ program define _GPCcierra
 	}
 end
 
+* Lecturas del PEF por institución: PEF devuelve r() vacío, sin error, si el nombre del ramo no es exacto (mayúsculas incluidas). Así
+* salud, pensiones y energía salieron vacías en 2013-2027 hasta el 27-dic-2026. _GPCexige se detiene si una lectura llega vacía o si,
+* cuando todas vienen del PEF, su suma no es el gasto neto del rubro (un componente opcional que falla en silencio vale 0).
+program define _GPCpropios, rclass
+	local n = 0
+	foreach s of local 0 {
+		capture confirm scalar `s'
+		if _rc == 0 local ++n
+	}
+	return scalar propios = `n'
+end
+program define _GPCexige
+	syntax namelist, VALores(string) RUBRO(string) ANIO(int) [TOTAL(real 0)]
+	local vacios ""
+	local suma = 0
+	local k = 0
+	foreach s of local namelist {
+		local ++k
+		local v : word `k' of `valores'
+		if `v' >= . local vacios "`vacios' `s'"
+		else local suma = `suma' + `v'
+	}
+	if "`vacios'" != "" {
+		noisily _log aviso, tipo(GATE) texto("GastoPC `rubro' `anio': el PEF no devolvió`vacios'; revisa el nombre del ramo en r()") rojo
+		exit 459
+	}
+	if `total' > 0 & abs(`suma'/`total' - 1) > .001 {
+		noisily _log aviso, tipo(GATE) texto("GastoPC `rubro' `anio': las instituciones suman `=strtrim(string(`suma'/1e9, "%12.1fc"))' mmp y el PEF trae `=strtrim(string(`total'/1e9, "%12.1fc"))'") rojo
+		exit 459
+	}
+end

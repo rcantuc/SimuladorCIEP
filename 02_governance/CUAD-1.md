@@ -133,7 +133,7 @@ Donde la firma difiere de este memo, manda la firma. Los parámetros viven en `S
 | 6 | `isras_share` | **`acotado`** | parte salarial del ISR en [0, 1] |
 | 7 | `obligacion_isrpf_ancla` | **`itan_rangos`** | PF por los 11 rangos ≥ 0 del ITAN 4T 2024; «Resto» y rangos negativos ∝ ENIGH; asalariados por total; retiro de `ISRInformesTrimestrales.xlsx` desde 2019-1 (§8 ter), 2013–2018 con sello amarillo |
 | 8 | `informalidad` | **`corte`** | el corte se aplica (hasta v8.15.3 no tocaba `ISR_asalariados`) |
-| 9 | `ancla_formales` | **`imss`** | N = 25,500,447; el residuo Σ obligación(formales) − LIF es «ajuste por subreporte de ingresos altos» con sello rojo, **no** evasión |
+| 9 | `ancla_formales` | **`imss`** | N = 25,500,447 con la ENIGH 2024 (las demás, Tabla 4c-d); el residuo Σ obligación(formales) − LIF es «ajuste por subreporte de ingresos altos» con sello rojo, **no** evasión |
 | 10 | `iepsnp_macro` | **`divsim`** | 224.780 |
 | 11 | `ieps_relativo` | **`micro`** | ficha 4 |
 
@@ -177,6 +177,19 @@ Estructura pedida: Potencial de referencia → − gasto fiscal (ELUSIÓN) = obl
 | (c) Recaudado: LIF ISR retenciones por salarios | 1,253.785 | 1,253.785 | LIF 2024 |
 | Residuo Σ obligación(formales) − LIF | −237.200 (−18.92 %) | −212.324 (−16.93 %) | FLAG 27 |
 | Lectura del residuo | ajuste por subreporte de ingresos altos (sello rojo) | subreporte residual con ε\* (sello rojo); sería «evasión identificable» solo si saliera ≥ 0 | CUAD-3 §4, §8 |
+
+**Tabla 4c-d — Formales por año de la encuesta (libro27, 25-dic-2026; ε = 1.45 con `altimir_tope = 0.999`; bn del año).** Hasta la v8.19.4 `Households.do` usaba los 25,500,447 formales de 2024 en cualquier encuesta: con la de 2014 el residuo salía +40.50 % y el log lo llamaba «evasión identificable». Ahora lee el dato del 31 de diciembre del año de la encuesta en `05_scripts/formales-por-anio.csv`, que guarda fuente, liga y fecha de consulta. Un año sin dato usa `ancla_formales = lif` con FLAG; no se interpola ni se toma otro año.
+
+| ENIGH | IMSS, puestos afiliados | ISSSTE, trabajadores activos | N formales | Formales del corte | Σ obligación, toda la base | Σ obligación de los formales | LIF | Residuo | Residuo / LIF |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2014 | 17,239,587 | 2,797,654 | 20,037,241 | 20,036,752 | 702.023 | 630.971 | 472.878 | 158.094 | 33.43 % |
+| 2016 | 18,616,624 | 2,857,365 | 21,473,989 | 21,473,778 | 707.379 | 599.096 | 640.367 | −41.271 | −6.45 % |
+| 2018 | 20,079,365 | 2,917,997 | 22,997,362 | 22,995,148 | 698.927 | 589.620 | 760.364 | −170.744 | −22.46 % |
+| 2020 | 19,773,732 | 3,092,998 | 22,866,730 | 22,865,984 | 812.189 | 685.943 | 828.673 | −142.730 | −17.22 % |
+| 2022 | 21,372,896 | 3,158,054 | 24,530,950 | 24,530,854 | 1,041.101 | 844.623 | 1,015.668 | −171.045 | −16.84 % |
+| 2024 | 22,238,379 | 3,262,068 | 25,500,447 | 25,499,904 | 1,300.787 | 1,040.909 | 1,253.785 | −212.875 | −16.98 % |
+
+El residuo solo se interpreta con la ENIGH 2024, que es donde se calibró ε. En las demás encuestas el log dice «residuo sin interpretar» y `ISRASEvasion` no se define. El corte toma personas completas de la muestra, por eso queda un poco abajo de N.
 
 Lectura mecánica, sin interpretar: (i) con `imss`/`enoe` el corte deja a 25.5/23.5 M y su obligación (1,129.7/1,084.6) no alcanza la LIF: el motor subestima la obligación de los más probables (CUAD-0 §4.0 C: «la obligación estatutaria sobre ingreso con Altimir uniforme sale baja»), y el residual sale negativo; (ii) con `sat` la base entera cabe en el padrón y toda la brecha es intensiva; (iii) ningún ancla cierra las cuatro cuentas con el ISR por rango, porque la fila (0)–(0a) depende de un share no acotado y de un gasto fiscal del motor que no se mide contra el `DRR` por concepto (aguinaldo, prima vacacional, PTU, horas extra, previsión social, cajas de ahorro están en `exen_t4_cap1`: Σ 450.064 en la base; `exen_tot` Σ 1,406.243). Lo que falta para cerrar: `isras_share = acotado`, el gasto fiscal por concepto del `DRR` como contraste del motor, y el SAT por rango **(no publicado para 2024)**.
 

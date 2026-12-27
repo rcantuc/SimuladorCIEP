@@ -295,7 +295,7 @@ Reemplaza al patrón fósil `noisily di %fmt = scalar(...)` + relectura de log.
 **Función:**
 - Define `scalar <nombre> = <exp>` con precisión completa (los cómputos aguas
   abajo lo usan directo; el formato se aplica UNA vez, al escribir el .tex)
-- Registra `nombre:tipo` en `$scalarlatex_reg` (last wins si se re-registra)
+- Registra `nombre:tipo` en `$scalarlatex_reg`, una vez por nombre (si se re-registra, vale el último tipo)
 - En `scalarlatex`, los dígitos del nombre se convierten a letras (0→A ... 9→J)
   para que el `\def` LaTeX sea válido (antes esas macros quedaban rotas en silencio)
 

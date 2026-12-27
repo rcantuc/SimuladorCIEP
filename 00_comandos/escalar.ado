@@ -1,4 +1,4 @@
-*! version 1.1.0  Registrador central de escalares para scalarlatex (v8.0.13)
+*! version 1.2.0  Registrador central de escalares para scalarlatex (v8.0.13)
 *
 * CONTRATO (governance, v8.0.13): todo lo que alimenta el libro pasa por
 * escalar. scalarlatex compara los sin-registrar contra el baseline
@@ -28,8 +28,10 @@
 * modulo desde el .tex de otro. El formato se aplica UNA sola vez, en
 * scalarlatex, al escribir el .tex.
 *
-* Re-registro del mismo nombre: se apendiza y en scalarlatex gana la ULTIMA
-* entrada (last wins) — re-correr un modulo actualiza valor y tipo sin limpiar.
+* Re-registro del mismo nombre: gana el ULTIMO tipo (last wins) — re-correr un
+* modulo actualiza valor y tipo sin limpiar. Desde v1.2.0 el nombre no se repite
+* en el registro: antes se apendizaba, y una sesion que recorre varios anios
+* (Graphs_PC.do) pasaba el maximo de Stata para una macro (r(920)).
 
 program define escalar
 	version 14
@@ -56,11 +58,15 @@ program define escalar
 	* Valor numerico de precision completa: esta es la fuente para computos
 	scalar `name' = `0'
 
-	* Metadato nombre:tipo (custom lleva su formato: nombre:custom:%fmt)
-	if "`tipo'" == "custom" {
-		global scalarlatex_reg "$scalarlatex_reg `name':custom:`fmt'"
-	}
+	* Metadato nombre:tipo (custom lleva su formato: nombre:custom:%fmt). Un nombre ya registrado no se repite: si vuelve con otro
+	* tipo o formato, el nuevo reemplaza al anterior en su lugar (last wins, sin mover el orden de primera aparicion) *
+	local ent = cond("`tipo'" == "custom", "`name':custom:`fmt'", "`name':`tipo'")
+	local reg `"$scalarlatex_reg "'
+	if strpos(`"`reg'"', " `ent' ") exit
+	local p = strpos(`"`reg'"', " `name':")
+	if `p' == 0 global scalarlatex_reg "$scalarlatex_reg `ent'"
 	else {
-		global scalarlatex_reg "$scalarlatex_reg `name':`tipo'"
+		local resto = substr(`"`reg'"', `p' + 1, .)
+		global scalarlatex_reg = substr(`"`reg'"', 1, `p') + "`ent'" + substr(`"`resto'"', strpos(`"`resto'"', " "), strlen(`"`resto'"') - strpos(`"`resto'"', " "))
 	}
 end

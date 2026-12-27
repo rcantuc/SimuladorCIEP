@@ -313,7 +313,7 @@ def cmd_inventario(trazalog, outjson, pisodo, root='', sid=''):
     # piso de I/O: use (lectura completa) de cada .dta leído y save de uno equivalente
     # a cada .dta escrito (a un tempfile), 3 repeticiones, timers 1..n
     do = ['* piso-io.do — generado por perfilar-web.py: tiempo de use/save AISLADO por archivo',
-          'clear all', 'set more off', 'set linesize 255', 'timer clear', 'local n = 0']
+          'clear all', 'set type double', 'set more off', 'set linesize 255', 'timer clear', 'local n = 0']
     for ent in lista:
         if not ent['archivo'].endswith('.dta') or not os.path.isfile(ent['archivo']):
             continue
