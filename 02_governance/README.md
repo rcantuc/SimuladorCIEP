@@ -40,6 +40,10 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 
 ## Subcarpetas
 
+**`1_metodologia/`** — Cómo se calcula, en lenguaje llano: `1_hogares.md` (ingreso de los hogares) y `3_economia-completa.md` (cómo llega todo el ingreso del país a las personas). Describen la v8.20.0. Reemplazarán a los memos `CUAD-*.md` en la página `/metodo`; mientras tanto, la página sigue leyendo los memos.
+
+**`2_decisiones/`** — `decisiones.md`: qué se decidió, por qué y qué se descartó, con la clave de cada parámetro y dónde está cada firma. Una decisión nueva se agrega en el mismo PR que la aplica.
+
 **`paquete-economico/`** — Expediente de diseño del rediseño de `paqueteeconomico.ciep.mx` (nodos temáticos, independencia metodológica, piloto del nodo de deuda). Es un proyecto hermano que consume el Simulador, no una norma del Simulador. Tiene su propio README.
 
 **`perf/`** — Perfiles de rendimiento fechados del flujo web «Calcular» (dónde se va el tiempo, qué es invariante al escenario, metas propuestas). Son medición, no norma ni decisión; el instrumento es `05_scripts/pruebas/perfilar-web.sh`. Tiene su propio README.
