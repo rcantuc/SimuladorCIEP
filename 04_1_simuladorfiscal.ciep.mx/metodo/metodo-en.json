@@ -12995,6 +12995,483 @@
     "salidas": 16,
     "identidades": 33,
     "pasos": 73
+   },
+   "personas": {
+    "titulo": "Household income",
+    "entrada": "How the Simulator distributes among people the income that INEGI measures.",
+    "bloques": [
+     {
+      "tipo": "texto",
+      "texto": "**Units:** billions of 2024 pesos. GDP for that year is 33,667.023."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "The idea"
+     },
+     {
+      "tipo": "texto",
+      "texto": "There are two sources on income, and neither is enough on its own."
+     },
+     {
+      "tipo": "lista",
+      "lista": [
+       "**The national accounts** say how much income there was, but not who received it.",
+       "**The household survey (ENIGH)** says who received what, but captures far less than there was."
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "The Simulator takes the total from the first and the distribution from the second. We call that adjustment the **Cuadratura** (reconciliation)."
+     },
+     {
+      "tipo": "texto",
+      "texto": "The size of the adjustment varies a lot by type of income:"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Income",
+       "ENIGH captures",
+       "National accounts",
+       "Average adjustment"
+      ],
+      "alinea": [
+       "i",
+       "d",
+       "d",
+       "d"
+      ],
+      "filas": [
+       [
+        "Salarios^1",
+        "9,272.904",
+        "10,052.962",
+        "1.08 times"
+       ],
+       [
+        "Business and professional income",
+        "1,777.276",
+        "7,606.727",
+        "4.28 times"
+       ],
+       [
+        "Rents and owner-occupied housing",
+        "462.792",
+        "910.359",
+        "1.97 times"
+       ],
+       [
+        "Remesas^2",
+        "141.526",
+        "1,186.091",
+        "8.38 times"
+       ],
+       [
+        "Interest and dividends",
+        "less than 1 %",
+        "4,347.294",
+        "not scaled: it is allocated"
+       ]
+      ]
+     },
+     {
+      "tipo": "notas",
+      "lista": [
+       {
+        "marca": "1",
+        "texto": "Gross wage: income tax and contributions have already been added to what ENIGH reports."
+       },
+       {
+        "marca": "2",
+        "texto": "Net transfers from abroad."
+       }
+      ]
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "The data"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Data",
+       "Source",
+       "What for"
+      ],
+      "alinea": [
+       "i",
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Income per person",
+        "ENIGH 2024, INEGI",
+        "The distribution"
+       ],
+       [
+        "Household sector account",
+        "Institutional sector accounts, INEGI, base 2018, 2024 revised",
+        "The totals"
+       ],
+       [
+        "GDP and transfers from abroad",
+        "Banco de Información Económica, INEGI",
+        "The totals"
+       ],
+       [
+        "Income tax by income bracket",
+        "Quarterly Reports of the Finance Ministry, fourth quarter of 2024",
+        "Choosing how much to adjust at the top"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "All of them are frozen with their date and their hash. A change by INEGI does not move the results until we decide to update."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "The calculation, step by step"
+     },
+     {
+      "tipo": "texto",
+      "texto": "**1. Classify.** Each income reported in ENIGH is assigned to a type: wage, business, rent, interest and dividends, remittances, pension or other."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**2. Set aside what is not income of the year.** Sales of assets, loans, withdrawals of savings and inheritances are left out. Donations and prizes are not adjusted either."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**3. Adjust each type to its total.** There are four ways:"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Income",
+       "Adjusted to",
+       "How the difference is distributed"
+      ],
+      "alinea": [
+       "i",
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Wages",
+        "Compensation of employees (D.1)",
+        "More to those who earn more, with a cap"
+       ],
+       [
+        "Business and professional income",
+        "Mixed income plus withdrawals from quasi-corporations (B.3n + D.422)",
+        "More to those who earn more, with a cap"
+       ],
+       [
+        "Rents and owner-occupied housing",
+        "Operating surplus of households (B.2n)",
+        "Same factor for everyone"
+       ],
+       [
+        "Remittances",
+        "Net transfers from abroad",
+        "Same factor for everyone"
+       ],
+       [
+        "Interest and dividends",
+        "Property income (D.4 net, without D.442 or D.422)",
+        "According to each person's property"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "**4. Separate labor and capital.** Wages are labor. Rents, owner-occupied housing, and interest and dividends are capital. Business income is split: two thirds are labor and one third is capital. It is an international convention, not a measurement."
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Result",
+       "Amount",
+       "% of GDP"
+      ],
+      "alinea": [
+       "i",
+       "d",
+       "d"
+      ],
+      "filas": [
+       [
+        "Labor income",
+        "15,124.113",
+        "44.923"
+       ],
+       [
+        "Capital income",
+        "7,793.229",
+        "23.148"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "Remittances are added separately: they are household income, but not from labor or capital in Mexico. The rest of GDP belongs to corporations, government, depreciation and the rest of the world. It is explained in `3_economia-completa.md`."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**5. Sort into deciles.** The adjusted income and the pensions of the household are added up and divided by its members. With that income per person, households are sorted into ten groups of the same size."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Why the adjustment is larger for those who earn more"
+     },
+     {
+      "tipo": "texto",
+      "texto": "An even adjustment assumes that everyone omits the same share of their income. Tax data say otherwise: with an even adjustment, nobody in the Simulator would owe income tax in the bracket above 500 million pesos, where the Finance Ministry collects 10.7 % of the personal income tax."
+     },
+     {
+      "tipo": "texto",
+      "texto": "That is why the adjustment grows with income. How much it grows is set by one number, the **progressivity of the adjustment**, ε. With ε = 1, someone who reports twice as much gets twice as much added. With 1.45, 2.7 times. It is an allocation rule that we chose: it does not measure how people behave."
+     },
+     {
+      "tipo": "texto",
+      "texto": "We use **1.45**, the value that brought the distribution of the income tax closest to the Finance Ministry's among those we tested without a cap. With the cap, 1.75 comes closer. We do not use it: what is missing at the top is what the cap trimmed, and ε should not make up for that."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 3,
+      "texto": "The cap"
+     },
+     {
+      "tipo": "texto",
+      "texto": "With no limit, a single record of the survey reached 1,679.1 million pesos a year and accounted for 87 % of household saving. A national figure cannot depend on one record."
+     },
+     {
+      "tipo": "texto",
+      "texto": "The factor stops growing at the 99.9th percentile of each type of income:"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "",
+       "Wages",
+       "Business and professional income"
+      ],
+      "alinea": [
+       "i",
+       "d",
+       "d"
+      ],
+      "filas": [
+       [
+        "The cap starts at, million pesos a year",
+        "2.253",
+        "2.532"
+       ],
+       [
+        "Maximum factor",
+        "1.20",
+        "9.03"
+       ],
+       [
+        "People with the maximum factor",
+        "50,645",
+        "19,918"
+       ],
+       [
+        "Highest income without the cap, millions",
+        "23.6",
+        "1,679.1"
+       ],
+       [
+        "Highest income with the cap, millions",
+        "19.2",
+        "574.3"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "**The cap reduces the problem; it does not remove it.** That same record still accounts for 30 % of household saving, and the ten highest for 58 %. The national total does not depend on them, because it is anchored to INEGI. Saving by sex, by age and for decile X does: it must be read with that caveat."
+     },
+     {
+      "tipo": "texto",
+      "texto": "The total does not change. What the highest incomes no longer receive is distributed among the rest, also according to their income."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 3,
+      "texto": "The formula"
+     },
+     {
+      "tipo": "texto",
+      "texto": "For each person *i* with income *Y* of the same type:"
+     },
+     {
+      "tipo": "codigo",
+      "texto": "factor_i = 1 + gap × min(Y_i, Y_cap)^(ε − 1) / Σ_j [ w_j × Y_j × min(Y_j, Y_cap)^(ε − 1) ]"
+     },
+     {
+      "tipo": "lista",
+      "lista": [
+       "`gap`: national accounts total minus ENIGH total.",
+       "`ε`: progressivity of the adjustment, 1.45. In the code it is called `altimir_elasticidad`: it is the elasticity of the added amount with respect to reported income.",
+       "`Y_cap`: 99.9th percentile of *Y* among those who have that income.",
+       "`w`: how many people each record represents."
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "With ε = 1 the adjustment is even."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Interest and dividends: the weakest data"
+     },
+     {
+      "tipo": "texto",
+      "texto": "ENIGH captures less than 1 % of this income. There is no observed distribution to adjust."
+     },
+     {
+      "tipo": "texto",
+      "texto": "It is allocated according to what each person does report about their property: rents, owner-occupied housing, businesses, interest and dividends. The total is correct. **The distribution among people is an assumption**, and it must be read as such."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Pensions"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Pensions are a transfer. They do not count as labor or capital income, and so they are not part of the totals above."
+     },
+     {
+      "tipo": "texto",
+      "texto": "They do count for sorting the deciles, because they define the standard of living of those who receive them. Contributory pensions (2,496.0) and the Bienestar pension (804.2) are included, adjusted to the national accounts. Known risk: that adjustment may overstate the income of decile X."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "What is checked in every run"
+     },
+     {
+      "tipo": "texto",
+      "texto": "If one of these checks fails, nothing is published."
+     },
+     {
+      "tipo": "lista",
+      "lista": [
+       "Each type of income adds up to its national accounts total.",
+       "The parts of business income add up to business income.",
+       "Labor income and capital income add up to what the household account states.",
+       "Households, corporations, government, depreciation and the rest of the world add up to 100 % of GDP."
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "The tolerance is one billionth."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "What this method does not solve"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Limit",
+       "What it means",
+       "Key"
+      ],
+      "alinea": [
+       "i",
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Interest and dividends",
+        "The distribution among people is an assumption",
+        "`d4_relativo`"
+       ],
+       [
+        "Quasi-corporations",
+        "They are businesses without legal personality that keep accounts like a corporation. ENIGH does not tell their owners apart from the rest. The factor of 4.28 mixes unreported income with income that the survey does not cover",
+        "FLAG 42"
+       ],
+       [
+        "Highest incomes",
+        "The survey barely reaches them. The adjustment brings them closer; it does not observe them. Rebuilding the tail with a Pareto distribution was tested and did not improve it: a single record goes from accounting for 30.3 % of saving to 33.9 %. The cap stays",
+        "FLAG 17, 44"
+       ],
+       [
+        "Income tax of employees",
+        "The Simulator computes 212.3 less than what is collected, in v8.17.2. It is not evasion",
+        "FLAG 27"
+       ],
+       [
+        "Two thirds and one third",
+        "The split is also applied to withdrawals from quasi-corporations, which in the national accounts are property income",
+        "FLAG 46"
+       ]
+      ]
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "To reproduce it"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "What",
+       "Where"
+      ],
+      "alinea": [
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Code",
+        "`01_modulos/Households.do` §2 (classify), §9 (adjust), §9.1 (check), §12 (deciles)"
+       ],
+       [
+        "Parameters",
+        "`SIM.do` §0.8"
+       ],
+       [
+        "National accounts totals",
+        "`SCN.ado`; the list is in `../scn-celdas.md`"
+       ],
+       [
+        "Decisions and reasons",
+        "`../2_decisiones/decisiones.md`"
+       ],
+       [
+        "Result",
+        "`master/2024/households.dta`"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "**Reference:** Del Castillo (2023), ECLAC, LC/TS.2023/44, pp. 232 and 238. The progressive adjustment and the treatment of rents come from there. The cap is CIEP's."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**Source of the figures:** amounts and factors in the opening table and the cap table, run `01-sim-completo` of PR #97. Remittances and the labor and capital totals, CUAD-3. Pensions, calculation of December 24, 2026."
+     }
+    ],
+    "ruta": "02_governance/1_metodologia/1_hogares.md",
+    "sha256": "c6a0369019cc"
    }
   },
   {

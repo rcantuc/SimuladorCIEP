@@ -2,7 +2,7 @@
 
 Cómo el Simulador reparte entre las personas el ingreso que mide el INEGI.
 
-**Estado:** aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con las decisiones del 27 de diciembre de 2026. Describe la v8.20.0, que aún no se publica. Reemplazará a CUAD-0 y CUAD-3 cuando cambie la página de método; hasta entonces, los memos siguen vigentes.
+**Estado:** aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con las decisiones del 27 de diciembre de 2026. Describe la v8.20.0, publicada el 28 de diciembre de 2026. Es el texto con el que abre el capítulo en la página de método; los memos CUAD-0 y CUAD-3 quedan como detalle técnico.
 
 **Unidades:** miles de millones de pesos de 2024. El PIB de ese año es 33,667.023.
 

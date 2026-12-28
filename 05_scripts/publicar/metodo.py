@@ -24,6 +24,8 @@ Qué lee, por capítulo:
   - el código de cada módulo: secciones numeradas «** N.N Título **» (§3 Procedimiento: qué hace y en qué líneas),
     ensure_asset / use master/ (§2 Entradas) y save / file open / scalarjson / SankeySumSim (§6 Salidas);
   - 05_scripts/datos/manifiesto-default.py --tsv (qué página del sitio pide cada salida).
+  - 02_governance/1_metodologia/<capítulo>.md (PERSONAS abajo): la explicación para personas con la que abre el capítulo;
+    viaja en `personas = {titulo, entrada, bloques}` y la página deja las diez secciones técnicas plegadas debajo.
 
 Qué emite (04_1_simuladorfiscal.ciep.mx/metodo/):
   - metodo.json: {version, anios, secciones, capitulos: [...], cap0, bibliografia}; un objeto por capítulo con los
@@ -953,6 +955,74 @@ _RE_LETRAS = re.compile(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}')
 _RE_IDENT = re.compile(r'^[\w./$<>{}()\[\]\-*:#@=+,|~%^&!?\'"]+$')
 
 
+# Capítulos que abren con la explicación para personas (decisión de Ricardo Cantú, 28-dic-2026): la página pinta primero ese
+# texto y deja las diez secciones técnicas abajo, plegadas. El texto vive en 02_governance/1_metodologia/ y aquí solo se lee.
+PERSONAS = {
+    'Households': '02_governance/1_metodologia/1_hogares.md',
+}
+
+
+def leer_personas(ruta, texto):
+    """Markdown llano → {titulo, entrada, bloques}. Bloques: titulo (nivel 2 o 3), texto, lista, tabla (con la alineación de
+    cada columna), notas («^n …» al pie de una tabla) y codigo (bloque entre ```). El párrafo «**Estado:** …» es de gobierno
+    del documento y no se publica."""
+    lineas = texto.split('\n')
+    titulo, entrada, bloques, i = '', '', [], 0
+    while i < len(lineas):
+        l = lineas[i].rstrip()
+        if not l.strip():
+            i += 1
+        elif l.startswith('```'):
+            j = i + 1
+            while j < len(lineas) and not lineas[j].startswith('```'):
+                j += 1
+            bloques.append(dict(tipo='codigo', texto='\n'.join(lineas[i + 1:j]).strip()))
+            i = j + 1
+        elif l.startswith('#'):
+            nivel = len(l) - len(l.lstrip('#'))
+            if nivel == 1:
+                titulo = l.lstrip('#').strip()
+            else:
+                bloques.append(dict(tipo='titulo', nivel=nivel, texto=l.lstrip('#').strip()))
+            i += 1
+        elif l.lstrip().startswith('|'):
+            j = i
+            while j < len(lineas) and lineas[j].lstrip().startswith('|'):
+                j += 1
+            filas = [[c.strip() for c in x.strip().strip('|').split('|')] for x in lineas[i:j]]
+            alinea = ['d' if c.endswith(':') else 'i' for c in filas[1]]
+            ancho = len(filas[0])
+            bloques.append(dict(tipo='tabla', columnas=filas[0], alinea=(alinea + ['i'] * ancho)[:ancho],
+                                filas=[(f + [''] * ancho)[:ancho] for f in filas[2:]]))
+            i = j
+        elif re.match(r'\^\d+ ', l):
+            notas = []
+            while i < len(lineas) and re.match(r'\^\d+ ', lineas[i]):
+                marca, _, t = lineas[i].strip().partition(' ')
+                notas.append(dict(marca=marca[1:], texto=t.strip()))
+                i += 1
+            bloques.append(dict(tipo='notas', lista=notas))
+        elif l.startswith('- '):
+            lista = []
+            while i < len(lineas) and lineas[i].startswith('- '):
+                lista.append(lineas[i][2:].strip())
+                i += 1
+            bloques.append(dict(tipo='lista', lista=lista))
+        else:
+            j = i
+            while j < len(lineas) and lineas[j].strip() and not re.match(r'(#|\||- |```|\^\d+ )', lineas[j].lstrip()):
+                j += 1
+            parrafo = ' '.join(x.strip() for x in lineas[i:j])
+            if parrafo.startswith('**Estado:**'):
+                pass
+            elif not entrada and not bloques:
+                entrada = parrafo
+            else:
+                bloques.append(dict(tipo='texto', texto=parrafo))
+            i = j
+    return dict(titulo=titulo, entrada=entrada, bloques=bloques, ruta=ruta, sha256=hashlib.sha256(texto.encode('utf-8')).hexdigest()[:12])
+
+
 def traducible(t):
     """¿Lleva prosa? No: vacía, solo código entre comillas invertidas, números, rutas o identificadores sin espacios."""
     resto = re.sub(r'`[^`]*`', '', t)
@@ -1033,6 +1103,8 @@ def generar(repo):
     capitulos.sort(key=lambda c: (c['sim_linea'] is None, c['sim_linea'] or 0))
     for i, c in enumerate(capitulos, 1):
         c['orden_en_SIM'] = i
+        if c['modulo'] in PERSONAS:
+            c['personas'] = leer_personas(PERSONAS[c['modulo']], leer(repo.p(PERSONAS[c['modulo']])))
     m = repo.manifest
     anios = {}
     for l in repo.sim:

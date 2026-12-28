@@ -12995,6 +12995,483 @@
     "salidas": 16,
     "identidades": 33,
     "pasos": 73
+   },
+   "personas": {
+    "titulo": "Ingreso de los hogares",
+    "entrada": "Cómo el Simulador reparte entre las personas el ingreso que mide el INEGI.",
+    "bloques": [
+     {
+      "tipo": "texto",
+      "texto": "**Unidades:** miles de millones de pesos de 2024. El PIB de ese año es 33,667.023."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "La idea"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Hay dos fuentes sobre el ingreso y ninguna basta sola."
+     },
+     {
+      "tipo": "lista",
+      "lista": [
+       "**Las cuentas nacionales** dicen cuánto ingreso hubo, pero no quién lo recibió.",
+       "**La encuesta de hogares (ENIGH)** dice quién recibió qué, pero capta mucho menos de lo que hubo."
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "El Simulador toma el total de las primeras y el reparto de la segunda. A ese ajuste le llamamos **Cuadratura**."
+     },
+     {
+      "tipo": "texto",
+      "texto": "El tamaño del ajuste cambia mucho según el tipo de ingreso:"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Ingreso",
+       "La ENIGH capta",
+       "Cuentas nacionales",
+       "Ajuste medio"
+      ],
+      "alinea": [
+       "i",
+       "d",
+       "d",
+       "d"
+      ],
+      "filas": [
+       [
+        "Salarios^1",
+        "9,272.904",
+        "10,052.962",
+        "1.08 veces"
+       ],
+       [
+        "Negocios y honorarios",
+        "1,777.276",
+        "7,606.727",
+        "4.28 veces"
+       ],
+       [
+        "Rentas y vivienda propia",
+        "462.792",
+        "910.359",
+        "1.97 veces"
+       ],
+       [
+        "Remesas^2",
+        "141.526",
+        "1,186.091",
+        "8.38 veces"
+       ],
+       [
+        "Intereses y dividendos",
+        "menos de 1 %",
+        "4,347.294",
+        "no se ajusta: se reparte"
+       ]
+      ]
+     },
+     {
+      "tipo": "notas",
+      "lista": [
+       {
+        "marca": "1",
+        "texto": "Salario bruto: a lo que reporta la ENIGH ya se le sumaron el ISR y las cuotas."
+       },
+       {
+        "marca": "2",
+        "texto": "Transferencias netas del exterior."
+       }
+      ]
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Los datos"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Dato",
+       "Fuente",
+       "Para qué"
+      ],
+      "alinea": [
+       "i",
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Ingreso por persona",
+        "ENIGH 2024, INEGI",
+        "El reparto"
+       ],
+       [
+        "Cuenta del sector hogares",
+        "Cuentas por sectores institucionales, INEGI, base 2018, 2024 revisada",
+        "Los totales"
+       ],
+       [
+        "PIB y transferencias del exterior",
+        "Banco de Información Económica, INEGI",
+        "Los totales"
+       ],
+       [
+        "ISR por rango de ingreso",
+        "Informes Trimestrales de Hacienda, cuarto trimestre de 2024",
+        "Elegir cuánto ajustar arriba"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve los resultados hasta que decidamos actualizar."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "El cálculo, paso a paso"
+     },
+     {
+      "tipo": "texto",
+      "texto": "**1. Clasificar.** Cada ingreso que reporta la ENIGH se asigna a un tipo: salario, negocio, renta, intereses y dividendos, remesas, pensión u otro."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**2. Apartar lo que no es ingreso del año.** La venta de bienes, los préstamos, los retiros de ahorro y las herencias quedan fuera. Los donativos y los premios tampoco se ajustan."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**3. Ajustar cada tipo a su total.** Hay cuatro maneras:"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Ingreso",
+       "Se ajusta a",
+       "Cómo se reparte la diferencia"
+      ],
+      "alinea": [
+       "i",
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Salarios",
+        "Remuneración de asalariados (D.1)",
+        "Más a quien gana más, con tope"
+       ],
+       [
+        "Negocios y honorarios",
+        "Ingreso mixto más retiros de cuasisociedades (B.3n + D.422)",
+        "Más a quien gana más, con tope"
+       ],
+       [
+        "Rentas y vivienda propia",
+        "Excedente de operación de los hogares (B.2n)",
+        "Mismo factor para todos"
+       ],
+       [
+        "Remesas",
+        "Transferencias netas del exterior",
+        "Mismo factor para todos"
+       ],
+       [
+        "Intereses y dividendos",
+        "Renta de la propiedad (D.4 neta, sin D.442 ni D.422)",
+        "Según la propiedad de cada quien"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "**4. Separar trabajo y capital.** Los salarios son trabajo. Las rentas, la vivienda propia y los intereses y dividendos son capital. El ingreso de los negocios se divide: dos tercios son trabajo y un tercio es capital. Es una convención internacional, no una medición."
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Resultado",
+       "Monto",
+       "% del PIB"
+      ],
+      "alinea": [
+       "i",
+       "d",
+       "d"
+      ],
+      "filas": [
+       [
+        "Ingreso laboral",
+        "15,124.113",
+        "44.923"
+       ],
+       [
+        "Ingreso de capital",
+        "7,793.229",
+        "23.148"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "Las remesas se suman aparte: son ingreso de los hogares, pero no del trabajo ni del capital en México. El resto del PIB corresponde a empresas, gobierno, depreciación y resto del mundo. Se explica en `3_economia-completa.md`."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**5. Ordenar en deciles.** Se suman el ingreso ajustado y las pensiones del hogar, y se divide entre sus integrantes. Con ese ingreso por persona, los hogares se ordenan en diez grupos del mismo tamaño."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Por qué se ajusta más a quien gana más"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Un ajuste parejo supone que todos omiten la misma proporción de su ingreso. Los datos fiscales dicen otra cosa: con un ajuste parejo, nadie en el Simulador debería ISR en el rango de más de 500 millones de pesos, donde Hacienda recauda 10.7 % del ISR de las personas físicas."
+     },
+     {
+      "tipo": "texto",
+      "texto": "Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = 1, a quien reporta el doble se le suma el doble. Con 1.45, 2.7 veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas."
+     },
+     {
+      "tipo": "texto",
+      "texto": "Usamos **1.45**, la que más acercó el reparto del ISR al de Hacienda entre las que probamos sin tope. Con el tope, 1.75 se acerca más. No la usamos: lo que falta arriba es lo que recortó el tope, y eso no lo debe compensar ε."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 3,
+      "texto": "El tope"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año y explicaba 87 % del ahorro de los hogares. Una cifra nacional no puede depender de un registro."
+     },
+     {
+      "tipo": "texto",
+      "texto": "El factor deja de crecer en el percentil 99.9 de cada tipo de ingreso:"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "",
+       "Salarios",
+       "Negocios y honorarios"
+      ],
+      "alinea": [
+       "i",
+       "d",
+       "d"
+      ],
+      "filas": [
+       [
+        "El tope empieza en, millones de pesos al año",
+        "2.253",
+        "2.532"
+       ],
+       [
+        "Factor máximo",
+        "1.20",
+        "9.03"
+       ],
+       [
+        "Personas con el factor máximo",
+        "50,645",
+        "19,918"
+       ],
+       [
+        "Ingreso más alto sin tope, millones",
+        "23.6",
+        "1,679.1"
+       ],
+       [
+        "Ingreso más alto con tope, millones",
+        "19.2",
+        "574.3"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "**El tope reduce el problema, no lo elimina.** Ese mismo registro todavía explica 30 % del ahorro de los hogares, y los diez más altos, 58 %. El total nacional no depende de ellos, porque está anclado al INEGI. El ahorro por sexo, por edad y del decil X, sí: se debe leer con esa reserva."
+     },
+     {
+      "tipo": "texto",
+      "texto": "El total no cambia. Lo que ya no reciben los más altos se reparte entre los demás, también según su ingreso."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 3,
+      "texto": "La fórmula"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Para cada persona *i* con ingreso *Y* de un mismo tipo:"
+     },
+     {
+      "tipo": "codigo",
+      "texto": "factor_i = 1 + brecha × min(Y_i, Y_tope)^(ε − 1) / Σ_j [ w_j × Y_j × min(Y_j, Y_tope)^(ε − 1) ]"
+     },
+     {
+      "tipo": "lista",
+      "lista": [
+       "`brecha`: total de cuentas nacionales menos total de la ENIGH.",
+       "`ε`: progresividad del ajuste, 1.45. En el código se llama `altimir_elasticidad`: es la elasticidad del monto agregado respecto al ingreso reportado.",
+       "`Y_tope`: percentil 99.9 de *Y* entre quienes tienen ese ingreso.",
+       "`w`: a cuántas personas representa cada registro."
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "Con ε = 1 el ajuste es parejo."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Intereses y dividendos: el dato más débil"
+     },
+     {
+      "tipo": "texto",
+      "texto": "La ENIGH capta menos de 1 % de este ingreso. No hay reparto observado que ajustar."
+     },
+     {
+      "tipo": "texto",
+      "texto": "Se reparte según lo que cada quien sí reporta de su propiedad: rentas, vivienda propia, negocios, intereses y dividendos. El total es correcto. **El reparto entre personas es un supuesto**, y así se debe leer."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Pensiones"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Las pensiones son una transferencia. No cuentan como ingreso laboral ni de capital, y por eso no entran en los totales de arriba."
+     },
+     {
+      "tipo": "texto",
+      "texto": "Sí cuentan para ordenar los deciles, porque definen el nivel de vida de quien las recibe. Se incluyen las contributivas (2,496.0) y la del Bienestar (804.2), ajustadas a cuentas nacionales. Riesgo conocido: ese ajuste puede exagerar el ingreso del decil X."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Qué se comprueba en cada corrida"
+     },
+     {
+      "tipo": "texto",
+      "texto": "Si una de estas pruebas falla, no se publica."
+     },
+     {
+      "tipo": "lista",
+      "lista": [
+       "Cada tipo de ingreso suma su total de cuentas nacionales.",
+       "Las partes del ingreso de los negocios suman el ingreso de los negocios.",
+       "El ingreso laboral y el de capital suman lo que indica la cuenta de los hogares.",
+       "Hogares, empresas, gobierno, depreciación y resto del mundo suman 100 % del PIB."
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "La tolerancia es de una milmillonésima."
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Lo que este método no resuelve"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Límite",
+       "Qué significa",
+       "Clave"
+      ],
+      "alinea": [
+       "i",
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Intereses y dividendos",
+        "El reparto entre personas es un supuesto",
+        "`d4_relativo`"
+       ],
+       [
+        "Cuasisociedades",
+        "Son negocios sin personalidad propia que llevan cuentas como una empresa. La ENIGH no distingue a sus dueños de los demás. El factor de 4.28 mezcla ingreso no reportado con ingreso que la encuesta no cubre",
+        "FLAG 42"
+       ],
+       [
+        "Ingresos más altos",
+        "La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró: un solo registro pasa de explicar 30.3 % del ahorro a 33.9 %. Se queda el tope",
+        "FLAG 17, 44"
+       ],
+       [
+        "ISR de asalariados",
+        "El Simulador calcula 212.3 menos de lo que se recauda, en la v8.17.2. No es evasión",
+        "FLAG 27"
+       ],
+       [
+        "Dos tercios y un tercio",
+        "La división también se aplica a los retiros de cuasisociedades, que en cuentas nacionales son renta de la propiedad",
+        "FLAG 46"
+       ]
+      ]
+     },
+     {
+      "tipo": "titulo",
+      "nivel": 2,
+      "texto": "Para reproducirlo"
+     },
+     {
+      "tipo": "tabla",
+      "columnas": [
+       "Qué",
+       "Dónde"
+      ],
+      "alinea": [
+       "i",
+       "i"
+      ],
+      "filas": [
+       [
+        "Código",
+        "`01_modulos/Households.do` §2 (clasificar), §9 (ajustar), §9.1 (comprobar), §12 (deciles)"
+       ],
+       [
+        "Parámetros",
+        "`SIM.do` §0.8"
+       ],
+       [
+        "Totales de cuentas nacionales",
+        "`SCN.ado`; la lista está en `../scn-celdas.md`"
+       ],
+       [
+        "Decisiones y razones",
+        "`../2_decisiones/decisiones.md`"
+       ],
+       [
+        "Resultado",
+        "`master/2024/households.dta`"
+       ]
+      ]
+     },
+     {
+      "tipo": "texto",
+      "texto": "**Referencia:** Del Castillo (2023), CEPAL, LC/TS.2023/44, pp. 232 y 238. De ahí vienen el ajuste progresivo y el tratamiento de las rentas. El tope es del CIEP."
+     },
+     {
+      "tipo": "texto",
+      "texto": "**Procedencia de las cifras:** montos y factores de la tabla inicial y del tope, corrida `01-sim-completo` del PR #97. Remesas y totales de trabajo y capital, CUAD-3. Pensiones, cálculo del 24 de diciembre de 2026."
+     }
+    ],
+    "ruta": "02_governance/1_metodologia/1_hogares.md",
+    "sha256": "c6a0369019cc"
    }
   },
   {
