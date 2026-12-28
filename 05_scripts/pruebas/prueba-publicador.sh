@@ -22,6 +22,7 @@ nuevo() {  # arma un mundo limpio: origen, clon de publicación con dobles, fila
         for g in publicar publicar-vps; do
             printf '#!/bin/bash\necho "%s $*" >> "$TESTIGO"\n[[ " $* " == *" --check "* && -e "$TESTIGO.falla-check" ]] && exit 1\n[[ " $* " == *" --dry-run "* && -e "$TESTIGO.falla-ensayo" ]] && exit 1\n[[ " $* " != *" --check "* && " $* " != *" --dry-run "* && -e "$TESTIGO.falla-%s" ]] && exit 1\necho "listo %s"\nexit 0\n' "$g" "$g" "$g" > "05_scripts/publicar/$g.sh"
         done
+        printf '#!/bin/bash\necho "ritual $*" >> "$TESTIGO"\n[[ " $* " == *" --hasta baile "* && -e "$TESTIGO.falla-baile" ]] && exit 1\n[[ " $* " != *" --hasta baile "* && -e "$TESTIGO.falla-ritual" ]] && exit 1\necho "listo ritual"\nexit 0\n' > 05_scripts/publicar/ritual.sh
         printf '.clon-desarrollo\n' > .gitignore; : > .clon-desarrollo
         git_ add -A && git_ commit -qm "v9.9.9" && git_ tag -a v9.9.9 -m "v9.9.9" && git_ push -q origin master v9.9.9 2>/dev/null
     )
@@ -60,6 +61,7 @@ si '! publico' "sin código no publica"
 da "$C"; corre
 si '[[ "$(testigo | tail -2)" == "publicar v9.9.9${NL}publicar-vps v9.9 --force" ]]' "con el código corre publicar y luego desplegar, en ese orden"
 si 'reporte | head -1 | grep -q "^Resultado: verde"' "el reporte debe salir en verde"
+si '[[ "$(reporte | grep -cE "^\| (Solicitud|Repositorio|Etiqueta|Manifest|Revisiones de GitHub|publicar-check|desplegar-ensayo|Código|publicar|desplegar|Sitio) \| [^|]+ \| [^|]+ \|$")" == 12 ]]' "el reporte trae una fila por paso, las doce, cada una en su renglón"
 si '[[ ! -e "$T/fila/publicar/CODIGO.txt" && ! -e "$T/fila/publicar/SOLICITUD.md" ]]' "al terminar no quedan ni el código ni la solicitud"
 si '! grep -rq "$C" "$T/fila" "$T/casa"' "el código no debe quedar escrito en la fila ni en las bitácoras"
 pide publica v9.9.9 "$H"; n="$(wc -l < "$T/testigo")"; corre
@@ -131,6 +133,42 @@ si 'reporte | head -1 | grep -q "^Resultado: rojo" && reporte | grep -q "el siti
 nuevo "interrumpido a medias"; pide publica v9.9.9 "$H"; corre
 id="$(shasum -a 256 < "$T/fila/publicar/SOLICITUD.md" | cut -c1-16)"; echo publicando > "$T/casa/estado/$id.fase"; n="$(wc -l < "$T/testigo")"; corre
 si 'reporte | head -1 | grep -q "^Resultado: rojo" && [[ "$(wc -l < "$T/testigo")" == "$n" ]]' "una publicación interrumpida no se repite sola"
+
+# --- orden «prepara»: corre ritual.sh sobre una versión que master ya declara y que aún no tiene etiqueta; no pide código ---
+version_nueva() {  # master pasa a declarar v9.10.0, sin etiqueta
+    ( cd "$T/datos" && sed -i.bak 's/"version": "v9.9.9"/"version": "v9.10.0"/' 05_scripts/manifest.json && rm -f 05_scripts/manifest.json.bak && git_ commit -qam "v9.10.0" && git_ push -q origin master 2>/dev/null )
+    H="$(git -C "$T/datos" rev-parse HEAD)"
+}
+con() { printf '%s\n' "$@" >> "$T/fila/publicar/SOLICITUD.md"; }
+
+nuevo "prepara completa"; version_nueva; pide prepara v9.10.0 "$H"; corre
+si '[[ "$(testigo)" == "ritual v9.10.0 --hash $H --desde merge --hasta baile --si${NL}ritual v9.10.0 --hash $H --desde sim --hasta listo --si" ]]' "prepara corre merge y baile, y luego el resto, con el hash literal"
+si 'reporte | head -1 | grep -q "^Resultado: verde" && reporte | grep -q "lista para publicar"' "prepara termina en verde y dice que falta la orden de publicar"
+si '! grep -q "^Código:" "$T"/correos/*.txt && [[ "$(correos)" == 1 ]]' "prepara no pide código: solo avisa el resultado"
+si '! grep -q "^publicar" "$T/testigo"' "prepara no publica ni despliega"
+
+nuevo "prepara por tramos"; version_nueva; pide prepara v9.10.0 "$H"; con "Hasta: c32" "Base nueva: sí" "Mensaje: v9.10.0 — prueba"; corre
+si '[[ "$(testigo | tail -1)" == "ritual v9.10.0 --hash $H --desde sim --hasta c32 --baseline-nuevo --mensaje v9.10.0 — prueba --si" ]]' "«Hasta», «Base nueva» y «Mensaje» llegan a ritual.sh"
+si 'reporte | grep -q "hasta el paso «c32»"' "el reporte dice hasta qué paso llegó"
+nuevo "prepara desde un paso"; version_nueva; pide prepara v9.10.0 "$H"; con "Desde: precache"; corre
+si '[[ "$(testigo)" == "ritual v9.10.0 --hash $H --desde precache --hasta listo --si" ]]' "con «Desde» corre un solo tramo, sin merge ni baile"
+
+nuevo "prepara con etiqueta ya creada"; pide prepara v9.9.9 "$H"; corre; en_rojo "la versión ya tiene etiqueta"
+si '[[ ! -e "$T/testigo" ]]' "con la etiqueta ya creada no corre ritual.sh"
+nuevo "prepara sin cambio de versión"; pide prepara v9.10.0 "$H"; corre; en_rojo "master no declara esa versión"
+nuevo "prepara con revisiones en rojo"; version_nueva; echo "2 12" > "$T/checks"; pide prepara v9.10.0 "$H"; corre; en_rojo "revisiones sin verde"
+nuevo "prepara con paso inventado"; version_nueva; pide prepara v9.10.0 "$H"; con "Desde: borrar"; corre; en_rojo "«Desde» que no es un paso"
+si '[[ ! -e "$T/testigo" ]]' "con un paso inventado no corre nada"
+nuevo "prepara: falla el baile"; version_nueva; : > "$T/testigo.falla-baile"; pide prepara v9.10.0 "$H"; corre; en_rojo "baile en rojo"
+si '[[ "$(wc -l < "$T/testigo" | tr -d " ")" == 1 ]]' "si el baile falla, no corre Stata"
+nuevo "prepara: falla la corrida"; version_nueva; : > "$T/testigo.falla-ritual"; pide prepara v9.10.0 "$H"; corre; en_rojo "ritual en rojo"
+nuevo "prepara interrumpida"; version_nueva; pide prepara v9.10.0 "$H"
+id="$(shasum -a 256 < "$T/fila/publicar/SOLICITUD.md" | cut -c1-16)"; mkdir -p "$T/casa/estado"; echo preparando > "$T/casa/estado/$id.fase"; corre
+si 'reporte | head -1 | grep -q "^Resultado: rojo" && [[ ! -e "$T/testigo" ]]' "una preparación interrumpida no se repite sola"
+nuevo "prepara y luego publica"; version_nueva; pide prepara v9.10.0 "$H"; corre
+( cd "$T/datos" && git_ tag -a v9.10.0 -m "v9.10.0" && git_ push -q origin v9.10.0 2>/dev/null ); printf 'OK\nCommit: %s\nVersion: v9.10.0\n' "$H" > "$T/salud"
+pide publica v9.10.0 "$H" "2026-12-28 11:00"; corre; da "$(sed -n 's/^Código: //p' "$T"/correos/*.txt | head -1)"; corre
+si 'grep -qE "^publicar v9\.10\.0$" "$T/testigo" && grep -qE "^publicar-vps v9\.10 --force$" "$T/testigo"' "después de preparar, «publica» pide código y publica"
 
 echo "prueba-publicador: $bien comprobaciones en verde, $mal en rojo."
 (( mal == 0 )) || exit 1

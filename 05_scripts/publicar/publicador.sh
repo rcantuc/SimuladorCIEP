@@ -14,10 +14,15 @@
 #       bash publicador.sh --correo-prueba    manda un correo de prueba
 #
 # La solicitud:
-#     Orden: publica             publica, o ensayo (hace todo menos publicar y desplegar)
+#     Orden: publica             publica; ensayo (hace todo menos publicar y desplegar); o prepara (abajo)
 #     Versión: v8.21.0
 #     Hash: los 40 caracteres del commit de master que se publica
 #     Pedido: 2026-12-28 09:15   cuándo lo pidió Ricardo
+#
+# Orden «prepara»: deja la versión lista para publicar. Corre ritual.sh (la corrida de Stata, las compuertas y la etiqueta)
+# sobre el commit de master que ya trae la versión en su manifest. No publica ni despliega, y por eso no pide código:
+# solo ejecuta lo que master ya declara. Campos opcionales: «Desde:» y «Hasta:» (un paso de ritual.sh), «Base nueva: sí»
+# (cuando la versión cambia las cifras) y «Mensaje:» (el título de la etiqueta).
 #
 # Se detiene si existe el archivo ALTO en la fila, salvo que ya esté publicando: un despliegue a medias no se corta.
 # El código nunca se escribe en Dropbox ni en una bitácora: aquí solo se guarda su huella.
@@ -95,6 +100,8 @@ if [[ -f "$EST/hechas/$id" ]]; then [[ "$MODO" == "--prueba" ]] && echo "Esa sol
 E="$EST/$id"   # prefijo de los archivos de estado de esta solicitud
 fase="$(cat "$E.fase" 2>/dev/null || echo nueva)"
 ORDEN="$(campo "$SOL" Orden)"; V="$(campo "$SOL" Versión)"; HASH="$(campo "$SOL" Hash)"; VNM="${V%.*}"
+DESDE="$(campo "$SOL" Desde)"; HASTA="$(campo "$SOL" Hasta)"; BASE_NUEVA="$(campo "$SOL" "Base nueva")"; MENSAJE="$(campo "$SOL" Mensaje)"
+PASOS_RITUAL=" merge baile sim web c32 precache sidecar release-commit tag check listo "
 if [[ "$MODO" == "--prueba" ]]; then echo "Solicitud: $ORDEN $V ($HASH). Fase: $fase. No hice nada."; exit 0; fi
 [[ "$MODO" == "--ahora" ]] || { echo "Uso: bash publicador.sh --ahora | --prueba | --correo-prueba"; exit 2; }
 
@@ -109,8 +116,8 @@ echo $$ > "$CANDADO/pid"
 trap 'rm -f "${CANDADO:?}/pid"; rmdir "$CANDADO" 2>/dev/null' EXIT
 
 mkdir -p "$BIT/$id"
-PASOS="$(cat "$E.pasos" 2>/dev/null)"
-anota() { PASOS="$PASOS| $1 | $2 | $3 |"$'\n'; printf '%s' "$PASOS" > "$E.pasos"; }
+# Los pasos se anotan en un archivo, una fila por paso: «paso» corre en un subshell y una variable no saldría de ahí.
+anota() { printf '| %s | %s | %s |\n' "$1" "$2" "$3" >> "$E.pasos"; }
 paso() {  # nombre, comando…: corre, guarda la bitácora y anota el resultado
     local nombre="$1" n log rc t0; shift
     n="$(find "$BIT/$id" -name '*.log' | wc -l | tr -d ' ')"; log="$BIT/$id/$(printf '%02d' $((n+1)))-$nombre.log"; t0="$(date +%s)"
@@ -123,7 +130,7 @@ terminar() {  # verde|rojo, qué pasó
     rep="$PUB/REPORTE_${V:-sin-version}_$(date +%Y-%m-%d_%H%M%S).md"
     {   printf 'Resultado: %s\n\n# %s %s\n\n' "$1" "${ORDEN:-solicitud}" "${V:-}"
         printf -- '- **Qué pasó:** %s\n- **Commit:** `%s`\n- **Terminó:** %s\n' "$2" "${HASH:-}" "$(fecha)"
-        printf -- '- **Bitácoras completas, en la Pro:** `%s`\n\n| Paso | Resultado | Detalle |\n|---|---|---|\n%s\n' "$BIT/$id" "$PASOS"
+        printf -- '- **Bitácoras completas, en la Pro:** `%s`\n\n| Paso | Resultado | Detalle |\n|---|---|---|\n%s\n' "$BIT/$id" "$(cat "$E.pasos" 2>/dev/null)"
         for f in "$BIT/$id"/*.log; do
             [[ -f "$f" ]] || continue
             printf '## Final de %s\n\n```\n' "$(basename "$f")"; tail -n 15 "$f" | limpia; printf '```\n\n'
@@ -152,7 +159,7 @@ en_master() {  # el repositorio de publicación está limpio y master sigue en e
 case "$fase" in
 nueva)
     estado "Revisando la solicitud: $ORDEN $V."
-    [[ "$ORDEN" == publica || "$ORDEN" == ensayo ]] || rojo "Solicitud" "la orden debe ser «publica» o «ensayo»"
+    [[ "$ORDEN" == publica || "$ORDEN" == ensayo || "$ORDEN" == prepara ]] || rojo "Solicitud" "la orden debe ser «publica», «prepara» o «ensayo»"
     [[ "$V" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || rojo "Solicitud" "la versión no tiene la forma vX.Y.Z"
     [[ "$HASH" =~ ^[0-9a-f]{40}$ ]] || rojo "Solicitud" "el hash no trae 40 caracteres"
     anota "Solicitud" "verde" "$ORDEN $V"
@@ -161,6 +168,38 @@ nueva)
     [[ "$(git -C "$REPO" rev-parse --abbrev-ref HEAD)" == master ]] || rojo "Repositorio" "no está en master"
     m="$(en_master)" || rojo "Repositorio" "$m"
     anota "Repositorio" "verde" "limpio; master en ${HASH:0:7}"
+    if [[ "$ORDEN" == prepara ]]; then
+        [[ -z "$DESDE" || "$PASOS_RITUAL" == *" $DESDE "* ]] || rojo "Solicitud" "«Desde» no es un paso de ritual.sh"
+        [[ -z "$HASTA" || "$PASOS_RITUAL" == *" $HASTA "* ]] || rojo "Solicitud" "«Hasta» no es un paso de ritual.sh"
+        [[ -z "$BASE_NUEVA" || "$BASE_NUEVA" == sí || "$BASE_NUEVA" == si || "$BASE_NUEVA" == no ]] || rojo "Solicitud" "«Base nueva» debe ser sí o no"
+        (( ${#MENSAJE} <= 120 )) || rojo "Solicitud" "el mensaje de la etiqueta pasa de 120 caracteres"
+        mv_="$(git -C "$REPO" show "$HASH:05_scripts/manifest.json" 2>/dev/null | sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)"
+        [[ "$mv_" == "$V" ]] || rojo "Manifest" "dice «$mv_», no $V: falta fusionar el cambio de versión"
+        anota "Manifest" "verde" "$V"
+        read -r malos total <<< "$(checks_verdes "$HASH" 2>/dev/null)"
+        [[ "${total:-x}" =~ ^[0-9]+$ && "${malos:-x}" =~ ^[0-9]+$ ]] || rojo "Revisiones de GitHub" "no pude leerlas"
+        (( total > 0 && malos == 0 )) || rojo "Revisiones de GitHub" "$malos de $total sin verde"
+        anota "Revisiones de GitHub" "verde" "$total de $total"
+        if [[ -z "$DESDE" || "$DESDE" == merge ]]; then
+            hay="$(git -C "$REPO" ls-remote --tags origin "refs/tags/$V" 2>/dev/null)" || rojo "Etiqueta" "no pude consultar GitHub"
+            [[ -z "$hay" ]] || rojo "Etiqueta" "$V ya existe: esa versión ya está preparada. Para repetir un tramo, usa «Desde»"
+            anota "Etiqueta" "verde" "$V todavía no existe"
+        fi
+        extra=(); [[ "$BASE_NUEVA" == sí || "$BASE_NUEVA" == si ]] && extra+=(--baseline-nuevo); [[ -n "$MENSAJE" ]] && extra+=(--mensaje "$MENSAJE")
+        echo preparando > "$E.fase"; mkdir -p "$EST/publicando"
+        estado "Preparando $V: corrida de Stata, compuertas y etiqueta. Tarda cerca de hora y media."
+        ultimo="${HASTA:-listo}"
+        if [[ -z "$DESDE" || "$DESDE" == merge || "$DESDE" == baile ]]; then
+            # merge y baile aparte: baile trae al clon el ritual.sh de la versión, y el resto debe correr con ese
+            ( cd "$REPO" && paso "ritual-merge-baile" bash 05_scripts/publicar/ritual.sh "$V" --hash "$HASH" --desde "${DESDE:-merge}" --hasta baile --si ) || terminar rojo "La preparación falló al poner el repositorio en el commit. No se corrió Stata ni se creó la etiqueta."
+            DESDE=sim
+        fi
+        if [[ "$ultimo" != merge && "$ultimo" != baile ]]; then
+            ( cd "$REPO" && paso "ritual" bash 05_scripts/publicar/ritual.sh "$V" --hash "$HASH" --desde "$DESDE" --hasta "$ultimo" ${extra[@]+"${extra[@]}"} --si ) || terminar rojo "La preparación de $V falló. El final de la bitácora dice en qué paso; nada se publicó."
+        fi
+        if [[ "$ultimo" == listo ]]; then terminar verde "$V quedó lista para publicar. Falta la orden «publica $V» de Ricardo."; fi
+        terminar verde "La preparación de $V llegó en verde hasta el paso «$ultimo». Falta el resto."
+    fi
     git -C "$REPO" fetch -q origin "refs/tags/$V:refs/tags/$V" 2>/dev/null || rojo "Etiqueta" "$V no existe en GitHub o difiere de la local"
     T="$(git -C "$REPO" rev-parse -q --verify "refs/tags/$V^{commit}")" || rojo "Etiqueta" "$V no existe"
     git -C "$REPO" merge-base --is-ancestor "$T" "$HASH" || rojo "Etiqueta" "$V no está en la historia del commit pedido"
@@ -175,9 +214,8 @@ nueva)
     anota "Revisiones de GitHub" "verde" "$total de $total"
     git -C "$REPO" merge -q --ff-only "$HASH" >/dev/null 2>&1
     [[ "$(git -C "$REPO" rev-parse HEAD)" == "$HASH" ]] || rojo "Repositorio" "no pude avanzar al commit pedido sin mezclar"
-    ( cd "$REPO" && paso "publicar-check" bash 05_scripts/publicar/publicar.sh "$V" --check ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "Las compuertas de publicar.sh no pasaron. No se publicó nada."; }
-    ( cd "$REPO" && paso "desplegar-ensayo" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --dry-run ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "El ensayo del despliegue no pasó. No se publicó nada."; }
-    PASOS="$(cat "$E.pasos")"
+    ( cd "$REPO" && paso "publicar-check" bash 05_scripts/publicar/publicar.sh "$V" --check ) || terminar rojo "Las compuertas de publicar.sh no pasaron. No se publicó nada."
+    ( cd "$REPO" && paso "desplegar-ensayo" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --dry-run ) || terminar rojo "El ensayo del despliegue no pasó. No se publicó nada."
     codigo="$(printf '%06d' $(( $(od -An -N4 -tu4 /dev/urandom | tr -d ' \n') % 1000000 )))"
     sal="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
     vence=$(( $(ahora) + VIGENCIA ))
@@ -212,13 +250,15 @@ esperando)
     [[ "$(git -C "$REPO" rev-parse HEAD)" == "$HASH" ]] || rojo "Repositorio" "ya no está en el commit pedido"
     echo publicando > "$E.fase"; mkdir -p "$EST/publicando"
     estado "Publicando $V. Tarda cerca de una hora si el despliegue es nuevo."
-    ( cd "$REPO" && paso "publicar" bash 05_scripts/publicar/publicar.sh "$V" ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "publicar.sh falló. El sitio no se tocó."; }
-    ( cd "$REPO" && paso "desplegar" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --force ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "El despliegue falló. publicar-vps.sh regresa solo a la versión anterior; el final de su bitácora dice en qué quedó."; }
-    PASOS="$(cat "$E.pasos")"
+    ( cd "$REPO" && paso "publicar" bash 05_scripts/publicar/publicar.sh "$V" ) || terminar rojo "publicar.sh falló. El sitio no se tocó."
+    ( cd "$REPO" && paso "desplegar" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --force ) || terminar rojo "El despliegue falló. publicar-vps.sh regresa solo a la versión anterior; el final de su bitácora dice en qué quedó."
     s="$(sitio_dice 2>/dev/null)"
     if grep -q "Commit: $HASH" <<< "$s" && grep -q "Version: $V" <<< "$s"; then anota "Sitio" "verde" "reporta $V y ${HASH:0:7}"
     else rojo "Sitio" "el despliegue terminó, pero el sitio no reporta $V con ${HASH:0:7}"; fi
     terminar verde "$V quedó publicada y desplegada."
+    ;;
+preparando)
+    rojo "Preparación" "se interrumpió a medias (¿la Mac se apagó?). No la repito sola: vuelve a pedirla, con «Desde» si un tramo ya terminó"
     ;;
 publicando)
     rojo "Publicación" "se interrumpió a medias (¿la Mac se apagó?). No la repito sola: revisa el sitio y vuelve a pedirla"
