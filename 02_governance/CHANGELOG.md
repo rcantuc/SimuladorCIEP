@@ -16,6 +16,10 @@ Formato de cada entrada:
 - **Datos:** cambios en fuentes, actualizaciones de PEFs, LIFs, ENIGH, u otras fuentes
 - **Correcciones:** bugs corregidos que afectaban resultados o funcionamiento
 
+## [Unreleased]
+
+- **Correcciones — la Fase 6 de `publicar-vps.sh` espera el commit (27-dic-2026):** preguntaba una sola vez a `health.php`, justo después del cambio de `current`; un proceso de Apache con la ruta anterior en memoria (`realpath_cache_ttl`, 120 s) puede contestar con la versión previa. Así se revirtió el primer despliegue de v8.20. Ahora reintenta hasta 150 s, exige el mismo commit exacto y, si falla, dice cuál reportó el sitio. No cambia cifras ni el sitio.
+
 ## [v8.20.0] — 2026-12-27
 
 ### [v8.20.0] — Los deciles se ordenan con la pensión incluida: cambia quién recibe qué, no los totales (PR #97, rama `sesion/libro27-cinco-cambios`, 2026-12-27)
