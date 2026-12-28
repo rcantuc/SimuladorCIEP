@@ -1343,8 +1343,25 @@ health_check() {
     return 1
 }
 
+# El commit se pregunta hasta HEALTH_COMMIT_LIMITE segundos, no una sola vez: tras
+# el swap de `current`, un worker de Apache que atendió el sitio en los últimos
+# 120 s (realpath_cache_ttl) puede seguir sirviendo el health.php del deployment
+# ANTERIOR. El 2026-12-27 el deploy v8.20 se revirtió en esta comprobación, hecha
+# justo después del swap. Se exige lo mismo que antes (el commit exacto); si no
+# aparece dentro del límite, hay rollback. HEALTH_LAST_COMMIT guarda lo último visto.
+HEALTH_COMMIT_LIMITE=150
+HEALTH_COMMIT_PAUSA=10
+HEALTH_LAST_COMMIT=""
 health_commit_matches() {
-    curl -sL --max-time 10 "$VPS_HEALTH_URL" 2>/dev/null | grep -q "Commit: $CURRENT_COMMIT"
+    local t0=$SECONDS cuerpo
+    while :; do
+        cuerpo="$(curl -sL --max-time 10 "$VPS_HEALTH_URL" 2>/dev/null || true)"
+        HEALTH_LAST_COMMIT="$(sed -n 's/^.*Commit: \([0-9a-f]\{7,40\}\).*$/\1/p' <<< "$cuerpo")"
+        [[ "$HEALTH_LAST_COMMIT" == "$CURRENT_COMMIT" ]] && return 0
+        (( SECONDS - t0 + HEALTH_COMMIT_PAUSA > HEALTH_COMMIT_LIMITE )) && return 1
+        log_info "Health check: el sitio aún reporta ${HEALTH_LAST_COMMIT:-ningún commit}; reintento en $HEALTH_COMMIT_PAUSA s (caché de realpath de PHP, hasta $HEALTH_COMMIT_LIMITE s)."
+        sleep "$HEALTH_COMMIT_PAUSA"
+    done
 }
 
 # Esqueleto del sitio (v8.11a): health.php y el commit solo prueban que el PHP
@@ -1390,7 +1407,7 @@ else
         if health_commit_matches; then
             log_ok "Health check: el sitio reporta el commit desplegado ($CURRENT_COMMIT_SHORT)."
         else
-            log_error "El sitio responde 200 pero NO reporta el commit esperado."
+            log_error "El sitio responde 200 pero NO reporta el commit esperado ($CURRENT_COMMIT) tras $HEALTH_COMMIT_LIMITE s; reporta: ${HEALTH_LAST_COMMIT:-ninguno}."
             log_error "Posibles causas: DEPLOYED_COMMIT no se propagó, o el vhost de Apache no apunta a current todavía."
             HEALTH_PASSED=0
         fi
