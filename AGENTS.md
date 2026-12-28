@@ -41,6 +41,7 @@ Copia del 2026-12-25. El original lo mantiene Ricardo Cantú; cuando cambie, un 
 - El clon de Dropbox de Ricardo es intocable: ningún agente ejecuta ahí `stash`, `reset`, `checkout`, `switch`, `pull` ni `merge`.
 - En el Simulador Fiscal, `SIM.do` vive modificado localmente a propósito, y `simulador.stpr` lo edita Ricardo: sus cambios se publican por su rama.
 - Publicar y desplegar al VPS son pasos separados.
+- Con la orden «publica vX.Y.Z» de Ricardo, publica y despliega el publicador de la MacBook Pro (runbook §18), con el código que le llega por correo. Ningún agente corre `publicar.sh` ni `publicar-vps.sh`.
 - En servidores, el alcance es la carpeta del encargo. No se lee ni se lista configuración fuera de ella sin pedirlo antes.
 
 **Estándares de salida:**

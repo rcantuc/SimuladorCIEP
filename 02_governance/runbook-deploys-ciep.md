@@ -1137,6 +1137,33 @@ bash 05_scripts/pruebas/prueba-sitio-metodo.sh       # el gate completo: --check
   pueda etiquetar un PR en el repositorio puede ejecutar PHP ahí. La etiqueta solo se le pone a un PR ya leído.
 - **Para apagarlo:** `sudo a2dissite preview-simulador && sudo systemctl reload apache2`.
 
+## 18. El publicador: «publica vX.Y.Z» sin teclear comandos
+
+Cuando Ricardo escribe «publica vX.Y.Z», la versión se publica y se despliega sin que él copie comandos.
+Lo ejecuta `05_scripts/publicar/publicador.sh`, un guion fijo que corre en la MacBook Pro. No es un agente y no decide nada.
+
+- **Cuándo se usa:** con el ritual terminado en «listo para publicar» (§14) y la etiqueta ya en GitHub.
+- **Cómo corre:**
+  1. Claude deja en `fila devin/publicar/SOLICITUD.md` la orden, la versión y el commit de `master`.
+  2. El publicador revisa sin tocar producción: repositorio limpio y en ese commit, etiqueta, `manifest.json`,
+     revisiones de GitHub en verde, `publicar.sh --check` y `publicar-vps.sh --dry-run`.
+  3. Con todo en verde le manda a Ricardo un código por correo. Vence en 30 minutos, sirve una vez y admite tres intentos.
+  4. Ricardo da el código en el chat y Claude lo deja en `fila devin/publicar/CODIGO.txt`.
+  5. El publicador corre `publicar.sh` y `publicar-vps.sh --force`, comprueba que el sitio reporte la versión y el commit, y
+     deja `REPORTE_…md` en esa carpeta. `ESTADO.md` dice en qué va.
+- **Un rojo detiene todo.** No reintenta ni se salta pasos. Si el despliegue falla, `publicar-vps.sh` regresa solo a la
+  versión anterior, como siempre.
+- **Orden `ensayo`:** hace todo, código incluido, menos publicar y desplegar. Sirve para probar la instalación.
+- **Qué protege el código:** quien pueda escribir en la carpeta de la fila no puede publicar sin el correo de Ricardo.
+  El código no se escribe en Dropbox ni en las bitácoras. Claude no lo busca en el correo: lo da Ricardo.
+- **Instalación, una vez:** `bash 05_scripts/publicar/instalar-publicador.sh`, desde `SimuladorCIEP-datos`. Lo corre Ricardo.
+  Pide una contraseña de aplicación para enviar el correo y la guarda en el Llavero de la Mac. Lo instalado es una copia:
+  un cambio del guion en el repositorio no surte efecto hasta volver a instalar.
+- **Qué no hace:** fusionar, crear la etiqueta, correr el ritual ni regresar a una versión anterior por orden.
+- **Para detenerlo:** el archivo `ALTO` en la fila, salvo durante un despliegue ya iniciado. Para apagarlo:
+  `launchctl bootout gui/$(id -u)/mx.ciep.publicador`.
+- **Prueba:** `bash 05_scripts/pruebas/prueba-publicador.sh`, con dobles; corre en cada PR.
+
 ## Gotchas de deploy (los que ya mordieron)
 
 | Gotcha | Regla |
