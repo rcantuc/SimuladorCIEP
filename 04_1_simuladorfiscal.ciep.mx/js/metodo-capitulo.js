@@ -291,6 +291,78 @@
 		art.appendChild(el('p', {'class': 'metodo-fuente-bloque'}, T.personas_fuente + ': <code>' + esc(p.ruta) + '</code> (sha256 <code>' + esc(p.sha256) + '</code>)'));
 		return art;
 	}
+	// ───────── MAQUETA DE ASPECTO (rama claude/metodo-hogares-variantes; solo para el preview, no se fusiona) ─────────
+	// ?variante=a|b|c cambia cómo se ven las tablas del texto para personas. No agrega cifras: dibuja las que el texto ya trae.
+	var VAR = (function () { var m = /[?&]variante=([abc])/.exec(location.search); return m ? m[1] : 'a'; })();
+	var MV = LANG === 'en'
+		? {aviso: 'Layout mock-up', a: 'A · Clean table', b: 'B · Bars inside the table', c: 'C · Chart first, table folded', tabla: 'See the table', pib: 'of GDP'}
+		: {aviso: 'Maqueta de aspecto', a: 'A · Tabla limpia', b: 'B · Barras dentro de la tabla', c: 'C · Gráfica primero, tabla plegada', tabla: 'Ver la tabla', pib: 'del PIB'};
+	function maquetaBarra() {
+		var liga = function (v) {
+			return '<a class="mv-op' + (v === VAR ? ' mv-activa' : '') + '" href="' + location.pathname + '?variante=' + v + (LANG === 'en' ? '&lang=en' : '') + '">' + esc(MV[v]) + '</a>';
+		};
+		return el('nav', {'class': 'mv-barra-variantes'}, '<span class="mv-aviso">' + esc(MV.aviso) + '</span>' + liga('a') + liga('b') + liga('c'));
+	}
+	function mvNumero(td) {
+		var t = td.textContent.trim();
+		return /^-?\d{1,3}(,\d{3})*(\.\d+)?$/.test(t) || /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t.replace(/,/g, '')) : null;
+	}
+	function mvFilas(tabla) {
+		return Array.prototype.map.call(tabla.querySelectorAll('tbody tr'), function (tr) { return Array.prototype.slice.call(tr.children); });
+	}
+	function mvBarrasEnTabla(tabla, cols, tope) {
+		var filas = mvFilas(tabla), max = tope || 0;
+		if (!tope) filas.forEach(function (f) { cols.forEach(function (c) { var n = mvNumero(f[c]); if (n !== null && n > max) max = n; }); });
+		filas.forEach(function (f) {
+			cols.forEach(function (c, k) {
+				var n = mvNumero(f[c]); if (n === null || !max) return;
+				f[c].classList.add('mv-celda');
+				f[c].innerHTML = '<span class="mv-barra mv-serie' + (k + 1) + '" style="width:' + (100 * n / max).toFixed(2) + '%"></span><span class="mv-num">' + f[c].innerHTML + '</span>';
+			});
+		});
+	}
+	function mvPlegar(tabla) {
+		var caja = tabla.parentNode, det = el('details', {'class': 'mv-tabla-plegada'});
+		det.appendChild(el('summary', null, esc(MV.tabla)));
+		caja.parentNode.insertBefore(det, caja);
+		det.appendChild(caja);
+		return det;
+	}
+	function mvGraficaPares(tabla, cols) {
+		var cab = tabla.querySelectorAll('thead th'), filas = mvFilas(tabla), max = 0;
+		filas.forEach(function (f) { cols.forEach(function (c) { var n = mvNumero(f[c]); if (n !== null && n > max) max = n; }); });
+		var h = '<div class="mv-leyenda">' + cols.map(function (c, k) { return '<span><i class="mv-serie' + (k + 1) + '"></i>' + cab[c].innerHTML + '</span>'; }).join('') + '</div>';
+		filas.forEach(function (f) {
+			h += '<div class="mv-grupo"><div class="mv-rotulo">' + f[0].innerHTML + '</div><div class="mv-pistas">' + cols.map(function (c, k) {
+				var n = mvNumero(f[c]);
+				return '<div class="mv-pista"><span class="mv-barra mv-serie' + (k + 1) + '" style="width:' + (n === null ? 0 : (84 * n / max).toFixed(2)) + '%"></span><span class="mv-valor">' + f[c].innerHTML + '</span></div>';
+			}).join('') + '</div></div>';
+		});
+		return el('figure', {'class': 'mv-figura'}, h);
+	}
+	function mvTira(tabla, col) {
+		var filas = mvFilas(tabla), h = '<div class="mv-tira">', ley = '<div class="mv-leyenda">';
+		filas.forEach(function (f, k) {
+			var n = mvNumero(f[col]); if (n === null) return;
+			h += '<span class="mv-tramo mv-serie' + (k + 1) + '" style="width:' + n.toFixed(3) + '%"></span>';
+			ley += '<span><i class="mv-serie' + (k + 1) + '"></i>' + f[0].innerHTML + ' · ' + f[col].innerHTML + ' % ' + esc(MV.pib) + '</span>';
+		});
+		return el('figure', {'class': 'mv-figura'}, ley + '</div>' + h + '</div><div class="mv-eje"><span>0</span><span>100 % ' + esc(MV.pib) + '</span></div>');
+	}
+	function maqueta(art) {
+		art.classList.add('mv-' + VAR);
+		var tablas = art.querySelectorAll('table.metodo-personas-tabla');
+		var ingresos = tablas[0], resultado = tablas[3];	// la tabla de «La idea» y la de trabajo y capital
+		if (VAR === 'b') {
+			if (ingresos) mvBarrasEnTabla(ingresos, [1, 2]);
+			if (resultado) mvBarrasEnTabla(resultado, [2], 100);
+		}
+		if (VAR === 'c') {
+			if (ingresos) { var d1 = mvPlegar(ingresos); d1.parentNode.insertBefore(mvGraficaPares(ingresos, [1, 2]), d1); }
+			if (resultado) { var d2 = mvPlegar(resultado); d2.parentNode.insertBefore(mvTira(resultado, 2), d2); }
+		}
+	}
+	// ───────── fin de la maqueta ─────────
 	function pintaCapitulo(cont, d, slug) {
 		var c = null;
 		d.capitulos.forEach(function (x) { if (x.modulo === slug) c = x; });
@@ -311,7 +383,10 @@
 		tec.appendChild(cont.querySelector('dl.metodo-meta'));
 		d.secciones.forEach(function (s) { pintaSeccion(tec, d, c, s); });
 		cont.appendChild(nav);
-		cont.appendChild(pintaPersonas(c.personas));
+		var artP = pintaPersonas(c.personas);
+		cont.appendChild(maquetaBarra());
+		cont.appendChild(artP);
+		maqueta(artP);
 		cont.appendChild(tec);
 		return true;
 	}

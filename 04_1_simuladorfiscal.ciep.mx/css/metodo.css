@@ -828,3 +828,37 @@ body.metodo {
 	font-size: 14px;
 	margin-top: 18px;
 }
+
+/* ───────── MAQUETA DE ASPECTO (rama claude/metodo-hogares-variantes; solo preview) ───────── */
+.mv-barra-variantes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 18px; padding: 8px 12px; background: #fff; border: 1px dashed #c7254e; border-radius: 4px; font-size: 12.5px; }
+.mv-aviso { font-weight: 700; color: #c7254e; margin-right: 6px; }
+.mv-op { padding: 3px 10px; border: 1px solid #caced1; border-radius: 999px; color: #333; text-decoration: none; }
+.mv-op.mv-activa { background: #333; border-color: #333; color: #fff; }
+.mv-serie1 { background: rgb(255, 128, 0); }
+.mv-serie2 { background: rgb(23, 151, 201); }
+/* A · Tabla limpia: más aire, regla fuerte en el encabezado, sin rayas verticales */
+.mv-a .metodo-personas-tabla, .mv-b .metodo-personas-tabla, .mv-c .metodo-personas-tabla { border-collapse: collapse; background: #fff; }
+.mv-a .metodo-personas-tabla th, .mv-b .metodo-personas-tabla th, .mv-c .metodo-personas-tabla th { border-bottom: 2px solid #333 !important; padding: 8px 12px; }
+.mv-a .metodo-personas-tabla td, .mv-b .metodo-personas-tabla td, .mv-c .metodo-personas-tabla td { border-top: 1px solid #e3e6ea; padding: 8px 12px; }
+.mv-a .metodo-personas-tabla tbody tr:last-child td, .mv-b .metodo-personas-tabla tbody tr:last-child td, .mv-c .metodo-personas-tabla tbody tr:last-child td { border-bottom: 1px solid #333 !important; }
+/* B · Barras dentro de la tabla */
+.mv-celda { position: relative; width: 26%; min-width: 150px; }
+.mv-celda .mv-barra { position: absolute; left: 0; top: 22%; bottom: 22%; opacity: .28; border-radius: 0 2px 2px 0; }
+.mv-celda .mv-num { position: relative; }
+/* C · Gráfica primero, tabla plegada */
+.mv-figura { margin: 6px 0 10px; padding: 14px 16px 12px; background: #fff; border: 1px solid #e3e6ea; border-radius: 4px; }
+.mv-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: #55555a; margin-bottom: 12px; }
+.mv-leyenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; vertical-align: baseline; }
+.mv-grupo { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; gap: 4px 14px; align-items: center; padding: 7px 0; border-top: 1px solid #f0f1f3; }
+.mv-grupo:first-of-type { border-top: 0; }
+.mv-rotulo { font-size: 13px; color: #000; }
+.mv-pistas { display: flex; flex-direction: column; gap: 3px; }
+.mv-pista { display: flex; align-items: center; gap: 8px; min-height: 16px; }
+.mv-pista .mv-barra { height: 12px; border-radius: 0 2px 2px 0; flex: none; }
+.mv-valor { font-size: 12px; color: #55555a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mv-tira { display: flex; height: 22px; background: #e3e6ea; border-radius: 2px; overflow: hidden; }
+.mv-tramo { height: 100%; flex: none; }
+.mv-eje { display: flex; justify-content: space-between; font-size: 11.5px; color: #7d7d83; margin-top: 4px; }
+.mv-tabla-plegada { margin-bottom: 8px; }
+.mv-tabla-plegada > summary { font-size: 12.5px; color: #c7254e; cursor: pointer; padding: 4px 0; }
+@media (max-width: 575px) { .mv-grupo { grid-template-columns: 1fr; } }
