@@ -33,7 +33,7 @@ Formato de cada entrada:
 - **Institucional — `05_scripts/pruebas/prueba-salud-reparto.do`:** se corre con `global prueba_salud "on"`; solo imprime.
 - **Decisiones de Ricardo del 27-dic-2026, documentadas en `SaludUso.ado` y su `.sthlp`:** el INSABI de 2020 y 2022 cuenta en Secretaría de Salud e IMSS-Bienestar; la parte de hospital del ISSSTE es la del IMSS; «sin seguridad social» excluye a los afiliados a IMSS, ISSSTE, ISSSTE estatal, Pemex, Defensa, Marina y «otros».
 - **Decidido por Ricardo el 27-dic-2026, total proyectado:** el gasto en salud que proyecta `FiscalGap` con `uso` debe ser igual al de `bolsillo` solo en 2027. De 2028 a 2032 puede diferir, porque crece con el número y la edad de quienes usan el servicio; las diferencias medidas van de 0.028 % en 2028 a 0.211 % en 2032. La prueba exige la igualdad en 2027 e imprime las demás como dato.
-- **Pendiente:** `/metodo` no se regeneró.
+- **`/metodo` regenerado (28-dic-2026)** al fusionar `master` (v8.20.0) en la rama, con nueve cadenas nuevas en inglés.
 
 ## [v8.20.0] — 2026-12-27
 
