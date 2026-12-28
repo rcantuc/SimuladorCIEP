@@ -19,6 +19,7 @@ Formato de cada entrada:
 ## [Unreleased]
 
 - **Correcciones — la Fase 6 de `publicar-vps.sh` espera el commit (27-dic-2026):** preguntaba una sola vez a `health.php`, justo después del cambio de `current`; un proceso de Apache con la ruta anterior en memoria (`realpath_cache_ttl`, 120 s) puede contestar con la versión previa. Así se revirtió el primer despliegue de v8.20. Ahora reintenta hasta 150 s, exige el mismo commit exacto y, si falla, dice cuál reportó el sitio. No cambia cifras ni el sitio.
+- **Institucional — publicador (28-dic-2026, instrucción de Ricardo):** `05_scripts/publicar/publicador.sh` publica y despliega una versión ya etiquetada cuando Ricardo escribe «publica vX.Y.Z». Revisa todo antes, le manda un código por correo y solo con ese código corre `publicar.sh` y `publicar-vps.sh`. Es un guion fijo en la MacBook Pro, no un agente. Se instala una vez con `instalar-publicador.sh`. Prueba con dobles en cada PR (`prueba-publicador.sh`). Runbook §18. No cambia cifras ni el sitio.
 
 ## [v8.20.0] — 2026-12-27
 
