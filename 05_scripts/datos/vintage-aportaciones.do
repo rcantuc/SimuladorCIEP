@@ -13,8 +13,8 @@
 *   toma lo observado en LIF <t> y lo declara); §5 PEF y GastoPC SIN los escalares de SIM.do §5.1 (GastoPC toma el PEF <t>;
 *   sin cache: no se corre Precache); §7 el ciclo de vida exacto de SIM.do (AlTrabajo, AlCapital, AlConsumo,
 *   ImpuestosAportaciones, Transferencias, AportacionesNetas; Simulador ... if != 0, bootstrap(1)) → aportaciones.dta.
-*   LÍMITE HEREDADO (igual que las bases del 8-oct, reporte F1): sin los escalares de SIM.do §5.1, GastoPC deja Salud y
-*   Pensiones en cero en gastos.dta, así que la banda del lado gasto solo cubre Educación, Transferencias e Inversión.
+*   Salud y Pensiones: sin los escalares de SIM.do §5.1, GastoPC las lee del PEF del año. Hasta el 27-dic-2026 quedaban en cero (pedía los
+*   ramos con minúsculas y PEF no las devolvía); la compuerta del final se detiene si alguna suma cero.
 *   Medido (2026-10-30, StataNow 19.5 SE, 1 procesador): 28–32 min por vintage sin cachés master/<t>/, 16 min con ellas.
 *   OMITE a propósito: §3.2b NTA.do (solo 2024), §4.2–4.6 (matrices de la web: Households.do y Expenditure.do definen las
 *   suyas por vintage), §4.7 TasasEfectivasEntidad, §5.1b Precache, §6 SHRFSP y §8 (FiscalGap, Sankeys).
@@ -43,6 +43,7 @@ if substr("`c(sysdir_site)'", 1, 1) != "/" | !inlist(substr("`c(sysdir_site)'", 
 clear all
 scalar vint_anio = real("`1'")		// sobrevive a macro drop _all (clear all ya pasó)
 macro drop _all					// como SIM.do
+set type double					// ídem
 global SIMROOT = substr("`c(sysdir_site)'", 1, length("`c(sysdir_site)'") - 1)	// sin diagonal final
 local anio = scalar(vint_anio)
 adopath ++ "${SIMROOT}/00_comandos"		// Expenditure.do hace cd a raw/ENIGH/: sin esto "." deja de ver los .ado del motor (ensure_asset)
@@ -151,12 +152,27 @@ label var AportacionesNetas "Ciclo de vida de las aportaciones netas"
 foreach k of varlist AportacionesNetas {
 	noisily Simulador `k' if `k' != 0 [fw=factor], aniovp(`=aniovp') aniope(`=anioPE') $nographs reboot title("") bootstrap(1)
 }
+
+* El ingreso que ordena los quintiles estatales de la banda (SankeySF.do): ingconpension de Households.do §12, el de los deciles nacionales *
+tempvar orden
+g long `orden' = _n
+merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anio'/households.dta", ///
+	keepusing(ingconpension) assert(match using) keep(match) nogen nolabel nonotes noreport
+sort `orden'
+drop `orden'
 save `"${SIMROOT}/users/$id/aportaciones.dta"', replace
 
 *** Compuerta: lo que la banda lee (SankeySF.do _SFsellos: llave, factor, edad, ingreso, cortes y las 9 familias) ***
-foreach v in folioviv foliohog numren factor edad ingbrutotot grupoedad sexo rural escol ///
+foreach v in folioviv foliohog numren factor edad ingbrutotot ingconpension grupoedad sexo rural escol ///
 	AlTrabajo AlConsumo AlCapital ImpuestosAportaciones Educacion Salud Pensiones IngBasico OtrasInversiones {
 	confirm variable `v'
+}
+foreach v in Salud Pensiones Educacion {
+	quietly summarize `v' [fw=factor]
+	if r(sum) <= 0 {
+		noisily _log aviso, tipo(GATE) texto("vintage-aportaciones `anio': `v' suma cero; GastoPC no leyó el PEF") rojo
+		exit 459
+	}
 }
 timer off 1
 quietly timer list 1

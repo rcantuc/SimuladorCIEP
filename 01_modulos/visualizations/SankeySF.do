@@ -19,8 +19,11 @@ if "`1'" == "" {
 * entidad ($entidadesL, SIMentidad); lo pasa SIM.do §8.2 solo con $entidad definido. Con él:
 *   - la base se filtra a la entidad (clave INEGI = substr(folioviv,1,2)) tras cada use;
 *   - el corte "quintil" se re-rankea DENTRO de la entidad con el criterio de ingreso del
-*     motor (Households.do §12: ingreso bruto del hogar por integrante, xtile n(5) con
-*     pw = factor/integrantes): P2 = la construcción sellada del sprint NL (C1, 2026-10-08);
+*     motor (Households.do §12: ingreso bruto más pensiones del hogar, ingconpension, por integrante, xtile n(5)
+*     con pw = factor/integrantes): P2, con pensión desde el 26-dic-2026 (decisión de Ricardo; antes ingbrutotot).
+*     ingconpension es la de master/<anioenigh>/households.dta, con la que se ordenan los deciles nacionales. La que trae
+*     aportaciones.dta nacional es otra (SIM.do §7: pensión de GastoPC en pesos del año, para el «% del ingreso») y no sirve
+*     para ordenar. Las bases users/$id-v<t>/aportaciones.dta ya guardan la de households.dta (vintage-aportaciones.do);
 *   - los renglones per cápita usan la población ENIGH de la entidad con su fórmula actual
 *     (pobtot) y los renglones "% PIB × pibY" se reparten por población (supuesto S-P3);
 *   - las cuotas IMSS van dentro de "Imp al trabajo", como en el nacional;
@@ -73,7 +76,18 @@ if `"`entidad'"' != "" {
 		}
 	}
 
-	* Filtro a la entidad y, para el corte quintil, re-ranking estatal (P2 = C1 del sprint NL) *
+	* Ingreso que ordena los deciles nacionales (ingconpension de Households.do §12), para el re-ranking estatal *
+	capture program drop _SFingreso
+	program define _SFingreso
+		tempvar orden
+		g long `orden' = _n
+		capture drop ingconpension
+		quietly merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`=anioenigh'/households.dta", ///
+			keepusing(ingconpension) assert(match using) keep(match) nogen nolabel nonotes noreport
+		sort `orden'
+	end
+
+	* Filtro a la entidad y, para el corte quintil, re-ranking estatal (P2; requiere ingconpension de Households.do) *
 	capture program drop _SFentidad
 	program define _SFentidad
 		args clave corte
@@ -81,7 +95,7 @@ if `"`entidad'"' != "" {
 		if "`corte'" == "quintil" {
 			tempvar toti ingh ingpc wh
 			egen `toti' = count(edad), by(folioviv foliohog)
-			egen double `ingh' = total(ingbrutotot), by(folioviv foliohog)
+			egen double `ingh' = total(ingconpension), by(folioviv foliohog)
 			g double `ingpc' = `ingh'/`toti'
 			g double `wh' = factor/`toti'
 			xtile quintil = `ingpc' [pw=`wh'], n(5)
@@ -146,8 +160,12 @@ if `"`entidad'"' != "" {
 					continue
 				}
 				local cvar = cond("`corte'" == "quintil", "", "`corte'")
-				local uvars "folioviv foliohog factor edad ingbrutotot `cvar' `fams'"
+				local uvars "folioviv foliohog factor edad `=cond("`corte'" == "quintil", "ingconpension", "")' `cvar' `fams'"
 				local uvars : list uniq uvars
+				if "`corte'" == "quintil" {
+					capture describe ingconpension using `"`base'"'
+					if _rc noisily _log aviso, tipo(FLAG) texto("SankeySF: users/`idv'-v`t'/aportaciones.dta no trae ingconpension; `t' sale de la banda por quintil") ref("runbook §13") rojo
+				}
 				capture use `uvars' using `"`base'"', clear
 				if _rc {
 					* la ENIGH 2016 (base del 8-oct) nombra factor_hog al factor de expansión *
@@ -212,6 +230,7 @@ PIBDeflactor, anio(`2') nographs nooutput
 ** Eje 1: Generación del ingreso **
 use `"${SIMROOT}/users/$id/aportaciones.dta"', clear
 if `"`entidad'"' != "" {
+	if "`1'" == "quintil" _SFingreso
 	_SFentidad `eclave' `1'
 	tempfile sellos1
 	_SFsellos, corte(`1') fams(`fams1') sufs(`sufs1') clave(`eclave') ///
@@ -297,6 +316,7 @@ save `eje1'
 ** Eje 4: Consumo **
 use `"${SIMROOT}/users/$id/aportaciones.dta"', clear
 if `"`entidad'"' != "" {
+	if "`1'" == "quintil" _SFingreso
 	_SFentidad `eclave' `1'
 	tempfile sellos4
 	_SFsellos, corte(`1') fams(`fams4') sufs(`sufs4') clave(`eclave') ///

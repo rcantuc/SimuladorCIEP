@@ -49,6 +49,12 @@
 ****                                  declarantes) ni ROWTrans. Numerico en [1, 3]; firmado 1.45 = ε* (minimo del estadistico L1 contra el ITAN 4T 2024, CUAD-3 §4.3; 1.75 es el
 ****                                  valor de del Castillo). Las chars TaltimirSal/TaltimirSelf siguen siendo ancla / Σ (factor medio); NTA.do las usa solo
 ****                                  en las alternativas pensiones_en_yl = on e ing_mixto_depurado = off, que con ε ≠ 1 son aproximadas (FLAG).
+****   altimir_tope = 0.999           «tope del factor de subreporte en el percentil 99.9» (decisión de Ricardo, 24-dic-2026; CUAD-3 §4.0, nota) — con
+****                                  ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha ×
+****                                  min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra
+****                                  igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4,
+****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones.
+****                                  Con el tope puesto ε se queda en 1.45 (decisión de Ricardo, 25-dic-2026; CUAD-3 §4.0, nota; §4.3 es sin tope).
 ****   yk_ancla = b2n_b3n_d4          «Yk = B.2n + 1/3 B.3n + D.4 neto de S.14» — Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) +
 ****                                  depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).
 ****   cap4 = fuera                   «enajenaciones fuera de la cuenta corriente» — ing_t4_cap4 con factor 1, fuera de Yl/Yk; sigue en ing_bruto_tax.
@@ -75,7 +81,7 @@
 ****   ISR asalariados + PF a D.51 S.14, ISR PM a D.51 S.11 + S.12; fila «LIF vs CSI por sector») | lif (v8.15.3); isras_share acotado [0, 1] | libre
 ****   (mediana 1.150, v8.15.3); obligacion_isrpf_ancla itan_rangos (ITAN 4T del año ENIGH; AccesoITAN) | enigh (cut-off por probit a la LIF,
 ****   v8.15.3); informalidad corte (formal = los de mayor p hasta N) | probabilistica (λ·p·obligación; no implementada en 8.16b); ancla_formales
-****   imss (N = 25,500,447 cotizantes IMSS + ISSSTE al 31-dic-2024; el residuo vs LIF es «ajuste por subreporte de ingresos altos») | lif.
+****   imss (N = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH, 05_scripts/formales-por-anio.csv; 25,500,447 en 2024) | lif.
 ****   cuotas_por_sector = on         «D.61 por sector pagador y receptor» — la cuota social y las aportaciones federales (cuotasF) son gasto del gobierno
 ****                                  (S.13 -> IMSS/ISSSTE), no contribucion de las personas: salen de cuotasTPF (§6). cuotasRCV (retiro: Afores, S.12),
 ****                                  cuotasViv (Infonavit/FOVISSSTE, S.12) y cuotasSeg (seguros sociales: S.13) viajan a NTA.do, que reparte D.61 por sector
@@ -89,7 +95,9 @@
 ****                                  con libre (v8.15.3) la mediana era 1.150 (gross-up vs cuotas) con extremos ±miles.
 ****   informalidad = corte           «formal = los de mayor p» — el corte del probit de salarios (§11.1) SE APLICA: ISR_asalariados = 0 para los informales
 ****                                  (hasta v8.15.3 formal_asalariados se calculaba y no se usaba). probabilistica (λ·p·obligacion) no esta implementada.
-****   ancla_formales = imss          «N formales = 25,500,447 cotizantes IMSS + ISSSTE (31-dic-2024)» — el corte toma a los N de mayor p; el residuo
+****   ancla_formales = imss          «N formales = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH» (25,500,447 en 2024) — el corte toma a los N de
+****                                  mayor p. N se lee de 05_scripts/formales-por-anio.csv (libro27, 25-dic-2026; hasta v8.19.4 el de 2024 se usaba en toda
+****                                  encuesta); un año sin dato usa lif con FLAG. Solo con la ENIGH 2024, donde se calibro ε, el residuo se interpreta: el residuo
 ****                                  Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0
 ****                                  (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como
 ****                                  subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif.
@@ -216,6 +224,8 @@ local cuad_params `"`cuad_params' "yk_ancla b2n_b3n_d4 actual" "cap4 fuera dentr
 local cuad_params `"`cuad_params' "consumo_ancla p3_s14 conhog" "consumo_precios comprador basicos" "cuotas_por_sector on off" "isrpm_incidencia propiedad negocios""'
 local cuad_params `"`cuad_params' "isr_personas_ancla d51_s14 lif" "isras_share acotado libre" "obligacion_isrpf_ancla itan_rangos enigh" "informalidad corte probabilistica""'
 local cuad_params `"`cuad_params' "ancla_formales imss lif" "iepsnp_macro divsim divciep" "ieps_relativo micro proxy""'
+* libro27 (entregable 3; decisión de Ricardo 2026-12-24, nota en CUAD-3 §4.0): tope del factor de subreporte en el percentil 99.9 *
+local cuad_params `"`cuad_params' "altimir_tope 0.999 off 0.99""'
 local cuad_linea ""
 local cuad_flag = 0
 foreach p of local cuad_params {
@@ -2362,7 +2372,7 @@ if "`altimir'" == "yes" {
 			g double `g`c'' = Taltimir`c'
 			if `eps' != 1 noisily _log aviso, tipo(FLAG) texto("altimir_elasticidad = `eps' sin efecto en `Yc': la ENIGH supera a la celda (brecha ≤ 0), factor uniforme") ref("CUAD-3 §4") rojo
 		}
-		else {
+		else if "$altimir_tope" == "off" {
 			tempvar yeps
 			g double `yeps' = `Yc'^`eps' if `Yc' > 0
 			tabstat `yeps' [aw=factor], stat(sum) save
@@ -2370,6 +2380,39 @@ if "`altimir'" == "yes" {
 			g double `g`c'' = 1 + `brecha'*`Yc'^(`eps' - 1)/`SumYeps' if `Yc' > 0
 			replace `g`c'' = 1 if `g`c'' == .
 			drop `yeps'
+		}
+		else {
+			* libro27 (entregable 3; decisión de Ricardo 2026-12-24): tope en el percentil altimir_tope. Y_cap = percentil de Y (factor) entre las
+			* personas con Y > 0 de la celda; g_i = 1 + brecha × min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1). Quien está arriba de
+			* Y_cap recibe el factor del percentil, T = g(Y_cap), y Σ w Y g = ancla por construcción (forma cerrada, sin iteraciones). *
+			tempvar yeps ymin ysin
+			quietly _pctile `Yc' [fw=factor] if `Yc' > 0, p(`=100*$altimir_tope')
+			local Ycap`c' = r(r1)
+			* Y missing cuenta como > 0 en Stata y min(., Y_cap) = Y_cap: se excluye para que su g quede en 1, como en la rama sin tope *
+			g double `ymin' = min(`Yc', `Ycap`c'') if `Yc' > 0 & `Yc' < .
+			g double `yeps' = `Yc'*`ymin'^(`eps' - 1) if `Yc' > 0 & `Yc' < .
+			tabstat `yeps' [aw=factor], stat(sum) save
+			local SumYeps = r(StatTotal)[1,1]
+			g double `g`c'' = 1 + `brecha'*`ymin'^(`eps' - 1)/`SumYeps' if `Yc' > 0 & `Yc' < .
+			replace `g`c'' = 1 if `g`c'' == .
+			local T`c' = 1 + `brecha'*`Ycap`c''^(`eps' - 1)/`SumYeps'
+			* lo que daría sin tope, solo para el aviso *
+			replace `yeps' = `Yc'^`eps' if `Yc' > 0
+			tabstat `yeps' [aw=factor], stat(sum) save
+			g double `ysin' = `Yc'*(1 + `brecha'*`Yc'^(`eps' - 1)/r(StatTotal)[1,1]) if `Yc' > 0
+			quietly summarize `ysin', meanonly
+			local maxsin`c' = r(max)
+			replace `ysin' = `Yc'*`g`c'' if `Yc' > 0
+			quietly summarize `ysin', meanonly
+			local maxcon`c' = r(max)
+			quietly summarize `Yc', meanonly
+			local maxenigh`c' = r(max)
+			quietly count if `Yc' > `Ycap`c'' & `Yc' < .
+			local nreg`c' = r(N)
+			quietly summarize factor if `Yc' > `Ycap`c'' & `Yc' < ., meanonly
+			local npers`c' = r(sum)
+			drop `yeps' `ymin' `ysin'
+			noisily _log aviso, tipo(Nota) texto("altimir_tope = $altimir_tope en `Yc': T = `=strtrim(string(`T`c'', "%7.3f"))', `=strtrim(string(`npers`c'', "%12.0fc"))' personas (`nreg`c'' registros) topadas; máximo `=strtrim(string(`maxenigh`c''/1e6, "%9.1fc"))' → `=strtrim(string(`maxsin`c''/1e6, "%9.1fc"))' sin tope → `=strtrim(string(`maxcon`c''/1e6, "%9.1fc"))' millones") ref("CUAD-3 §4.0, nota 24-dic-2026")
 		}
 	}
 	replace ing_subor = ing_subor*`gSal'
@@ -2417,6 +2460,13 @@ if "`altimir'" == "yes" {
 	noisily _log cuadro fila "D.4" "Renta de la propiedad" "1" "`MacroCap'" "`ALTIMIR0'[1,6]" "`=`MacroCap' - `ALTIMIR0'[1,6]'" "TaltimirCap" "TaltimirCap" "TaltimirCap" "TaltimirCap", nota("D.4 neto − D.442 − D.422 (b3n_d422): Distribucion ∝ ing_d4_rel entre declarantes, sin ε (sello rojo)")
 	noisily _log cuadro nota "g_i = 1 + brecha × Y_i^(ε−1) / Σ_j w_j Y_j^ε (del Castillo 2023, p. 238); con ε = 1, g_i = ancla / Σ ENIGH (Altimir uniforme, v8.17.1)"
 	noisily _log cuadro nota "altimir_elasticidad = $altimir_elasticidad (firmado 1.45 = ε* calibrado contra el ITAN, CUAD-3 §4.3); B.2n, D.4 y ROWTrans sin ε"
+	if "$altimir_tope" != "off" & `eps' != 1 {
+		foreach c in Sal Self {
+			if "`T`c''" == "" continue
+			local cod = cond("`c'" == "Sal", "D.1", "B.3n")
+			noisily _log cuadro nota "altimir_tope = $altimir_tope, `cod': Y_cap `=strtrim(string(`Ycap`c''/1e6, "%9.3fc"))' millones; T = g(Y_cap) `=strtrim(string(`T`c'', "%7.3f"))'; topadas `=strtrim(string(`npers`c'', "%12.0fc"))' personas (`nreg`c'' registros); máx. `=strtrim(string(`maxcon`c''/1e6, "%9.1fc"))' millones (sin tope `=strtrim(string(`maxsin`c''/1e6, "%9.1fc"))')"
+		}
+	}
 	noisily _log cuadro print, titulo("Brecha ENIGH–SCN repartida ∝ Y^ε por celda, sector hogares S.14, año `anioenigh'") unidad("MXN `anioenigh', miles de millones") sello("$scn_sello") ref("CUAD-3 §4")
 	escalar custom(%5.2f) CUAD3Elasticidad = `eps'
 	* Distribucion sobre una variable existente la re-escala por macro/Σ relativo (PerfilesSim la usa asi, con relativo = la misma variable);
@@ -2594,11 +2644,26 @@ replace `isras_pre' = 0 if `isras_pre' == .
 g ISR_asalariados = `isras_pre'
 label var ISR_asalariados "ISR (retenciones por salarios; isras_share = $isras_share; formales por ancla_formales = $ancla_formales)"
 
-* CUT-OFF (informalidad = corte): formal = los de mayor p hasta N. ancla_formales = imss: N = cotizantes IMSS + ISSSTE; lif: hasta que Σ obligacion = LIF *
+* CUT-OFF (informalidad = corte): formal = los de mayor p hasta N. ancla_formales = imss: N = cotizantes IMSS + ISSSTE del año de la ENIGH; lif: hasta que Σ obligacion = LIF *
 g ISR_asa_accum = sum(ISR_asalariados*factor) if prob_salarios != .
 g double formal_accumSALN = sum(factor) if prob_salarios != .
-local NFormalesIMSS = 25500447		// IMSS 22,238,379 puestos afiliados + ISSSTE 3,262,068 trabajadores activos al 31-dic-2024 (CUAD-1 §4 bis, Tabla 4c-b)
-if "$ancla_formales" == "imss" g formal_asalariados = formal_accumSALN <= `NFormalesIMSS' & prob_salarios != .
+local ancla_f "$ancla_formales"
+if "`ancla_f'" == "imss" {
+	* Puestos afiliados al IMSS + trabajadores activos del ISSSTE al 31-dic del año de la encuesta (CUAD-1 §4 bis); sin dato del año, lif con FLAG *
+	local NFormalesIMSS = .
+	capture confirm file "${SIMROOT}/05_scripts/formales-por-anio.csv"
+	if _rc == 0 {
+		mata: _hhF = cat("${SIMROOT}/05_scripts/formales-por-anio.csv")
+		mata: _hhF = select(_hhF, substr(_hhF, 1, 5) :== "`anioenigh';")
+		mata: st_local("NFormalesIMSS", rows(_hhF) != 1 ? "." : strofreal(sum(strtoreal(tokens(subinstr(_hhF[1], ";", " "))[|2 \ 3|])), "%12.0f"))
+		mata: mata drop _hhF
+	}
+	if `NFormalesIMSS' >= . {
+		local ancla_f "lif"
+		noisily _log aviso, tipo(FLAG) texto("Households: sin formales IMSS + ISSSTE de `anioenigh' en 05_scripts/formales-por-anio.csv; ancla_formales = lif") ref("CUAD-1 §4 bis") rojo
+	}
+}
+if "`ancla_f'" == "imss" g formal_asalariados = formal_accumSALN <= `NFormalesIMSS' & prob_salarios != .
 else g formal_asalariados = ISR_asa_accum <= `ISRSalarios' & prob_salarios != .
 tabstat ISR_asalariados [aw=factor], stat(sum) save
 local oblig_total = r(StatTotal)[1,1]
@@ -2615,7 +2680,7 @@ tabstat prop_salarios if formal_asalariados == 1, stat(max) save
 tempname FORAS
 matrix `FORAS' = r(StatTotal)
 
-noisily _log aviso, tipo(SUPUESTO) texto("Formales: los `=strtrim(string(`n_formales', "%12.0fc"))' de mayor p (ancla $ancla_formales, base `=strtrim(string(`n_base', "%12.0fc"))'); informalidad asalariada `=strtrim(string((1-`FORAS'[1,1])*100, "%6.2f"))' %")
+noisily _log aviso, tipo(SUPUESTO) texto("Formales: los `=strtrim(string(`n_formales', "%12.0fc"))' de mayor p (ancla `ancla_f', base `=strtrim(string(`n_base', "%12.0fc"))'); informalidad asalariada `=strtrim(string((1-`FORAS'[1,1])*100, "%6.2f"))' %")
 escalar pct asisFORMALSalarios = (1-`FORAS'[1,1])*100
 escalar mxn ISRSalarios = `ISRSalarios'
 escalar mxn ISRASObligacion = `oblig_total'
@@ -2624,10 +2689,14 @@ escalar personas ISRASFormales = `n_formales'
 escalar mxn ISRASSubreporte = `oblig_formales' - `ISRSalarios'
 escalar pct ISRASSubreportePct = (`oblig_formales'/`ISRSalarios' - 1)*100
 * 8.17.2 (CUAD-3 §4; FLAG 27 reescrito): con el ε firmado el residuo Σ obligacion(formales) − LIF es la EVASION IDENTIFICABLE si sale ≥ 0 (entra al
-* cuadro de cuatro componentes de CUAD-1 §4 bis); si sigue < 0 se declara como subreporte residual con sello rojo. *
-escalar mxn ISRASEvasion = max(`oblig_formales' - `ISRSalarios', 0)
-if "$ancla_formales" == "imss" {
-	if `oblig_formales' - `ISRSalarios' >= 0 noisily _log aviso, tipo(Nota) texto("FLAG 27 cerrado: Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))' vs LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn (+`=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' %): evasión identificable, ε = $altimir_elasticidad") ref("CUAD-3 §4")
+* cuadro de cuatro componentes de CUAD-1 §4 bis); si sigue < 0 se declara como subreporte residual con sello rojo. Solo se lee asi con la ENIGH 2024,
+* donde se calibro ε (libro27): en las demas encuestas el residuo queda sin interpretar y ISRASEvasion no se define. *
+local lee_residuo = cond(`anioenigh' != 2024, "residuo sin interpretar, porque ε se calibró con la ENIGH 2024", ///
+	cond(`oblig_formales' >= `ISRSalarios', "evasión identificable (FLAG 27 cerrado, CUAD-3 §4)", "subreporte residual con ε = $altimir_elasticidad, sello rojo (FLAG 27, CUAD-3 §4)"))
+if `anioenigh' == 2024 escalar mxn ISRASEvasion = max(`oblig_formales' - `ISRSalarios', 0)
+if "`ancla_f'" == "imss" {
+	if `anioenigh' != 2024 noisily _log aviso, tipo(Nota) texto("Residuo sin interpretar, ENIGH `anioenigh': `=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' % de la LIF (Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))', LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn)") ref("CUAD-1 §4 bis")
+	else if `oblig_formales' - `ISRSalarios' >= 0 noisily _log aviso, tipo(Nota) texto("FLAG 27 cerrado: Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))' vs LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn (+`=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' %): evasión identificable, ε = $altimir_elasticidad") ref("CUAD-3 §4")
 	else noisily _log aviso, tipo(FLAG) num(27) texto("Σ obligación formales `=strtrim(string(`oblig_formales'/1e9, "%12.3fc"))' vs LIF `=strtrim(string(`ISRSalarios'/1e9, "%12.3fc"))' bn (`=strtrim(string(scalar(ISRASSubreportePct), "%6.2f"))' %): subreporte residual con ε = $altimir_elasticidad") ref("CUAD-3 §4") rojo
 }
 * 8.17.2 (CUAD-3 §A.4): validacion del ajuste con del Castillo 2023 (cuadro 74: funcionarios y directivos 53 mil → 282 mil MXN mensuales en 2018;
@@ -2662,10 +2731,10 @@ noisily _log cuadro col, titulo("Valor") fmt(%12.3fc)
 noisily _log cuadro col, titulo("Unidad") ancho(26)
 noisily _log cuadro fila "Elasticidad de subreporte ε (altimir_elasticidad)" "$altimir_elasticidad" "—"
 noisily _log cuadro fila "Σ obligación estatutaria de asalariados, toda la base" "`=`oblig_total'/1e9'" "miles de millones"
-noisily _log cuadro fila "Formales, ancla $ancla_formales" "`=`n_formales'/1e6'" "millones de personas"
+noisily _log cuadro fila "Formales, ancla `ancla_f'" "`=`n_formales'/1e6'" "millones de personas"
 noisily _log cuadro fila "Σ obligación de los formales" "`=`oblig_formales'/1e9'" "miles de millones"
 noisily _log cuadro fila "LIF, ISR retenciones por salarios" "`=`ISRSalarios'/1e9'" "miles de millones"
-noisily _log cuadro fila "Residuo Σ obligación formales − LIF" "`=(`oblig_formales' - `ISRSalarios')/1e9'" "miles de millones", nota("≥ 0: evasión identificable (FLAG 27 cerrado); < 0: subreporte residual, sello rojo (CUAD-3 §4)")
+noisily _log cuadro fila "Residuo Σ obligación formales − LIF" "`=(`oblig_formales' - `ISRSalarios')/1e9'" "miles de millones", nota("`lee_residuo'")
 noisily _log cuadro fila "Residuo en % de la LIF" "ISRASSubreportePct" "%"
 noisily _log cuadro fila "Gini del ingreso laboral YL por hogar" "`gini_cuad3_YL'" "—"
 noisily _log cuadro fila "Participación del 10 % superior en YL" "`top10'" "% de YL"
@@ -2840,7 +2909,7 @@ escalar pct DifISRF = (((`RESTAXS'[1,1]+`RESTAXF'[1,1]+`RESTAX'[1,1])/(`ISRSalar
 
 * 8.16b: cuadro al estandar §D (motor = Σ de los formales; factor = LIF / Σ motor es lo que TasasEfectivas y PerfilesSim aplican al repartir la LIF) *
 _tabla_anclas clear
-_tabla_anclas add, codigo(ISRAS) sector(S.13) fuente("LIF `anioenigh' · ISR Asa.") valor(`ISRSalarios') motor(`RESTAXS'[1,1]) variable(ISR_asalariados) gini(`gini_ISR_asalariados') nota("isras_share = $isras_share; informalidad = $informalidad; ancla_formales = $ancla_formales (`: di %14.0fc scalar(ISRASFormales)' formales de mayor p). Residuo Σ obligación(formales) − LIF = `: di %21.0fc scalar(ISRASSubreporte)' (`: di %6.2f scalar(ISRASSubreportePct)' %): `=cond(scalar(ISRASSubreporte) >= 0, "evasión identificable (FLAG 27 cerrado, CUAD-3 §4)", "subreporte residual con ε = $altimir_elasticidad, sello rojo (FLAG 27, CUAD-3 §4)")'")
+_tabla_anclas add, codigo(ISRAS) sector(S.13) fuente("LIF `anioenigh' · ISR Asa.") valor(`ISRSalarios') motor(`RESTAXS'[1,1]) variable(ISR_asalariados) gini(`gini_ISR_asalariados') nota("isras_share = $isras_share; informalidad = $informalidad; ancla_formales = `ancla_f' (`: di %14.0fc scalar(ISRASFormales)' formales de mayor p). Residuo Σ obligación(formales) − LIF = `: di %21.0fc scalar(ISRASSubreporte)' (`: di %6.2f scalar(ISRASSubreportePct)' %): `lee_residuo'")
 _tabla_anclas add, codigo(ISRPF) sector(S.13) fuente("LIF `anioenigh' · ISR PF") valor(`ISRFisicas') motor(`RESTAXF'[1,1]) variable(ISR_PF) gini(`gini_ISR_PF') nota("obligacion_isrpf_ancla = $obligacion_isrpf_ancla: con itan_rangos Σ motor = ITAN PF 4T (pfae + pfsae) y la LIF reescala al repartir; con enigh, cut-off por probit a la LIF")
 _tabla_anclas add, codigo(ISRPM) sector(S.13) fuente("LIF `anioenigh' · ISR PM") valor(`ISRMorales') motor(`RESTAX'[1,1]) variable(ISR_PM) gini(`gini_ISR_PM') nota("isrpm_incidencia = $isrpm_incidencia: con propiedad la LIF se reparte ∝ ing_d4_rel (regla P, sello rojo) y los negocios propios tributan como PF; con negocios, ing_bruto_tpm × 30 % con cut-off")
 _tabla_anclas add, codigo(D.51) sector(S.13) rotulo("Impuestos sobre el ingreso: ISR de la LIF") fuente("LIF `anioenigh'") valor(`ISRSalarios'+`ISRFisicas'+`ISRMorales') motor(`RESTAXS'[1,1]+`RESTAXF'[1,1]+`RESTAX'[1,1]) variable(ISR) gini(`gini_ISR') sep nota("la LIF clasifica por quien entera (retenedor); la CSI por quien soporta: D.51 S.14 y D.51 S.11 + S.12 son las anclas de NTA (isr_personas_ancla = $isr_personas_ancla)")
@@ -3052,13 +3121,42 @@ tempvar tot_integ
 egen `tot_integ' = count(edad), by(folioviv foliohog)
 
 * Deciles brutos SIMULADOR *
-egen double ing_decil_hog = sum(ingbrutotot), by(folioviv foliohog)
-g ing_decil_pc = ing_decil_hog/`tot_integ'
+* libro27 (entregable 1, decisión de Ricardo 2026-12-24): el decil se ordena con el ingreso bruto más las pensiones contributivas y la
+* Pensión del Bienestar ajustadas a cuentas nacionales (PensionNTA.ado, la regla de NTA.do §4.7). Con pensiones_en_yl = off la pensión
+* no está en ingbrutotot; Yl, Yk e ingbrutotot no cambian. Simulador.ado usa ingconpension como ingreso del «% del ingreso». *
+capture drop ingconpension
+PensionNTA, anio(`anioenigh') pensiones(`Pensiones') penbienestar(`PenBienestar')
+egen double ingconpension = rsum(ingbrutotot TpubPens TpubPAM)
+label var ingconpension "Ingreso bruto más pensiones"
+drop TpubPens TpubPAM TpubProg
+egen double ing_decil_hog = sum(ingconpension), by(folioviv foliohog)
+g double ing_decil_pc = ing_decil_hog/`tot_integ'
 
 xtile decil = ing_decil_pc [pw=factor/`tot_integ'], n(10)   // Ingreso per capita
 *xtile decil = ing_decil_hog [pw=factor/`tot_integ'], n(10) // Ingreso por hogar
 xtile quintil = ing_decil_pc [pw=factor/`tot_integ'], n(5)
 xtile percentil = ing_decil_pc [pw=factor/`tot_integ'], n(100)
+* Control (libro27): Expenditure.do leyó el decil que DecilPrevio.do dejó en master/<anioenigh>/households.dta; si el ingreso de esta corrida
+* cambió (p. ej. altimir_tope) la diferencia es esperada y la siguiente corrida la cierra *
+capture confirm file "${SIMROOT}/master/`anioenigh'/households.dta"
+if _rc == 0 {
+	tempvar decil_exp
+	preserve
+	quietly {
+		use folioviv foliohog numren decil using "${SIMROOT}/master/`anioenigh'/households.dta", clear
+		rename decil `decil_exp'
+		tempfile decexp
+		save `decexp'
+	}
+	restore
+	tempvar orden_dec
+	g long `orden_dec' = _n
+	quietly merge 1:1 (folioviv foliohog numren) using `decexp', nogen keep(master match) keepusing(`decil_exp') nolabel nonotes noreport
+	sort `orden_dec'
+	quietly count if `decil_exp' != decil
+	noisily _log aviso, tipo(Nota) texto("Deciles: `=strtrim(string(r(N), "%12.0fc"))' personas con un decil distinto del que leyó Expenditure.do (DecilPrevio.do)") ref("libro27, entregable 1")
+	drop `decil_exp' `orden_dec'
+}
 
 * Label values *
 label define decil 1 "I" 2 "II" 3 "III" 4 "IV" 5 "V" 6 "VI" 7 "VII" 8 "VIII" 9 "IX" 10 "X", modify
@@ -3154,6 +3252,7 @@ escalar mxn CuadYkNetoNac = `SumYkNeto'
 
 *noisily Perfiles ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total")
 noisily Simulador ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total") reboot boot($bootstrap)
+noisily Simulador ingconpension [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto más pensiones") reboot boot($bootstrap)
 
 *noisily Perfiles gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto anual total")
 noisily Simulador gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto total (anual)") reboot boot($bootstrap)
@@ -3173,11 +3272,11 @@ label var Ciclodevida "Ciclo de vida"
 *noisily Perfiles Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida")
 noisily Simulador Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida") reboot boot($bootstrap)
 
+* libro27 (entregable 4a): Ahorro se conserva (lo lee visualizations/Sankey.do) pero ya no se publica: el ahorro que se publica es el neto
+* de los hogares de la cuenta NTA (S_hh, B.8n S.14), en 01_modulos/AhorroNeto.do, que también arma la gráfica Usos *
 g Ahorro = ingbrutotot + `rowK' + `rowL' ///
 	- gastoanualTOT //- gasto_anualComprasN - gasto_anualGobierno
 label var Ahorro "Ahorro (anual)"
-*noisily Perfiles Ahorro [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ahorro")
-noisily Simulador Ahorro [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ahorro (anual)") reboot boot($bootstrap)
 
 label var cuotasTPF "Cuotas a la Seguridad Social"
 *noisily Perfiles cuotasTPF [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Cuotas a la Seguridad Social")
@@ -3203,24 +3302,6 @@ if "$nographs" == "" {
 		graph export `"${SIMROOT}/users/$id/graphs/Recursos.png"', replace name(Recursos)
 	}
 
-if "$export" == "" {
-	local graphtitle "{bf:Salidas (usos)}"
-	local graphfuente "{bf:Fuente}: Elaborado por el CIEP, con la ENIGH `=anioenigh'."
-}
-else {
-	local graphtitle ""
-	local graphfuente ""
-}
-
-	graph combine gastoanual_dec Ahorro_dec, ///
-		name(Usos, replace) ycommon xcommon
-
-	if "$export" != "" {
-		graph export `"$export/Usos.png"', replace name(Usos)
-	}
-	else {
-		graph export `"${SIMROOT}/users/$id/graphs/Usos.png"', replace name(Usos)
-	}
 }
 
 

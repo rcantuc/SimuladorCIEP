@@ -1099,6 +1099,11 @@ quietly {
 	tabstat shrfsp deflator shrfsp_pib if anio == `anio', stat(sum) f(%20.0fc) save
 	tempname shrfsp
 	matrix `shrfsp' = r(StatTotal)
+	* libro27 (entregable 4b): deuda al inicio y al final del horizonte, fuera del bloque desactivado «Balance en valor presente» *
+	scalar shrfspgeneINI = string(`shrfsp'[1,3],"%5.1fc")
+	quietly summarize shrfsp_pib if anio == `end', meanonly
+	scalar shrfspgeneFIN = string(r(mean),"%5.1fc")
+	noisily _log linea "(*) Deuda (SHRFSP) `anio': `=scalar(shrfspgeneINI)' % del PIB; `end': `=scalar(shrfspgeneFIN)' % del PIB"
 
 
 

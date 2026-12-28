@@ -53,7 +53,7 @@ El programa devolverá una base final, `expenditures.dta`, y tres bases intermed
 - `erogaciones.dta`: Erogaciones y pagos especiales
 - `concentrado.dta`: Información agregada del hogar
 - `vivienda.dta`: Características de la vivienda
-- `clave_iva.dta`: Clasificación de gastos por tasa de IVA
+- `clave_iva.dta`: Clasificación de gastos por tasa de IVA (las ENIGH anteriores a 2024 usan el catálogo de la ENIGH 2016)
 - `censo_eco_municipios.dta`: Información del Censo Económico municipal
 
 **B. Variables principales generadas:**

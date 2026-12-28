@@ -37,6 +37,15 @@
 ****   FLAG 20 (cerrado 8.16b)     Simulador.ado restaura la variable sin deflactar: la cache consumption_*_pc.dta ya no lleva 1/deflactor.
 ****   FLAG 33 (8.16b)             gastotarjetas (TB01-TB16, sin tipo_gasto) fuera de la base del consumo: es el pago de la tarjeta (flujo
 ****                               financiero), no el consumo del trimestre; el monto se declara (escalar ExpTarjetas).
+****                               libro27 (entregable 5): las tarjetas se identifican con la clave del propio año: clave_2018 en la ENIGH 2024
+****                               (§2.8 borra clave) y la clave de la ENIGH en las anteriores (TB01-TB16, que solo trae gastotarjetas.dta; 2014
+****                               y 2016 no traen clave_2018 porque claveiva = *2014, y §2.9b tronaba con r(111)).
+****   FLAG 47 (libro27, 25-dic-2026) las ENIGH 2014, 2018, 2020 y 2022 leen el catálogo clave_iva.dta de la ENIGH 2016 (792 claves, las mismas
+****                               de esas encuestas: cruza 100 % de los registros de gasto). Hasta v8.19.4 leían el de su propio .zip, que es
+****                               el de 2024 (claves nuevas) y cruzaba 0.5 %: el valor agregado del último eslabón (§2.7-§2.8, base del IVA de los
+****                               bienes exentos y del IEPS) quedaba en el promedio para casi todos los bienes. Los .zip publicados no cambian. Límite:
+****                               el catálogo trae tasas de 2014 y 2018 y no recoge cambios de ley posteriores, como la tasa cero a los productos de
+****                               gestión menstrual desde 2022. Un cruce menor a 50 % imprime FLAG.
 ****   Fichas 5 y 6 (8.16b)        G2 (regalos otorgados) fuera: el consumo se cuenta en quien lo recibe (G5); predial R004 y tenencia R012 fuera
 ****                               del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614.
 ****   IEPS micro incompleto       gasolinas fuera de Expenditure.do (§6.2 salta Gasolinas): el IEPS micro cubre una fraccion del IEPSNP macro
@@ -112,6 +121,14 @@ else {
 			unzipfile "${SIMROOT}/raw/ENIGH/2014.zip", replace
 		}
 	}
+}
+
+** Catálogo de claves IVA/IEPS: antes de 2024 manda el de la ENIGH 2016 (mismas claves; FLAG 47); 2024 trae el suyo **
+local aniocat = cond(`anioenigh' < 2024, 2016, `anioenigh')
+capture confirm file "${SIMROOT}/raw/ENIGH/`aniocat'/clave_iva.dta"
+if _rc != 0 {
+	ensure_asset "`aniocat'.zip"
+	unzipfile "${SIMROOT}/raw/ENIGH/`aniocat'.zip", replace
 }
 
 
@@ -261,7 +278,7 @@ if _rc != 0 {
 		}
 
 		** 2.6. Unión de claves de IVA y IEPS **
-		merge m:1 (clave) using "${SIMROOT}/raw/ENIGH/`anioenigh'/clave_iva.dta", ///
+		merge m:1 (clave) using "${SIMROOT}/raw/ENIGH/`aniocat'/clave_iva.dta", ///
 			nogen keepus(descripcion `claveiva' clase_de_actividad*) keep(matched master)
 		encode iva201, gen(tiva)
 		compress
@@ -323,6 +340,11 @@ if _rc != 0 {
 
 	use "${SIMROOT}/raw/temp/`anioenigh'/pre_iva_final.dta", clear
 	order folioviv-porcentaje_ieps201 *1 *2 *3 *4 *5 *6
+	* FLAG 47 (libro27): cruce de la clave del año con clave_iva.dta (descripcion viene del catálogo) *
+	quietly count if descripcion != ""
+	local cruce_iva = r(N)/_N*100
+	if `cruce_iva' < 50 noisily _log aviso, tipo(FLAG) num(47) texto("ENIGH `anioenigh': clave_iva.dta (`aniocat') cruza `=strtrim(string(`cruce_iva', "%5.1f"))' % del gasto; valor agregado = promedio") ref("Expenditure.do header, FLAG 47") rojo
+	else noisily _log linea "ENIGH `anioenigh': catálogo clave_iva.dta de la ENIGH `aniocat', cruza `=strtrim(string(`cruce_iva', "%5.1f"))' % de los registros de gasto"
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
 
 	** 2.9b Lo que la ENIGH registra y el SCN no cuenta como P.3 de los hogares (8.16b; CUAD-1 §8 bis fichas 5 y 6, FLAG 33; firma §B) **
@@ -330,7 +352,10 @@ if _rc != 0 {
 	*   G2 (regalos otorgados a otros hogares): el consumo se cuenta una sola vez, en quien lo recibe (G5): fuera.
 	*   Los montos se declaran (escalares ExpTarjetas, ExpRegalosG2) y van a la nota del cuadro de anclas de §4. En pre_iva_final.dta las filas de
 	*   gastotarjetas traen el factor vacio: se toma de concentrado solo para medirlas. *
-	g byte exp_tarjeta = substr(clave_2018, 1, 2) == "TB"
+	* libro27 (entregable 5): la clave TB del propio año (clave_2018 en 2024; la clave de la ENIGH antes) *
+	capture confirm variable clave_2018, exact
+	if `anioenigh' >= 2024 & _rc == 0 g byte exp_tarjeta = substr(clave_2018, 1, 2) == "TB"
+	else g byte exp_tarjeta = substr(clave, 1, 2) == "TB"
 	g byte exp_g2 = tipo_gasto == "G2"
 	preserve
 	keep if exp_tarjeta | exp_g2
@@ -632,7 +657,7 @@ foreach categ in categ categ_iva categ_ieps {
 		replace categs = strtoname(categs)
 		drop `categ'
 
-		levelsof categs, local(categs)
+		levelsof categs, local(categs) clean
 
 		* Toda categoría observada en la muestra debe existir para todo individuo:
 		* 0 si no la consumió, y prop = media global si no tiene observación. Antes
@@ -663,7 +688,7 @@ foreach categ in categ categ_iva categ_ieps {
 		replace categs = strtoname(categs)
 		drop `categ'
 
-		levelsof categs, local(categs)
+		levelsof categs, local(categs) clean
 
 		* Misma rejilla completa hogar x categoría que en 3.1 (ver nota ahí)
 		tabstat prop, stat(mean) f(%20.3fc) save

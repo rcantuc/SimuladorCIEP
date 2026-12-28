@@ -13,13 +13,16 @@
 #                                          checkStataStatus.php como señal de vida
 #   4.      output.txt de la sesión     -> el JSON de respuesta trae INGRESOS, GASTOS,
 #                                          PIBY… (del output.txt); vacío = fallo
+#   4a. (v8.20.0) PIBY de la sesión     -> el de la base (--base, default fixtures/output-default.txt) a 1e-12
+#                                          relativo. Hasta v8.19.4 solo se pedía que existiera y «Calcular»
+#                                          corría en float en producción sin aviso (+5,287.22 pesos)
 #   5. GET  jsonSankey*.php?idSession   -> los 5 cortes responden 200 con nodes/links
 #                                          y "nombre" apunta a users/<idSession>/
 #                                          (no al fallback users/ciepmx/)
 #
 # Lo llama publicar-vps.sh en la Fase 6 (tras el swap y la espera del caché de
 # realpath de PHP); si falla, publicar-vps.sh hace rollback. También corre a mano:
-#   bash 05_scripts/pruebas/humo-calcular.sh https://simuladorfiscal.ciep.mx [--timeout 120] [--evidencia <dir>] [--entidades NL]
+#   bash 05_scripts/pruebas/humo-calcular.sh https://simuladorfiscal.ciep.mx [--timeout 120] [--evidencia <dir>] [--entidades NL] [--base <output.txt>]
 #   bash 05_scripts/pruebas/humo-calcular.sh http://localhost:8123                     (harness local)
 # Salida: 0 = humo verde; 1 = algún aserto falló (imprime el motivo y la cola del
 # log de la sesión que devuelva checkStataStatus.php); 2 = uso.
@@ -30,20 +33,23 @@
 # =============================================================================
 set -uo pipefail
 
-BASE=""; TIMEOUT=120; EVID=""; ID=""; CORTES="decil escol grupoedad rural sexo"; ENTIDADES="NL"
+BASE=""; TIMEOUT=120; EVID=""; ID=""; CORTES="decil escol grupoedad rural sexo"; ENTIDADES="NL"; REF=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --timeout) TIMEOUT="$2"; shift 2 ;;
         --evidencia) EVID="$2"; shift 2 ;;
         --id) ID="$2"; shift 2 ;;
         --entidades) ENTIDADES="$2"; shift 2 ;;
+        --base) REF="$2"; shift 2 ;;
         -h|--help) sed -n '2,30p' "$0"; exit 2 ;;
         *) if [[ -z "$BASE" ]]; then BASE="${1%/}"; shift; else echo "argumento inesperado: $1" >&2; exit 2; fi ;;
     esac
 done
-[[ -n "$BASE" ]] || { echo "Uso: $0 <https://sitio> [--timeout SEG] [--evidencia DIR] [--id IDSESSION] [--entidades \"NL Jal\"|todas]" >&2; exit 2; }
+[[ -n "$BASE" ]] || { echo "Uso: $0 <https://sitio> [--timeout SEG] [--evidencia DIR] [--id IDSESSION] [--entidades \"NL Jal\"|todas] [--base <output.txt>]" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+[[ -n "$REF" ]] || REF="$REPO_ROOT/05_scripts/pruebas/fixtures/output-default.txt"
+[[ -s "$REF" ]] || { echo "no existe la base para comparar PIBY: $REF" >&2; exit 2; }
 [[ -n "$ID" ]] || ID="humo$(date +%Y%m%d%H%M%S)"
 [[ "$ID" =~ ^[A-Za-z0-9]+$ ]] || { echo "idSession debe ser alfanumérico: $ID" >&2; exit 2; }
 W="$(mktemp -d /tmp/humo-calcular.XXXXXX)"
@@ -107,6 +113,27 @@ nums = sum(1 for k, v in d.items() if isinstance(v, list))
 print('OK output.txt de la sesion con contenido: %d llaves-lista, p. ej. INGRESOS[0]=%s PIBY=%s' % (nums, d['INGRESOS'][0], d.get('PIBY')))
 PYEOF
 if [[ $? -eq 0 ]]; then log "$(cat "$W/resultado.txt")"; else falla "$(cat "$W/resultado.txt")"; fi
+
+# --- 3a. PIBY de la sesión = el de la base (v8.20.0): un motor en float, o con otra base, trae otro PIB ----------
+if python3 - "$W/calculaStata.json" "$REF" > "$W/piby.txt" 2>&1 <<'PYEOF'
+import json, re, sys
+TOL = 1e-12
+m = re.search(r'^PIBY:\s*\[\s*([-\d.]+)\s*\]', open(sys.argv[2], encoding='utf-8').read(), re.M)
+if not m:
+    sys.exit('PIBY: la base %s no trae la llave PIBY' % sys.argv[2])
+base = float(m.group(1))
+try:
+    v = json.load(open(sys.argv[1], encoding='utf-8')).get('PIBY')
+    piby = float(v[0] if isinstance(v, list) else v)
+except Exception as e:
+    sys.exit('PIBY: la sesion no lo trae (%s: %s)' % (type(e).__name__, e))
+rel = abs(piby - base) / abs(base)
+txt = 'PIBY de la sesion %.2f vs base %.2f: diferencia %+.2f pesos, %.1e relativo (tolerancia %.0e)' % (piby, base, piby - base, rel, TOL)
+if rel > TOL:
+    sys.exit(txt + ': el motor no reproduce la base (¿Stata en float o master/ de otra version?)')
+print('OK ' + txt)
+PYEOF
+then log "$(cat "$W/piby.txt")"; else falla "$(cat "$W/piby.txt")"; fi
 
 # --- 4. los 5 sankeys de ESA sesión (no el fallback ciepmx) ---------------------------------------
 for c in $CORTES; do

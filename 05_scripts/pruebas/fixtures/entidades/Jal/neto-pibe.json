@@ -6,8 +6,8 @@
   "anio_referencia": 2027,
   "piso_serie": 2027,
   "procedencia": {
-    "version_simulador": "v8.17.2",
-    "corte_datos": "2026-11-08",
+    "version_simulador": "v8.20.0",
+    "corte_datos": "2026-12-27",
     "corte_serie": {
       "anio": 2027,
       "mes": 0,
@@ -16,7 +16,7 @@
     "log": "",
     "origen": "simulador",
     "dataset_serie": "users/ricardo/Jal/ciclo-vida.json + PIBDeflactor Jalisco",
-    "generado_en": "8-Nov-2026T23:27:09"
+    "generado_en": "27-Dec-2026T11:09:11"
   },
   "unidades": {
     "saldo_nominal": {"unidad": "pesos corrientes de anio_vp (neto del ciclo de vida de la entidad: aporta - recibe)", "formato_sugerido": "%14.1fc", "divisor_sugerido": 1000000},
@@ -54,27 +54,27 @@
   "capas_declaradas": [
   ],
   "escalares": {
-    "NetoCicloJal": {"valor": 198608156314.30789, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
-    "AportaCicloJal": {"valor": 529320425206.30151, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
+    "NetoCicloJal": {"valor": 198169624883.16199, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
+    "AportaCicloJal": {"valor": 528881893775.15558, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
     "RecibeCicloJal": {"valor": 330712268891.99359, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
     "PobCicloJal": {"valor": 9072576, "tipo": "personas", "formato_sugerido": "%15.0fc", "divisor_sugerido": 1},
     "pibYJal": {"valor": 3007514453890.1748, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
-    "NetoCicloPIBEJal": {"valor": 6.6037307337762323, "tipo": "pctpib", "formato_sugerido": "%7.3fc", "divisor_sugerido": 1}
+    "NetoCicloPIBEJal": {"valor": 6.5891495426342024, "tipo": "pctpib", "formato_sugerido": "%7.3fc", "divisor_sugerido": 1}
   },
   "titular": {
     "anio": 2027,
     "procedencia": {"origen": "serie_observada", "dataset": "users/ricardo/Jal/ciclo-vida.json + PIBDeflactor Jalisco", "tipo_dato": "observado"},
-    "saldo_nominal": 198608156314.30789,
+    "saldo_nominal": 198169624883.16199,
     "saldo_real": null,
     "poblacion": 9072576,
     "indice_precios": null,
     "saldo_pc_nominal": null,
     "saldo_pc_real": null,
-    "saldo_pib": 6.6037307337762323
+    "saldo_pib": 6.5891495426342024
   },
   "cobertura": {"anio_min": 2027, "anio_max": 2027, "n_anios": 1, "n_esperados": 1, "anios_faltantes": []},
   "series": [
-    {"anio": 2027, "saldo_nominal": 198608156314.30789, "saldo_real": null, "poblacion": 9072576, "indice_precios": null, "saldo_pc_nominal": null, "saldo_pc_real": null, "saldo_pib": 6.6037307337762323}
+    {"anio": 2027, "saldo_nominal": 198169624883.16199, "saldo_real": null, "poblacion": 9072576, "indice_precios": null, "saldo_pc_nominal": null, "saldo_pc_real": null, "saldo_pib": 6.5891495426342024}
   ],
   "faltantes": [
     "procedencia.log",
