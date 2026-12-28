@@ -109,8 +109,8 @@ echo $$ > "$CANDADO/pid"
 trap 'rm -f "${CANDADO:?}/pid"; rmdir "$CANDADO" 2>/dev/null' EXIT
 
 mkdir -p "$BIT/$id"
-PASOS="$(cat "$E.pasos" 2>/dev/null)"
-anota() { PASOS="$PASOS| $1 | $2 | $3 |"$'\n'; printf '%s' "$PASOS" > "$E.pasos"; }
+# Los pasos se anotan en un archivo, una fila por paso: «paso» corre en un subshell y una variable no saldría de ahí.
+anota() { printf '| %s | %s | %s |\n' "$1" "$2" "$3" >> "$E.pasos"; }
 paso() {  # nombre, comando…: corre, guarda la bitácora y anota el resultado
     local nombre="$1" n log rc t0; shift
     n="$(find "$BIT/$id" -name '*.log' | wc -l | tr -d ' ')"; log="$BIT/$id/$(printf '%02d' $((n+1)))-$nombre.log"; t0="$(date +%s)"
@@ -123,7 +123,7 @@ terminar() {  # verde|rojo, qué pasó
     rep="$PUB/REPORTE_${V:-sin-version}_$(date +%Y-%m-%d_%H%M%S).md"
     {   printf 'Resultado: %s\n\n# %s %s\n\n' "$1" "${ORDEN:-solicitud}" "${V:-}"
         printf -- '- **Qué pasó:** %s\n- **Commit:** `%s`\n- **Terminó:** %s\n' "$2" "${HASH:-}" "$(fecha)"
-        printf -- '- **Bitácoras completas, en la Pro:** `%s`\n\n| Paso | Resultado | Detalle |\n|---|---|---|\n%s\n' "$BIT/$id" "$PASOS"
+        printf -- '- **Bitácoras completas, en la Pro:** `%s`\n\n| Paso | Resultado | Detalle |\n|---|---|---|\n%s\n' "$BIT/$id" "$(cat "$E.pasos" 2>/dev/null)"
         for f in "$BIT/$id"/*.log; do
             [[ -f "$f" ]] || continue
             printf '## Final de %s\n\n```\n' "$(basename "$f")"; tail -n 15 "$f" | limpia; printf '```\n\n'
@@ -175,9 +175,8 @@ nueva)
     anota "Revisiones de GitHub" "verde" "$total de $total"
     git -C "$REPO" merge -q --ff-only "$HASH" >/dev/null 2>&1
     [[ "$(git -C "$REPO" rev-parse HEAD)" == "$HASH" ]] || rojo "Repositorio" "no pude avanzar al commit pedido sin mezclar"
-    ( cd "$REPO" && paso "publicar-check" bash 05_scripts/publicar/publicar.sh "$V" --check ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "Las compuertas de publicar.sh no pasaron. No se publicó nada."; }
-    ( cd "$REPO" && paso "desplegar-ensayo" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --dry-run ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "El ensayo del despliegue no pasó. No se publicó nada."; }
-    PASOS="$(cat "$E.pasos")"
+    ( cd "$REPO" && paso "publicar-check" bash 05_scripts/publicar/publicar.sh "$V" --check ) || terminar rojo "Las compuertas de publicar.sh no pasaron. No se publicó nada."
+    ( cd "$REPO" && paso "desplegar-ensayo" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --dry-run ) || terminar rojo "El ensayo del despliegue no pasó. No se publicó nada."
     codigo="$(printf '%06d' $(( $(od -An -N4 -tu4 /dev/urandom | tr -d ' \n') % 1000000 )))"
     sal="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
     vence=$(( $(ahora) + VIGENCIA ))
@@ -212,9 +211,8 @@ esperando)
     [[ "$(git -C "$REPO" rev-parse HEAD)" == "$HASH" ]] || rojo "Repositorio" "ya no está en el commit pedido"
     echo publicando > "$E.fase"; mkdir -p "$EST/publicando"
     estado "Publicando $V. Tarda cerca de una hora si el despliegue es nuevo."
-    ( cd "$REPO" && paso "publicar" bash 05_scripts/publicar/publicar.sh "$V" ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "publicar.sh falló. El sitio no se tocó."; }
-    ( cd "$REPO" && paso "desplegar" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --force ) || { PASOS="$(cat "$E.pasos")"; terminar rojo "El despliegue falló. publicar-vps.sh regresa solo a la versión anterior; el final de su bitácora dice en qué quedó."; }
-    PASOS="$(cat "$E.pasos")"
+    ( cd "$REPO" && paso "publicar" bash 05_scripts/publicar/publicar.sh "$V" ) || terminar rojo "publicar.sh falló. El sitio no se tocó."
+    ( cd "$REPO" && paso "desplegar" bash 05_scripts/publicar/publicar-vps.sh "$VNM" --force ) || terminar rojo "El despliegue falló. publicar-vps.sh regresa solo a la versión anterior; el final de su bitácora dice en qué quedó."
     s="$(sitio_dice 2>/dev/null)"
     if grep -q "Commit: $HASH" <<< "$s" && grep -q "Version: $V" <<< "$s"; then anota "Sitio" "verde" "reporta $V y ${HASH:0:7}"
     else rojo "Sitio" "el despliegue terminó, pero el sitio no reporta $V con ${HASH:0:7}"; fi

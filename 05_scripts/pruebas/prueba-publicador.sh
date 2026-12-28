@@ -60,6 +60,7 @@ si '! publico' "sin código no publica"
 da "$C"; corre
 si '[[ "$(testigo | tail -2)" == "publicar v9.9.9${NL}publicar-vps v9.9 --force" ]]' "con el código corre publicar y luego desplegar, en ese orden"
 si 'reporte | head -1 | grep -q "^Resultado: verde"' "el reporte debe salir en verde"
+si '[[ "$(reporte | grep -cE "^\| (Solicitud|Repositorio|Etiqueta|Manifest|Revisiones de GitHub|publicar-check|desplegar-ensayo|Código|publicar|desplegar|Sitio) \| [^|]+ \| [^|]+ \|$")" == 12 ]]' "el reporte trae una fila por paso, las doce, cada una en su renglón"
 si '[[ ! -e "$T/fila/publicar/CODIGO.txt" && ! -e "$T/fila/publicar/SOLICITUD.md" ]]' "al terminar no quedan ni el código ni la solicitud"
 si '! grep -rq "$C" "$T/fila" "$T/casa"' "el código no debe quedar escrito en la fila ni en las bitácoras"
 pide publica v9.9.9 "$H"; n="$(wc -l < "$T/testigo")"; corre
