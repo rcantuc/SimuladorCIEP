@@ -453,7 +453,8 @@ done
 **El clic «Calcular» ya es automático**: la Fase 6 de `publicar-vps.sh` corre
 `05_scripts/pruebas/humo-calcular.sh` tras el swap (y tras 125 s de espera por el caché de
 realpath de PHP): POST del escenario default a `calculaStata.php` como lo hace el
-JS, números en la respuesta (el `output.txt` de la sesión) y los 5 `jsonSankey*.php`
+JS, números en la respuesta (el `output.txt` de la sesión), `PIBY` igual al de la base
+(`fixtures/output-default.txt`, 1e-12 relativo, desde v8.20.0: detecta un Stata en `float`) y los 5 `jsonSankey*.php`
 de ESA sesión (no el fallback `ciepmx`); y, desde v8.17.1, **un GET a cada endpoint del
 default que las páginas piden** (`05_scripts/datos/manifiesto-default.py --endpoints --entidades NL`:
 `cargaDefault.php`, los 5 `jsonSankey*.php`, `jsonSankeyNTA.php?corte=v4-economia|v3-grupoedad`
@@ -617,7 +618,7 @@ nueva ni se escribe un archivo nuevo, así que los archivos nacionales no cambia
 |---|---|---|
 | `SIM.do` §0.6 | `SIMentidad` valida el nombre contra el catálogo (`$entidadesL`; posición = clave INEGI de la ENIGH, `substr(folioviv,1,2)`) y deriva la abreviatura (`$entidadesC`, la misma que `Poblacion.ado` usa en sus escalares). Nombre mal escrito = error accionable con el catálogo | `users/<id>/<ABREV>/` |
 | `SIM.do` §1 | `Poblacion if entidad == "<nombre>"` (CONAPO): tarjeta demográfica y escalares `pob*<ABREV>` | `graphs/` (si hay gráficas) |
-| `SIM.do` §8.2 → `SankeySF.do` | tras los 5 Sankeys nacionales, los de la entidad: `keep if` por clave INEGI sobre `aportaciones.dta`; corte **quintil estatal** (re-ranking dentro de la entidad con el criterio de ingreso de `Households.do` §12, el mismo del sprint NL) en lugar del decil nacional, más grupoedad, sexo, rural y escol; renglones per cápita con la población ENIGH de la entidad (fórmula actual) y renglones `% PIB × pibY` repartidos por población (`entidad_macro`, supuesto declarado en el CHANGELOG); banda de vintages ENIGH y sellos de muestra como campos del JSON | `users/<id>/<ABREV>/sankey-{quintil,grupoedad,sexo,rural,escol}.json` |
+| `SIM.do` §8.2 → `SankeySF.do` | tras los 5 Sankeys nacionales, los de la entidad: `keep if` por clave INEGI sobre `aportaciones.dta`; corte **quintil estatal** (re-ranking dentro de la entidad con el criterio de ingreso de `Households.do` §12: ingreso bruto más pensiones, `ingconpension` de `master/<anioenigh>/households.dta`) en lugar del decil nacional, más grupoedad, sexo, rural y escol; renglones per cápita con la población ENIGH de la entidad (fórmula actual) y renglones `% PIB × pibY` repartidos por población (`entidad_macro`, supuesto declarado en el CHANGELOG); banda de vintages ENIGH y sellos de muestra como campos del JSON | `users/<id>/<ABREV>/sankey-{quintil,grupoedad,sexo,rural,escol}.json` |
 | `SIM.do` §8.2 → `CicloEntidad.do` (2026-10-11) | tras los Sankeys de entidad, la gráfica "La carga fiscal por edades" del sitio nacional (`Simulador.ado` `graphpiramide` → `APORT*` de `output.txt`) filtrada a la entidad: `AportacionesNetas = ImpuestosAportaciones − Transferencias` por quinquenio × sexo × grupo de deciles nacionales, en % del neto total de la entidad (`pct`) y del nacional (`pct_nac`: Σ de las 32 entidades = `APORT*`), con `n`, `pob`, `aporta`, `recibe`, `top1_*` y `sello` por celda; rejilla completa (46 celdas), nada se suaviza | `users/<id>/<ABREV>/ciclo-vida.json` (JSON plano) |
 
 Reglas fijas (2026-10-15, antes globals de SIM.do §0.4): banda de vintages ENIGH 2016-2024
@@ -939,7 +940,7 @@ Tolerante a fallos: si una entidad truena en un paso, queda su rc en la tabla y 
 
 | Base | La exige | Si falta | Receta |
 |---|---|---|---|
-| `users/$id-v{2016,2018,2020,2022,2024}/aportaciones.dta` | la **banda ENIGH** de los Sankeys de entidad (`_SFsellos`, P4) | los 32 Sankeys salen **sin banda** (declarado en `contrato-32.tsv`: `banda = no`) y `compuertas-entidad.py` marca ✗ en "banda solo en la entidad de la corrida" | **Receta ejecutable (v8.14, DoD 1):** `bash 05_scripts/pruebas/prueba-maquina-virgen.sh --download --vintages "2016 2018 2020 2022 2024" --into "$PWD"` corre `05_scripts/datos/vintage-aportaciones.do` por vintage (SIM.do §0–§5 y §7 con `anioPE = aniovp = anioenigh = t`, calibración contemporánea sin los parámetros del Paquete, `bootstrap 1`), construye las cachés `master/<t>/` y baja de la Release los assets que falten; imprime el tiempo por vintage (**medido 2026-10-30:** 28–32 min por vintage sin cachés `master/<t>/`, 16 min con ellas, StataNow 19.5 SE a 1 procesador; con `nohup`, máximo tres a la vez, una invocación por vintage). Límite heredado: sin los escalares de §5.1, `GastoPC` deja `Salud` y `Pensiones` en cero (como en las bases del 8-oct), así que la banda del lado gasto cubre Educación, Transferencias e Inversión. **Desde v8.14b las cinco bases vigentes son las de la receta** (2026-10-30, motor v8.14) y viven en `-datos/users/ricardo-v<t>/` (los worktrees de corrida las clonan con `cp -c` junto con `raw/` y `master/`); las del 8-oct (`SimuladorCIEP-NL`, motor v8.8.1) quedan como histórico: mismos totales nacionales, participaciones de NL distintas en el segundo decimal (CHANGELOG v8.14.0, punto 17) |
+| `users/$id-v{2016,2018,2020,2022,2024}/aportaciones.dta` | la **banda ENIGH** de los Sankeys de entidad (`_SFsellos`, P4) | los 32 Sankeys salen **sin banda** (declarado en `contrato-32.tsv`: `banda = no`) y `compuertas-entidad.py` marca ✗ en "banda solo en la entidad de la corrida" | **Receta ejecutable (v8.14, DoD 1):** `bash 05_scripts/pruebas/prueba-maquina-virgen.sh --download --vintages "2016 2018 2020 2022 2024" --into "$PWD"` corre `05_scripts/datos/vintage-aportaciones.do` por vintage (SIM.do §0–§5 y §7 con `anioPE = aniovp = anioenigh = t`, calibración contemporánea sin los parámetros del Paquete, `bootstrap 1`), construye las cachés `master/<t>/` y baja de la Release los assets que falten; imprime el tiempo por vintage (**medido 2026-10-30:** 28–32 min por vintage sin cachés `master/<t>/`, 16 min con ellas, StataNow 19.5 SE a 1 procesador; con `nohup`, máximo tres a la vez, una invocación por vintage). `Salud` y `Pensiones` salen del PEF del año: hasta el 27-dic-2026 quedaban en cero, porque `GastoPC` pedía los ramos con minúsculas, y la banda del gasto solo cubría Educación, Transferencias e Inversión. Desde el 26-dic-2026 las bases traen `ingconpension`, el ingreso con el que se ordena la banda por quintil: una base sin esa variable sale de la banda por quintil con FLAG. **Desde v8.14b las cinco bases vigentes son las de la receta** (2026-10-30, motor v8.14) y viven en `-datos/users/ricardo-v<t>/` (los worktrees de corrida las clonan con `cp -c` junto con `raw/` y `master/`); las del 8-oct (`SimuladorCIEP-NL`, motor v8.8.1) quedan como histórico: mismos totales nacionales, participaciones de NL distintas en el segundo decimal (CHANGELOG v8.14.0, punto 17) |
 | `05_scripts/pruebas/fixtures/statajson_entidad-nl.json` (testigo NL, **v8.14**: regenerado con el motor actual, post-v8.12.4) | el gate 3 de `compuertas-entidad.py` (15 celdas quintil×familia a 1e-12 y 90 celdas `dis<fam>nle<dec>` a 1e-13) | el gate queda "no verificable" (declarado) | lo escribe `compuertas-entidad.do` §2 en `<evidencia>/statajson_entidad-nl.json` (esquema `ciep.testigo.entidad-nl/v1`, con el commit y el año en `procedencia`); `contrato-32.sh` y `compuertas-entidad.sh` leen el fixture por default (`--statajson` lo sustituye). Se regenera solo con una corrección de datos declarada en el CHANGELOG, copiando el de la corrida de evidencia al fixture en el mismo PR. El testigo del sprint NL (2026-10-08, sha `ca453062…`) quedó obsoleto con v8.12.4 (reldif 6.6e-2) |
 | `master/PIBDeflactor<ABREV>.dta` (las 32 desde v8.13a-2) | PIB/Deflactor por entidad (§2) y el «% del PIBE» de v8.13b | la entidad va `PIB sin base` en la tabla (y `contrato-32.py` §4b falla) | `05_scripts/datos/pibe-32.sh` (§13.1): `PIBDeflactor if entidad == "<nombre>", update` por entidad; BISE con token |
 
@@ -1118,6 +1119,55 @@ bash 05_scripts/pruebas/prueba-sitio-metodo.sh       # el gate completo: --check
 - **Regla de gobernanza: todo header nuevo pasa por el generador.** Quien toque el header de un módulo, un memo CUAD, `cap0-requerimientos.md`, `plantilla-capitulo.md`, `fuentes/README.md`, `scn-celdas.md`, `manifest.json` o los fixtures regenera (`metodo.py`) y commitea `metodo/` en el mismo PR; el check de CI `/metodo: capítulos generados del repo = publicados` falla si lo commiteado no es lo que el repo genera. Las secciones del header se marcan «§N Título» (o «N. Título») al inicio de la línea de comentario; las tablas van como filas `| … |` (continuación con la primera celda vacía); `(procedencia: …)` en la línea del título alimenta §10.
 - **Deploy:** `/metodo`, `/metodo/cap0` y `/metodo/Households` están en `SITE_SMOKE_ASSETS` de `publicar-vps.sh` (esqueleto, Gate 7 y Fase 6) y `humo-calcular.sh` hace un GET por página de `metodo.json` tras el swap (índice, cap0, los capítulos y el propio JSON): rojo → rollback. `/metodo` no lee `users/ciepmx/`, así que no entra al manifiesto derivado de `manifiesto-default.py`; sus páginas son archivos del docroot y viajan en la Fase 2.
 - **Capítulos `NTA` y `Entidades`:** enlazan a `/NTA` y `/entidades` como sus salidas; no las sustituyen.
+
+## 17. El preview del sitio: ver un PR antes de publicarlo
+
+`https://simuladorfiscal.ciep.mx:8443/` enseña un cambio del sitio con contraseña, sin tocar la versión publicada.
+
+- **Cómo se usa:** se le pone la etiqueta `preview` al PR. GitHub sube el sitio de ese PR (`.github/workflows/preview.yml`) y
+  lo vuelve a subir con cada commit. Hay una sola liga: enseña el último PR etiquetado que se actualizó, y la franja morada
+  de abajo dice cuál es.
+- **Qué no hace:** publicar. Aprobar sigue siendo fusionar el PR y desplegar con `publicar-vps.sh`.
+- **Qué datos enseña:** los de producción (`/SIM/OUT/current/users`). Sirve para textos, diseño y páginas; un cambio del motor
+  no se ve aquí. «Calcular» está apagado desde Apache.
+- **Preparación, una vez:** `bash 05_scripts/publicar/vps/preparar-preview.sh`, desde la terminal de la Mac. Lo corre Ricardo.
+  Repetirlo cambia la contraseña y la llave.
+- **Límites de la llave:** solo recibe archivos en `/var/www/preview`; no ejecuta comandos ni lee.
+- **Riesgo que queda:** el PHP del preview corre en el mismo servidor y con el mismo usuario de Apache que producción. Quien
+  pueda etiquetar un PR en el repositorio puede ejecutar PHP ahí. La etiqueta solo se le pone a un PR ya leído.
+- **Para apagarlo:** `sudo a2dissite preview-simulador && sudo systemctl reload apache2`.
+
+## 18. El publicador: «publica vX.Y.Z» sin teclear comandos
+
+Cuando Ricardo escribe «publica vX.Y.Z», la versión se publica y se despliega sin que él copie comandos.
+Lo ejecuta `05_scripts/publicar/publicador.sh`, un guion fijo que corre en la MacBook Pro. No es un agente y no decide nada.
+
+- **Cuándo se usa:** con el ritual terminado en «listo para publicar» (§14) y la etiqueta ya en GitHub.
+- **Cómo corre:**
+  1. Claude deja en `fila devin/publicar/SOLICITUD.md` la orden, la versión y el commit de `master`.
+  2. El publicador revisa sin tocar producción: repositorio limpio y en ese commit, etiqueta, `manifest.json`,
+     revisiones de GitHub en verde, `publicar.sh --check` y `publicar-vps.sh --dry-run`.
+  3. Con todo en verde le manda a Ricardo un código por correo. Vence en 30 minutos, sirve una vez y admite tres intentos.
+  4. Ricardo da el código en el chat y Claude lo deja en `fila devin/publicar/CODIGO.txt`.
+  5. El publicador corre `publicar.sh` y `publicar-vps.sh --force`, comprueba que el sitio reporte la versión y el commit, y
+     deja `REPORTE_…md` en esa carpeta. `ESTADO.md` dice en qué va.
+- **Un rojo detiene todo.** No reintenta ni se salta pasos. Si el despliegue falla, `publicar-vps.sh` regresa solo a la
+  versión anterior, como siempre.
+- **Orden `ensayo`:** hace todo, código incluido, menos publicar y desplegar. Sirve para probar la instalación.
+- **Orden `prepara`:** deja la versión en «listo para publicar». Corre `ritual.sh` (§14) sobre el commit de `master` que ya
+  trae la versión en `manifest.json`: primero `merge` y `baile`, y después el resto, con `--si`. Exige revisiones de GitHub en
+  verde y que la etiqueta todavía no exista. No pide código, porque no publica: solo ejecuta lo que `master` ya declara. Campos
+  opcionales: `Desde:` y `Hasta:` (un paso de `ritual.sh`), `Base nueva: sí` y `Mensaje:`. Una versión que cambia las cifras se
+  prepara en dos solicitudes, con el PR de fixtures en medio (§14.1, lección 18).
+- **Qué protege el código:** quien pueda escribir en la carpeta de la fila no puede publicar sin el correo de Ricardo.
+  El código no se escribe en Dropbox ni en las bitácoras. Claude no lo busca en el correo: lo da Ricardo.
+- **Instalación, una vez:** `bash 05_scripts/publicar/instalar-publicador.sh`, desde `SimuladorCIEP-datos`. Lo corre Ricardo.
+  Pide una contraseña de aplicación para enviar el correo y la guarda en el Llavero de la Mac. Lo instalado es una copia:
+  un cambio del guion en el repositorio no surte efecto hasta volver a instalar.
+- **Qué no hace:** fusionar un PR, escribir el cambio de versión ni regresar a una versión anterior por orden.
+- **Para detenerlo:** el archivo `ALTO` en la fila, salvo durante un despliegue ya iniciado. Para apagarlo:
+  `launchctl bootout gui/$(id -u)/mx.ciep.publicador`.
+- **Prueba:** `bash 05_scripts/pruebas/prueba-publicador.sh`, con dobles; corre en cada PR.
 
 ## Gotchas de deploy (los que ya mordieron)
 

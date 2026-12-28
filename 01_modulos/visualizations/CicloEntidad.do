@@ -41,7 +41,7 @@
 *   n = 0 y ceros, nunca se omiten (sin huecos silenciosos).
 *
 * Series: grupos de deciles NACIONALES I-V / VI-IX / X, como el nacional (local grupos = "decil";
-* el código conserva "quintil" = quintil ESTATAL y "ninguno" = una sola serie por si se decide
+* el código conserva "quintil" = quintil ESTATAL (ingreso bruto más pensiones, como SankeySF.do) y "ninguno" = una sola serie por si se decide
 * cambiar). Sellos: n < 100 personas por celda quinquenio × sexo, top1 > 25 %.
 * §8 Límites conocidos — FLAGs abiertos (CHANGELOG Unreleased): definición de n, nombre del archivo.
 
@@ -82,7 +82,7 @@ quietly {
 
 	*******************************************************
 	*** 2 Base: la misma del nacional (aportaciones.dta) ***
-	use folioviv foliohog factor sexo edad decil ingbrutotot ///
+	use folioviv foliohog numren factor sexo edad decil ///
 		AportacionesNetas ImpuestosAportaciones Transferencias ///
 		using `"${SIMROOT}/users/$id/aportaciones.dta"', clear
 
@@ -136,10 +136,12 @@ quietly {
 		exit 2000
 	}
 	if "`grupos'" == "quintil" {
-		* re-ranking ESTATAL con el criterio de SankeySF.do (_SFentidad, P2 = Households.do §12) *
+		* re-ranking ESTATAL con el criterio de SankeySF.do (_SFentidad, P2 = Households.do §12: ingconpension de households.dta) *
+		merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`=anioenigh'/households.dta", ///
+			keepusing(ingconpension) assert(match using) keep(match) nogen nolabel nonotes noreport
 		tempvar toti ingh ingpc wh
 		egen `toti' = count(edad), by(folioviv foliohog)
-		egen double `ingh' = total(ingbrutotot), by(folioviv foliohog)
+		egen double `ingh' = total(ingconpension), by(folioviv foliohog)
 		g double `ingpc' = `ingh'/`toti'
 		g double `wh' = factor/`toti'
 		xtile grp = `ingpc' [pw=`wh'], n(5)

@@ -1,9 +1,9 @@
 {
  "generador": "metodo.py v1.0 (8.18)",
  "plantilla": "02_governance/metodo/plantilla-capitulo.md",
- "version": "v8.19.4",
- "baseline": "v8.17.2",
- "data_updated": "2026-11-08",
+ "version": "v8.20.0",
+ "baseline": "v8.20.0",
+ "data_updated": "2026-12-27",
  "enigh_vintage": "2024",
  "anios": {
   "aniovp": 2027,
@@ -80,7 +80,7 @@
     }
    ],
    "orden_en_SIM": 1,
-   "sim_linea": 178,
+   "sim_linea": 179,
    "sim_seccion": "1. DEMOGRAFÍA",
    "pagina": "",
    "desde_version": "8.0",
@@ -139,7 +139,7 @@
         [
          "Poblacion_Estimada_Mitad_Anio.zip",
          "raw/CONAPO/Poblacion_Estimada_Mitad_Anio.zip",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 e77873cd581b",
          "",
          "",
@@ -309,7 +309,7 @@
     {
      "base": "Poblacion_Estimada_Mitad_Anio.zip",
      "fuente": "raw/CONAPO/Poblacion_Estimada_Mitad_Anio.zip",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 e77873cd581b",
      "llave": "",
      "sello": "",
@@ -481,7 +481,7 @@
     }
    ],
    "orden_en_SIM": 2,
-   "sim_linea": 215,
+   "sim_linea": 216,
    "sim_seccion": "2. ECONOMÍA",
    "pagina": "",
    "desde_version": "8.2.1",
@@ -548,7 +548,7 @@
         [
          "master/$pais/Poblacion.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -720,7 +720,7 @@
     {
      "base": "master/$pais/Poblacion.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -1159,7 +1159,7 @@
     }
    ],
    "orden_en_SIM": 3,
-   "sim_linea": 218,
+   "sim_linea": 219,
    "sim_seccion": "2. ECONOMÍA",
    "pagina": "",
    "desde_version": "8.7",
@@ -1226,7 +1226,7 @@
         [
          "master/Poblaciontot.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -2908,7 +2908,7 @@
     {
      "base": "master/Poblaciontot.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -4953,7 +4953,7 @@
     }
    ],
    "orden_en_SIM": 4,
-   "sim_linea": 229,
+   "sim_linea": 230,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "",
    "desde_version": "",
@@ -5131,7 +5131,7 @@
         [
          "master/`anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -5140,7 +5140,7 @@
         [
          "master/`anioenigh'/consumption_categ_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -5149,7 +5149,7 @@
         [
          "master/`anioenigh'/consumption_categ_iva_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -5158,7 +5158,7 @@
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -6767,7 +6767,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–123)",
+     "lineas": "§0.8–§0.8c (l. 87–124)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -6980,7 +6980,7 @@
     {
      "base": "master/`anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -6989,7 +6989,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -6998,7 +6998,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_iva_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -7007,7 +7007,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_ieps_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -7386,7 +7386,7 @@
      "firmado": "p3_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §4; NTA §4; Sankey",
-     "sim_linea": 101,
+     "sim_linea": 102,
      "alternativas": "`conhog` (hoy)",
      "memo": "CUAD-1 §4"
     },
@@ -7399,7 +7399,7 @@
      "firmado": "comprador",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §0",
-     "sim_linea": 102,
+     "sim_linea": 103,
      "alternativas": "`basicos`",
      "memo": "CUAD-1 §4"
     },
@@ -7412,7 +7412,7 @@
      "firmado": "divsim",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §1.2, §6",
-     "sim_linea": 110,
+     "sim_linea": 111,
      "alternativas": "`divciep` (hoy)",
      "memo": "CUAD-1 §4"
     }
@@ -7919,7 +7919,7 @@
     }
    ],
    "orden_en_SIM": 5,
-   "sim_linea": 232,
+   "sim_linea": 233,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "",
    "desde_version": "",
@@ -8077,7 +8077,7 @@
         [
          "master/itan-isr-rangos.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8086,7 +8086,7 @@
         [
          "master/`anioenigh'/deducciones.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8095,7 +8095,7 @@
         [
          "master/`anioenigh'/expenditures.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8104,7 +8104,7 @@
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8113,7 +8113,7 @@
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8122,7 +8122,7 @@
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -8323,7 +8323,7 @@
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **A. Dos correcciones al memo.** 1. **Pensiones (`pensiones_en_yl`, Δ esperado).** v8.14.0 no duplica pensiones: las subcuenta. `ing_jubila` entra a `ing_subor`, absorbe parte del ancla RemSalSS, y `NTA.do` las resta después, dejando YL 751.330 bn por debajo de D.1 + ⅔ B.3n. Con `off`, el ancla D.1 se reparte solo sobre salarios y YL coincide con la celda. El +751 de la corrida alterna de v8.15b-pre es la corrección, no un efecto secundario. 2. **D.4 (Tabla 1, filas `*PM`, `cap6`, `cap8`).** La renta de la propiedad que recibe S.14 (D.41 544.940 + D.42 4,779.531 + D.44 735.471) no tiene contraparte utilizable en la ENIGH (intereses 19.335 + dividendos 2.368 crudos: <0.4 %). La partición pf/PM de honorarios y rentas (`H` l. 512–513, 522–523) era un proxy de propiedad presentado como celda; `ing_t4_cap3PM` negativo es el síntoma. Se separa lo que el principio C junta: **la celda del SCN fija el total; el relativo de reparto es un parámetro declarado**, con sello rojo cuando la encuesta no ve la partida.",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **C. Lo que 8.15b no cierra y se declara.** - Brecha de S residual (≈ +11 % sobre B.8n tras `cuotas_d614=neto`): D.5 LIF vs devengado (209), τ⁺ efectivo vs D.62 + D.7 (461), Cpriv vs P.3 (−438). Es Expenditures/TasasEfectivas → 8.16. El ancla multiplicativa de S se conserva con FLAG. - Subreporte de top incomes: `d4_relativo` lo nombra; la corrección es 9.x. - Informalidad: λ = 1.215 y 42.5 M formales implícitos vs 25.5 M cotizantes (v8.15b-pre 4c). La obligación estatutaria sobre ingreso con Altimir uniforme sale baja; **requisito de entrada de 8.16**: anclar la obligación de ISR PF a declaraciones SAT por rango de ingreso antes de descomponer informalidad/evasión.",
       "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] **Nota del 24-dic-2026 — el ingreso que ordena los deciles incluye las pensiones (dos decisiones de Ricardo; sesión `libro27-cinco-cambios`, entregable 1). No modifica la firma de arriba: `pensiones_en_yl = off` sigue y la pensión no entra a Yl.**",
-      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] 1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre. 2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte).",
+      "[CUAD-0 · §4.0 — La firma (Ricardo, 2026-10-31)] 1. *Los deciles se ordenan con ingreso bruto más pensiones (`ingconpension`).* La pensión es parte del nivel de vida del hogar, aunque sea una transferencia. Con `pensiones_en_yl = off` un hogar que vive de su pensión quedaba en los deciles bajos. Para hablar del ingreso antes del sistema fiscal se usa `ingbrutotot`, con ese nombre. 2. *La pensión que ordena va ajustada a cuentas nacionales, no como la reporta la ENIGH.* Los demás ingresos del orden ya están ajustados así. **Riesgo declarado:** con la ENIGH 2024 el ajuste multiplica por 3.25 la pensión contributiva y por 2.24 la Pensión del Bienestar de quien sí las reportó, y puede exagerar el decil X. **Alternativa descartada:** ordenar con la pensión que reporta la ENIGH. Con ella el decil I recibe 3.5 % de las pensiones y el X, 9.2 %; con la ajustada, 1.3 % y 24.2 % (pensiones de `GastoPC` 2027, sin tope de subreporte). Con el tope firmado, la ajustada da 1.3 % y 23.2 %.",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] - **Canal:** BIE por API, con respaldo en la consulta pública de exportación del BIE (`.aspx`) cuando la API no responde (HTTP 400 con el token desde 2026-10-31); la vía real queda declarada por serie en `manifest.json: scn_vintage.bie.<serie>.via`. - **Congelamiento:** cada descarga queda en `raw/` como asset del manifest, con sha256 y vintage (fecha de consulta + etiqueta INEGI preliminar/revisada) en el header del módulo y en `manifest.json`. El asset trae **la serie completa** que publica el BIE (las 525 series que `UpdateSCN` fusiona, no solo las 93 con consumidor: el pastcast proyecta todas), con la etiqueta INEGI en el periodo («2025 p1» = preliminar). `UpdateSCN` lee **solo** el asset (sin asset aborta; `rawwip` baja en caliente y lo declara). - **Anclas en `anioenigh`:** las celdas S.14, el PIB y LIF/PEF del año ENIGH se leen en `anioenigh`; el marco 2025–2027 del pastcast de `SCN` §1.2 parte del último año congelado del asset (`scn-celdas.md`). - **Refresco deliberado:** nunca hay lectura en caliente. Un cambio de INEGI entra solo por PR de datos (`refrescar-scn.sh --congelar --todas`, `runbook-actualizar-assets.md` §2d).",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] **Spec de `05_scripts/datos/refrescar-scn.sh` (pasos 1–5: v8.15b-pre; pasos 6–7 = `--congelar`: v8.15b, E4; v8.15.2: `--todas` y serie completa; `SCN.ado`/`AccesoBIE.ado` leen el asset de `raw/SCN/` verificado por sha256 contra `manifest.json: scn_vintage`, sello verde; sin asset `UpdateSCN` aborta, salvo `rawwip`, que descarga y lo declara, sello amarillo):**",
       "[CUAD-0 · §4 bis — Política de fuente SCN (firmada por Ricardo, 2026-10-30)] ```text Uso: 05_scripts/datos/refrescar-scn.sh --comparar [--series <lista>] 1. Lee de manifest.json los assets SCN congelados (sha256, fecha de consulta, etiqueta). 2. Descarga las mismas series del BIE por API a un directorio temporal, sin tocar raw/. 3. Compara serie a serie contra el asset congelado, con tolerancia cero sobre el valor publicado. 4. Sin diferencias: imprime «sin revisión INEGI» y sale con 0. 5. Con diferencias: imprime tabla serie/año/congelado/BIE/Δ y Δ % del PIB. 6. Si INEGI revisó: escribe el asset nuevo y su sha256 en una rama de datos. 7. Abre PR de datos que mueve data_updated y declara el Δ en el CHANGELOG. 8. Nunca se invoca desde el motor; SIM.do y los .ado solo leen assets congelados. 9. Salida distinta de 0 si el BIE no responde: «no comparado» nunca equivale a «sin revisión». ```",
@@ -10122,8 +10122,8 @@
         [
          "master/`anioenigh'/households.dta",
          "",
-         "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
-         "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do",
+         "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do; 01_modulos/visualizations/CicloEntidad.do; 01_modulos/visualizations/SankeySF.do",
+         "compuertas-entidad.do; correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do",
          "01_modulos/Households.do l. 3320"
         ]
        ],
@@ -10814,7 +10814,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–123)",
+     "lineas": "§0.8–§0.8c (l. 87–124)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -11057,7 +11057,7 @@
     {
      "base": "master/itan-isr-rangos.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11066,7 +11066,7 @@
     {
      "base": "master/`anioenigh'/deducciones.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11075,7 +11075,7 @@
     {
      "base": "master/`anioenigh'/expenditures.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11084,7 +11084,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_iva.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11093,7 +11093,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_ieps.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11102,7 +11102,7 @@
     {
      "base": "master/`anioenigh'/consumption_categ_ieps_pc.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -11714,7 +11714,7 @@
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §2.2, §3; NTA §4",
-     "sim_linea": 86,
+     "sim_linea": 87,
      "alternativas": "`on` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11727,7 +11727,7 @@
      "firmado": "transf_negocios",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §2, §9; NTA §4",
-     "sim_linea": 87,
+     "sim_linea": 88,
      "alternativas": "`off` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11740,7 +11740,7 @@
      "firmado": "b2n",
      "documento": "CUAD-3 §4.0 (CUAD-0 §4.0 decía b3n)",
      "lee": "Households §2, §9",
-     "sim_linea": 88,
+     "sim_linea": 89,
      "alternativas": "`b3n`",
      "memo": "CUAD-0 §4"
     },
@@ -11762,7 +11762,7 @@
      "firmado": "proxy_propiedad",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9, §11.3",
-     "sim_linea": 90,
+     "sim_linea": 91,
      "alternativas": "`enigh`",
      "memo": "CUAD-0 §4"
     },
@@ -11775,7 +11775,7 @@
      "firmado": "b3n_d422",
      "documento": "CUAD-3 §4.0",
      "lee": "Households §9, §9.1; NTA §4",
-     "sim_linea": 91,
+     "sim_linea": 92,
      "alternativas": "`b3n` (v8.15b–v8.17.1)",
      "memo": "CUAD-3 §4"
     },
@@ -11788,7 +11788,7 @@
      "firmado": "1.45",
      "documento": "CUAD-3 §4.0 (ε* calibrado contra el ITAN 4T 2024)",
      "lee": "Households §9 (brecha ∝ Y^ε en D.1 y B.3n; 1 = Altimir, 1.75 = del Castillo)",
-     "sim_linea": 92,
+     "sim_linea": 93,
      "alternativas": "`1` (Altimir, v8.17.1), `1.75` (del Castillo), cualquier ε ∈ [1, 3]",
      "memo": "CUAD-3 §4"
     },
@@ -11801,7 +11801,7 @@
      "firmado": "0.999",
      "documento": "CUAD-3 §4.0 (nota 24-dic-2026, decisión de Ricardo)",
      "lee": "Households §9 (tope del factor en el percentil 99.9; off = sin tope)",
-     "sim_linea": 93
+     "sim_linea": 94
     },
     {
      "parametro": "yk_ancla",
@@ -11812,7 +11812,7 @@
      "firmado": "b2n_b3n_d4",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9.1; NTA §4",
-     "sim_linea": 94,
+     "sim_linea": 95,
      "alternativas": "`actual` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11825,7 +11825,7 @@
      "firmado": "fuera",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9",
-     "sim_linea": 95,
+     "sim_linea": 96,
      "alternativas": "`dentro` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11838,7 +11838,7 @@
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; Sankey",
-     "sim_linea": 96,
+     "sim_linea": 97,
      "alternativas": "`on` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11851,7 +11851,7 @@
      "firmado": "neto",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §4; Sankey",
-     "sim_linea": 97,
+     "sim_linea": 98,
      "alternativas": "`actual`",
      "memo": "CUAD-0 §4"
     },
@@ -11864,7 +11864,7 @@
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §7; Sankey",
-     "sim_linea": 98,
+     "sim_linea": 99,
      "alternativas": "`on` (v8.14.0)",
      "memo": "CUAD-0 §4"
     },
@@ -11877,7 +11877,7 @@
      "firmado": "on",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §6; NTA §4; ISR_Mod",
-     "sim_linea": 103
+     "sim_linea": 104
     },
     {
      "parametro": "isrpm_incidencia",
@@ -11888,7 +11888,7 @@
      "firmado": "propiedad",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §10-§11; TasasEfectivas §4",
-     "sim_linea": 104
+     "sim_linea": 105
     },
     {
      "parametro": "isras_share",
@@ -11899,7 +11899,7 @@
      "firmado": "acotado",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11",
-     "sim_linea": 106
+     "sim_linea": 107
     },
     {
      "parametro": "informalidad",
@@ -11910,7 +11910,7 @@
      "firmado": "corte",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.1",
-     "sim_linea": 108,
+     "sim_linea": 109,
      "alternativas": "`probabilistica` (8.16)",
      "memo": "CUAD-0 §4"
     },
@@ -11923,7 +11923,7 @@
      "firmado": "imss",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.1",
-     "sim_linea": 109
+     "sim_linea": 110
     },
     {
      "parametro": "obligacion_isrpf_ancla",
@@ -11934,18 +11934,18 @@
      "firmado": "itan_rangos",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §11.2",
-     "sim_linea": 107
+     "sim_linea": 108
     },
     {
      "parametro": "isr_personas_ancla",
      "default": "d51_s14",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 105",
+     "fuente": "SIM.do l. 106",
      "firmado": "d51_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "NTA §4; Households §11",
-     "sim_linea": 105
+     "sim_linea": 106
     }
    ],
    "anclas": [
@@ -12658,8 +12658,8 @@
     },
     {
      "archivo": "master/`anioenigh'/households.dta",
-     "consume": "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do",
-     "check": "correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do"
+     "consume": "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do; 01_modulos/visualizations/CicloEntidad.do; 01_modulos/visualizations/SankeySF.do",
+     "check": "compuertas-entidad.do; correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; publicar-vps.sh; vintage-aportaciones.do"
     }
    ],
    "identidades": [
@@ -13007,7 +13007,7 @@
     }
    ],
    "orden_en_SIM": 6,
-   "sim_linea": 235,
+   "sim_linea": 236,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "/NTA/",
    "desde_version": "",
@@ -13098,7 +13098,7 @@
         [
          "master/`anio'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -14749,175 +14749,175 @@
          "compuerta-numeros.sh: SankeyNTA/decil: 143 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/grupoedad: 88 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/sexo: 55 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/rural: 66 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/escol: 88 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: gate de números VERDE",
          "byte a byte",
          "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "residual máximo por persona (MXN)",
          "1e-9",
-         "2.00e-07",
-         "beffa2a"
+         "5.47e-08",
+         "b90962a"
         ],
         [
          "Σ intra-hogar nacional (MXN)",
          "1e-9",
-         "-0.00",
-         "beffa2a"
+         "0.00",
+         "b90962a"
         ],
         [
          "Σ S − B.8n S.14 con ancla (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ Cpriv − P.3 S.14 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ ISR de personas − D.51 S.14 (MXN)",
          "1e-9",
          "-0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ ISR PM − D.51 S.11 + S.12 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ cuotas a S.13 − D.61 receptor S.13 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ cuotas a S.12 − D.61 receptor S.12 − D.614 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ cuotas a S.11 − D.61 receptor S.11 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ cuotas a S.15 − D.61 receptor S.15 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "nta-identidad.txt: resultado de los gates",
          "",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "hub = INBD BIE 724037 − CCF (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "hub = B.5n S.1 CSI + ROWTrans BIE + vintage NNI (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
          "1e-9",
-         "0.12",
-         "beffa2a"
+         "0.11",
+         "b90962a"
         ],
         [
          "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
          "1e-9",
-         "0.12",
-         "beffa2a"
+         "0.11",
+         "b90962a"
         ],
         [
          "Gobierno: entradas − financiamiento − pagadas = B.6n S.13 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Sociedades: entradas − financiamiento − pagadas = B.6n S.11 + S.12 (MXN)",
          "1e-9",
          "-0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "ISFLSH: entradas − financiamiento − pagadas = B.6n S.15 (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Σ B.6n por sector = B.6n S.1 CSI (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Usos: Σ B.6n = Σ P.3 + Σ B.8n CSI (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "Futuro − Financiamiento + ajuste S.14 = B.8n S.1 (MXN)",
          "1e-9",
-         "0.18",
-         "beffa2a"
+         "0.17",
+         "b90962a"
         ],
         [
          "Financiamiento CSI: Σ B.9 < 0 = Σ B.9 > 0 + Mundo (MXN)",
          "1e-9",
          "0.00",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "conservación en los 35 nodos intermedios (reldif máx)",
          "1e-9",
-         "2.24e-14",
-         "beffa2a"
+         "2.49e-14",
+         "b90962a"
         ]
        ],
        "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt; 05_scripts/pruebas/fixtures/nta-identidad.txt"
@@ -15168,7 +15168,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–123)",
+     "lineas": "§0.8–§0.8c (l. 87–124)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -15297,7 +15297,7 @@
     {
      "base": "master/`anio'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -15620,7 +15620,7 @@
      "firmado": "inbd",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d",
-     "sim_linea": 114,
+     "sim_linea": 115,
      "alternativas": "`ing_nacional` (hoy)",
      "memo": "CUAD-2 §4"
     },
@@ -15633,7 +15633,7 @@
      "firmado": "on",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4, §7d",
-     "sim_linea": 115,
+     "sim_linea": 116,
      "alternativas": "`on`",
      "memo": "CUAD-2 §4"
     },
@@ -15646,7 +15646,7 @@
      "firmado": "per_capita",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4, §7d",
-     "sim_linea": 116,
+     "sim_linea": 117,
      "alternativas": "`per_capita`, `tau_menos`",
      "memo": "CUAD-2 §4"
     },
@@ -15659,7 +15659,7 @@
      "firmado": "sector",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d (solo sector implementado)",
-     "sim_linea": 117,
+     "sim_linea": 118,
      "alternativas": "`hogares`, `d63_perfil`",
      "memo": "CUAD-2 §4"
     },
@@ -15672,7 +15672,7 @@
      "firmado": "neto",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4, §7d",
-     "sim_linea": 118,
+     "sim_linea": 119,
      "alternativas": "`bruto`",
      "memo": "CUAD-2 §4"
     },
@@ -15685,7 +15685,7 @@
      "firmado": "si",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d",
-     "sim_linea": 119,
+     "sim_linea": 120,
      "alternativas": "`absorbido`",
      "memo": "CUAD-2 §4"
     },
@@ -15698,7 +15698,7 @@
      "firmado": "neto",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d (solo neto implementado)",
-     "sim_linea": 120,
+     "sim_linea": 121,
      "alternativas": "`bruto`",
      "memo": "CUAD-2 §4"
     },
@@ -15711,7 +15711,7 @@
      "firmado": "un_nodo_4",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d",
-     "sim_linea": 121,
+     "sim_linea": 122,
      "alternativas": "`un_nodo_2` (lado hogares), `por_sector`",
      "memo": "CUAD-2 §4"
     },
@@ -15724,7 +15724,7 @@
      "firmado": "fuera",
      "documento": "CUAD-2 §4",
      "lee": "NTA §7d (solo fuera implementado)",
-     "sim_linea": 122,
+     "sim_linea": 123,
      "alternativas": "`nodo`",
      "memo": "CUAD-2 §4"
     },
@@ -15737,7 +15737,7 @@
      "firmado": "balance",
      "documento": "CUAD-2 §4",
      "lee": "NTA §4",
-     "sim_linea": 123,
+     "sim_linea": 124,
      "alternativas": "`enigh`: sin escalar, el desbalance queda en la brecha de S",
      "memo": "CUAD-2 §4"
     },
@@ -15795,110 +15795,110 @@
      "default": "off",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 86",
+     "fuente": "SIM.do l. 87",
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §2.2, §3; NTA §4",
-     "sim_linea": 86
+     "sim_linea": 87
     },
     {
      "parametro": "ing_mixto_depurado",
      "default": "transf_negocios",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 87",
+     "fuente": "SIM.do l. 88",
      "firmado": "transf_negocios",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §2, §9; NTA §4",
-     "sim_linea": 87
+     "sim_linea": 88
     },
     {
      "parametro": "ing_mixto_ancla",
      "default": "b3n_d422",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 91",
+     "fuente": "SIM.do l. 92",
      "firmado": "b3n_d422",
      "documento": "CUAD-3 §4.0",
      "lee": "Households §9, §9.1; NTA §4",
-     "sim_linea": 91
+     "sim_linea": 92
     },
     {
      "parametro": "yk_ancla",
      "default": "b2n_b3n_d4",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 94",
+     "fuente": "SIM.do l. 95",
      "firmado": "b2n_b3n_d4",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9.1; NTA §4",
-     "sim_linea": 94
+     "sim_linea": 95
     },
     {
      "parametro": "cuotas_d614",
      "default": "neto",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 97",
+     "fuente": "SIM.do l. 98",
      "firmado": "neto",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §4; Sankey",
-     "sim_linea": 97
+     "sim_linea": 98
     },
     {
      "parametro": "oye_en_hub",
      "default": "off",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 98",
+     "fuente": "SIM.do l. 99",
      "firmado": "off",
      "documento": "CUAD-0 §4.0",
      "lee": "Households §9; NTA §7; Sankey",
-     "sim_linea": 98
+     "sim_linea": 99
     },
     {
      "parametro": "consumo_ancla",
      "default": "p3_s14",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 101",
+     "fuente": "SIM.do l. 102",
      "firmado": "p3_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "Expenditure §4; NTA §4; Sankey",
-     "sim_linea": 101
+     "sim_linea": 102
     },
     {
      "parametro": "cuotas_por_sector",
      "default": "on",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 103",
+     "fuente": "SIM.do l. 104",
      "firmado": "on",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §6; NTA §4; ISR_Mod",
-     "sim_linea": 103
+     "sim_linea": 104
     },
     {
      "parametro": "isr_personas_ancla",
      "default": "d51_s14",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 105",
+     "fuente": "SIM.do l. 106",
      "firmado": "d51_s14",
      "documento": "CUAD-1 §4.0",
      "lee": "NTA §4; Households §11",
-     "sim_linea": 105
+     "sim_linea": 106
     },
     {
      "parametro": "ieps_relativo",
      "default": "micro",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 111",
+     "fuente": "SIM.do l. 112",
      "firmado": "micro",
      "documento": "CUAD-1 §4.0",
      "lee": "PerfilesSim §6; NTA §4",
-     "sim_linea": 111
+     "sim_linea": 112
     }
    ],
    "anclas": [
@@ -17269,203 +17269,203 @@
      "nombre": "compuerta-numeros.sh: SankeyNTA/decil: 143 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/grupoedad: 88 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/sexo: 55 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/rural: 66 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/escol: 88 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: gate de números VERDE",
      "tolerancia": "byte a byte",
      "resultado": "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "residual máximo por persona (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "2.00e-07",
-     "hash": "beffa2a",
+     "resultado": "5.47e-08",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 92"
     },
     {
      "nombre": "Σ intra-hogar nacional (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "-0.00",
-     "hash": "beffa2a",
+     "resultado": "0.00",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 93"
     },
     {
      "nombre": "Σ S − B.8n S.14 con ancla (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 94"
     },
     {
      "nombre": "Σ Cpriv − P.3 S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 95"
     },
     {
      "nombre": "Σ ISR de personas − D.51 S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "-0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 96"
     },
     {
      "nombre": "Σ ISR PM − D.51 S.11 + S.12 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 97"
     },
     {
      "nombre": "Σ cuotas a S.13 − D.61 receptor S.13 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 98"
     },
     {
      "nombre": "Σ cuotas a S.12 − D.61 receptor S.12 − D.614 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 99"
     },
     {
      "nombre": "Σ cuotas a S.11 − D.61 receptor S.11 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 100"
     },
     {
      "nombre": "Σ cuotas a S.15 − D.61 receptor S.15 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 101"
     },
     {
      "nombre": "nta-identidad.txt: resultado de los gates",
      "tolerancia": "",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 102"
     },
     {
      "nombre": "hub = INBD BIE 724037 − CCF (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 244"
     },
     {
      "nombre": "hub = B.5n S.1 CSI + ROWTrans BIE + vintage NNI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 245"
     },
     {
      "nombre": "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "0.12",
-     "hash": "beffa2a",
+     "resultado": "0.11",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 246"
     },
     {
      "nombre": "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "0.12",
-     "hash": "beffa2a",
+     "resultado": "0.11",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 247"
     },
     {
      "nombre": "Gobierno: entradas − financiamiento − pagadas = B.6n S.13 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 248"
     },
     {
      "nombre": "Sociedades: entradas − financiamiento − pagadas = B.6n S.11 + S.12 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "-0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 249"
     },
     {
      "nombre": "ISFLSH: entradas − financiamiento − pagadas = B.6n S.15 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 250"
     },
     {
      "nombre": "Σ B.6n por sector = B.6n S.1 CSI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 251"
     },
     {
      "nombre": "Usos: Σ B.6n = Σ P.3 + Σ B.8n CSI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 253"
     },
     {
      "nombre": "Futuro − Financiamiento + ajuste S.14 = B.8n S.1 (MXN)",
      "tolerancia": "1e-9",
-     "resultado": "0.18",
-     "hash": "beffa2a",
+     "resultado": "0.17",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 254"
     },
     {
      "nombre": "Financiamiento CSI: Σ B.9 < 0 = Σ B.9 > 0 + Mundo (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 255"
     },
     {
      "nombre": "conservación en los 35 nodos intermedios (reldif máx)",
      "tolerancia": "1e-9",
-     "resultado": "2.24e-14",
-     "hash": "beffa2a",
+     "resultado": "2.49e-14",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 256"
     }
    ],
@@ -17527,7 +17527,7 @@
     }
    ],
    "orden_en_SIM": 7,
-   "sim_linea": 241,
+   "sim_linea": 242,
    "sim_seccion": "3. HOGARES: ARMONIZACIÓN MACRO-MICRO",
    "pagina": "",
    "desde_version": "",
@@ -17562,7 +17562,7 @@
         [
          "master/Poblaciontot.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -17571,7 +17571,7 @@
         [
          "master/`anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -17730,7 +17730,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–123)",
+     "lineas": "§0.8–§0.8c (l. 87–124)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -17757,7 +17757,7 @@
     {
      "base": "master/Poblaciontot.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -17766,7 +17766,7 @@
     {
      "base": "master/`anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -17901,11 +17901,11 @@
      "default": "micro",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 111",
+     "fuente": "SIM.do l. 112",
      "firmado": "micro",
      "documento": "CUAD-1 §4.0",
      "lee": "PerfilesSim §6; NTA §4",
-     "sim_linea": 111
+     "sim_linea": 112
     }
    ],
    "anclas": [],
@@ -17959,7 +17959,7 @@
     }
    ],
    "orden_en_SIM": 8,
-   "sim_linea": 250,
+   "sim_linea": 251,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "8.1",
@@ -18026,7 +18026,7 @@
         [
          "LIFs.xlsx",
          "raw/LIFs/LIFs.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 7d9db942d6b2",
          "",
          "",
@@ -18198,7 +18198,7 @@
     {
      "base": "LIFs.xlsx",
      "fuente": "raw/LIFs/LIFs.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 7d9db942d6b2",
      "llave": "",
      "sello": "",
@@ -18421,7 +18421,7 @@
     }
    ],
    "orden_en_SIM": 9,
-   "sim_linea": 345,
+   "sim_linea": 346,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "",
@@ -18488,7 +18488,7 @@
         [
          "master/perfiles`=anioPE'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -18656,7 +18656,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–123)",
+     "lineas": "§0.8–§0.8c (l. 87–124)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -18701,7 +18701,7 @@
     {
      "base": "master/perfiles`=anioPE'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -18724,11 +18724,11 @@
      "default": "on",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 103",
+     "fuente": "SIM.do l. 104",
      "firmado": "on",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §6; NTA §4; ISR_Mod",
-     "sim_linea": 103
+     "sim_linea": 104
     }
    ],
    "anclas": [],
@@ -18810,7 +18810,7 @@
     }
    ],
    "orden_en_SIM": 10,
-   "sim_linea": 395,
+   "sim_linea": 396,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "",
@@ -18845,7 +18845,7 @@
         [
          "master/`=anioenigh'/categ_iva.dta",
          "producto del motor (01_modulos/Expenditure.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -19040,7 +19040,7 @@
     {
      "base": "master/`=anioenigh'/categ_iva.dta",
      "fuente": "producto del motor (01_modulos/Expenditure.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -19095,7 +19095,7 @@
     }
    ],
    "orden_en_SIM": 11,
-   "sim_linea": 404,
+   "sim_linea": 405,
    "sim_seccion": "4. SISTEMA FISCAL: INGRESOS",
    "pagina": "",
    "desde_version": "8.1",
@@ -19219,7 +19219,7 @@
         [
          "master/perfiles`anio'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -20812,7 +20812,7 @@
     {
      "seccion": 4,
      "archivo": "SIM.do",
-     "lineas": "§0.8–§0.8c (l. 86–123)",
+     "lineas": "§0.8–§0.8c (l. 87–124)",
      "nota": "parámetros firmados: valor, documento, quién lo lee"
     },
     {
@@ -20971,7 +20971,7 @@
     {
      "base": "master/perfiles`anio'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -21210,11 +21210,11 @@
      "default": "propiedad",
      "flag": "",
      "texto": "",
-     "fuente": "SIM.do l. 104",
+     "fuente": "SIM.do l. 105",
      "firmado": "propiedad",
      "documento": "CUAD-1 §4.0",
      "lee": "Households §10-§11; TasasEfectivas §4",
-     "sim_linea": 104,
+     "sim_linea": 105,
      "alternativas": "`negocios` (hoy; FLAG 19)",
      "memo": "CUAD-1 §4"
     }
@@ -21719,7 +21719,7 @@
     }
    ],
    "orden_en_SIM": 12,
-   "sim_linea": 414,
+   "sim_linea": 415,
    "sim_seccion": "5. SISTEMA FISCAL: EGRESOS",
    "pagina": "",
    "desde_version": "8.1",
@@ -21778,7 +21778,7 @@
         [
          "CP.2013.xlsx",
          "raw/PEFs/CP 2013.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 308190f140fc",
          "",
          "",
@@ -21787,7 +21787,7 @@
         [
          "CP.2014.xlsx",
          "raw/PEFs/CP 2014.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 f2032f14af61",
          "",
          "",
@@ -21796,7 +21796,7 @@
         [
          "CP.2015.xlsx",
          "raw/PEFs/CP 2015.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 33bad047cb58",
          "",
          "",
@@ -21805,7 +21805,7 @@
         [
          "CP.2016.xlsx",
          "raw/PEFs/CP 2016.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 43e5b3aeb9b0",
          "",
          "",
@@ -21814,7 +21814,7 @@
         [
          "CP.2017.xlsx",
          "raw/PEFs/CP 2017.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 60a95fb08c4c",
          "",
          "",
@@ -21823,7 +21823,7 @@
         [
          "CP.2018.xlsx",
          "raw/PEFs/CP 2018.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 4711f4f0dc3c",
          "",
          "",
@@ -21832,7 +21832,7 @@
         [
          "CP.2019.xlsx",
          "raw/PEFs/CP 2019.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 a738d62a3609",
          "",
          "",
@@ -21841,7 +21841,7 @@
         [
          "CP.2020.xlsx",
          "raw/PEFs/CP 2020.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 57a24d9e6f14",
          "",
          "",
@@ -21850,7 +21850,7 @@
         [
          "CP.2021.xlsx",
          "raw/PEFs/CP 2021.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 5ffaff85d460",
          "",
          "",
@@ -21859,7 +21859,7 @@
         [
          "CP.2022.xlsx",
          "raw/PEFs/CP 2022.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 1b4b85b3dbd7",
          "",
          "",
@@ -21868,7 +21868,7 @@
         [
          "CP.2023.xlsx",
          "raw/PEFs/CP 2023.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 96f610c6e45d",
          "",
          "",
@@ -21877,7 +21877,7 @@
         [
          "CP.2024.xlsx",
          "raw/PEFs/CP 2024.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 ebee62efe745",
          "",
          "",
@@ -21886,7 +21886,7 @@
         [
          "CuotasISSSTE.xlsx",
          "raw/PEFs/CuotasISSSTE.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 68fa8f59960a",
          "",
          "",
@@ -21895,7 +21895,7 @@
         [
          "CP.2025.xlsx",
          "raw/PEFs/CP 2025.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 6330b2a06376",
          "",
          "",
@@ -21904,7 +21904,7 @@
         [
          "Diccionario.csv",
          "raw/PEFs/Diccionario.csv",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 e6832d37746b",
          "",
          "",
@@ -21913,7 +21913,7 @@
         [
          "PEF.2026.xlsx",
          "raw/PEFs/PEF 2026.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 deff16a0c70f",
          "",
          "",
@@ -21922,7 +21922,7 @@
         [
          "PPEF.2027.xlsx",
          "raw/PEFs/PPEF 2027.xlsx",
-         "2026-11-08",
+         "2026-12-27",
          "sha256 8cb9cd83fc2e",
          "",
          "",
@@ -22099,7 +22099,7 @@
     {
      "base": "CP.2013.xlsx",
      "fuente": "raw/PEFs/CP 2013.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 308190f140fc",
      "llave": "",
      "sello": "",
@@ -22108,7 +22108,7 @@
     {
      "base": "CP.2014.xlsx",
      "fuente": "raw/PEFs/CP 2014.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 f2032f14af61",
      "llave": "",
      "sello": "",
@@ -22117,7 +22117,7 @@
     {
      "base": "CP.2015.xlsx",
      "fuente": "raw/PEFs/CP 2015.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 33bad047cb58",
      "llave": "",
      "sello": "",
@@ -22126,7 +22126,7 @@
     {
      "base": "CP.2016.xlsx",
      "fuente": "raw/PEFs/CP 2016.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 43e5b3aeb9b0",
      "llave": "",
      "sello": "",
@@ -22135,7 +22135,7 @@
     {
      "base": "CP.2017.xlsx",
      "fuente": "raw/PEFs/CP 2017.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 60a95fb08c4c",
      "llave": "",
      "sello": "",
@@ -22144,7 +22144,7 @@
     {
      "base": "CP.2018.xlsx",
      "fuente": "raw/PEFs/CP 2018.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 4711f4f0dc3c",
      "llave": "",
      "sello": "",
@@ -22153,7 +22153,7 @@
     {
      "base": "CP.2019.xlsx",
      "fuente": "raw/PEFs/CP 2019.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 a738d62a3609",
      "llave": "",
      "sello": "",
@@ -22162,7 +22162,7 @@
     {
      "base": "CP.2020.xlsx",
      "fuente": "raw/PEFs/CP 2020.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 57a24d9e6f14",
      "llave": "",
      "sello": "",
@@ -22171,7 +22171,7 @@
     {
      "base": "CP.2021.xlsx",
      "fuente": "raw/PEFs/CP 2021.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 5ffaff85d460",
      "llave": "",
      "sello": "",
@@ -22180,7 +22180,7 @@
     {
      "base": "CP.2022.xlsx",
      "fuente": "raw/PEFs/CP 2022.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 1b4b85b3dbd7",
      "llave": "",
      "sello": "",
@@ -22189,7 +22189,7 @@
     {
      "base": "CP.2023.xlsx",
      "fuente": "raw/PEFs/CP 2023.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 96f610c6e45d",
      "llave": "",
      "sello": "",
@@ -22198,7 +22198,7 @@
     {
      "base": "CP.2024.xlsx",
      "fuente": "raw/PEFs/CP 2024.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 ebee62efe745",
      "llave": "",
      "sello": "",
@@ -22207,7 +22207,7 @@
     {
      "base": "CuotasISSSTE.xlsx",
      "fuente": "raw/PEFs/CuotasISSSTE.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 68fa8f59960a",
      "llave": "",
      "sello": "",
@@ -22216,7 +22216,7 @@
     {
      "base": "CP.2025.xlsx",
      "fuente": "raw/PEFs/CP 2025.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 6330b2a06376",
      "llave": "",
      "sello": "",
@@ -22225,7 +22225,7 @@
     {
      "base": "Diccionario.csv",
      "fuente": "raw/PEFs/Diccionario.csv",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 e6832d37746b",
      "llave": "",
      "sello": "",
@@ -22234,7 +22234,7 @@
     {
      "base": "PEF.2026.xlsx",
      "fuente": "raw/PEFs/PEF 2026.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 deff16a0c70f",
      "llave": "",
      "sello": "",
@@ -22243,7 +22243,7 @@
     {
      "base": "PPEF.2027.xlsx",
      "fuente": "raw/PEFs/PPEF 2027.xlsx",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "sha256 8cb9cd83fc2e",
      "llave": "",
      "sello": "",
@@ -22812,7 +22812,7 @@
     }
    ],
    "orden_en_SIM": 13,
-   "sim_linea": 471,
+   "sim_linea": 472,
    "sim_seccion": "5. SISTEMA FISCAL: EGRESOS",
    "pagina": "",
    "desde_version": "8.15.1",
@@ -23025,12 +23025,12 @@
    "archivos": [
     {
      "ruta": "00_comandos/GastoPC.ado",
-     "sha256": "78d47cee6b8e",
-     "lineas": 1606
+     "sha256": "861ae85e8512",
+     "lineas": 1650
     }
    ],
    "orden_en_SIM": 14,
-   "sim_linea": 474,
+   "sim_linea": 475,
    "sim_seccion": "5. SISTEMA FISCAL: EGRESOS",
    "pagina": "",
    "desde_version": "8.0",
@@ -23105,7 +23105,7 @@
         [
          "master/perfiles`aniope'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -23114,7 +23114,7 @@
         [
          "master/`anioenigh'/households.dta",
          "producto del motor (01_modulos/Households.do)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -23167,7 +23167,7 @@
          "",
          "00_comandos/FiscalGap.ado",
          "perfilar-web.py; prueba-deciles.do; vintage-aportaciones.do",
-         "00_comandos/GastoPC.ado l. 1551"
+         "00_comandos/GastoPC.ado l. 1564"
         ]
        ],
        "fuente": "00_comandos/GastoPC.ado; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -23257,7 +23257,7 @@
     {
      "seccion": 3,
      "archivo": "00_comandos/GastoPC.ado",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 16–1606)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 16–1650)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -23305,7 +23305,7 @@
     {
      "base": "master/perfiles`aniope'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -23314,7 +23314,7 @@
     {
      "base": "master/`anioenigh'/households.dta",
      "fuente": "producto del motor (01_modulos/Households.do)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -23502,7 +23502,7 @@
      "n": "4",
      "hace": "Salud",
      "conserva": "",
-     "lineas": "l. 622–627",
+     "lineas": "l. 622–630",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23510,7 +23510,7 @@
      "n": "4.1",
      "hace": "IMSS-Bienestar",
      "conserva": "",
-     "lineas": "l. 628–718",
+     "lineas": "l. 631–721",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23518,7 +23518,7 @@
      "n": "4.2",
      "hace": "Secretaría de Salud",
      "conserva": "",
-     "lineas": "l. 719–763",
+     "lineas": "l. 722–766",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23526,7 +23526,7 @@
      "n": "4.3",
      "hace": "IMSS (salud)",
      "conserva": "",
-     "lineas": "l. 764–792",
+     "lineas": "l. 767–795",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23534,7 +23534,7 @@
      "n": "4.4",
      "hace": "ISSSTE Federal (salud)",
      "conserva": "",
-     "lineas": "l. 793–821",
+     "lineas": "l. 796–824",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23542,7 +23542,7 @@
      "n": "4.5",
      "hace": "Pemex (salud)",
      "conserva": "",
-     "lineas": "l. 822–852",
+     "lineas": "l. 825–855",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23550,7 +23550,7 @@
      "n": "4.6",
      "hace": "ISSFAM (salud)",
      "conserva": "",
-     "lineas": "l. 853–883",
+     "lineas": "l. 856–887",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23558,7 +23558,7 @@
      "n": "4.7",
      "hace": "Inversión en salud",
      "conserva": "",
-     "lineas": "l. 884–913",
+     "lineas": "l. 888–917",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23566,7 +23566,7 @@
      "n": "4.8",
      "hace": "Total SALUD",
      "conserva": "",
-     "lineas": "l. 914–919",
+     "lineas": "l. 918–925",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23574,7 +23574,7 @@
      "n": "4.9",
      "hace": "Resultados",
      "conserva": "",
-     "lineas": "l. 920–936",
+     "lineas": "l. 926–942",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23582,7 +23582,7 @@
      "n": "4.10",
      "hace": "Put excel",
      "conserva": "",
-     "lineas": "l. 937–966",
+     "lineas": "l. 943–972",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23590,7 +23590,7 @@
      "n": "4.11",
      "hace": "Asignación per cápita en la base de datos de individuos",
      "conserva": "",
-     "lineas": "l. 967–972",
+     "lineas": "l. 973–978",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23598,7 +23598,7 @@
      "n": "5",
      "hace": "Pensiones",
      "conserva": "",
-     "lineas": "l. 973–977",
+     "lineas": "l. 979–986",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23606,7 +23606,7 @@
      "n": "5.1",
      "hace": "Pensión para adultos mayores",
      "conserva": "",
-     "lineas": "l. 978–998",
+     "lineas": "l. 987–1007",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23614,7 +23614,7 @@
      "n": "5.2",
      "hace": "Pensiones IMSS",
      "conserva": "",
-     "lineas": "l. 999–1020",
+     "lineas": "l. 1008–1029",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23622,7 +23622,7 @@
      "n": "5.3",
      "hace": "Pensiones ISSSTE",
      "conserva": "",
-     "lineas": "l. 1021–1041",
+     "lineas": "l. 1030–1050",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23630,7 +23630,7 @@
      "n": "5.4",
      "hace": "Pensiones Pemex",
      "conserva": "",
-     "lineas": "l. 1042–1062",
+     "lineas": "l. 1051–1071",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23638,7 +23638,7 @@
      "n": "5.5",
      "hace": "Pensiones CFE, LFC, Ferronales, ISSFAM",
      "conserva": "",
-     "lineas": "l. 1063–1088",
+     "lineas": "l. 1072–1100",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23646,7 +23646,7 @@
      "n": "5.6",
      "hace": "Resultados",
      "conserva": "",
-     "lineas": "l. 1089–1103",
+     "lineas": "l. 1101–1115",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23654,7 +23654,7 @@
      "n": "5.7",
      "hace": "Put excel **/",
      "conserva": "",
-     "lineas": "l. 1104–1132",
+     "lineas": "l. 1116–1144",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23662,7 +23662,7 @@
      "n": "5.8",
      "hace": "Asignación per cápita en la base de datos de individuos",
      "conserva": "",
-     "lineas": "l. 1133–1140",
+     "lineas": "l. 1145–1152",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23670,7 +23670,7 @@
      "n": "6",
      "hace": "Energía",
      "conserva": "",
-     "lineas": "l. 1141–1150",
+     "lineas": "l. 1153–1162",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23678,7 +23678,7 @@
      "n": "6.1",
      "hace": "CFE",
      "conserva": "",
-     "lineas": "l. 1151–1169",
+     "lineas": "l. 1163–1181",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23686,7 +23686,7 @@
      "n": "6.2",
      "hace": "Pemex",
      "conserva": "",
-     "lineas": "l. 1170–1186",
+     "lineas": "l. 1182–1198",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23694,7 +23694,7 @@
      "n": "6.3",
      "hace": "SENER y otros",
      "conserva": "",
-     "lineas": "l. 1187–1203",
+     "lineas": "l. 1199–1215",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23702,7 +23702,7 @@
      "n": "6.4",
      "hace": "Inversión en energía",
      "conserva": "",
-     "lineas": "l. 1204–1220",
+     "lineas": "l. 1216–1232",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23710,7 +23710,7 @@
      "n": "6.5",
      "hace": "Cost de la deuda (energía)",
      "conserva": "",
-     "lineas": "l. 1221–1242",
+     "lineas": "l. 1233–1255",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23718,7 +23718,7 @@
      "n": "6.6",
      "hace": "Resultados",
      "conserva": "",
-     "lineas": "l. 1243–1260",
+     "lineas": "l. 1256–1273",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23726,7 +23726,7 @@
      "n": "7",
      "hace": "Resto de los gastos",
      "conserva": "",
-     "lineas": "l. 1261–1264",
+     "lineas": "l. 1274–1277",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23734,7 +23734,7 @@
      "n": "7.1",
      "hace": "Gasto federalizado",
      "conserva": "",
-     "lineas": "l. 1265–1286",
+     "lineas": "l. 1278–1299",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23742,7 +23742,7 @@
      "n": "7.2",
      "hace": "Costo financiero de la deuda",
      "conserva": "",
-     "lineas": "l. 1287–1303",
+     "lineas": "l. 1300–1316",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23750,7 +23750,7 @@
      "n": "7.3",
      "hace": "Gasto en otras inversiones",
      "conserva": "",
-     "lineas": "l. 1304–1325",
+     "lineas": "l. 1317–1338",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23758,7 +23758,7 @@
      "n": "8.1",
      "hace": "Gastos en cuidados",
      "conserva": "",
-     "lineas": "l. 1326–1352",
+     "lineas": "l. 1339–1365",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23766,7 +23766,7 @@
      "n": "7.6",
      "hace": "Otros gastos",
      "conserva": "",
-     "lineas": "l. 1353–1395",
+     "lineas": "l. 1366–1408",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23774,7 +23774,7 @@
      "n": "8",
      "hace": "Ingreso b{c a'}sico",
      "conserva": "",
-     "lineas": "l. 1396–1399",
+     "lineas": "l. 1409–1412",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23782,7 +23782,7 @@
      "n": "8.1",
      "hace": "Gastos en cuidados",
      "conserva": "",
-     "lineas": "l. 1400–1426",
+     "lineas": "l. 1413–1439",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23790,7 +23790,7 @@
      "n": "8.2",
      "hace": "Apoyo a madres trabajadoras (cuidados)",
      "conserva": "",
-     "lineas": "l. 1427–1531",
+     "lineas": "l. 1440–1544",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23798,7 +23798,7 @@
      "n": "8",
      "hace": "Salarios de gobierno",
      "conserva": "",
-     "lineas": "l. 1532–1545",
+     "lineas": "l. 1545–1558",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     },
@@ -23806,7 +23806,7 @@
      "n": "9",
      "hace": "Base SIM",
      "conserva": "",
-     "lineas": "l. 1546–1606",
+     "lineas": "l. 1559–1650",
      "programa": "GastoPC",
      "archivo": "00_comandos/GastoPC.ado"
     }
@@ -23861,7 +23861,7 @@
     }
    ],
    "orden_en_SIM": 15,
-   "sim_linea": 535,
+   "sim_linea": 536,
    "sim_seccion": "6. SISTEMA FISCAL: DEUDA",
    "pagina": "",
    "desde_version": "8.0",
@@ -24268,7 +24268,7 @@
     }
    ],
    "orden_en_SIM": 16,
-   "sim_linea": 595,
+   "sim_linea": 596,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "2.0.1",
@@ -24303,7 +24303,7 @@
         [
          "master/$pais/Poblacion.dta",
          "producto del motor (00_comandos/Poblacion.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24312,7 +24312,7 @@
         [
          "users/$id/bootstraps/`bootstrap'/`varlist'PT.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24321,7 +24321,7 @@
         [
          "users/$id/bootstraps/`bootstrap'/`varlist'REC.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24486,7 +24486,7 @@
     {
      "base": "master/$pais/Poblacion.dta",
      "fuente": "producto del motor (00_comandos/Poblacion.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24495,7 +24495,7 @@
     {
      "base": "users/$id/bootstraps/`bootstrap'/`varlist'PT.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24504,7 +24504,7 @@
     {
      "base": "users/$id/bootstraps/`bootstrap'/`varlist'REC.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -24788,7 +24788,7 @@
     }
    ],
    "orden_en_SIM": 17,
-   "sim_linea": 613,
+   "sim_linea": 614,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "",
@@ -24865,7 +24865,7 @@
         [
          "users/$id/ingresos.dta",
          "producto del motor (00_comandos/TasasEfectivas.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -24874,7 +24874,7 @@
         [
          "users/$id/gastos.dta",
          "producto del motor (00_comandos/GastoPC.ado)",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25030,7 +25030,7 @@
     {
      "base": "users/$id/ingresos.dta",
      "fuente": "producto del motor (00_comandos/TasasEfectivas.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25039,7 +25039,7 @@
     {
      "base": "users/$id/gastos.dta",
      "fuente": "producto del motor (00_comandos/GastoPC.ado)",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25284,12 +25284,12 @@
    "archivos": [
     {
      "ruta": "01_modulos/visualizations/SankeySF.do",
-     "sha256": "5eaad5d5debd",
-     "lineas": 507
+     "sha256": "a5793744eb77",
+     "lineas": 527
     }
    ],
    "orden_en_SIM": 18,
-   "sim_linea": 617,
+   "sim_linea": 618,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "",
@@ -25326,11 +25326,20 @@
         [
          "users/$id/aportaciones.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
-         "01_modulos/visualizations/SankeySF.do l. 60"
+         "01_modulos/visualizations/SankeySF.do l. 63"
+        ],
+        [
+         "master/`=anioenigh'/households.dta",
+         "producto del motor (01_modulos/Households.do)",
+         "2026-12-27",
+         "",
+         "",
+         "",
+         "01_modulos/visualizations/SankeySF.do l. 85"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 01_modulos/visualizations/SankeySF.do"
@@ -25405,7 +25414,7 @@
          "",
          "01_modulos/NTA.do; NTA/index.php; entidades/NL (_entidad.php); index.php (js/stataCalcula.js)",
          "compuertas-entidad.py; manifiesto-default.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-entidades.js; prueba-sitio-entidades.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar-vps.sh; publicar.sh",
-         "01_modulos/visualizations/SankeySF.do l. 503"
+         "01_modulos/visualizations/SankeySF.do l. 523"
         ]
        ],
        "fuente": "01_modulos/visualizations/SankeySF.do; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -25431,37 +25440,37 @@
          "compuerta-numeros.sh: SankeySF/decil: 104 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/grupoedad: 60 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/sexo: 40 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/rural: 48 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: SankeySF/escol: 64 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: gate de números VERDE",
          "byte a byte",
          "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-         "beffa2a"
+         "b90962a"
         ]
        ],
        "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
@@ -25509,7 +25518,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/visualizations/SankeySF.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 12–507)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 12–527)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -25536,7 +25545,16 @@
     {
      "base": "users/$id/aportaciones.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
+     "variables": "",
+     "llave": "",
+     "sello": "",
+     "tabla": "Derivado del código: assets del manifest (ensure_asset) y productos de otros módulos (use master/)"
+    },
+    {
+     "base": "master/`=anioenigh'/households.dta",
+     "fuente": "producto del motor (01_modulos/Households.do)",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25548,7 +25566,7 @@
      "n": "1",
      "hace": "Sistema de Cuentas Nacionales",
      "conserva": "",
-     "lineas": "l. 204–507",
+     "lineas": "l. 222–527",
      "programa": "_SFsellos",
      "archivo": "01_modulos/visualizations/SankeySF.do"
     }
@@ -25581,49 +25599,49 @@
      "nombre": "compuerta-numeros.sh: SankeySF/decil: 104 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/grupoedad: 60 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/sexo: 40 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/rural: 48 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/escol: 64 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: gate de números VERDE",
      "tolerancia": "byte a byte",
      "resultado": "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     }
    ],
    "limites": [],
    "especifico_mx": [],
    "conteos": {
-    "entradas": 1,
+    "entradas": 2,
     "anclas": 0,
     "decisiones": 0,
     "salidas": 3,
@@ -25646,12 +25664,12 @@
     },
     {
      "ruta": "01_modulos/visualizations/CicloEntidad.do",
-     "sha256": "3890687aa67c",
-     "lineas": 304
+     "sha256": "cf33ba4f8e5e",
+     "lineas": 306
     }
    ],
    "orden_en_SIM": 19,
-   "sim_linea": 623,
+   "sim_linea": 624,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "/entidades/",
    "desde_version": "",
@@ -25689,7 +25707,7 @@
         [
          "master/perfiles`anio'.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
@@ -25698,11 +25716,20 @@
         [
          "users/$id/aportaciones.dta",
          "producto del motor",
-         "2026-11-08",
+         "2026-12-27",
          "",
          "",
          "",
          "01_modulos/visualizations/CicloEntidad.do l. 87"
+        ],
+        [
+         "master/`=anioenigh'/households.dta",
+         "producto del motor (01_modulos/Households.do)",
+         "2026-12-27",
+         "",
+         "",
+         "",
+         "01_modulos/visualizations/CicloEntidad.do l. 140"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 05_scripts/pruebas/contrato-32.do; 01_modulos/TasasEfectivasEntidad.do; 01_modulos/visualizations/CicloEntidad.do"
@@ -25791,7 +25818,7 @@
       "grupos desglose por grupo de deciles (mismos campos, sin top1)",
       "La rejilla es completa (23 quinquenios × 2 sexos × grupos): las celdas sin muestra van con",
       "n = 0 y ceros, nunca se omiten (sin huecos silenciosos).",
-      "Series: grupos de deciles NACIONALES I-V / VI-IX / X, como el nacional (local grupos = \"decil\"; el código conserva \"quintil\" = quintil ESTATAL y \"ninguno\" = una sola serie por si se decide cambiar). Sellos: n < 100 personas por celda quinquenio × sexo, top1 > 25 %."
+      "Series: grupos de deciles NACIONALES I-V / VI-IX / X, como el nacional (local grupos = \"decil\"; el código conserva \"quintil\" = quintil ESTATAL (ingreso bruto más pensiones, como SankeySF.do) y \"ninguno\" = una sola serie por si se decide cambiar). Sellos: n < 100 personas por celda quinquenio × sexo, top1 > 25 %."
      ],
      "tablas": [
       {
@@ -25956,7 +25983,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/visualizations/CicloEntidad.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 48–304)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 48–306)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -25977,7 +26004,7 @@
     {
      "base": "master/perfiles`anio'.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -25986,7 +26013,16 @@
     {
      "base": "users/$id/aportaciones.dta",
      "fuente": "producto del motor",
-     "vintage": "2026-11-08",
+     "vintage": "2026-12-27",
+     "variables": "",
+     "llave": "",
+     "sello": "",
+     "tabla": "Derivado del código: assets del manifest (ensure_asset) y productos de otros módulos (use master/)"
+    },
+    {
+     "base": "master/`=anioenigh'/households.dta",
+     "fuente": "producto del motor (01_modulos/Households.do)",
+     "vintage": "2026-12-27",
      "variables": "",
      "llave": "",
      "sello": "",
@@ -26046,7 +26082,7 @@
      "n": "3",
      "hace": "Filtro a la entidad",
      "conserva": "",
-     "lineas": "l. 132–175",
+     "lineas": "l. 132–177",
      "programa": "",
      "archivo": "01_modulos/visualizations/CicloEntidad.do"
     },
@@ -26054,7 +26090,7 @@
      "n": "4",
      "hace": "Celdas quinquenio × sexo × grupo (rejilla completa)",
      "conserva": "",
-     "lineas": "l. 176–222",
+     "lineas": "l. 178–224",
      "programa": "",
      "archivo": "01_modulos/visualizations/CicloEntidad.do"
     },
@@ -26062,7 +26098,7 @@
      "n": "5",
      "hace": "JSON",
      "conserva": "",
-     "lineas": "l. 223–304",
+     "lineas": "l. 225–306",
      "programa": "",
      "archivo": "01_modulos/visualizations/CicloEntidad.do"
     }
@@ -26103,7 +26139,7 @@
     }
    ],
    "conteos": {
-    "entradas": 2,
+    "entradas": 3,
     "anclas": 0,
     "decisiones": 0,
     "salidas": 4,
@@ -26121,7 +26157,7 @@
     }
    ],
    "orden_en_SIM": 20,
-   "sim_linea": 634,
+   "sim_linea": 635,
    "sim_seccion": "7. CICLO DE VIDA FISCAL",
    "pagina": "",
    "desde_version": "",
@@ -26212,13 +26248,13 @@
          "compuerta-numeros.sh: output.txt byte-idéntico al baseline",
          "byte a byte",
          "OK",
-         "beffa2a"
+         "b90962a"
         ],
         [
          "compuerta-numeros.sh: gate de números VERDE",
          "byte a byte",
          "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-         "beffa2a"
+         "b90962a"
         ]
        ],
        "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
@@ -26335,14 +26371,14 @@
      "nombre": "compuerta-numeros.sh: output.txt byte-idéntico al baseline",
      "tolerancia": "byte a byte",
      "resultado": "OK",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: gate de números VERDE",
      "tolerancia": "byte a byte",
      "resultado": "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-     "hash": "beffa2a",
+     "hash": "b90962a",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     }
    ],

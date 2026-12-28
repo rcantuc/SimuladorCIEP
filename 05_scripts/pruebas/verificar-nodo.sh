@@ -202,6 +202,7 @@ else
 	PREP='quietly SHRFSP'
 	if [ "$ESQUEMA" = "portada" ]; then PREP=''; fi
 	cat > "$TMP/det.do" <<EOF
+set type double
 sysdir set SITE "$REPO"
 adopath ++ "$REPO"
 adopath ++ "$REPO/00_comandos"
