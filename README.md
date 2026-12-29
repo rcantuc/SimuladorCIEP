@@ -14,16 +14,16 @@ El CIEP desarrolla tres simuladores de política pública disponibles en línea 
 | **Simulador IEPS al tabaco** | [iepsaltabaco.ciep.mx](https://iepsaltabaco.ciep.mx) | Impacto fiscal y de salud de cambios al IEPS aplicado al tabaco |
 | **Simulador de tenencia vehicular** | [tenencia.ciep.mx](https://tenencia.ciep.mx) | Cálculo y análisis del derecho de tenencia o uso de vehículos por entidad federativa |
 
-Los tres son de acceso libre. **Este repositorio** contiene el código fuente del Simulador Fiscal CIEP — el motor de cálculo que corre detrás de `simuladorfiscal.ciep.mx` y que también se puede instalar directamente en Stata. Su arquitectura completa está documentada en [`02_governance/arquitectura.md`](02_governance/arquitectura.md).
+Los tres son de acceso libre. **Este repositorio** contiene el código fuente del Simulador Fiscal CIEP — el motor de cálculo que corre detrás de `simuladorfiscal.ciep.mx` y que también se puede instalar directamente en Stata. Su arquitectura completa está documentada en [`02_documentacion/3_como-modificarlo/como-esta-hecho.md`](02_documentacion/3_como-modificarlo/como-esta-hecho.md).
 
-Además de la portada (el «Calcular»), el sitio publica dos secciones de **método** que el motor alimenta con sus propios JSON (ningún número nace fuera de Stata; [`02_governance/arquitectura.md` §6.3.1](02_governance/arquitectura.md)):
+Además de la portada (el «Calcular»), el sitio publica dos secciones de **método** que el motor alimenta con sus propios JSON (ningún número nace fuera de Stata; [`02_documentacion/3_como-modificarlo/como-esta-hecho.md` §6.3.1](02_documentacion/3_como-modificarlo/como-esta-hecho.md)):
 
 | Página | Qué muestra | Quién la produce |
 |---|---|---|
 | [simuladorfiscal.ciep.mx/NTA](https://simuladorfiscal.ciep.mx/NTA) | La cuenta de Transferencias Nacionales (NTA, Lee–Mason) de los hogares por individuo, cerrada en el sector S.14 del SCN: Sankey v3 por grupo de edad en % del PIB, panel grupo × sexo, anclas y residual, y la nota que concilia el hub con el ingreso nacional disponible | `01_modulos/NTA.do` (`SIM.do` §3.2b) → `users/<id>/NTA/` y `users/<id>/SankeyNTA/sankey-v3-grupoedad.json`; gates `prueba-nta-identidad.sh` y `prueba-sitio-nta.sh` |
 | [simuladorfiscal.ciep.mx/entidades](https://simuladorfiscal.ciep.mx/entidades) y `/entidades/<ABREV>` (las 32) | Por entidad federativa: cinco Sankeys de aportación (quintil estatal, grupo de edad, sexo, rural, escolaridad) con banda de vintages ENIGH y sellos de muestra, ciclo de vida quinquenio × sexo, tasas efectivas por impuesto y el neto del ciclo como % del PIBE | `05_scripts/pruebas/contrato-32.sh` (`global entidad` del motor para las 32, `contrato-32.do`, `CicloEntidad.do`, `TasasEfectivasEntidad.do`) → `users/<id>/<ABREV>/`; páginas generadas por `generar-entidades.py`; gate `prueba-sitio-entidades.sh` |
 
-El método vigente de esas páginas es [`02_governance/CUAD-0.md`](02_governance/CUAD-0.md) (capítulo `Households`, firmado) y, para las 32, [`runbook-deploys-ciep.md`](02_governance/runbook-deploys-ciep.md) §13. Los memos que lo precedieron están archivados en [`02_governance/historico/`](02_governance/historico/README.md): `nta-0-inventario-2026-10-27.md` (qué hay por persona en el motor y las decisiones de la cuenta NTA), `conc-1-scn-sankey-2026-10-30.md` (puente SCN ↔ Sankey NTA, con cifras de v8.13.0) y `repro-1-2026-10-28.md` (reproducibilidad: por qué el orden de los empates no debe depender del camino).
+El método vigente de esas páginas es [`02_documentacion/_para-el-generador/CUAD-0.md`](02_documentacion/_para-el-generador/CUAD-0.md) (capítulo `Households`, firmado) y, para las 32, [`runbook-deploys-ciep.md`](02_governance/runbook-deploys-ciep.md) §13. Los memos que lo precedieron están archivados en [`02_governance/historico/`](02_governance/historico/README.md): `nta-0-inventario-2026-10-27.md` (qué hay por persona en el motor y las decisiones de la cuenta NTA), `conc-1-scn-sankey-2026-10-30.md` (puente SCN ↔ Sankey NTA, con cifras de v8.13.0) y `repro-1-2026-10-28.md` (reproducibilidad: por qué el orden de los empates no debe depender del camino).
 
 <h2 style="color: #ff7020;">Simulador Fiscal CIEP</h2>
 
@@ -218,7 +218,7 @@ Algunos comandos (como `AccesoBIE` y `DatosAbiertos`) extraen datos en tiempo re
 
 <h2 style="color: #ff7020;">Documentación Técnica</h2>
 
-Esta sección describe los archivos técnicos del Simulador Fiscal CIEP. La arquitectura completa del ecosistema de Simuladores CIEP — incluyendo la infraestructura de distribución, los roles de gobernanza y los componentes pendientes de implementación — está documentada en [`02_governance/arquitectura.md`](02_governance/arquitectura.md).
+Esta sección describe los archivos técnicos del Simulador Fiscal CIEP. La arquitectura completa del ecosistema de Simuladores CIEP — incluyendo la infraestructura de distribución, los roles de gobernanza y los componentes pendientes de implementación — está documentada en [`02_documentacion/3_como-modificarlo/como-esta-hecho.md`](02_documentacion/3_como-modificarlo/como-esta-hecho.md).
 
 La numeración de las carpetas `04_*` salta a propósito: `04_2`, `04_4` y `04_5` son carpetas locales que no se versionan (`04_2_documentos_latex/`, `04_4_libro.ciep.mx/` y `04_5_ciep.mx/`, en `.gitignore`); en el repo solo están `04_1_simuladorfiscal.ciep.mx/` (el sitio) y `04_3_anteriores/` (las versiones anteriores).
 
@@ -304,7 +304,7 @@ Los toggles (output, paros tempranos…) se activan descomentando su línea en `
 3. Ejecuta el script completo o por secciones
 4. Los resultados se guardan en `users/$id/`
 
-Para más información, consulta el [manual](03_help/manual-investigador-ciep.md) y la [documentación](02_governance/README.md).
+Para más información, consulta el [manual](03_help/manual-investigador-ciep.md) y la [documentación](02_documentacion/README.md).
 
 
 

@@ -2522,7 +2522,7 @@ if "`altimir'" == "yes" {
 	}
 	noisily _log cuadro print, titulo("Brecha ENIGH–SCN repartida ∝ Y^ε por celda, sector hogares S.14, año `anioenigh'") unidad("MXN `anioenigh', miles de millones") sello("$scn_sello") ref("CUAD-3 §4")
 	escalar custom(%5.2f) CUAD3Elasticidad = `eps'
-	* Cifras del texto para personas (02_governance/1_metodologia/1_hogares.md; decisión de Ricardo, 28-dic-2026: ninguna cifra publicada se escribe a
+	* Cifras del texto para personas (02_documentacion/1_como-calcula/1_hogares.md; decisión de Ricardo, 28-dic-2026: ninguna cifra publicada se escribe a
 	* mano). Nombres MetH*; NTA.do §9 los escribe con scalarjson en master/<anioenigh>/metodo-hogares.json y 05_scripts/publicar/cifras-metodo.py llena
 	* el texto. Solo registran lo que este bloque ya calculó: no cambian ninguna variable. TaltimirSal y TaltimirSelf no se registran (el libro los
 	* exporta as-is; el texto los lee de nta-grupoedad.json). Constantes: 1 es el reparto parejo (la rama ε = 1 de arriba) y 1.75 es la orilla de la

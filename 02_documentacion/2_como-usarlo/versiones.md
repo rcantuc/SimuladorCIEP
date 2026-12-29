@@ -17,7 +17,7 @@ Cada versión del Simulador tiene un número, sus propios datos y una nota de qu
 
 ^1 El cambio está en la página `/NTA`. Las demás cifras publicadas son iguales a las de la v8.16.0.
 
-Para versiones posteriores, busca `baseline` en [`manifest.json`](../05_scripts/manifest.json). El motivo está en el [registro de cambios](CHANGELOG.md).
+Para versiones posteriores, busca `baseline` en [`manifest.json`](../../05_scripts/manifest.json). El motivo está en el [registro de cambios](../../CHANGELOG.md).
 
 ## Cómo se lee el número
 
@@ -40,11 +40,11 @@ Con la versión y la fecha de los datos:
 
 > CIEP (2026). Simulador Fiscal CIEP v8.20.0, datos al 2026-12-27. https://github.com/rcantuc/SimuladorCIEP/releases/tag/v8.20.0
 
-La cita de la versión más reciente está siempre en [`CITATION.cff`](../CITATION.cff), o en el botón «Cite this repository» de GitHub.
+La cita de la versión más reciente está siempre en [`CITATION.cff`](../../CITATION.cff), o en el botón «Cite this repository» de GitHub.
 
 ## Cómo volver a una anterior
 
-Descárgala de la [página de versiones](https://github.com/rcantuc/SimuladorCIEP/releases) y sigue el [manual, sección 7](../03_help/manual-investigador-ciep.md#7-repite-un-cálculo-de-una-versión-anterior). Cada una incluye un archivo `datos-<versión>.zip` con las cifras que se publicaron.
+Descárgala de la [página de versiones](https://github.com/rcantuc/SimuladorCIEP/releases) y sigue el [manual, sección 7](../../03_help/manual-investigador-ciep.md#7-repite-un-cálculo-de-una-versión-anterior). Cada una incluye un archivo `datos-<versión>.zip` con las cifras que se publicaron.
 
 Las versiones que se pueden repetir completas, con código y datos, empiezan en la v8.0.
 

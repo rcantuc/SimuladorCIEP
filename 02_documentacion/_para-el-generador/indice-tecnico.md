@@ -1,6 +1,6 @@
 # Índice técnico de `02_governance`
 
-Qué es cada archivo, quién lo lee y qué guion depende de él. Para encontrar un documento por pregunta, empieza en el [README](README.md).
+Qué es cada archivo, quién lo lee y qué guion depende de él. Para encontrar un documento por pregunta, empieza en el [README](../README.md).
 
 Si una línea de este índice deja de ser cierta, el índice está mal: corrígelo en el mismo commit que el cambio que la invalidó.
 
@@ -8,10 +8,10 @@ Si una línea de este índice deja de ser cierta, el índice está mal: corríge
 
 | Memo | Trata de | Guía que lo reemplaza |
 |---|---|---|
-| [`CUAD-0.md`](CUAD-0.md) y [`CUAD-3.md`](CUAD-3.md) | Ingreso de los hogares e ingresos altos | [`1_hogares.md`](1_metodologia/1_hogares.md) |
+| [`CUAD-0.md`](CUAD-0.md) y [`CUAD-3.md`](CUAD-3.md) | Ingreso de los hogares e ingresos altos | [`1_hogares.md`](../1_como-calcula/1_hogares.md) |
 | [`CUAD-1.md`](CUAD-1.md) | Consumo y tasas efectivas | Por escribir |
-| [`CUAD-2.md`](CUAD-2.md) | Sankey de la economía completa | [`3_economia-completa.md`](1_metodologia/3_economia-completa.md) |
-| [`CUAD-1-2-firma.md`](CUAD-1-2-firma.md) | Firma de CUAD-1 y CUAD-2 | [`decisiones.md`](2_decisiones/decisiones.md) |
+| [`CUAD-2.md`](CUAD-2.md) | Sankey de la economía completa | [`3_economia-completa.md`](../1_como-calcula/3_economia-completa.md) |
+| [`CUAD-1-2-firma.md`](CUAD-1-2-firma.md) | Firma de CUAD-1 y CUAD-2 | [`decisiones.md`](../1_como-calcula/decisiones.md) |
 | [`CEPAL-delCastillo-2023-lecciones.md`](CEPAL-delCastillo-2023-lecciones.md) | Fuente externa de los ingresos altos | Se conserva |
 
 La página `/metodo` todavía lee los memos; siguen vigentes hasta que lea las guías.
@@ -27,7 +27,7 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 | `tokens.md` | Para quien usa o modifica el Simulador: el token del INEGI que viene incluido, cómo usar el propio y comprobarlo, y qué no subir al repositorio. |
 | `runbook-deploys-ciep.md` | Comandos para publicar un release a las tres caras (Git → endpoint Stata → VPS web), por tipo de release, con rollback. |
 | `runbook-actualizar-assets.md` | Para cualquier persona: qué hacer si el candado `ensure_asset` se detiene, cómo usar datos propios y qué archivos hay. Las secciones que citan los guiones (§2b a §2e) son del manual anterior, que pasó a uso interno del CIEP el 2026-12-29. |
-| [`../AGENTS.md`](../AGENTS.md) | Las reglas de operación de la familia de simuladores: quién hace qué, los encargos, cuándo hace falta el visto bueno de Ricardo, qué es intocable y los estándares de salida. Es copia fechada del texto único que mantiene Ricardo; cuando él lo cambia, un PR actualiza la copia. |
+| [`../AGENTS.md`](../../AGENTS.md) | Las reglas de operación de la familia de simuladores: quién hace qué, los encargos, cuándo hace falta el visto bueno de Ricardo, qué es intocable y los estándares de salida. Es copia fechada del texto único que mantiene Ricardo; cuando él lo cambia, un PR actualiza la copia. |
 
 ## Registro y datos operativos
 

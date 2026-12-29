@@ -72,7 +72,7 @@ _emit("sim_mode", "silent")
 try:
 	site_dir = Path(r"""${SIMROOT}""".strip())
 	manifest_path = site_dir / "05_scripts" / "manifest.json"
-	changelog_path = site_dir / "02_governance" / "CHANGELOG.md"
+	changelog_path = site_dir / "CHANGELOG.md"
 	username = os.environ.get("USER", "unknown")
 	user_dir = site_dir / "users" / username
 	user_dir.mkdir(parents=True, exist_ok=True)

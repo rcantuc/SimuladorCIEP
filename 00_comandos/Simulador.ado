@@ -35,7 +35,7 @@
 * (ancho ∝ sd/√B), que se encoge con B y tiende a cero —subestimaba el intervalo
 * por un factor √B (3.2× con B=10, 10× con B=100).
 *
-* §9 Específico de México (procedencia: párrafo «Unidad de remuestreo» de este header; 02_governance/metodo/cap0-requerimientos.md fila 2, columna genérica):
+* §9 Específico de México (procedencia: párrafo «Unidad de remuestreo» de este header; 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 2, columna genérica):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Diseño muestral de la encuesta (UPM y estratos) | Encuesta de hogares con factor de expansión e identificador hogar-persona (y, para la varianza, los identificadores de conglomerado y estrato de diseño) | La ENIGH muestrea viviendas en UPM dentro de estratos de diseño (upm, est_dis en concentrado.dta): cada réplica sortea con reemplazo tantas UPM como tiene cada estrato y multiplica el peso por las veces que salió la UPM (bsample, strata(est_dis) cluster(upm)) |
 * Con bootstrap(1) no hay remuestreo: una sola pasada con los pesos originales, y

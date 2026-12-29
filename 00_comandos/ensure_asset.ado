@@ -142,7 +142,7 @@ def _sha_mismatch_msg(asset_name, entry, expected_sha, actual_sha, local_path,
         "      Si raw/ esta en edicion DIARIA (Paquete) y aun no vas a declarar:\n"
         "      global rawwip \"rawwip\" en SIM.do 0.4 = Fase 1, avisa sin bloquear;\n"
         "      quitalo para la Fase 2 (declarar) antes de publicar.\n"
-        "      Detalle y por que: 02_governance/runbook-actualizar-assets.md"
+        "      Detalle y por que: 02_documentacion/3_como-modificarlo/datos.md"
     )
 
 

@@ -15,4 +15,4 @@ curl -sSLo S2300345_es.pdf 'https://repositorio.cepal.org/server/api/core/bitstr
 shasum -a 256 702825068479.pdf S2300345_es.pdf
 ```
 
-Si la liga deja de servir esos bytes, la copia exacta está en la historia de git: `git show v8.19.1:02_governance/metodo/fuentes/<archivo> > <archivo>`. Las páginas citadas son las del PDF (numeración del visor), no las impresas.
+Si la liga deja de servir esos bytes, la copia exacta está en la historia de git: `git show v8.19.1:02_documentacion/_para-el-generador/metodo/fuentes/<archivo> > <archivo>`. Las páginas citadas son las del PDF (numeración del visor), no las impresas.

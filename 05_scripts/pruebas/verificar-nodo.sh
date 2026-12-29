@@ -34,8 +34,8 @@
 #   4. Ninguna serie tiene huecos de año sin declarar.
 #   5. Toda serie declara su unidad.
 #   6. La raíz del repo no contiene archivos .md: la documentación vive en
-#      02_governance/ (governance, planes, reportes) o 03_help/ (ayuda de
-#      comandos). Excepción única y CONFIRMADA: README.md — es la portada
+#      02_documentacion/ o 03_help/ (ayuda de comandos). Excepciones:
+#      CHANGELOG.md, donde se suele buscar, y README.md — es la portada
 #      convencional de GitHub, la única pieza cuya ubicación no elegimos
 #      nosotros, y verificar-gitignore.sh:180 ya la trata como institucional
 #      (assert_not_ignored "README.md"). Cualquier otro .md en la raíz es
@@ -447,13 +447,13 @@ INTRUSOS=""
 for f in ./*.md; do
 	[ -e "$f" ] || continue
 	base=$(basename "$f")
-	[ "$base" = "README.md" ] && continue
+	case "$base" in README.md|CHANGELOG.md) continue ;; esac
 	INTRUSOS="$INTRUSOS $base"
 done
 if [ -z "$INTRUSOS" ]; then
-	ok "solo README.md en la raíz"
+	ok "solo README.md y CHANGELOG.md en la raíz"
 else
-	fail ".md en la raíz que deberían vivir en 02_governance/ o 03_help/:$INTRUSOS"
+	fail ".md en la raíz que deberían vivir en 02_documentacion/ o 03_help/:$INTRUSOS"
 fi
 
 # =============================================================================

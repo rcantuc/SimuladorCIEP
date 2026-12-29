@@ -10,7 +10,7 @@
 // metodoCapitulo({url: '/metodo/metodo.json', pagina: 'indice' | 'capitulo' | 'cap0', capitulo: '<Modulo>'})
 //
 // Idioma (8.19): el de <html lang> (lo resuelve plantilla-metodo.php con ?lang=). En inglés lee /metodo/metodo-en.json (el
-// mismo JSON con el texto pasado por 02_governance/metodo/traduccion-en.json, lo escribe metodo.py) y los rótulos de la
+// mismo JSON con el texto pasado por 02_documentacion/_para-el-generador/metodo/traduccion-en.json, lo escribe metodo.py) y los rótulos de la
 // interfaz salen de T.en; los enlaces internos conservan ?lang=en (el default de /metodo es español).
 (function () {
 	'use strict';
@@ -270,7 +270,7 @@
 		});
 		cont.appendChild(caja);
 	}
-	// Explicación para personas (c.personas, de 02_governance/1_metodologia/): con ella abre el capítulo; lo técnico va plegado debajo.
+	// Explicación para personas (c.personas, de 02_documentacion/1_como-calcula/): con ella abre el capítulo; lo técnico va plegado debajo.
 	function mdp(s) { return md(s).replace(/\^(\d+)/g, '<sup>$1</sup>'); }
 	function pintaPersonas(p) {
 		var art = el('article', {'class': 'metodo-personas'});

@@ -1,4 +1,4 @@
-# `02_governance/metodo/` — fuente del método
+# `02_documentacion/_para-el-generador/metodo/` — fuente del método
 
 `/metodo` es la sección del método del sitio (desde v8.18.0): el índice, el capítulo 0 y un capítulo por módulo, en el orden de `SIM.do`, **generados del repo** por `05_scripts/publicar/metodo.py` (runbook §16). El generador lee, no redacta.
 

@@ -10,7 +10,7 @@
 set -u
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GUION="$RAIZ/05_scripts/publicar/cifras-metodo.py"
-TEXTO="02_governance/1_metodologia/1_hogares.md"
+TEXTO="02_documentacion/1_como-calcula/1_hogares.md"
 fallos=0; casos=0
 ok()    { echo "OK     $1"; casos=$((casos + 1)); }
 fallo() { echo "FALLO  $1"; casos=$((casos + 1)); fallos=$((fallos + 1)); }

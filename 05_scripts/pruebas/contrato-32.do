@@ -22,7 +22,7 @@
 * §2 Entradas (procedencia: 05_scripts/pruebas/contrato-32.sh «Bases precedentes (runbook §13)»; runbook §13.1): users/$id/aportaciones.dta y los escalares de la
 *   sesión nacional de SIM.do; las 5 bases de vintages users/$id-v{2016,2018,2020,2022,2024}/aportaciones.dta (banda bmin/bmax; sin ellas aborta);
 *   master/PIBDeflactor<ABREV>.dta de las 32 (pibe-32.sh, sello pibe-32 en master/PIBDeflactor<ABREV>.meta); el catálogo SIMentidad.ado.
-* §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md fila 14):
+* §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 14):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Unidad subnacional | Lista cerrada de unidades con representatividad muestral en la encuesta, PIB propio, transferencias recibidas e ingresos propios | 32 entidades; contrato-32: celdas n<100 selladas, participaciones, PIBE, Ley de Ingresos estatal (9.x) |
 * Tolerante a fallos: cada paso va en `capture noisily`; el rc, el tiempo y la nota se registran

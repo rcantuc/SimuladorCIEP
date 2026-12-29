@@ -1,6 +1,6 @@
 # CUAD-1 y CUAD-2 — Addendum de firma (Ricardo, 2026-11-07)
 
-Se firman `02_governance/CUAD-1.md` y `CUAD-2.md` (rama `sesion/8.16a`, `015fbb0`) con lo que sigue. Donde este addendum difiere de los memos, manda el addendum. Se commitea como `CUAD-1-2-firma.md` y se funde en §4.0 de cada memo (como CUAD-0-firma en CUAD-0).
+Se firman `02_documentacion/_para-el-generador/CUAD-1.md` y `CUAD-2.md` (rama `sesion/8.16a`, `015fbb0`) con lo que sigue. Donde este addendum difiere de los memos, manda el addendum. Se commitea como `CUAD-1-2-firma.md` y se funde en §4.0 de cada memo (como CUAD-0-firma en CUAD-0).
 
 > **Procedencia (sesión 8.17, 2026-11-08).** Este archivo es el **adjunto original v2** de Ricardo. La sesión 8.16b no lo tuvo a mano y commiteó en su lugar una transcripción del prompt (§A reglas, §B con «qué mueve», §C árboles, §D cuadros, §E lo abierto); la sesión 8.17 lo sustituyó por el original. Diferencias registradas en el CHANGELOG `[v8.17.0]`: el original numera las decisiones mecánicas (§A 1–25) y las de Ricardo (§B 3, FLAG 33, 8–11, 14/FLAG 20, 4, 17, 18, 7); trae el §B bis (brecha de S tras 8.16 = +24.5 %, Δ esperado condicional) y el ejemplo del cuadro del Paso 4 en §D; no trae el §E de la transcripción (lo abierto quedó en CUAD-1 §8 y CUAD-2 §8).
 

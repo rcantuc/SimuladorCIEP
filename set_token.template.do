@@ -1,7 +1,7 @@
 * PLANTILLA OPCIONAL — el Simulador funciona sin esto.
 * AccesoBIE trae un token de cortesía CIEP para la API de Indicadores del INEGI: público por diseño, dueño
 * info@ciep.mx. El valor vive en un solo lugar: la constante BIE_TOKEN_CORTESIA de AccesoBIE.ado
-* (más información: 02_governance/tokens.md).
+* (más información: 02_documentacion/2_como-usarlo/tokens.md).
 * Configura este archivo SOLO si quieres usar tu propia cuota del INEGI (replicaciones, descargas masivas):
 *   1. Solicita tu token gratuito (uno por correo) en: https://www.inegi.org.mx/servicios/api-indicadores/
 *      El token se activa por servicio: uno del DENUE no sirve aquí hasta registrarlo también en Indicadores.

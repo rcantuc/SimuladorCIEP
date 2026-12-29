@@ -37,7 +37,7 @@
 *   | Base | Fuente / institución | Vintage usado | Variables clave | Llave única | Sello |
 *   | BIE (INEGI) vía AccesoBIE: PIB trimestral, índice de precios implícitos, INPC y empleo | INEGI, Banco de Información Económica | en vivo (runbook §9: solo el SCN está congelado) | PIB, deflactor, INPC, población ocupada | anio trimestre | amarillo |
 *   | CONAPO: proyecciones de población 1950–2070 (master/Poblacion.dta de Poblacion.ado) | CONAPO vía Poblacion.ado | pry23 | población, edades laborales | anio | verde |
-* §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md fila 5):
+* §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 5):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | PIB y deflactores | PIB nacional y subnacional nominal, mismo año base, deflactor | INEGI, PIB nacional y PIBE por entidad; deflactor implícito |
 program define PIBDeflactor, return

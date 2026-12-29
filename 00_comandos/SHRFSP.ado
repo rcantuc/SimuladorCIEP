@@ -7,7 +7,7 @@
 *   | Base | Fuente / institución | Vintage usado | Variables clave | Llave única | Sello |
 *   | Estadísticas Oportunas de Finanzas Públicas (saldos de deuda, RFSP, balance, costo financiero) | SHCP | en vivo (runbook §9) | SHRFSP, RFSP y componentes, costo de la deuda | anio mes | verde |
 *   | BIE (PIB y deflactor) | INEGI vía PIBDeflactor | en vivo | PIB nominal, deflactor | anio | amarillo |
-* §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md fila 13):
+* §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 13):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Deuda y balance | Deuda, costo financiero y balance del gobierno general, y deuda subnacional por unidad | SHCP: SHRFSP, costo financiero, balance presupuestario; deuda estatal por entidad |
 program define SHRFSP, return

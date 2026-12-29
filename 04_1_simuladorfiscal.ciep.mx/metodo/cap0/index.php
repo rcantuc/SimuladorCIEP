@@ -1,5 +1,5 @@
 <?php
-// /metodo/cap0 — capítulo 0 del método: requerimientos para replicar el simulador (02_governance/metodo/cap0-requerimientos.md).
+// /metodo/cap0 — capítulo 0 del método: requerimientos para replicar el simulador (02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md).
 // GENERADO por 05_scripts/publicar/metodo.py: no editar a mano (prueba-sitio-metodo.sh regenera y exige bytes idénticos).
 // Todo el contenido lo pinta /js/metodo-capitulo.js desde /metodo/metodo.json; aquí no hay números ni frases del método.
 require_once dirname(__DIR__, 2) . '/plantilla-metodo.php';

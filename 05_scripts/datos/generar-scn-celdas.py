@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generar-scn-celdas.py — genera 02_governance/scn-celdas.md (inventario de celdas del SCN que lee el motor). Solo lectura.
+"""generar-scn-celdas.py — genera 02_documentacion/_para-el-generador/scn-celdas.md (inventario de celdas del SCN que lee el motor). Solo lectura.
 
 Uso:
   python3 05_scripts/datos/generar-scn-celdas.py [--datos <clon -datos>] [--salida <ruta.md>] [--check]
@@ -24,7 +24,7 @@ import pandas as pd
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ap = argparse.ArgumentParser()
 ap.add_argument('--datos', default=os.path.expanduser('~/CIEP_Simuladores/SimuladorCIEP-datos'))
-ap.add_argument('--salida', default=os.path.join(REPO, '02_governance', 'scn-celdas.md'))
+ap.add_argument('--salida', default=os.path.join(REPO, '02_documentacion', '_para-el-generador', 'scn-celdas.md'))
 ap.add_argument('--check', action='store_true', help='no escribe: compara con --salida y sale 1 si difiere')
 a = ap.parse_args()
 
