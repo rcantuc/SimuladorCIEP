@@ -25,6 +25,7 @@ Falta la guía de consumo e impuestos. Mientras tanto, el método por módulo es
 | ¿Necesito un token para bajar datos del INEGI? | [Tokens](tokens.md) |
 | ¿Puedo comparar dos versiones? ¿Cómo cito una o vuelvo a una anterior? | [Versiones](versionado-y-git.md) |
 | ¿Qué cambió en cada versión? | [Registro de cambios](CHANGELOG.md) |
+| ¿Qué me permite la licencia y cómo doy crédito? | [Licencias](licencias.md) |
 
 ## Quiero modificarlo o hacer el mío
 

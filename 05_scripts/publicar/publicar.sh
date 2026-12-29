@@ -893,6 +893,7 @@ manifest = {
     'baseline': man.get('baseline'),   # v8.15b-pre (CUAD-0 §4 ter): tag desde el que estos números son comparables
     'descripcion': 'Corte de datos citable del Simulador Fiscal CIEP: lo que el motor dejó en users/ricardo/ (escenario default del sitio, cuenta NTA, Sankeys, las 32 entidades) en la corrida que publicó esta versión.',
     'cita': 'CIEP (%s). Simulador Fiscal CIEP %s, datos al %s. https://github.com/rcantuc/SimuladorCIEP/releases/tag/%s' % (anio, version, man.get('data_updated'), version),
+    'licencia': 'CC-BY-4.0',   # datos propios; los insumos oficiales conservan los términos de su fuente (02_governance/licencias.md)
     'zip': {'name': os.path.basename(zpath), 'sha256': sha(zpath), 'bytes': os.path.getsize(zpath)},
     'archivos': entradas,
     'vintages': vint,
@@ -987,6 +988,7 @@ L = [
 '    email: "ricardocantu@ciep.mx"',
 'version: "%s"' % v,
 'date-released: "%s"' % d,
+'license: AGPL-3.0-only',
 'repository-code: "https://github.com/rcantuc/SimuladorCIEP"',
 'url: "https://simuladorfiscal.ciep.mx"',
 'keywords:',
