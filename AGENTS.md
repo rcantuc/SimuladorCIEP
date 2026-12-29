@@ -8,7 +8,7 @@
 
 ## Reglas de operación
 
-Copia del 2026-12-28. El original lo mantiene Ricardo Cantú; cuando cambie, un PR actualiza esta copia. Si esta copia y una instrucción directa de Ricardo chocan, vale la instrucción de Ricardo.
+Copia del 2026-12-29. El original lo mantiene Ricardo Cantú; cuando cambie, un PR actualiza esta copia. Si esta copia y una instrucción directa de Ricardo chocan, vale la instrucción de Ricardo.
 
 **Quién hace qué.** Ricardo: metodología, narrativa y diseño, firma y revisión en navegador. Devin: implementa, corre, verifica, corrige y ejecuta lo mecánico. Claude: arquitectura, memos-borrador, prompts, revisión adversarial y verificación en producción.
 
@@ -35,6 +35,11 @@ Copia del 2026-12-28. El original lo mantiene Ricardo Cantú; cuando cambie, un 
 15. Un control negativo que truena no cuenta como corrido. El reporte dice cuántos casos corrieron, no solo cuántos pasaron.
 16. Si un encargo cambia a propósito algo que una compuerta protegía, la compuerta se redefine en el encargo; no se apaga.
 17. Un verde vale solo para el commit sobre el que se midió. Antes de fusionar, las compuertas corren sobre el commit exacto que se fusiona; si la rama cambió después del último verde, se corren otra vez.
+
+**Qué lleva un pull request.** El repositorio es público: la descripción se escribe para quien lee desde fuera.
+- Va: qué cambia y por qué, qué cifras se mueven, cómo se comprobó y qué falta.
+- No va: nombres de computadoras, números de encargo, horas, carpetas personales ni quién le pasó qué a quién.
+- Lo mismo vale para los commits y el `CHANGELOG.md`. Excepción: el manual de publicación nombra la computadora donde corre el publicador.
 
 **Modelos.** Fable para memos de diseño, contratos de datos, diagnósticos con decisiones de método y refactores del motor. Sonnet para lo mecánico con compuertas: fusiones, correcciones de forma y deploys.
 
