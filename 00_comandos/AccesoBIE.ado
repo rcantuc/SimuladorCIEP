@@ -15,9 +15,8 @@
 * de Indicadores del INEGI registrado a nombre del CIEP (dueño: info@ciep.mx)
 * para que el Simulador funcione recién instalado, sin configurar nada. Se
 * versiona y se publica a propósito: la API es gratuita, de solo lectura y de
-* datos públicos; el único riesgo es consumo de cuota. La política (excepción
-* única a «cero secretos en código», prueba de vida y reposición) está en
-* 02_governance/secretos-y-tokens.md, sección 2. Los tokens
+* datos públicos; el único riesgo es consumo de cuota. Cómo usar tu propio
+* token y comprobar que funciona: 02_governance/tokens.md. Los tokens
 * personales NUNCA van en este archivo: van en set_token.do (gitignored).
 *
 * Cascada del token (gana el primero que exista):

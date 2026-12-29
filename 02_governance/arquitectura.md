@@ -517,7 +517,7 @@ La renovación se hace a través del **VPS** (*Virtual Private Server* — un se
 
 Si la fecha de expiración del certificado se acerca y nadie con acceso está disponible (vacaciones, enfermedad), el investigador principal define un suplente formal en el gestor de secretos con anticipación. **El plan de contingencia no es "alguien le pide la contraseña a Ricardo": es "alguien tiene acceso preconfigurado al gestor de secretos".**
 
-La documentación detallada del procedimiento de renovación (comandos exactos, dónde se guarda el certificado en el servidor) es trabajo pendiente (§7). La política completa de gestión de secretos es de uso interno del CIEP; lo que toca a este repositorio está en `secretos-y-tokens.md`.
+La documentación detallada del procedimiento de renovación (comandos exactos, dónde se guarda el certificado en el servidor) es trabajo pendiente (§7). La política completa de gestión de secretos es de uso interno del CIEP.
 
 ### 6.6 Sub-canal Stata `net from`
 

@@ -21,6 +21,7 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo replicar el 
 | Pregunta | Documento |
 |---|---|
 | ¿Cómo lo uso en Stata? | [Manual del investigador](../03_help/manual-investigador-ciep.md) |
+| ¿Necesito un token para bajar datos del INEGI? | [Tokens](tokens.md) |
 | ¿Cómo repito un análisis de una versión anterior? | [Arquitectura](arquitectura.md), sección 5 |
 | ¿Cómo construyo mi propio simulador? | [Guía para un simulador bien gobernado](guia-simulador-bien-gobernado.md) |
 | ¿Qué mínimos debe cumplir un simulador del CIEP? | [Lista de adopción](checklist-adopcion-simulador.md) |
@@ -33,7 +34,6 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo replicar el 
 | Actualizar un archivo de datos, o el candado me detuvo | [Manual de datos](runbook-actualizar-assets.md) |
 | Saber qué número de versión toca, o cómo se guarda un cambio | [Versiones y Git](versionado-y-git.md) |
 | Entender cómo están conectadas las piezas | [Arquitectura](arquitectura.md) |
-| Usar un token, o no subir una contraseña por error | [Secretos y tokens](secretos-y-tokens.md) |
 | Trabajar como agente, o encargarle algo a uno | [Reglas de operación](../AGENTS.md) y [plantillas](prompts/README.md) |
 
 Estos manuales todavía están escritos para quien ya conoce el sistema. Los estamos reescribiendo uno por uno.
