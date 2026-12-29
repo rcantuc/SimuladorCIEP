@@ -14750,175 +14750,175 @@
          "compuerta-numeros.sh: SankeyNTA/decil: 143 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/grupoedad: 88 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/sexo: 55 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/rural: 66 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeyNTA/escol: 88 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: gate de números VERDE",
          "byte a byte",
          "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "residual máximo por persona (MXN)",
          "1e-9",
          "5.47e-08",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ intra-hogar nacional (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ S − B.8n S.14 con ancla (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ Cpriv − P.3 S.14 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ ISR de personas − D.51 S.14 (MXN)",
          "1e-9",
          "-0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ ISR PM − D.51 S.11 + S.12 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ cuotas a S.13 − D.61 receptor S.13 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ cuotas a S.12 − D.61 receptor S.12 − D.614 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ cuotas a S.11 − D.61 receptor S.11 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ cuotas a S.15 − D.61 receptor S.15 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "nta-identidad.txt: resultado de los gates",
          "",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "hub = INBD BIE 724037 − CCF (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "hub = B.5n S.1 CSI + ROWTrans BIE + vintage NNI (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
          "1e-9",
          "0.11",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
          "1e-9",
          "0.11",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Gobierno: entradas − financiamiento − pagadas = B.6n S.13 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Sociedades: entradas − financiamiento − pagadas = B.6n S.11 + S.12 (MXN)",
          "1e-9",
          "-0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "ISFLSH: entradas − financiamiento − pagadas = B.6n S.15 (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Σ B.6n por sector = B.6n S.1 CSI (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Usos: Σ B.6n = Σ P.3 + Σ B.8n CSI (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Futuro − Financiamiento + ajuste S.14 = B.8n S.1 (MXN)",
          "1e-9",
          "0.17",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "Financiamiento CSI: Σ B.9 < 0 = Σ B.9 > 0 + Mundo (MXN)",
          "1e-9",
          "0.00",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "conservación en los 35 nodos intermedios (reldif máx)",
          "1e-9",
          "2.49e-14",
-         "b90962a"
+         "a4457e8"
         ]
        ],
        "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt; 05_scripts/pruebas/fixtures/nta-identidad.txt"
@@ -17281,203 +17281,203 @@
      "nombre": "compuerta-numeros.sh: SankeyNTA/decil: 143 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/grupoedad: 88 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/sexo: 55 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/rural: 66 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeyNTA/escol: 88 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: gate de números VERDE",
      "tolerancia": "byte a byte",
      "resultado": "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "residual máximo por persona (MXN)",
      "tolerancia": "1e-9",
      "resultado": "5.47e-08",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 92"
     },
     {
      "nombre": "Σ intra-hogar nacional (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 93"
     },
     {
      "nombre": "Σ S − B.8n S.14 con ancla (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 94"
     },
     {
      "nombre": "Σ Cpriv − P.3 S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 95"
     },
     {
      "nombre": "Σ ISR de personas − D.51 S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "-0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 96"
     },
     {
      "nombre": "Σ ISR PM − D.51 S.11 + S.12 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 97"
     },
     {
      "nombre": "Σ cuotas a S.13 − D.61 receptor S.13 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 98"
     },
     {
      "nombre": "Σ cuotas a S.12 − D.61 receptor S.12 − D.614 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 99"
     },
     {
      "nombre": "Σ cuotas a S.11 − D.61 receptor S.11 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 100"
     },
     {
      "nombre": "Σ cuotas a S.15 − D.61 receptor S.15 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 101"
     },
     {
      "nombre": "nta-identidad.txt: resultado de los gates",
      "tolerancia": "",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 102"
     },
     {
      "nombre": "hub = INBD BIE 724037 − CCF (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 244"
     },
     {
      "nombre": "hub = B.5n S.1 CSI + ROWTrans BIE + vintage NNI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 245"
     },
     {
      "nombre": "Hogares → hub = B.5n S.14 CSI f.110 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.11",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 246"
     },
     {
      "nombre": "Hogares ingreso disponible − D.8 = B.6n S.14 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.11",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 247"
     },
     {
      "nombre": "Gobierno: entradas − financiamiento − pagadas = B.6n S.13 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 248"
     },
     {
      "nombre": "Sociedades: entradas − financiamiento − pagadas = B.6n S.11 + S.12 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "-0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 249"
     },
     {
      "nombre": "ISFLSH: entradas − financiamiento − pagadas = B.6n S.15 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 250"
     },
     {
      "nombre": "Σ B.6n por sector = B.6n S.1 CSI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 251"
     },
     {
      "nombre": "Usos: Σ B.6n = Σ P.3 + Σ B.8n CSI (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 253"
     },
     {
      "nombre": "Futuro − Financiamiento + ajuste S.14 = B.8n S.1 (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.17",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 254"
     },
     {
      "nombre": "Financiamiento CSI: Σ B.9 < 0 = Σ B.9 > 0 + Mundo (MXN)",
      "tolerancia": "1e-9",
      "resultado": "0.00",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 255"
     },
     {
      "nombre": "conservación en los 35 nodos intermedios (reldif máx)",
      "tolerancia": "1e-9",
      "resultado": "2.49e-14",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/nta-identidad.txt l. 256"
     }
    ],
@@ -25505,37 +25505,37 @@
          "compuerta-numeros.sh: SankeySF/decil: 104 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeySF/grupoedad: 60 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeySF/sexo: 40 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeySF/rural: 48 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: SankeySF/escol: 64 enlaces dentro de 1e-9",
          "1e-9 relativo",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: gate de números VERDE",
          "byte a byte",
          "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-         "b90962a"
+         "a4457e8"
         ]
        ],
        "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
@@ -25664,42 +25664,42 @@
      "nombre": "compuerta-numeros.sh: SankeySF/decil: 104 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/grupoedad: 60 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/sexo: 40 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/rural: 48 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: SankeySF/escol: 64 enlaces dentro de 1e-9",
      "tolerancia": "1e-9 relativo",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: gate de números VERDE",
      "tolerancia": "byte a byte",
      "resultado": "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     }
    ],
@@ -26313,13 +26313,13 @@
          "compuerta-numeros.sh: output.txt byte-idéntico al baseline",
          "byte a byte",
          "OK",
-         "b90962a"
+         "a4457e8"
         ],
         [
          "compuerta-numeros.sh: gate de números VERDE",
          "byte a byte",
          "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-         "b90962a"
+         "a4457e8"
         ]
        ],
        "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
@@ -26436,14 +26436,14 @@
      "nombre": "compuerta-numeros.sh: output.txt byte-idéntico al baseline",
      "tolerancia": "byte a byte",
      "resultado": "OK",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     },
     {
      "nombre": "compuerta-numeros.sh: gate de números VERDE",
      "tolerancia": "byte a byte",
      "resultado": "RESULTADO — gate de números VERDE (output.txt byte-idéntico; 10 sankeys dentro de 1e-9)",
-     "hash": "b90962a",
+     "hash": "a4457e8",
      "fuente": "05_scripts/pruebas/fixtures/gate-numeros.txt"
     }
    ],

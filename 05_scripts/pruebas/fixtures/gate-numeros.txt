@@ -1,5 +1,5 @@
-commit: b90962a (ritual v8.20.0, paso sim, 2026-12-27; copiado de diag-v8.20.0-2026-12-27/01-ritual/gate-numeros.txt y commit.txt)
-OK     output.txt byte-idéntico al baseline (52895 bytes)
+commit: a4457e8 (ritual v8.21.0, paso sim, 2026-12-29; copiado de diag-v8.21.0-2026-12-29/01-ritual/gate-numeros.txt y commit.txt)
+OK     output.txt byte-idéntico al baseline (54161 bytes)
 OK     SankeySF/decil: 104 enlaces dentro de 1e-9 (Δ rel. máx 0.0e+00)
 OK     SankeySF/grupoedad: 60 enlaces dentro de 1e-9 (Δ rel. máx 0.0e+00)
 OK     SankeySF/sexo: 40 enlaces dentro de 1e-9 (Δ rel. máx 0.0e+00)
