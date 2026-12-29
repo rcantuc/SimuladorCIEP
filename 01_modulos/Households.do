@@ -118,6 +118,8 @@
 ****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
 ****   Días del año (§6.1, decisión de Ricardo Cantú, 28-dic-2026): toda cuota que la ley fija en porcentaje de la base se cobra por 360 días.
 ****   La de riesgos de trabajo del ISSSTE (artículo 75 de su ley, 0.75 % del sueldo básico) no se multiplicaba por los días.
+****   Cuota social del ISSSTE (artículos 42 y 102 de su ley): pesos diarios por trabajador, por 360 días. Es un porcentaje del salario mínimo
+****   del Distrito Federal del 1 de julio de 1997: 26.45 pesos, área geográfica A (CONASAMI). El código llevaba 24.30 y multiplicaba por 52.
 ****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
@@ -1810,35 +1812,35 @@ replace infonavit = 0 if infonavit == .
 * ISSSTE *
 g fondoP = sbc*CSS_ISSSTE[1,1]/100*360 if (formal == 2 | formal == 5)
 g fondoT = sbc*CSS_ISSSTE[1,2]/100*360 if (formal == 2 | formal == 5)
-g fondoF = CSS_ISSSTE[1,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g fondoF = CSS_ISSSTE[1,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g pensjP = sbc*CSS_ISSSTE[2,1]/100*360 if (formal == 2 | formal == 5)
 g pensjT = sbc*CSS_ISSSTE[2,2]/100*360 if (formal == 2 | formal == 5)
-g pensjF = CSS_ISSSTE[2,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g pensjF = CSS_ISSSTE[2,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g segriP = sbc*CSS_ISSSTE[3,1]/100*360 if (formal == 2 | formal == 5)
 g segriT = sbc*CSS_ISSSTE[3,2]/100*360 if (formal == 2 | formal == 5)
-g segriF = CSS_ISSSTE[3,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g segriF = CSS_ISSSTE[3,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g prespP = sbc*CSS_ISSSTE[4,1]/100*360 if (formal == 2 | formal == 5)
 g prespT = sbc*CSS_ISSSTE[4,2]/100*360 if (formal == 2 | formal == 5)
-g prespF = CSS_ISSSTE[4,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g prespF = CSS_ISSSTE[4,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g servsP = sbc*CSS_ISSSTE[5,1]/100*360 if (formal == 2 | formal == 5)
 g servsT = sbc*CSS_ISSSTE[5,2]/100*360 if (formal == 2 | formal == 5)
-g servsF = CSS_ISSSTE[5,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g servsF = CSS_ISSSTE[5,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g adminP = sbc*CSS_ISSSTE[6,1]/100*360 if (formal == 2 | formal == 5)
 g adminT = sbc*CSS_ISSSTE[6,2]/100*360 if (formal == 2 | formal == 5)
-g adminF = CSS_ISSSTE[6,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g adminF = CSS_ISSSTE[6,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g cestaP = sbc*CSS_ISSSTE[7,1]/100*360 if (formal == 2 | formal == 5)
 g cestaT = sbc*CSS_ISSSTE[7,2]/100*360 if (formal == 2 | formal == 5)
-g cestaF = CSS_ISSSTE[7,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g cestaF = CSS_ISSSTE[7,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 g fovivP = sbc*CSS_ISSSTE[8,1]/100*360 if (formal == 2 | formal == 5)
 g fovivT = sbc*CSS_ISSSTE[8,2]/100*360 if (formal == 2 | formal == 5)
-g fovivF = CSS_ISSSTE[8,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g fovivF = CSS_ISSSTE[8,3]/100*26.45/`deflatorpp'*360 if (formal == 2)
 
 * TOTALES *
 egen double cuotasT = rsum(*T)
