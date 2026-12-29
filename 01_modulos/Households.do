@@ -109,6 +109,14 @@
 ****   isr_personas_ancla, consumo_ancla, iepsnp_macro, ieps_relativo, consumo_precios: los leen NTA.do, Expenditure.do, PerfilesSim.do y TasasEfectivas.ado.
 ****   Gates nuevos (§11.5, 1e-9): Σ ISR_PF = Σ ITAN PF (pfae + pfsae) con itan_rangos; Σ ISR_PM = LIF ISR PM.
 ****
+**** Parámetros de ley del año de la encuesta (decisión de Ricardo Cantú, 28-dic-2026). §0 fija dos por encuesta: smdf, la UMA diaria, y smg,
+**** el salario mínimo general diario. Las exenciones y los topes se miden en UMA; smg decide quién gana el salario mínimo (§3.2, tsm) y es el
+**** piso de la base de cotización (§6.1). Antes de esta corrección la encuesta de 2024 llevaba el salario mínimo, 248.93, en smdf.
+****   Base de cotización (§6.1): pesos diarios, ing_ss/360, sin redondear; piso de un salario mínimo; techo de 25 UMA en el IMSS y de 10 UMA
+****   en el ISSSTE.
+****   Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.
+****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
+****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
 **** resultados de la corrida (§11.1–§11.3: N formales, cut-off de PF y PM) siguen en el log):
@@ -148,7 +156,8 @@ if "`1'" == "" {
 	local altimir = "yes"
 	local SubsidioEmpleo = 32841000000 	// Presupuesto de gastos fiscales (2024)
 	local udis = 8.15			// Promedio de valor de UDIS de enero a diciembre 2024
-	local smdf = 248.93			// Unidad de medida y actualizacion (UMA)
+	local smdf = 108.57			// Unidad de medida y actualizacion (UMA)
+	local smg = 248.93			// Salario minimo general
 	local aniovp = 2024
 	local anioenigh = 2024
 	scalar anioenigh = 2024
@@ -160,7 +169,8 @@ if `1' >= 2024 {
 	local altimir = "yes"
 	local SubsidioEmpleo = 32841000000 	// Presupuesto de gastos fiscales (2024)
 	local udis = 8.15			// Promedio de valor de UDIS de enero a diciembre 2024
-	local smdf = 248.93			// Unidad de medida y actualizacion (UMA)
+	local smdf = 108.57			// Unidad de medida y actualizacion (UMA)
+	local smg = 248.93			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2024
 }
@@ -171,6 +181,7 @@ if `1' >= 2022 & `1' < 2024 {
 	local SubsidioEmpleo = 43131000000 	// Presupuesto de gastos fiscales (2022)
 	local udis = 7.380711			// Promedio de valor de UDIS de enero a diciembre 2022
 	local smdf = 96.22			// Unidad de medida y actualizacion (UMA)
+	local smg = 172.87			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2022
 }
@@ -181,6 +192,7 @@ if `1' >= 2020 & `1' < 2022 {
 	local SubsidioEmpleo = 49997000000 	// Presupuesto de gastos fiscales (2020)
 	local udis = 6.496487003		// Promedio de valor de UDIS de enero a diciembre 2020
 	local smdf = 86.88			// Unidad de medida y actualizacion (UMA)
+	local smg = 123.22			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2020
 }
@@ -191,6 +203,7 @@ if `1' >= 2018 & `1' < 2020 {
 	local SubsidioEmpleo = 50979000000 	// Presupuesto de gastos fiscales (2018)
 	local udis = 6.054085			// Promedio de valor de UDIS de enero a diciembre 2018
 	local smdf = 80.60			// Unidad de medida y actualizacion (UMA)
+	local smg = 88.36			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2018
 }
@@ -201,6 +214,7 @@ if `1' >= 2016 & `1' < 2018 {
 	local SubsidioEmpleo = 43707000000	// Presupuesto de gastos fiscales (2016)
 	local udis = 5.4490872131		// Promedio de valor de UDIS de enero a diciembre 2016
 	local smdf = 73.04			// Unidad de medida y actualizacion (UMA)
+	local smg = 73.04			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2016
 }
@@ -211,6 +225,7 @@ if `1' >= 2014 & `1' < 2016 {
 	local SubsidioEmpleo = 43707000000	// Presupuesto de gastos fiscales (2016)
 	local udis = 5.4490872131		// Promedio de valor de UDIS de enero a diciembre 2016
 	local smdf = 73.04			// Unidad de medida y actualizacion (UMA)
+	local smg = 67.29			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2014
 }
@@ -543,7 +558,7 @@ if `anioenigh' < 2018 {
 				249243.49,	392841.96,	39929.04,	23.52	\ 	///	7
 				392841.97,	750000.00, 	73703.40,	30.00	\ 	///	8
 				750000.01,	1000000.00,	180850.82,	32.00	\ 	///	9
-				1000000.01,	3000000.00,	360850.81,	34.00	\ 	///	10
+				1000000.01,	3000000.00,	260850.81,	34.00	\ 	///	10
 				3000000.01,	1E+14, 		940850.81,	35.00)		//	11
 
 	*			Inferior	Superior	Subsidio
@@ -563,16 +578,16 @@ if `anioenigh' < 2018 {
 if `anioenigh' >= 2018 & `anioenigh' <= 2020 {
 	*			Inferior	Superior	CF		Tasa		
 	matrix	ISR	=	(0.00,	6942.20,	0.0,		1.92	\	///	1
-				6942.21,	58922.16,	114.24,		6.40	\ 	///	2
-				58922.17,	103550.44,	2966.76,	10.88	\ 	///	3
-				103550.45,	120372.83,	7130.88,	16.00	\ 	///	4
-				120372.84,	144119.23,	9438.60,	17.92	\ 	///	5
-				144119.24,	290667.75,	13087.44,	21.36	\ 	///	6
-				290667.76,	458132.29,	39929.04,	23.52	\ 	///	7
-				458132.30,	874650.00, 	73703.40,	30.00	\ 	///	8
-				874650.01,	1166200.00,	180850.82,	32.00	\ 	///	9
-				1166200.01,	3498600.00,	360850.81,	34.00	\ 	///	10
-				3498600.01,	1E+14, 		940850.81,	35.00)		//	11
+				6942.21,	58922.16,	133.28,		6.40	\ 	///	2
+				58922.17,	103550.44,	3460.01,	10.88	\ 	///	3
+				103550.45,	120372.83,	8315.57,	16.00	\ 	///	4
+				120372.84,	144119.23,	11007.14,	17.92	\ 	///	5
+				144119.24,	290667.75,	15262.49,	21.36	\ 	///	6
+				290667.76,	458132.29,	46565.26,	23.52	\ 	///	7
+				458132.30,	874650.00, 	85952.92,	30.00	\ 	///	8
+				874650.01,	1166200.00,	210908.23,	32.00	\ 	///	9
+				1166200.01,	3498600.00,	304204.21,	34.00	\ 	///	10
+				3498600.01,	1E+14, 		1097220.21,	35.00)		//	11
 
 	*			Inferior	Superior	Subsidio
 	matrix	SE	=	(0.00,		1768.96*12,	407.02*12	\	///	1
@@ -587,7 +602,7 @@ if `anioenigh' >= 2018 & `anioenigh' <= 2020 {
 				7113.90*12+.01,	7382.33*12,	217.61*12	\	///	10
 				7382.33*12+.01,	1E+14,		0)				//	11
 }
-if `anioenigh' >= 2022 {
+if `anioenigh' >= 2022 & `anioenigh' < 2024 {
 	*			Inferior	Superior	CF		Tasa		
 	matrix ISR 	= 	(0.01,		7735.00,	0.0,		1.92	\	/// 1
 				7735.01,	65651.07,	148.51,		6.40	\	/// 2
@@ -614,6 +629,46 @@ if `anioenigh' >= 2022 {
 				7113.90*12+.01,	7382.33*12,	217.61*12	\	///	10
 				7382.33*12+.01,	1E+14,		0)				//	11
 }
+if `anioenigh' >= 2024 {
+	* Anexo 8 de la Resolución Miscelánea Fiscal para 2024 *
+	*			Inferior	Superior	CF		Tasa		
+	matrix ISR 	= 	(0.01,		8952.49,	0.0,		1.92	\	/// 1
+				8952.50,	75984.55,	171.88,		6.40	\	/// 2
+				75984.56,	133536.07,	4461.94,	10.88	\	/// 3
+				133536.08,	155229.80,	10723.55,	16.00	\	/// 4
+				155229.81,	185852.57,	14194.54,	17.92	\	/// 5
+				185852.58,	374837.88,	19682.13,	21.36	\	/// 6
+				374837.89,	590795.99,	60049.40,	23.52	\	/// 7
+				590796.00,	1127926.84,	110842.74,	30.00	\	/// 8
+				1127926.85,	1503902.46,	271981.99,	32.00	\	/// 9
+				1503902.47,	4511707.37,	392294.17,	34.00	\	/// 10
+				4511707.38,	1E+14,		1414947.85,	35.00)		//  11
+
+	*             		Inferior	Superior	Subsidio
+	matrix	SE	=	(0.00,		1768.96*12,	407.02*12	\	///	1
+				1768.96*12+.01,	2653.38*12,	406.83*12	\	///	2
+				2653.38*12+.01,	3472.84*12,	406.62*12	\	///	3
+				3472.84*12+.01,	3537.87*12,	392.77*12	\	///	4
+				3537.87*12+.01,	4446.15*12,	382.46*12	\	///	5
+				4446.15*12+.01,	4717.18*12,	354.23*12	\	///	6
+				4717.18*12+.01,	5335.42*12,	324.87*12	\	///	7
+				5335.42*12+.01,	6224.67*12,	294.63*12	\	///	8
+				6224.67*12+.01,	7113.90*12,	253.54*12	\	///	9
+				7113.90*12+.01,	7382.33*12,	217.61*12	\	///	10
+				7382.33*12+.01,	1E+14,		0)				//	11
+}
+
+* Comprobación de la tarifa: cada cuota fija es la suma del impuesto de los tramos anteriores, con tolerancia de 1 peso; si no, el módulo se detiene *
+tempname isr_cuota
+scalar `isr_cuota' = 0
+forvalues j = 1/`=rowsof(ISR)' {
+	if abs(ISR[`j',3] - `isr_cuota') > 1 {
+		noisily _log aviso, tipo(GATE) texto("Households: tarifa del ISR `anioenigh', renglón `j': cuota fija `=strtrim(string(ISR[`j',3], "%15.2fc"))'; sus tramos anteriores suman `=strtrim(string(`isr_cuota', "%15.2fc"))'") rojo
+		exit 459
+	}
+	scalar `isr_cuota' = `isr_cuota' + ISR[`j',4]/100*(ISR[`j',2] - ISR[`j',1])
+}
+noisily _log aviso, tipo(Nota) texto("Tarifa del ISR `anioenigh': las `=rowsof(ISR)' cuotas fijas son la suma de sus tramos anteriores, a 1 peso") ref("Households §1.5")
 
 
 ** 1.6 Micro 1. ENIGH. Gastos
@@ -948,8 +1003,8 @@ II. Por el excedente de las prestaciones exceptuadas del pago del impuesto a que
 anterior, se pagara el impuesto en los terminos de este Titulo*/
 
 * f. Horas extras *
-g tsm = p001/360/`smdf' if p001 > 0
-g exen_horas = min(.5*ing_horas,5*`smdf'*360,ing_horas)
+g tsm = p001/360/`smg' if p001 > 0
+g exen_horas = min(.5*ing_horas,5*`smdf'*52,ing_horas)
 replace exen_horas = ing_horas if tsm <= 1
 
 /* Articulo 93. No se pagara el impuesto sobre la renta por la obtencion de los siguientes ingresos: (...)
@@ -1030,7 +1085,7 @@ IV. Las jubilaciones, pensiones, haberes de retiro, asi como las pensiones vital
 provenientes de la subcuenta del seguro de retiro o de la subcuenta de retiro, cesantia en edad avanzada y vejez, 
 previstas en la Ley del Seguro Social y las provenientes de la cuenta individual del sistema de ahorro para el 
 retiro prevista en la Ley del Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado, en los 
-casos de invalidez, incapacidad, cesantia, vejez, retiro y muerte, cuyo monto diario no exceda de nueve veces el 
+casos de invalidez, incapacidad, cesantia, vejez, retiro y muerte, cuyo monto diario no exceda de quince veces el 
 salario minimo general del area geografica del contribuyente, y el beneficio previsto en la Ley de Pension Universal. 
 Por el excedente se pagara el impuesto en los terminos de este Titulo.
 
@@ -1040,7 +1095,7 @@ de quien los pague. Sobre el excedente se debera efectuar la retencion en los te
 Reglamento de esta Ley.*/
 
 * n. Jubilaciones y ahorros *
-g exen_jubila = min(9*`smdf',ing_jubila) if jubilado == 1
+g exen_jubila = min(15*`smdf'*360,ing_jubila) if jubilado == 1
 
 * TOTAL *
 * v8.15b-pre (pensiones_en_yl): la exencion de pensiones sale con el ingreso cuando las pensiones quedan fuera de ing_t4_cap1 *
@@ -1705,18 +1760,16 @@ local Tinfonavit = 5								// Infonavit
 
 * 6.1 CUOTAS A LA SSEmpleadores
 * Salario Base de Cotizacion: IMSS *
-g sbc = ing_ss/360/`smdf' if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
-replace sbc = 1 if sbc > 0 & sbc < 1 & (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-replace sbc = 25 if sbc > 25 & (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
+g sbc = ing_ss/360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
+replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+replace sbc = 25*`smdf' if sbc > 25*`smdf' & (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
 
 * Sueldo Basico: ISSSTE
-replace sbc = ing_ss/360/`smdf' if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
-replace sbc = 1 if sbc > 0 & sbc < 1 & (formal == 2 | formal == 5)
-replace sbc = 10 if sbc > 10 & (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
+replace sbc = ing_ss/360 if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
+replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 2 | formal == 5)
+replace sbc = 10*`smdf' if sbc > 10*`smdf' & (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
 
 * Ajustes
-replace sbc = floor(sbc)
-replace sbc = sbc*`smdf'
 replace sbc = 0 if formal == 0 | sbc == .
 
 * IMSS
@@ -2524,8 +2577,8 @@ g double base_isr_pf = `basepf'
 label var base_isr_pf "Base de la tarifa del ISR de personas (ing_bruto_tax + negocios propios con isrpm_incidencia = propiedad): ingreso anual declarado para los rangos del ITAN"
 
 * Limitar deducciones *
-replace deduc_isr = 5*`smdf' if 5*`smdf' <= 15/100*`basepf' & deduc_isr >= 5*`smdf'
-replace deduc_isr = 15/100*`basepf' if 5*`smdf' >= 15/100*`basepf' & deduc_isr >= 15/100*`basepf'
+replace deduc_isr = 5*`smdf'*360 if 5*`smdf'*360 <= 15/100*`basepf' & deduc_isr >= 5*`smdf'*360
+replace deduc_isr = 15/100*`basepf' if 5*`smdf'*360 >= 15/100*`basepf' & deduc_isr >= 15/100*`basepf'
 
 g categF = ""
 forvalues j=`=rowsof(ISR)'(-1)1 {
