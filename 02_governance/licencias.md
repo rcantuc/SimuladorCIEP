@@ -10,7 +10,9 @@ Copyright © 2026 Centro de Investigación Económica y Presupuestaria, A.C. (CI
 | Datos y textos propios | Creative Commons Atribución 4.0 Internacional (`CC-BY-4.0`) | [`LICENSE-datos`](../LICENSE-datos) |
 | Material de terceros | La de cada autor | [Sección 5](#5-lo-que-no-cubren-estas-licencias) |
 
-Las licencias valen desde la primera versión publicada que incluya el archivo `LICENSE`. Este documento explica y delimita; si contradice el texto de una licencia, vale la licencia, salvo los permisos y términos adicionales de la sección 4.
+Las licencias valen para todas las versiones del Simulador publicadas en este repositorio, también las anteriores al archivo `LICENSE`. La [sección 5](#5-lo-que-no-cubren-estas-licencias) dice qué queda fuera de esas versiones.
+
+Este documento explica y delimita; si contradice el texto de una licencia, vale la licencia, salvo los permisos y términos adicionales de la sección 4.
 
 ## 1. Qué puedes hacer y qué te pedimos
 
@@ -64,6 +66,8 @@ Nota 1: blockUI y slimScroll se ofrecen además con la GPL.
 **Plantilla web.** Los archivos `connect.css`, `connect.min.css`, `connect.js`, `connect.min.js` y `js/pages/`, y las imágenes `404*.svg`, `500*.svg` y `login*.svg`, son de una plantilla cuyo origen estamos confirmando. No los licenciamos. En las páginas que la usan, `index.php` e `index-en.php`, la licencia cubre solo lo que escribió el CIEP.
 
 **Versiones anteriores del sitio.** `04_3_anteriores/` es un archivo histórico con material de muchos autores. Se puede consultar; no se licencia.
+
+**Aportes de otras personas en versiones anteriores.** Antes de que existiera el archivo `LICENSE`, algunas versiones incluyeron textos, imágenes y programas de colaboradores. De esos aportes licenciamos solo aquello sobre lo que el CIEP tiene derechos. No cubrimos las imágenes de ayuda del `README.md` ni los textos que las acompañaban.
 
 **Otros materiales.** Los logotipos, la portada del libro, los íconos de redes sociales, y las citas de obras ajenas en la documentación.
 
