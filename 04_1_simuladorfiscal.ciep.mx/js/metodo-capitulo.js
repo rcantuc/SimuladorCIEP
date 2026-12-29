@@ -16,11 +16,26 @@
 	'use strict';
 
 	var LANG = (document.documentElement.getAttribute('lang') || 'es').toLowerCase() === 'en' ? 'en' : 'es';
+	// índice: con true regresan la columna «Sello» y la nota de sellos bajo la tabla
+	var MOSTRAR_SELLO = false;
 	var T = {
 		es: {
 			intro: 'Un capítulo por módulo del motor, en el orden en que <code>SIM.do</code> los invoca, con las diez secciones de la plantilla ',
 			version: 'Versión', datos_al: 'datos al', anios: 'años del motor', paquete: 'Paquete', vp: 'valor presente',
-			cols: ['#', 'Capítulo', 'Sección de SIM.do', 'Sello', 'Entradas', 'Anclas', 'Decisiones', 'Salidas', 'Identidades', 'FLAGs'],
+			cols: ['Capítulo', 'Fuentes de datos', 'Totales oficiales', 'Decisiones de método', 'Archivos que produce', 'Comprobaciones', 'Pendientes'],
+			col_sello: 'Sello',
+			nombres: {Poblacion: 'Población', PIBDeflactor: 'PIB y precios', SCN: 'Cuentas nacionales', Expenditure: 'Consumo de los hogares', Households: 'Ingreso de los hogares',
+				NTA: 'Cuentas por edad', PerfilesSim: 'Perfiles por edad', LIF: 'Ley de Ingresos', ISR_Mod: 'Impuesto sobre la renta', IVA_Mod: 'IVA', TasasEfectivas: 'Tasas efectivas',
+				PEF: 'Presupuesto de Egresos', Precache: 'Cálculo previo', GastoPC: 'Gasto por persona', SHRFSP: 'Deuda pública', Simulador: 'Aportaciones por edad',
+				FiscalGap: 'Brecha fiscal', SankeySF: 'Diagrama del sistema fiscal', Entidades: 'Entidades federativas', output: 'Salida al sitio'},
+			grupos: {1: 'Demografía', 2: 'Economía', 3: 'Hogares', 4: 'Ingresos públicos', 5: 'Gasto público', 6: 'Deuda', 7: 'Ciclo de vida fiscal'},
+			leyenda: [
+				['Fuentes de datos', 'Bases que el capítulo lee: encuestas, cuentas nacionales, leyes.'],
+				['Totales oficiales', 'Cifras del INEGI o de Hacienda a las que el cálculo se ajusta.'],
+				['Decisiones de método', 'Puntos donde había más de un camino y se eligió uno.'],
+				['Archivos que produce', 'Bases, cuadros y gráficas que salen del capítulo.'],
+				['Comprobaciones', 'Igualdades que deben cumplirse en cada corrida, o no se publica.'],
+				['Pendientes', 'Lo que el capítulo aún no resuelve o no explica.']],
 			caption: 'Capítulos, en el orden de <code>SIM.do</code>',
 			cap0: 'Capítulo 0', cap0_desc: 'lo que hace falta para replicar el simulador en otro país (una fila por elemento específico de México de cada capítulo).',
 			nota: '<b>Nota.</b> Sello de un capítulo: rojo si le falta una sección obligatoria del header (§{obl}; FLAG «header incompleto») y, si no, el peor sello declarado en sus entradas (§2) y anclas (§5): ',
@@ -44,7 +59,20 @@
 		en: {
 			intro: 'One chapter per engine module, in the order in which <code>SIM.do</code> calls them, with the ten sections of the template ',
 			version: 'Version', datos_al: 'data as of', anios: 'engine years', paquete: 'Economic Package', vp: 'present value',
-			cols: ['#', 'Chapter', 'SIM.do section', 'Seal', 'Inputs', 'Anchors', 'Decisions', 'Outputs', 'Identities', 'FLAGs'],
+			cols: ['Chapter', 'Data sources', 'Official totals', 'Method decisions', 'Files produced', 'Checks', 'Open items'],
+			col_sello: 'Seal',
+			nombres: {Poblacion: 'Population', PIBDeflactor: 'GDP and prices', SCN: 'National accounts', Expenditure: 'Household consumption', Households: 'Household income',
+				NTA: 'Accounts by age', PerfilesSim: 'Age profiles', LIF: 'Revenue Law', ISR_Mod: 'Income tax', IVA_Mod: 'VAT', TasasEfectivas: 'Effective rates',
+				PEF: 'Expenditure Budget', Precache: 'Precomputation', GastoPC: 'Spending per person', SHRFSP: 'Public debt', Simulador: 'Contributions by age',
+				FiscalGap: 'Fiscal gap', SankeySF: 'Fiscal system diagram', Entidades: 'States', output: 'Site output'},
+			grupos: {1: 'Demographics', 2: 'Economy', 3: 'Households', 4: 'Public revenue', 5: 'Public spending', 6: 'Debt', 7: 'Fiscal life cycle'},
+			leyenda: [
+				['Data sources', 'Datasets the chapter reads: surveys, national accounts, laws.'],
+				['Official totals', 'INEGI or Finance Ministry figures the calculation is fitted to.'],
+				['Method decisions', 'Points where more than one path existed and one was chosen.'],
+				['Files produced', 'Datasets, tables and charts the chapter writes.'],
+				['Checks', 'Equalities that must hold in every run, or nothing is published.'],
+				['Open items', 'What the chapter does not yet solve or explain.']],
 			caption: 'Chapters, in the order of <code>SIM.do</code>',
 			cap0: 'Chapter 0', cap0_desc: 'what it takes to replicate the simulator in another country (one row per Mexico-specific element of each chapter).',
 			nota: '<b>Note.</b> A chapter’s seal: red if the header lacks a mandatory section (§{obl}; FLAG “incomplete header”); otherwise, the worst seal declared in its inputs (§2) and anchors (§5): ',
@@ -140,34 +168,52 @@
 			'baseline <b><span data-metodo="baseline"></span></b>, ENIGH <span data-metodo="enigh_vintage"></span>, ' + T.datos_al + ' <span data-metodo="data_updated"></span>; ' +
 			T.anios + ': ENIGH <span data-metodo="anios.anioenigh"></span>, ' + T.paquete + ' <span data-metodo="anios.anioPE"></span>, ' + T.vp + ' <span data-metodo="anios.aniovp"></span>.</p>';
 		cont.innerHTML = h;
+		var cols = [T.cols[0]].concat(MOSTRAR_SELLO ? [T.col_sello] : [], T.cols.slice(1));
 		var filas = d.capitulos.map(function (c) {
-			return [String(c.orden_en_SIM), '<a href="' + url('/metodo/' + c.modulo + '/') + '">' + c.modulo + '</a>' + (c.pagina ? ' · <a href="' + c.pagina + (LANG === 'es' ? '?lang=es' : '') + '">' + c.pagina + '</a>' : ''),
-				c.sim_seccion + (c.sim_linea ? ' (l. ' + c.sim_linea + ')' : ''), c.sello,
-				String(c.conteos.entradas), String(c.conteos.anclas), String(c.conteos.decisiones), String(c.conteos.salidas), String(c.conteos.identidades),
-				c.flags.length ? c.flags.join('; ') : '—'];
+			var cuentas = ['entradas', 'anclas', 'decisiones', 'salidas', 'identidades'].map(function (k) { return c.conteos[k]; }).concat(c.flags.length);
+			return [c.modulo].concat(MOSTRAR_SELLO ? [c.sello] : [], cuentas.map(function (n) { return n ? String(n) : '—'; }));
 		});
-		var cols = T.cols;
 		var t = tabla(cols, filas, {caption: T.caption});
-		// los enlaces y los sellos van sin escapar (los construye esta función, no el JSON)
-		t.querySelectorAll('tbody tr').forEach(function (tr, i) {
-			tr.children[1].innerHTML = filas[i][1];
-			tr.children[3].innerHTML = sello(filas[i][3]);
-			tr.setAttribute('data-capitulo', d.capitulos[i].modulo);
+		t.className += ' metodo-indice-caja';
+		t.firstChild.className += ' metodo-indice';
+		var tbody = t.querySelector('tbody'), ths = t.querySelectorAll('thead th'), grupo = null, par = false, primeraCifra = cols.length - (T.cols.length - 1);
+		function filaUnica(clase, html) {
+			var tr = el('tr', {'class': clase});
+			tr.appendChild(el('td', {'colspan': String(cols.length)}, html));
+			return tr;
+		}
+		Array.prototype.slice.call(tbody.children).forEach(function (tr, i) {
+			var c = d.capitulos[i], n = parseInt(c.sim_seccion, 10), nombre = T.nombres[c.modulo];
+			if (n !== grupo) {
+				grupo = n; par = false;
+				var g = filaUnica('metodo-grupo-fila', esc(T.grupos[n] || c.sim_seccion));
+				g.setAttribute('data-grupo', n);
+				tbody.insertBefore(g, tr);
+			}
+			if (par) tr.className = 'metodo-fila-alt';
+			par = !par;
+			tr.setAttribute('data-capitulo', c.modulo);
+			// los enlaces van sin escapar (los construye esta función, no el JSON)
+			var liga = '<a href="' + url('/metodo/' + c.modulo + '/') + '">' + c.modulo + '</a>' + (c.pagina ? ' · <a href="' + c.pagina + (LANG === 'es' ? '?lang=es' : '') + '">' + c.pagina + '</a>' : '');
+			tr.children[0].innerHTML = nombre ? '<span class="metodo-cap-nombre">' + esc(nombre) + '</span> <span class="metodo-cap-tecnico">' + liga + '</span>' : liga;
+			for (var j = primeraCifra; j < cols.length; j++) {
+				var celda = tr.children[j], clase = 'metodo-cifra' + ((j - primeraCifra) % 2 ? ' metodo-col-tinte' : '');
+				ths[j].className = clase;
+				celda.className = clase + (celda.textContent === '—' ? ' metodo-cero' : '');
+			}
+			if (c.flags.length) tr.lastChild.setAttribute('title', c.flags.join('; '));
 		});
-		// Capítulo 0: primera fila de la tabla (una sola celda que ocupa el resto de las columnas)
-		var tr0 = el('tr', {'class': 'metodo-cap0-fila', 'data-cap0': '1'});
-		tr0.appendChild(el('td', {'data-col': '#'}, '0'));
-		tr0.appendChild(el('td', {'colspan': String(cols.length - 1), 'data-col': cols[1]},
-			'<a href="' + url('/metodo/cap0/') + '">' + T.cap0 + ' — ' + md(d.cap0.titulo) + '</a>: ' + T.cap0_desc));
-		t.querySelector('tbody').insertBefore(tr0, t.querySelector('tbody').firstChild);
+		// Capítulo 0: primera fila de la tabla
+		var tr0 = filaUnica('metodo-cap0-fila', '<a href="' + url('/metodo/cap0/') + '">' + T.cap0 + ' — ' + md(d.cap0.titulo) + '</a>: ' + T.cap0_desc);
+		tr0.setAttribute('data-cap0', '1');
+		tbody.insertBefore(tr0, tbody.firstChild);
 		cont.appendChild(t);
-		var nota = el('div', null, '');
-		h = '';
-		h += '<p class="lead-nota metodo-nota-indice">' + T.nota.replace('{obl}', d.obligatorias.join(', §')) +
-			sello('verde') + ' ' + T.s_verde + ' · ' + sello('amarillo') + ' ' + T.s_amarillo + ' · ' + sello('rojo') + ' ' + T.s_rojo + ' · ' + sello('sin sello') + ' ' + T.s_sin + '. ' +
-			T.n_caps + ': <span data-metodo="resumen.capitulos"></span>; ' + T.n_flags + ': <span data-metodo="resumen.flags"></span>.</p>';
-		nota.innerHTML = h;
-		cont.appendChild(nota.firstChild);
+		cont.appendChild(el('div', {'class': 'metodo-leyenda'}, T.leyenda.map(function (l) { return '<p><b>' + l[0] + '.</b> ' + l[1] + '</p>'; }).join('')));
+		if (MOSTRAR_SELLO) {
+			cont.appendChild(el('p', {'class': 'lead-nota metodo-nota-indice'}, T.nota.replace('{obl}', d.obligatorias.join(', §')) +
+				sello('verde') + ' ' + T.s_verde + ' · ' + sello('amarillo') + ' ' + T.s_amarillo + ' · ' + sello('rojo') + ' ' + T.s_rojo + ' · ' + sello('sin sello') + ' ' + T.s_sin + '. ' +
+				T.n_caps + ': <span data-metodo="resumen.capitulos"></span>; ' + T.n_flags + ': <span data-metodo="resumen.flags"></span>.'));
+		}
 		llena(cont, d);
 	}
 

@@ -71,6 +71,7 @@ jobs:
       - run: bash 05_scripts/pruebas/prueba-sitio-seguridad.sh
       - run: bash 05_scripts/pruebas/prueba-manifiesto-default.sh
       - run: bash 05_scripts/pruebas/prueba-humo-calcular.sh
+      - run: bash 05_scripts/pruebas/prueba-publicador.sh
 
   sitio-autocontenido:
     name: "sitio auto-contenido (docroot == git ls-files 04_1/)"

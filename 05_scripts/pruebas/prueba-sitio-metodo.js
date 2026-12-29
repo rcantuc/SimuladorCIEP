@@ -1,6 +1,8 @@
 // prueba-sitio-metodo.js <urlBase> <metodo.json> — /metodo con Chrome headless (puppeteer-core), 8.18.
 // Abre el índice, el capítulo 0 y cada capítulo; espera a que js/metodo-capitulo.js termine (data-metodo-estado="ok") y comprueba:
-//   - índice: cada <span data-metodo> se llenó (ninguno «—»); una fila por capítulo con su sello igual al del JSON; enlace al cap0;
+//   - índice (es y en): cada <span data-metodo> se llenó (ninguno «—»); rótulos de columna y leyenda; una fila de grupo por sección
+//     y una fila por capítulo con su nombre llano, módulo con liga y conteos del JSON (cero = «—», FLAGs en el title); sello y su
+//     nota solo con MOSTRAR_SELLO = true; a 360 px la página no desborda; enlace al cap0;
 //   - capítulo: la cabecera (dl.metodo-meta) y las diez secciones de la plantilla en orden; cada sección no vacía en el JSON trae
 //     al menos una tabla o un párrafo y cada vacía su aviso con el FLAG; el sello de la cabecera es el del JSON;
 //   - capítulo 0: tantas secciones como el JSON más la bibliografía; en la tabla de requerimientos la columna «Otro país» está vacía;
@@ -16,6 +18,73 @@ const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Conte
 let fallos = 0;
 const ok = (cond, msg) => { console.log((cond ? 'OK     ' : 'FALLO  ') + msg); if (!cond) fallos++; };
 const d = JSON.parse(fs.readFileSync(rutaJson, 'utf8'));
+
+const mostrarSello = /var MOSTRAR_SELLO = true;/.test(fs.readFileSync(require('path').join(__dirname, '../../04_1_simuladorfiscal.ciep.mx/js/metodo-capitulo.js'), 'utf8'));
+const MODULOS = ['Poblacion', 'PIBDeflactor', 'SCN', 'Expenditure', 'Households', 'NTA', 'PerfilesSim', 'LIF', 'ISR_Mod', 'IVA_Mod', 'TasasEfectivas', 'PEF', 'Precache', 'GastoPC', 'SHRFSP', 'Simulador', 'FiscalGap', 'SankeySF', 'Entidades', 'output'];
+const INDICE = {
+  es: {
+    cols: ['Capítulo', 'Fuentes de datos', 'Totales oficiales', 'Decisiones de método', 'Archivos que produce', 'Comprobaciones', 'Pendientes'], sello: 'Sello',
+    nombres: ['Población', 'PIB y precios', 'Cuentas nacionales', 'Consumo de los hogares', 'Ingreso de los hogares', 'Cuentas por edad', 'Perfiles por edad', 'Ley de Ingresos', 'Impuesto sobre la renta', 'IVA', 'Tasas efectivas', 'Presupuesto de Egresos', 'Cálculo previo', 'Gasto por persona', 'Deuda pública', 'Aportaciones por edad', 'Brecha fiscal', 'Diagrama del sistema fiscal', 'Entidades federativas', 'Salida al sitio'],
+    grupos: ['Demografía', 'Economía', 'Hogares', 'Ingresos públicos', 'Gasto público', 'Deuda', 'Ciclo de vida fiscal'],
+  },
+  en: {
+    cols: ['Chapter', 'Data sources', 'Official totals', 'Method decisions', 'Files produced', 'Checks', 'Open items'], sello: 'Seal',
+    nombres: ['Population', 'GDP and prices', 'National accounts', 'Household consumption', 'Household income', 'Accounts by age', 'Age profiles', 'Revenue Law', 'Income tax', 'VAT', 'Effective rates', 'Expenditure Budget', 'Precomputation', 'Spending per person', 'Public debt', 'Contributions by age', 'Fiscal gap', 'Fiscal system diagram', 'States', 'Site output'],
+    grupos: ['Demographics', 'Economy', 'Households', 'Public revenue', 'Public spending', 'Debt', 'Fiscal life cycle'],
+  },
+};
+
+async function revisaIndice(page, lang) {
+  const x = INDICE[lang];
+  const cols = mostrarSello ? [x.cols[0], x.sello, ...x.cols.slice(1)] : x.cols;
+  const r = await page.evaluate(() => {
+    const t = document.querySelector('table.metodo-indice');
+    return {
+      cols: [...t.querySelectorAll('thead th')].map(th => th.textContent),
+      filas: [...t.querySelectorAll('tbody tr')].map(tr => ({
+        cap: tr.getAttribute('data-capitulo'), grupo: tr.getAttribute('data-grupo'), texto: tr.textContent,
+        nombre: (tr.querySelector('.metodo-cap-nombre') || {}).textContent || '',
+        liga: (tr.querySelector('a') || { textContent: '' }).textContent,
+        sello: tr.querySelector('.metodo-sello') ? tr.querySelector('.metodo-sello').getAttribute('data-sello') : '',
+        cifras: [...tr.querySelectorAll('td.metodo-cifra')].map(td => td.textContent),
+        title: tr.lastElementChild.getAttribute('title') || '',
+      })),
+      leyenda: [...document.querySelectorAll('.metodo-leyenda b')].map(b => b.textContent),
+      sellos: document.querySelectorAll('#metodo-contenido .metodo-sello').length,
+      nota: document.querySelectorAll('.metodo-nota-indice').length,
+      capitulos: window.metodoData.capitulos,
+    };
+  });
+  const tag = 'índice ' + lang + ': ';
+  ok(JSON.stringify(r.cols) === JSON.stringify(cols), tag + 'columnas ' + r.cols.join(' | '));
+  ok(JSON.stringify(r.leyenda) === JSON.stringify(x.cols.slice(1).map(c => c + '.')), tag + 'leyenda de las ' + r.leyenda.length + ' columnas numéricas');
+  const filas = r.filas.filter(f => f.cap);
+  ok(filas.length === d.capitulos.length && filas.every((f, i) => f.cap === d.capitulos[i].modulo), tag + filas.length + ' filas = ' + d.capitulos.length + ' capítulos, en el orden de SIM.do');
+  const mal = filas.filter((f, i) => {
+    const c = r.capitulos[i], k = MODULOS.indexOf(c.modulo);
+    const cifras = [...['entradas', 'anclas', 'decisiones', 'salidas', 'identidades'].map(n => c.conteos[n]), c.flags.length].map(n => n ? String(n) : '—');
+    return f.nombre !== (k < 0 ? '' : x.nombres[k]) || f.liga !== c.modulo || JSON.stringify(f.cifras) !== JSON.stringify(cifras) || f.title !== c.flags.join('; ') || f.sello !== (mostrarSello ? c.sello : '');
+  });
+  ok(mal.length === 0, tag + 'nombre llano, liga, conteos, title y sello de cada fila = JSON' + (mal.length ? ' (mal: ' + mal.map(f => f.cap).join(', ') + ')' : ''));
+  const esperado = [], vistos = [];
+  r.capitulos.forEach(c => {
+    const n = parseInt(c.sim_seccion, 10);
+    if (!vistos.includes(n)) { vistos.push(n); esperado.push('G:' + x.grupos[n - 1]); }
+    esperado.push(c.modulo);
+  });
+  const real = r.filas.slice(1).map(f => f.grupo ? 'G:' + f.texto : f.cap);
+  ok(JSON.stringify(real) === JSON.stringify(esperado), tag + vistos.length + ' filas de grupo, cada una antes de sus capítulos');
+  ok(mostrarSello ? r.nota === 1 && r.sellos > 0 : r.nota === 0 && r.sellos === 0, tag + 'columna y nota de sellos ' + (mostrarSello ? 'visibles' : 'ocultas') + ' (MOSTRAR_SELLO)');
+  const original = page.viewport();
+  await page.setViewport({ width: 360, height: 800 });
+  const ancho = await page.evaluate(() => ({
+    pagina: document.documentElement.scrollWidth,
+    caja: document.querySelector('.metodo-indice-caja').getBoundingClientRect().right,
+    tecnico: getComputedStyle(document.querySelector('.metodo-cap-tecnico')).display,
+  }));
+  await page.setViewport(original);
+  ok(ancho.pagina <= 360 && ancho.caja <= 360 && ancho.tecnico === 'block', tag + 'a 360 px no desborda (página ' + ancho.pagina + ' px) y el nombre técnico baja de renglón');
+}
 
 function get(url) {
   return new Promise(resolve => {
@@ -56,8 +125,7 @@ function get(url) {
   let page = await abre('/metodo/');
   const vacios = await page.$$eval('[data-metodo]', ss => ss.filter(s => s.textContent === '—' || s.textContent === '').map(s => s.getAttribute('data-metodo')));
   ok(vacios.length === 0, 'índice: todos los <span data-metodo> se llenaron' + (vacios.length ? ' (vacíos: ' + vacios.join(', ') + ')' : ''));
-  const filas = await page.$$eval('table.metodo-tabla-generada tbody tr[data-capitulo]', trs => trs.map(tr => ({ cap: tr.getAttribute('data-capitulo'), sello: (tr.querySelector('.metodo-sello') || {}).getAttribute ? tr.querySelector('.metodo-sello').getAttribute('data-sello') : '' })));
-  ok(filas.length === d.capitulos.length && filas.every((f, i) => f.cap === d.capitulos[i].modulo && f.sello === d.capitulos[i].sello), 'índice: ' + filas.length + ' filas = ' + d.capitulos.length + ' capítulos, en el orden de SIM.do y con el sello del JSON');
+  await revisaIndice(page, 'es');
   ok(await page.$('a[href="/metodo/cap0/"]') !== null, 'índice: enlace al capítulo 0');
   await page.close();
 
@@ -106,6 +174,7 @@ function get(url) {
         internos: [...document.querySelectorAll('#metodo-contenido a[href^="/metodo/"]')].map(a => a.getAttribute('href')),
       }));
     } catch (e) { r = { estado: 'timeout' }; }
+    if (ruta === '/metodo/?lang=en' && r.estado === 'ok') await revisaIndice(page, 'en');
     const sinLang = (r.internos || []).filter(h => !/[?]lang=en/.test(h));
     ok(r.estado === 'ok' && r.lang === 'en' && r.idioma === 'en' && r.bandera === 'en' && sinLang.length === 0,
       ruta + ' en inglés: pinta desde metodo-en.json, html lang=en, bandera EN activa, ' + (r.internos || []).length + ' enlaces internos con ?lang=en' +
