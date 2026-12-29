@@ -109,6 +109,11 @@
 ****   isr_personas_ancla, consumo_ancla, iepsnp_macro, ieps_relativo, consumo_precios: los leen NTA.do, Expenditure.do, PerfilesSim.do y TasasEfectivas.ado.
 ****   Gates nuevos (§11.5, 1e-9): Σ ISR_PF = Σ ITAN PF (pfae + pfsae) con itan_rangos; Σ ISR_PM = LIF ISR PM.
 ****
+**** Parámetros de ley del año de la encuesta (decisión de Ricardo Cantú, 28-dic-2026). §0 fija dos por encuesta: smdf, la UMA diaria, y smg,
+**** el salario mínimo general diario. Las exenciones y los topes se miden en UMA; smg solo decide quién gana el salario mínimo (§3.2, tsm).
+**** Antes de esta corrección la encuesta de 2024 llevaba el salario mínimo, 248.93, en smdf.
+****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
+****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
 **** resultados de la corrida (§11.1–§11.3: N formales, cut-off de PF y PM) siguen en el log):
@@ -148,7 +153,8 @@ if "`1'" == "" {
 	local altimir = "yes"
 	local SubsidioEmpleo = 32841000000 	// Presupuesto de gastos fiscales (2024)
 	local udis = 8.15			// Promedio de valor de UDIS de enero a diciembre 2024
-	local smdf = 248.93			// Unidad de medida y actualizacion (UMA)
+	local smdf = 108.57			// Unidad de medida y actualizacion (UMA)
+	local smg = 248.93			// Salario minimo general
 	local aniovp = 2024
 	local anioenigh = 2024
 	scalar anioenigh = 2024
@@ -160,7 +166,8 @@ if `1' >= 2024 {
 	local altimir = "yes"
 	local SubsidioEmpleo = 32841000000 	// Presupuesto de gastos fiscales (2024)
 	local udis = 8.15			// Promedio de valor de UDIS de enero a diciembre 2024
-	local smdf = 248.93			// Unidad de medida y actualizacion (UMA)
+	local smdf = 108.57			// Unidad de medida y actualizacion (UMA)
+	local smg = 248.93			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2024
 }
@@ -171,6 +178,7 @@ if `1' >= 2022 & `1' < 2024 {
 	local SubsidioEmpleo = 43131000000 	// Presupuesto de gastos fiscales (2022)
 	local udis = 7.380711			// Promedio de valor de UDIS de enero a diciembre 2022
 	local smdf = 96.22			// Unidad de medida y actualizacion (UMA)
+	local smg = 172.87			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2022
 }
@@ -181,6 +189,7 @@ if `1' >= 2020 & `1' < 2022 {
 	local SubsidioEmpleo = 49997000000 	// Presupuesto de gastos fiscales (2020)
 	local udis = 6.496487003		// Promedio de valor de UDIS de enero a diciembre 2020
 	local smdf = 86.88			// Unidad de medida y actualizacion (UMA)
+	local smg = 123.22			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2020
 }
@@ -191,6 +200,7 @@ if `1' >= 2018 & `1' < 2020 {
 	local SubsidioEmpleo = 50979000000 	// Presupuesto de gastos fiscales (2018)
 	local udis = 6.054085			// Promedio de valor de UDIS de enero a diciembre 2018
 	local smdf = 80.60			// Unidad de medida y actualizacion (UMA)
+	local smg = 88.36			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2018
 }
@@ -201,6 +211,7 @@ if `1' >= 2016 & `1' < 2018 {
 	local SubsidioEmpleo = 43707000000	// Presupuesto de gastos fiscales (2016)
 	local udis = 5.4490872131		// Promedio de valor de UDIS de enero a diciembre 2016
 	local smdf = 73.04			// Unidad de medida y actualizacion (UMA)
+	local smg = 73.04			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2016
 }
@@ -211,6 +222,7 @@ if `1' >= 2014 & `1' < 2016 {
 	local SubsidioEmpleo = 43707000000	// Presupuesto de gastos fiscales (2016)
 	local udis = 5.4490872131		// Promedio de valor de UDIS de enero a diciembre 2016
 	local smdf = 73.04			// Unidad de medida y actualizacion (UMA)
+	local smg = 67.29			// Salario minimo general
 	local aniovp = `1'
 	local anioenigh = 2014
 }
@@ -948,7 +960,7 @@ II. Por el excedente de las prestaciones exceptuadas del pago del impuesto a que
 anterior, se pagara el impuesto en los terminos de este Titulo*/
 
 * f. Horas extras *
-g tsm = p001/360/`smdf' if p001 > 0
+g tsm = p001/360/`smg' if p001 > 0
 g exen_horas = min(.5*ing_horas,5*`smdf'*360,ing_horas)
 replace exen_horas = ing_horas if tsm <= 1
 
