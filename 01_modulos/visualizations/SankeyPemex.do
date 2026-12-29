@@ -3,7 +3,23 @@
 *** LINGO, Sankey's de Pemex ***
 ***                          ***
 ********************************
-clear all
+** §1 Propósito: un diagrama de flujos por año con las cuentas de Pemex y lo que da y recibe de la Federación. Ninguna cifra se escribe aquí.
+** §2 Entradas:
+**   Energia.do: ventas, otros ingresos, derechos, gasto, apoyos patrimoniales (PEF) y los dos balances. La regla de cada uno vive allá.
+**   DatosAbiertos, destinos de lo que recibe el FMP: XOA0807 (total de transferencias ordinarias; igual a FMP_Derechos desde 2016) y, dentro de
+**   él, lo que va a la Tesorería: XOA0814 (fiscalización), XOA0815 (municipios), XOA0816 (anticipo) y XOA0817 (presupuesto). El resto se
+**   queda en fondos: estabilización, entidades productoras e investigación.
+** §3 Definiciones:
+**   Años: los observados completos en Energia.do que además tienen destinos del FMP.
+**   Derechos que pasan por el FMP = los de Pemex, sin exceder lo que el FMP repartió; el sobrante va directo a la Federación. El FMP también recibe
+**   lo que pagan los contratos: por eso su total puede superar los derechos de Pemex. Esa parte no es de Pemex y no entra al diagrama.
+**   Lo que se queda en fondos del FMP = esos derechos por la proporción de XOA0807 que no va a la Tesorería (supone la misma mezcla para Pemex
+**   que para los contratos, porque Hacienda no la separa).
+**   Balance fiscal del diagrama = el de Energia.do menos lo que se queda en los fondos del FMP: ese dinero no llega a la Tesorería.
+**   Un balance negativo se dibuja al revés y se llama déficit; la nota de la gráfica (let nota<año>, en el mismo .js) da su monto.
+** §4 Comprobaciones, siempre y a un peso: ingresos - gastos = balance financiero; balance fiscal = el de Energia.do menos los fondos; y en cada
+**   nodo intermedio entra lo mismo que sale. El .js redondea cada flujo a miles de millones: ahí el cierre es salvo redondeo.
+** §6 Salidas: users/$id/SankeyPemex/sankey-<año>.js. Queda en memoria la serie anual, en pesos corrientes.
 if `"${SIMROOT}"' == "" {
 	di as err "SankeyPemex.do: falta la global SIMROOT (la raíz del repo). Corre antes profile.do o SIM.do §0, o define: global SIMROOT \"<carpeta del repo>\""
 	exit 198
@@ -12,7 +28,13 @@ if "$id" == "" {
 	di as err "SankeyPemex.do: falta la global id (la carpeta users/<id>/ donde SankeySumLoop escribe SankeyPemex/). Corre antes profile.do o SIM.do §0, o define: global id \"<usuario>\""
 	exit 198
 }
-capture mkdir "${SIMROOT}/raw/temp"
+foreach s in anioPE aniovp {
+	capture confirm scalar `s'
+	if _rc {
+		di as err "SankeyPemex.do: falta el escalar `s', que lee Energia.do. Corre antes profile.do o SIM.do §0"
+		exit 198
+	}
+}
 capture mkdir "${SIMROOT}/users/$id"
 capture mkdir "${SIMROOT}/users/$id/SankeyPemex"
 cd "${SIMROOT}"
@@ -23,296 +45,141 @@ cd "${SIMROOT}"
 *** 1. Bases de datos ***
 ***                   ***
 *************************
-*local 1 "update"
-if "`1'" == "update" {
-	** 1.1. Ventas netas de bienes y servicios **
-	DatosAbiertos XKC0106, nog
-	rename monto Ventas
-	keep anio Ventas
-	save "${SIMROOT}/raw/temp/XKC0106.dta", replace
+** 1.1. Destinos del FMP **
+tempfile destinos
+local primera = 1
+foreach clave in XOA0807 XOA0814 XOA0815 XOA0816 XOA0817 {
+	quietly {
+		DatosAbiertos `clave', nog
+		keep if mes == 12
+		keep anio monto
+		rename monto `clave'
+		if !`primera' merge 1:1 anio using `destinos', nogen
+		save `destinos', replace
+	}
+	local primera = 0
+}
 
-	** 1.2. Otros ingresos **
-	DatosAbiertos XKC0179, nog
-	rename monto OtrosIngresos
-	keep anio OtrosIngresos
-	save "${SIMROOT}/raw/temp/XKC0179.dta", replace
+** 1.2. Cuentas de Pemex: la serie de Energia.do, sin sus gráficas ni sus archivos **
+local nographs "$nographs"
+local export `"$export"'
+global nographs "nographs"
+global export ""
+capture noisily quietly run "${SIMROOT}/01_modulos/libro/Energia.do"
+local rc = _rc
+global nographs "`nographs'"
+global export `"`export'"'
+if `rc' exit `rc'
 
-	** 2.1. Derechos y enteros **
-	DatosAbiertos XKC0113, nog
-	rename monto Derechos
-	keep anio Derechos
-	save "${SIMROOT}/raw/temp/XKC0113.dta", replace
-
-	** 2.2. Gasto programable **
-	DatosAbiertos XKC0131, nog
-	rename monto Programable
-	keep anio Programable
-	save "${SIMROOT}/raw/temp/XKC0131.dta", replace
-
-	** 2.2.1 Pensiones y jubilaciones **
-	DatosAbiertos XKC0139, nog
-	rename monto Pensiones
-	keep anio Pensiones
-	save "${SIMROOT}/raw/temp/XKC0139.dta", replace
-
-	** 2.2.2. Gastos de inversión **
-	DatosAbiertos XKC0145, nog
-	rename monto Inversion
-	keep anio Inversion
-	save "${SIMROOT}/raw/temp/XKC0145.dta", replace
-
-	** 2.3. Gasto no programable **
-	DatosAbiertos XKC0157, nog
-	rename monto NoProgramable
-	keep anio NoProgramable
-	save "${SIMROOT}/raw/temp/XKC0157.dta", replace
+quietly {
+	keep if !presupuesto
+	merge 1:1 anio using `destinos', nogen keep(match)
+	g double aTesoreria = XOA0814 + XOA0815 + XOA0816 + XOA0817
+	keep if XOA0807 > 0 & XOA0807 < . & aTesoreria < .
+	sort anio
 }
 
 
-** 1.2. Información adicional **
-forvalues anio = 2019(1)2025 {
-	if "`anio'" == "2019" {
-		local apoyospatrimoniales = 122131*1000000
-		local fmp = 410158961425
-		local fmp_feip_feief = 3.42
-		local fmp_feh = 1.05
-		local fmp_investigacion = 0.78
-		local fmp_tesofe = 94.75
-	}
-	if "`anio'" == "2020" {
-		local apoyospatrimoniales = 46256*1000000
-		local fmp = 187271584137
-		local fmp_feip_feief = 5.91
-		local fmp_feh = 1.79
-		local fmp_investigacion = 1.35
-		local fmp_tesofe = 90.95
-	}
-	if "`anio'" == "2021" {
-		local apoyospatrimoniales = 316354*1000000
-		local fmp = 383922663710
-		local fmp_feip_feief = 2.67
-		local fmp_feh = 0.83
-		local fmp_investigacion = 0.61
-		local fmp_tesofe = 95.89
-	}
-	if "`anio'" == "2022" {
-		local apoyospatrimoniales = 188306*1000000
-		local fmp = 529233592611
-		local fmp_feip_feief = 1.66
-		local fmp_feh = 0.51
-		local fmp_investigacion = 0.38
-		local fmp_tesofe = 97.45
-	}
-	if "`anio'" == "2023" {
-		local apoyospatrimoniales = 166615122970
-		local fmp = 255633786073
-		local fmp_feip_feief = 4.05
-		local fmp_feh = 1.24
-		local fmp_investigacion = 0.93
-		local fmp_tesofe = 93.78
-	}
-	if "`anio'" == "2024" {
-		local apoyospatrimoniales = 170929000000 // TODO: Actualizar con datos más recientes
-		local fmp = 41468323430/.2616
-		local fmp_feip_feief = 4.05
-		local fmp_feh = 1.24
-		local fmp_investigacion = 0.93
-		local fmp_tesofe = 93.78
-	}
-	if "`anio'" == "2025" {
-		local apoyospatrimoniales = 0
-		local fmp = 0
-		local fmp_feip_feief = 0.00
-		local fmp_feh = 0.00
-		local fmp_investigacion = 0.00
-		local fmp_tesofe = 0.00
-	}
-	
+*************************
+***                   ***
+*** 2. Cuentas        ***
+***                   ***
+*************************
+g double externosP = otrosP - apoyoP
+g double operativosP = progP - pensP - invP
+g double porFMP = min(derechosP, XOA0807)
+g double directo = derechosP - porFMP
+g double tesoreria = porFMP*aTesoreria/XOA0807
+g double fondos = porFMP - tesoreria
+g double financiero = (ventasP + externosP + apoyoP) - (derechosP + operativosP + pensP + invP + deudaP)
+g double fiscal = directo + tesoreria + financiero - apoyoP
+format externosP-fiscal %20.0fc
 
-
-	***************************************
-	***                                 ***
-	*** Eje 1: Ingresos propios (PEMEX) ***
-	***                                 ***
-	***************************************
-	use "${SIMROOT}/raw/temp/XKC0106.dta", clear
-	append using "${SIMROOT}/raw/temp/XKC0179.dta"
-
-	collapse (sum) Ing_Propios__Ventas=Ventas ///
-		Ing_Propios_Otros_Ingresos=OtrosIngresos ///
-		if anio == `anio', by(anio)
-
-	** 1.2. Reshape para el Sankey **
-	tempvar from to
-	g `to' = "Pemex"
-	reshape long Ing_Propios_, i(`to') j(`from') string
-
-	encode `to', g(to)
-	encode `from', g(from)
-
-	rename Ing_Propios_ profile
-
-	tabstat profile, s(sum) save
-	local ingresosPemex = r(StatTotal)[1,1] 
-	local ingresosPemex = `ingresosPemex' // + `apoyospatrimoniales'
-
-	replace profile = profile / 1000000000
-	tempfile eje`anio'1
-	save `eje`anio'1'
-
-
-	*********************************************************
-	***                                                   ***
-	*** Eje 2: Gastos operativos, financieros e impuestos ***
-	***                                                   ***
-	*********************************************************
-	use "${SIMROOT}/raw/temp/XKC0113.dta", clear
-	append using "${SIMROOT}/raw/temp/XKC0131.dta"
-	append using "${SIMROOT}/raw/temp/XKC0157.dta"
-	append using "${SIMROOT}/raw/temp/XKC0139.dta"
-	append using "${SIMROOT}/raw/temp/XKC0145.dta"
-
-	collapse (sum) Gastos_Derechos_y_Enteros=Derechos ///
-		Gastos__Gastos_Operativos=Programable ///
-		Gastos__Gastos_Financieros=NoProgramable ///
-		Gastos__Pensiones=Pensiones ///
-		Gastos__Inversión=Inversion ///
-		if anio == `anio', by(anio)
-
-	replace Gastos__Gastos_Operativos = Gastos__Gastos_Operativos - Gastos__Pensiones - Gastos__Inversión
-
-	tabstat Gastos_Derechos, s(sum) save
-	local gastosDerechos = r(StatTotal)[1,1]
-
-	tempvar from to
-	g `from' = "Pemex"
-	reshape long Gastos_, i(`from') j(`to') string
-
-	encode `to', g(to)
-	encode `from', g(from)
-
-	rename Gastos_ profile
-
-	tabstat profile, s(sum) save
-	local gastosPemex = r(StatTotal)[1,1]
-
-	local balance = 0
-	if `ingresosPemex' - `gastosPemex' > 0 {
-		local balance = `ingresosPemex' - `gastosPemex'
-	}
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 1 in -1
-	replace to = 203 in -1
-	replace profile = `balance' in -1
-	label define to 203 "__BALANCE FINANCIERO", add
-
-	replace profile = profile / 1000000000
-	tempfile eje`anio'2
-	save `eje`anio'2'
-
-
-	********************************************************
-	***                                                  ***
-	*** Eje 3: Aportaciones al gobierno federal y al FMP ***
-	***                                                  ***
-	********************************************************
-	use `eje`anio'2', clear
-	collapse (sum) profile if to == 1, by(to anio)
-	rename to from 
-
-	g to = 6
-	label define to 6 "FMP", add
-	label values to to
-
-	tabstat profile, s(sum) save
-	local DerechosEnteros = r(StatTotal)[1,1]
-
-	replace profile = `fmp' / 1000000000
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 1 in -1
-	replace to = 7 in -1
-	label define to 7 "Federación", add
-	replace profile = `DerechosEnteros' - (`fmp')/1000000000 in -1
-	local impuestosExtrac_Explora = profile*1000000000 in -1
-	local gastosDerechos = `gastosDerechos' - `impuestosExtrac_Explora'
-
-	tempfile eje`anio'3
-	save `eje`anio'3'
-
-
-	********************************
-	** Eje 4: Aportaciones del FMP **
-	use `eje`anio'3', clear
-	collapse (sum) profile if to == 6, by(to anio)
-	rename to from 
-
-	g to = 7
-	label values to to
-
-	tabstat profile, s(sum) save
-	local profile = r(StatTotal)[1,1]
-	replace profile = `profile' * `fmp_tesofe' / 100
-
-	/*set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 6 in -1
-	replace to = 101 in -1
-	replace profile = `profile' * `fmp_feip_feief' / 100 in -1
-	label define to 101 "Fondos", add
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 6 in -1
-	replace to = 102 in -1
-	replace profile = `profile' * `fmp_feh' / 100 in -1
-	label define to 102 "Fondos", add
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 6 in -1
-	replace to = 103 in -1
-	replace profile = `profile' * `fmp_investigacion' / 100 in -1
-	label define to 103 "Fondos", add*/
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 7 in -1
-	replace to = 100 in -1
-	replace profile = (`gastosDerechos'*`fmp_tesofe'/100 - `apoyospatrimoniales' + `impuestosExtrac_Explora' + `balance')/1000000000 in -1
-	label define to 100 "BALANCE FISCAL", add
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 203 in -1
-	replace to = 7 in -1
-	replace profile = `balance' / 1000000000 in -1
-
-	label values to to
-	tempfile eje`anio'4
-	save `eje`anio'4'
-
-
-	**********************************************
-	** Eje 5: Aportaciones del gobierno federal **
-	use `eje`anio'4', clear
-	collapse (sum) profile if to == 7, by(to anio)
-	rename to from
-
-	replace profile = `apoyospatrimoniales' in -1
-	replace profile = profile / 1000000000
-
-	g to = 202
-	label define to 202 "Otros_Ingresos", add
-	label values to to
-
-	tempfile eje`anio'5
-	save `eje`anio'5'
-
-
-	noisily SankeySumLoop, anio(`anio') name(`anio') folder(SankeyPemex) a(`eje`anio'1') b(`eje`anio'2') c(`eje`anio'3') d(`eje`anio'4') e(`eje`anio'5')
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Año") flex
+foreach t in Apoyos FMP Derechos "Por FMP" Fondos Financiero Fiscal "Fiscal Energia" {
+	noisily _log cuadro col, titulo("`t'") fmt(%11.0fc) escala(1e6)
 }
+forvalues i = 1/`=_N' {
+	noisily _log cuadro fila "`=anio[`i']'" "apoyoP[`i']" "XOA0807[`i']" "derechosP[`i']" "porFMP[`i']" "fondos[`i']" "financiero[`i']" "fiscal[`i']" "balsinP[`i']"
+}
+noisily _log cuadro nota "Fiscal = Fiscal Energia - Fondos, lo que se queda en los fondos del FMP."
+noisily _log cuadro print, titulo("Pemex: lo que dibuja cada diagrama") unidad("pesos corrientes, millones") ref("SHCP")
+assert abs(financiero - balconP) < 1
+assert abs(fiscal - (balsinP - fondos)) < 1
 
+
+*************************
+***                   ***
+*** 3. Diagramas      ***
+***                   ***
+*************************
+tempfile serie
+quietly save `serie'
+forvalues i = 1/`=_N' {
+	quietly use `serie', clear
+	local anio = anio[`i']
+
+	** 3.1. Flujos: origen, destino y monto **
+	tempname flujos
+	tempfile eje
+	postfile `flujos' str20(de a) double pesos using `eje'
+	foreach f in "_Ventas Pemex ventasP" "Otros_Ingresos Pemex externosP" "Apoyos_Patrimoniales Pemex apoyoP" ///
+		"Pemex Derechos_y_Enteros derechosP" "Pemex _Gastos_Operativos operativosP" "Pemex _Gastos_Financieros deudaP" ///
+		"Pemex _Pensiones pensP" "Pemex _Inversión invP" "Derechos_y_Enteros FMP porFMP" "Derechos_y_Enteros Federación directo" ///
+		"FMP Federación tesoreria" "FMP Fondos_del_FMP fondos" "Federación Apoyos_Patrimoniales apoyoP" {
+		tokenize "`f'"
+		post `flujos' ("`1'") ("`2'") (`3'[`i'])
+	}
+	local nota "Balance fiscal: descuenta `=trim(string(fondos[`i']/1e6, "%12.0fc"))' millones de pesos de derechos que se quedan en los fondos del FMP."
+	if financiero[`i'] >= 0 {
+		post `flujos' ("Pemex") ("__BALANCE_FINANCIERO") (financiero[`i'])
+		post `flujos' ("__BALANCE_FINANCIERO") ("Federación") (financiero[`i'])
+	}
+	else {
+		post `flujos' ("Federación") ("DÉFICIT_FINANCIERO") (-financiero[`i'])
+		post `flujos' ("DÉFICIT_FINANCIERO") ("Pemex") (-financiero[`i'])
+		local nota "`nota' El balance financiero de Pemex es negativo, `=trim(string(financiero[`i']/1e6, "%12.0fc"))' millones: se dibuja al revés, como lo que falta para cubrir su gasto, y se resta del balance fiscal. No es una transferencia de la Federación."
+	}
+	if fiscal[`i'] >= 0 post `flujos' ("Federación") ("BALANCE_FISCAL") (fiscal[`i'])
+	else {
+		post `flujos' ("DÉFICIT_FISCAL") ("Federación") (-fiscal[`i'])
+		local nota "`nota' El balance fiscal es negativo, `=trim(string(fiscal[`i']/1e6, "%12.0fc"))' millones: se dibuja al revés."
+	}
+	postclose `flujos'
+
+	** 3.2. Cierre: en cada nodo con entradas y salidas, entra lo mismo que sale **
+	quietly {
+		use `eje', clear
+		assert pesos >= 0 & pesos < .
+		drop if pesos == 0
+		save `eje', replace
+		collapse (sum) entra=pesos, by(a)
+		rename a nodo
+		tempfile entradas
+		save `entradas'
+		use `eje', clear
+		collapse (sum) sale=pesos, by(de)
+		rename de nodo
+		merge 1:1 nodo using `entradas', keep(match) nogen
+		count if inlist(nodo, "Pemex", "Derechos_y_Enteros", "FMP", "Federación")
+		assert r(N) == 4
+	}
+	assert abs(entra - sale) < 1
+
+	** 3.3. Archivo **
+	quietly {
+		use `eje', clear
+		g anio = `anio'
+		encode de, g(from)
+		encode a, g(to)
+		g double profile = pesos/1e9
+		save `eje', replace
+	}
+	noisily SankeySumLoop, anio(`anio') name(`anio') folder(SankeyPemex) a(`eje')
+	tempname js
+	file open `js' using "${SIMROOT}/users/$id/SankeyPemex/sankey-`anio'.js", write text append
+	file write `js' `"let nota`anio' = "`nota'";"' _n
+	file close `js'
+}
+quietly use `serie', clear
