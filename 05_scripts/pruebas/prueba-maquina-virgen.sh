@@ -37,9 +37,8 @@
 #                Imprime el tiempo por vintage; exit 0 solo si cada driver llego a VINTAGE_OK.
 #                Medido (2026-10-30, StataNow 19.5 SE, 1 procesador, master/ de -datos): 28-32 min por
 #                vintage sin caches master/<t>/, 16 min con ellas; se corre con nohup y, como maximo,
-#                tres a la vez (una invocacion por vintage). Limite heredado del motor: GastoPC sin los
-#                escalares de SIM.do §5.1 deja Salud y Pensiones en cero (igual que las bases del 8-oct;
-#                reporte F1), asi que la banda del lado gasto solo cubre Educacion, Transferencias e Inversion.
+#                tres a la vez (una invocacion por vintage). Salud y Pensiones
+#                salen del PEF del año (hasta el 27-dic-2026 quedaban en cero: GastoPC pedia los ramos con minusculas).
 #
 #   --zip        (dinamico, ~1 min, sin red)  La via del ALUMNO (2026-10-05): ZIP de
 #                GitHub sin git, carpeta con nombre arbitrario y espacios, sin
@@ -285,7 +284,7 @@ if [[ "$MODE" == "download" && -n "$VINTAGES" ]]; then
         udir="$RAIZ/users/$USUARIO-v$v"
         mkdir -p "$udir"
         wrap="$udir/vintage-aportaciones-wrap.do"
-        printf 'capture set processors 1\nset linesize 200\nsysdir set SITE "%s/"\nadopath ++ "%s"\nadopath ++ "%s/00_comandos"\ndo "%s/05_scripts/datos/vintage-aportaciones.do" %s\n' "$RAIZ" "$RAIZ" "$RAIZ" "$RAIZ" "$v" > "$wrap"
+        printf 'capture set processors 1\nset linesize 200\nset type double\nsysdir set SITE "%s/"\nadopath ++ "%s"\nadopath ++ "%s/00_comandos"\ndo "%s/05_scripts/datos/vintage-aportaciones.do" %s\n' "$RAIZ" "$RAIZ" "$RAIZ" "$RAIZ" "$v" > "$wrap"
         t0=$(date +%s)
         ( cd "$udir" && "$STATA" -b do "$wrap" < /dev/null )
         secs=$(( $(date +%s) - t0 ))

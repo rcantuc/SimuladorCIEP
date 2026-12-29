@@ -668,6 +668,69 @@ body.metodo {
 .metodo-tabla-caja {
 	margin-bottom: 8px;
 }
+/* Tabla de capítulos del índice: grupos por sección de SIM.do, filas y columnas alternas, leyenda */
+.metodo-indice-caja {
+	overflow-x: auto;
+}
+.metodo-indice {
+	background: #fff;
+}
+.metodo-indice thead th {
+	white-space: normal;
+	vertical-align: bottom;
+}
+.metodo-indice .metodo-cifra {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+/* el tinte va como imagen para que se sume al gris de la fila */
+.metodo-indice .metodo-col-tinte {
+	background-image: linear-gradient(rgba(199, 37, 78, .05), rgba(199, 37, 78, .05));
+}
+.metodo-indice .metodo-fila-alt td {
+	background-color: #f8f8f8;
+}
+.metodo-indice .metodo-grupo-fila td {
+	background: #e3e6ea;
+	font-weight: 700;
+	color: #000;
+}
+.metodo-indice .metodo-cero {
+	color: #7d7d83;
+}
+.metodo-cap-tecnico {
+	font-size: 10.5px;
+	margin-left: 6px;
+}
+.metodo-leyenda {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px 22px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #555;
+	margin: 10px 0 16px;
+}
+.metodo-leyenda p {
+	margin: 0;
+}
+.metodo-leyenda b {
+	color: #000;
+}
+@media (max-width: 991px) {
+	.metodo-leyenda {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.metodo-cap-tecnico {
+		display: block;
+		margin-left: 0;
+	}
+}
+@media (max-width: 767px) {
+	.metodo-leyenda {
+		grid-template-columns: 1fr;
+	}
+}
 .metodo-fuente-bloque {
 	font-size: 11.5px;
 	color: #7d7d83;

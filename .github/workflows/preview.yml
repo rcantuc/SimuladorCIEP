@@ -1,0 +1,47 @@
+# preview.yml — muestra un PR del sitio en https://simuladorfiscal.ciep.mx:8443/ (con contraseña), antes de publicarlo.
+# Corre solo si el PR lleva la etiqueta `preview`. Hay UNA liga: enseña el último PR etiquetado que se actualizó, y la
+# franja morada dice cuál es. No publica nada: la llave solo escribe en /var/www/preview (05_scripts/publicar/vps/).
+name: preview
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'preview')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Franja de aviso
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash 05_scripts/publicar/vps/franja-preview.sh 04_1_simuladorfiscal.ciep.mx "$PR" "${SHA:0:7}"
+      - name: Subir al preview
+        env:
+          LLAVE: ${{ secrets.PREVIEW_SSH_KEY }}
+          CONOCIDOS: ${{ secrets.PREVIEW_KNOWN_HOSTS }}
+          HOST: ${{ secrets.PREVIEW_HOST }}
+        run: |
+          [[ -n "$LLAVE" && -n "$HOST" ]] || { echo "Faltan los secretos: corre preparar-preview.sh"; exit 1; }
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$LLAVE" > ~/.ssh/preview; printf '%s\n' "$CONOCIDOS" > ~/.ssh/known_hosts)
+          rsync -rt --delete --no-links --chmod=D755,F644 \
+            --exclude='ssl/' --exclude='logs/' --exclude='.htaccess' --exclude='.DS_Store' \
+            -e "ssh -i $HOME/.ssh/preview -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            04_1_simuladorfiscal.ciep.mx/ "preview@$HOST:./"
+          rm -f ~/.ssh/preview
+          echo "Listo: https://simuladorfiscal.ciep.mx:8443/" >> "$GITHUB_STEP_SUMMARY"

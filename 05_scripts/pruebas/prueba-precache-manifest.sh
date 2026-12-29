@@ -52,7 +52,7 @@ correr() {   # $1 nombre, $2 SIMROOT, $3 adopath extra (vacío = 00_comandos del
     local nombre="$1" root="$2" ado="$3" esperado="$4"
     local dir="$TMP/$nombre"; mkdir -p "$dir"
     # sin-00_comandos: el %s del adopath es ${ado:-$REPO_ROOT/00_comandos}
-    printf 'capture set processors 1\nset linesize 200\nglobal SIMROOT "%s"\nadopath ++ "%s"\ncapture noisily _precache_manifest\ndi "rc = " _rc\ndi "version = [`r(version)'"'"']"\ndi "data_updated = [`r(data_updated)'"'"']"\ndi "baseline = [`r(baseline)'"'"']"\n' \
+    printf 'capture set processors 1\nset linesize 200\nset type double\nglobal SIMROOT "%s"\nadopath ++ "%s"\ncapture noisily _precache_manifest\ndi "rc = " _rc\ndi "version = [`r(version)'"'"']"\ndi "data_updated = [`r(data_updated)'"'"']"\ndi "baseline = [`r(baseline)'"'"']"\n' \
         "$root" "${ado:-$REPO_ROOT/00_comandos}" > "$dir/wrap.do"
     ( cd "$dir" && "$STATA" -b do "$dir/wrap.do" < /dev/null )
     local rc; rc="$(grep -E '^rc = ' "$dir/wrap.log" | head -1 | sed 's/rc = //')"

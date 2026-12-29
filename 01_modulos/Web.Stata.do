@@ -7,6 +7,7 @@
 clear all
 macro drop _all
 capture log close _all
+set type double					// el resultado no depende de profile.do ni de la preferencia guardada en cada Stata (sin esto, un Stata nuevo arranca en float)
 timer on 1
 
 
