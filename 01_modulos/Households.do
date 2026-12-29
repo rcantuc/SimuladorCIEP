@@ -2577,8 +2577,8 @@ g double base_isr_pf = `basepf'
 label var base_isr_pf "Base de la tarifa del ISR de personas (ing_bruto_tax + negocios propios con isrpm_incidencia = propiedad): ingreso anual declarado para los rangos del ITAN"
 
 * Limitar deducciones *
-replace deduc_isr = 5*`smdf' if 5*`smdf' <= 15/100*`basepf' & deduc_isr >= 5*`smdf'
-replace deduc_isr = 15/100*`basepf' if 5*`smdf' >= 15/100*`basepf' & deduc_isr >= 15/100*`basepf'
+replace deduc_isr = 5*`smdf'*360 if 5*`smdf'*360 <= 15/100*`basepf' & deduc_isr >= 5*`smdf'*360
+replace deduc_isr = 15/100*`basepf' if 5*`smdf'*360 >= 15/100*`basepf' & deduc_isr >= 15/100*`basepf'
 
 g categF = ""
 forvalues j=`=rowsof(ISR)'(-1)1 {
