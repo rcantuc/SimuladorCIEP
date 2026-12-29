@@ -51,6 +51,10 @@ aserta() { if eval "$1"; then printf 'OK     %s\n' "$2"; else printf 'FALLO  %s\
 echo "## 0. generado == commiteado (metodo.py --check)"
 if python3 -I "$REPO_ROOT/05_scripts/publicar/metodo.py" --check; then echo "OK     metodo.json y las páginas son lo que el repo genera"; else echo "FALLO  lo commiteado difiere de lo generado (regenera con python3 -I 05_scripts/publicar/metodo.py)"; fallos=$((fallos+1)); fi
 
+echo "## 0b. las cifras marcadas en los textos para personas son las de los archivos de Stata"
+if cifras="$(bash "$REPO_ROOT/05_scripts/pruebas/prueba-cifras-metodo.sh" 2>&1)"; then printf 'OK     prueba-cifras-metodo.sh: %s\n' "$(tail -n 1 <<<"$cifras")"
+else printf 'FALLO  prueba-cifras-metodo.sh:\n'; sed 's/^/       /' <<<"$cifras"; fallos=$((fallos+1)); fi
+
 echo "## 1. php -l"
 n_php=0; f_php=0
 for f in "$SITE"/metodo/index.php "$SITE"/metodo/*/index.php "$SITE/plantilla-metodo.php"; do

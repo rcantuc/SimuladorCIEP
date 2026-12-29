@@ -138,6 +138,7 @@
 * §6 Salidas — SALIDAS: users/$id/NTA/nta-persona.dta, nta-grupoedad.json, nta-quinquenio-sexo.json (obligatorio: 36 celdas), nta-identidad.txt,
 *          nta-panel-grupoedad-sexo.json (NTA-3: panel grupo × sexo, §7c); users/$id/SankeyNTA/sankey-v2-grupoedad.json (contrato
 *          v2.1, §7) y sankey-v3-grupoedad.json (NTA-3: contrato v3, edades solo al inicio y al final, §7b; NTA-4: value + pctpib por enlace; el 31/79 de v1 no se toca).
+*          master/<anio>/metodo-hogares.json (§9; solo en la corrida de SIM.do): las cifras MetH* del texto para personas del capítulo de hogares de /metodo.
 * Nada de literales: todo número que sale viene de escalar/SCN/LIF/PEF o de la base.
 * §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md fila 16; CUAD-2 §9 lo completa):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
@@ -2645,6 +2646,72 @@ noisily _log aviso, tipo(Salida) texto("users/$id/NTA/: nta-persona.dta, nta-gru
 noisily _log aviso, tipo(Salida) texto("users/$id/SankeyNTA/: sankey-v2-grupoedad.json, sankey-v3-grupoedad.json, sankey-v4-economia.json") ref("runbook §12")
 if `ok' == 0 {
 	noisily _log aviso, tipo(GATE) texto("NTA: algún gate interno quedó ROJO (ver arriba); 05_scripts/pruebas/prueba-nta-identidad.sh lo confirma") rojo
+}
+
+**********************************
+**# 9. Cifras del texto para personas (capítulo de hogares de /metodo)
+**********************************
+* Decisión de Ricardo (28-dic-2026): ninguna cifra publicada se escribe a mano. Las de 02_governance/1_metodologia/1_hogares.md se registran con
+* escalar (nombres MetH*) en el módulo que las calcula y aquí se escriben todas juntas. Este bloque solo mide y escribe: no cambia ningún resultado.
+* 9.1 Concentración del ahorro neto de los hogares en pocos registros (de 01_modulos/ColaPareto.do §3.3, rama noche/cola-pareto: solo la medición).
+* «Más alto» = ahorro por persona × factor (CUAD-3 §4.0, nota del 25-dic-2026). No ordena la base: busca el máximo MetHAhorroRegistros veces. *
+quietly {
+	tempvar methS methLibre
+	tempname methMax methTot methAcum methUno
+	local methN = 10
+	g double `methS' = S_hh*factor
+	g byte `methLibre' = `methS' < .
+	summarize `methS', meanonly
+	scalar `methTot' = r(sum)
+	scalar `methAcum' = 0
+	scalar `methUno' = .
+	local faltan = `methN'
+	while `faltan' > 0 {
+		summarize `methS' if `methLibre', meanonly
+		if r(N) == 0 continue, break
+		scalar `methMax' = r(max)
+		if scalar(`methUno') >= . scalar `methUno' = scalar(`methMax')
+		count if `methLibre' & `methS' == scalar(`methMax')
+		local k = min(r(N), `faltan')
+		scalar `methAcum' = scalar(`methAcum') + `k'*scalar(`methMax')
+		replace `methLibre' = 0 if `methS' == scalar(`methMax')
+		local faltan = `faltan' - `k'
+	}
+	drop `methS' `methLibre'
+}
+escalar pct MetHAhorroPctRegistro = scalar(`methUno')/scalar(`methTot')*100
+escalar pct MetHAhorroPctRegistros = scalar(`methAcum')/scalar(`methTot')*100
+escalar custom(%4.0f) MetHAhorroRegistros = `methN'
+scalar drop `methMax' `methTot' `methAcum' `methUno'
+
+* 9.2 Una sola llamada a scalarjson escribe todas las MetH* de la sesión: las de Households.do §9, §9.1, §11 y §12 y las tres de arriba. Solo dentro de
+* la corrida de SIM.do: NTA.do suelto no trae las de Households.do y no debe pisar el archivo. scalarjson ordena su serie de una fila, y cada sort
+* mueve el generador con el que Stata desempata los siguientes: su estado se guarda y se repone, para que el resto de la corrida no se entere. *
+capture confirm scalar MetHEnighSalarios
+if _rc == 0 {
+	local meth ""
+	foreach e of global scalarlatex_reg {
+		gettoken nm : e, parse(":")
+		if substr("`nm'", 1, 4) == "MetH" local meth "`meth' `nm'"
+	}
+	preserve
+	quietly {
+		clear
+		set obs 1
+		g int anio = `anio'
+		tempfile methserie
+		save `methserie'
+	}
+	restore
+	local methsort "`c(sortrngstate)'"
+	scalarjson, nodo("metodo-hogares") titulo("Cifras del capítulo de hogares de /metodo, ENIGH `anio'") anioref(`anio') piso(`anio') ///
+		corteanio(`anio') cortetexto("ENIGH `anio'") serie(`methserie') origenserie("escalares MetH de Households.do y NTA.do") ///
+		escalares(`meth') saving("${SIMROOT}/master/`anio'/metodo-hogares.json")
+	capture set sortrngstate `methsort'
+	if _rc != 0 | "`methsort'" == "" {
+		noisily _log aviso, tipo(FLAG) texto("NTA §9: no se repuso el estado de desempate de sort tras scalarjson; la corrida puede no ser byte-idéntica") rojo
+	}
+	noisily _log aviso, tipo(Salida) texto("master/`anio'/metodo-hogares.json: `: word count `meth'' cifras MetH del capítulo de hogares de /metodo") ref("cifras-metodo.py")
 }
 timer off 14
 timer list 14

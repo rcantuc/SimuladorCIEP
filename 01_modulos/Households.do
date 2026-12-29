@@ -2469,6 +2469,35 @@ if "`altimir'" == "yes" {
 	}
 	noisily _log cuadro print, titulo("Brecha ENIGH–SCN repartida ∝ Y^ε por celda, sector hogares S.14, año `anioenigh'") unidad("MXN `anioenigh', miles de millones") sello("$scn_sello") ref("CUAD-3 §4")
 	escalar custom(%5.2f) CUAD3Elasticidad = `eps'
+	* Cifras del texto para personas (02_governance/1_metodologia/1_hogares.md; decisión de Ricardo, 28-dic-2026: ninguna cifra publicada se escribe a
+	* mano). Nombres MetH*; NTA.do §9 los escribe con scalarjson en master/<anioenigh>/metodo-hogares.json y 05_scripts/publicar/cifras-metodo.py llena
+	* el texto. Solo registran lo que este bloque ya calculó: no cambian ninguna variable. TaltimirSal y TaltimirSelf no se registran (el libro los
+	* exporta as-is; el texto los lee de nta-grupoedad.json). Constantes: 1 es el reparto parejo (la rama ε = 1 de arriba) y 1.75 es la orilla de la
+	* malla que se probó con el tope puesto (CUAD-3 §4.0, nota del 25-dic-2026): esa comparación no se mide en esta corrida. *
+	escalar mxn MetHEnighSalarios = `ALTIMIR0'[1,1]
+	escalar mxn MetHScnSalarios = `D1Hog'
+	escalar mxn MetHEnighNegocios = `ALTIMIR0'[1,2]
+	escalar mxn MetHEnighRentas = `alqmotor'
+	escalar custom(%7.4f) MetHFactorRentas = TaltimirHouse
+	escalar mxn MetHEnighRemesas = `ALTIMIR0'[1,4]
+	escalar custom(%7.4f) MetHFactorRemesas = TaltimirROWTrans
+	escalar mxn MetHScnPropiedad = `MacroCap'
+	escalar pct MetHPropiedadCoberturaTecho = ceil(scalar(D4CoberturaENIGH))
+	escalar custom(%5.2f) MetHProgresividadPareja = 1
+	escalar custom(%5.2f) MetHProgresividadMasCercana = 1.75
+	escalar custom(%7.4f) MetHDobleVeces = 2^`eps'
+	if "$altimir_tope" != "off" & `eps' != 1 {
+		escalar custom(%5.1f) MetHTopePercentil = 100*$altimir_tope
+		foreach c in Sal Self {
+			if "`T`c''" == "" continue
+			local meth = cond("`c'" == "Sal", "Salarios", "Negocios")
+			escalar mxn MetHTopeDesde`meth' = `Ycap`c''
+			escalar custom(%7.4f) MetHTopeFactor`meth' = `T`c''
+			escalar personas MetHTopePersonas`meth' = `npers`c''
+			escalar mxn MetHMaxSinTope`meth' = `maxsin`c''
+			escalar mxn MetHMaxConTope`meth' = `maxcon`c''
+		}
+	}
 	* Distribucion sobre una variable existente la re-escala por macro/Σ relativo (PerfilesSim la usa asi, con relativo = la misma variable);
 	* aqui el relativo es otro (ing_d4_rel), asi que ing_capital se borra y se crea de nuevo = ing_d4_rel × D.4 neto / Σ ing_d4_rel *
 	local lab_cap : variable label ing_capital
@@ -2687,6 +2716,7 @@ escalar mxn ISRASObligacion = `oblig_total'
 escalar mxn ISRASObligacionFormales = `oblig_formales'
 escalar personas ISRASFormales = `n_formales'
 escalar mxn ISRASSubreporte = `oblig_formales' - `ISRSalarios'
+escalar mxn MetHIsrAsalariadosFaltante = `ISRSalarios' - `oblig_formales'	// texto para personas (1_hogares.md): lo que el motor calcula de menos, en positivo
 escalar pct ISRASSubreportePct = (`oblig_formales'/`ISRSalarios' - 1)*100
 * 8.17.2 (CUAD-3 §4; FLAG 27 reescrito): con el ε firmado el residuo Σ obligacion(formales) − LIF es la EVASION IDENTIFICABLE si sale ≥ 0 (entra al
 * cuadro de cuatro componentes de CUAD-1 §4 bis); si sigue < 0 se declara como subreporte residual con sello rojo. Solo se lee asi con la ENIGH 2024,
@@ -2793,6 +2823,15 @@ if "$obligacion_isrpf_ancla" == "itan_rangos" {
 	_tabla_anclas add, codigo(Total) sector(S.14) rotulo("ISR de personas fisicas con y sin actividad empresarial") fuente("ITAN 4T `anioenigh' · itanfp02") valor(`ITANPFTot') motor(`pfobl_tot') variable(ISR_PF) sep nota("Σ ISR_PF anclado = ITAN PF; LIF ISR PF = `: di %21.0fc `ISRFisicas'' (TasasEfectivas y PerfilesSim reescalan a la LIF ∝ ISR_PF); obligacion estatutaria total = Σ motor")
 	_tabla_anclas gate, texto("Σ ISR_PF anclado por rangos = ITAN PF (pfae + pfsae) 4T `anioenigh'") a(`isrpf_tot') b(`ITANPFTot')
 	noisily _tabla_anclas print, motor titulo("ISR de personas físicas por rango de ingreso anual declarado, ITAN 4T `anioenigh'") sello("`itan_sello'") razon("asset raw/ITAN/itan-congelado.zip, catálogo itan-catalogo.json `itan_catalogo'") unidad("MXN `anioenigh'") ref("CUAD-1 §8 ter")
+	* Texto para personas (1_hogares.md): lo que Hacienda recauda en el rango más alto, como % del ISR de los rangos del ITAN sin devoluciones netas
+	* (los 9 rangos de CUAD-3, Tabla 3b; de 01_modulos/ColaPareto.do §3.1, rama noche/cola-pareto: solo la medición), y el piso de ese rango. Solo mide. *
+	local itan_pos = 0
+	forvalues r = 1/11 {
+		if `ITANPF_`r'' >= 0 & `ITANPF_`r'' < . local itan_pos = `itan_pos' + `ITANPF_`r''
+	}
+	local itan_piso : word `: word count `itan_cortes'' of `itan_cortes'
+	escalar pct MetHItanPctAlto = `ITANPF_11'/`itan_pos'*100
+	escalar mxn MetHItanPisoAlto = `itan_piso'*1000
 	tabstat factor if formal_fisicas == 1, stat(sum) save
 	local n_pf = r(StatTotal)[1,1]
 	tabstat factor if prob_formal != ., stat(sum) save
@@ -3056,6 +3095,14 @@ _tabla_anclas gate, texto("YA = ing_capital + 1/3 ing_mixto + B.2n = YAHogS14 �
 _tabla_anclas gate, texto("PIB BIE = YL + YA + D.442 + B.5n S.11+S.12 + B.5n S.13 + B.5n S.15 + CCF + ROW + vintage") a(`Identidad') b(`PIBSCN')
 noisily _tabla_anclas print, motor titulo("Anclas S.14, Tabla 1 firmada, y filas de sector de la identidad del PIB BIE, ENIGH `anioenigh'") sello("$scn_sello") razon("asset raw/SCN congelado, manifest scn_vintage; % del PIB BIE `=strtrim(string(`PIBSCN'/1e9, "%14.3fc"))' bn") unidad("MXN `anioenigh'") pib(`PIBSCN') ref("CUAD-0 §5")
 local gates_ok = ("$TA_GATES_OK" == "1")
+* Texto para personas (1_hogares.md): la parte del ingreso de los negocios que es trabajo y la que es capital, medidas en la base, y la tolerancia
+* de los gates de arriba (la que _tabla_anclas gate usa por omisión). Solo mide. *
+tabstat ing_mixtoL ing_mixtoK ing_mixto [aw=factor], stat(sum) save
+tempname METH
+matrix `METH' = r(StatTotal)
+escalar custom(%9.6f) MetHMixtoTrabajo = `METH'[1,1]/`METH'[1,3]
+escalar custom(%9.6f) MetHMixtoCapital = `METH'[1,2]/`METH'[1,3]
+escalar custom(%9.0e) MetHTolerancia = 1e-9
 
 * Escalares de la identidad (output.txt: CUADRATURA; gate-numeros los conoce) *
 escalar mxn CuadYL = `YLmotor'
@@ -3136,6 +3183,8 @@ xtile decil = ing_decil_pc [pw=factor/`tot_integ'], n(10)   // Ingreso per capit
 *xtile decil = ing_decil_hog [pw=factor/`tot_integ'], n(10) // Ingreso por hogar
 xtile quintil = ing_decil_pc [pw=factor/`tot_integ'], n(5)
 xtile percentil = ing_decil_pc [pw=factor/`tot_integ'], n(100)
+quietly summarize decil, meanonly
+escalar custom(%4.0f) MetHDeciles = r(max)	// texto para personas (1_hogares.md): en cuántos grupos quedaron ordenados los hogares; solo mide
 * Control (libro27): Expenditure.do leyó el decil que DecilPrevio.do dejó en master/<anioenigh>/households.dta; si el ingreso de esta corrida
 * cambió (p. ej. altimir_tope) la diferencia es esperada y la siguiente corrida la cierra *
 capture confirm file "${SIMROOT}/master/`anioenigh'/households.dta"

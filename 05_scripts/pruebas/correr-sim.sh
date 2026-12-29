@@ -14,7 +14,7 @@
 #      `run`, no `do`: el eco de los comandos de SIM.do (comentarios de 150 columnas, matrices con ///) se partía con «>»
 #      y era la mitad de las líneas largas del wrap.log; lo que SIM.do quiere que se vea lo imprime con `noisily _log`
 #      (§0.9: cuadro de parámetros firmados). prueba-log-ancho.sh exige ≤ 110 columnas y ningún «> » de continuación;
-#   3. copia a la evidencia output.txt, aportaciones-nacional.json, SankeySF/ (5), SankeyNTA/ (5), NTA/, sha256.txt, commit.txt
+#   3. copia a la evidencia output.txt, aportaciones-nacional.json, metodo-hogares.json, SankeySF/ (5), SankeyNTA/ (5), NTA/, sha256.txt, commit.txt
 #      (hash corto + `git status --short`), tiempo.txt, households-sumas.txt (Σ expandidas, para el Δ);
 #   4. compuerta-numeros.sh sobre users/ricardo → gate-numeros.txt (no decide: ritual.sh lo re-corre y lee el exit).
 #
@@ -75,6 +75,8 @@ grep -E '^r\([0-9]+\);' "$EVID/wrap.log" | head -3 >> "$EVID/tiempo.txt"
 U="$ROOT/users/ricardo"
 cp "$U/output.txt" "$EVID/" 2>/dev/null
 cp "$U/aportaciones-nacional.json" "$EVID/" 2>/dev/null   # 8.16b: APORT* sin redondear (contrato-32.py §2)
+# cifras MetH* del capítulo de hogares de /metodo (NTA.do §9); solo si esta corrida lo escribió (no el de una corrida anterior)
+[[ "$ROOT/master/2024/metodo-hogares.json" -nt "$EVID/wrap.do" ]] && cp "$ROOT/master/2024/metodo-hogares.json" "$EVID/"
 mkdir -p "$EVID/SankeySF" "$EVID/SankeyNTA"
 cp "$U"/sankey-*.json "$EVID/SankeySF/" 2>/dev/null
 cp "$U"/SankeyNTA/sankey-*.json "$EVID/SankeyNTA/" 2>/dev/null
