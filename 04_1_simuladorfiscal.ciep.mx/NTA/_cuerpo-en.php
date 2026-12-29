@@ -94,7 +94,7 @@ metodo_notas(array(
 					<tr>
 						<td><code>Gobierno ingreso disponible</code></td>
 						<td>General government after taxes and transfers: inflows from the named tax nodes, from <code>ISR de sociedades</code> (D.5 of S.11 + S.12), from <code>Otras transferencias D759</code> (D.759 received) and from <code>Financiamiento</code> (−B.8n of S.13). Inflows − financing − transfers paid = B.6n of S.13 (gate).</td>
-						<td>→ <code>Transferencias en efectivo</code> → <code>Hogares ingreso disponible</code>: cash benefits and other current transfers to households (D.62 of S.13 + D.759 received by S.14), what <code>TpubEf</code> anchors to.<br>→ <code>Educación</code>, <code>Salud</code>, <code>Otros gastos</code>: social transfers in kind D.63 of S.13 (education by enrolment, health ∝ private health spending, the rest per capita).<br>→ <code>Colectivo</code>: collective consumption P.32 of S.13 (per capita in the person-level account).<br>→ <code>ISFLSH ingreso disponible</code>: D.751 paid by government.</td>
+						<td>→ <code>Transferencias en efectivo</code> → <code>Hogares ingreso disponible</code>: cash benefits and other current transfers to households (D.62 of S.13 + D.759 received by S.14), what <code>TpubEf</code> anchors to.<br>→ <code>Educación</code>, <code>Salud</code>, <code>Otros gastos</code>: social transfers in kind D.63 of S.13 (education by enrolment, health by the institution where each person received care, the rest per capita).<br>→ <code>Colectivo</code>: collective consumption P.32 of S.13 (per capita in the person-level account).<br>→ <code>ISFLSH ingreso disponible</code>: D.751 paid by government.</td>
 					</tr>
 					<tr>
 						<td><code>Sociedades ingreso disponible</code></td>

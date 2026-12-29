@@ -375,7 +375,7 @@ if "$salud_reparto" == "uso" {
 	quietly summarize gasto, meanonly
 	noisily _log gate, texto("Salud por institución = PEF sin inversión") a(`SalIMSS' + `SalISSSTE' + `SalPemDef' + `SalSSA') b(`=r(sum)')
 	noisily _log linea "Salud `anio', miles de millones: IMSS `=strtrim(string(`SalIMSS'/1e9, "%9.1fc"))'; ISSSTE `=strtrim(string(`SalISSSTE'/1e9, "%9.1fc"))'; SSa e IMSS-B `=strtrim(string(`SalSSA'/1e9, "%9.1fc"))'; Pemex y Fuerzas Armadas `=strtrim(string(`SalPemDef'/1e9, "%9.1fc"))'"
-	local flags `"`flags' "salud_reparto = uso (en prueba; firmado bolsillo): salud publica en especie segun la institucion donde se atendio cada quien (SaludUso.ado)""'
+	local flags `"`flags' "salud_reparto = uso: salud publica en especie segun la institucion donde se atendio cada quien (SaludUso.ado)""'
 }
 
 * 8.16a: tabla vertical de anclas (_tabla_anclas.ado; catalogo 05_scripts/scn-cuentas.csv); solo cambia el log *
