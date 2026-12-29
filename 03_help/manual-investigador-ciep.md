@@ -85,7 +85,7 @@ Es lo que necesitas para correr la simulación de principio a fin.
    do "SIM.do"
    ```
 
-La primera vez descarga cerca de 1.3 GB y tarda alrededor de una hora. Termina cuando aparece `TOUCH-DOWN`.
+La primera vez descarga cerca de 1.6 GB y tarda alrededor de una hora. Termina cuando aparece `TOUCH-DOWN`.
 
 ### Dónde queda todo
 
