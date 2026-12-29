@@ -48,6 +48,7 @@ capture mkdir "${SIMROOT}/users/$id"
 //global textbook "textbook"						// SCALAR TO LATEX
 //global rawwip "rawwip"							// RAW EN WORK-IN-PROGRESS
 //global hasta "3"									// PARO TEMPRANO (1–7)
+//global prueba_cola "on"							// PRUEBA cola_pareto: mide el tope contra Pareto al cerrar §3 (solo imprime)
 //global export "/Users/ricardo/Library/CloudStorage/Dropbox-CIEP/UniversoCIEP/3. Recursos/3.1. Paquetes Económicos/Paquete Económico 2027/4. Documento CIEP/images"
 global algebra "algebra"							// FORMA CERRADA SOBRE ESCALARES ("" = ruta micro, solo para auditar paridad)
 
@@ -92,6 +93,9 @@ global d4_relativo "proxy_propiedad"				// CUAD-0 §4.0 · lee: Households §9, 
 global ing_mixto_ancla "b3n_d422"					// CUAD-3 §4.0 · lee: Households §9, §9.1; NTA §4
 global altimir_elasticidad "1.45"					// CUAD-3 §4.0 (ε* calibrado contra el ITAN 4T 2024) · lee: Households §9 (brecha ∝ Y^ε en D.1 y B.3n; 1 = Altimir, 1.75 = del Castillo)
 global altimir_tope "0.999"							// CUAD-3 §4.0 (nota 24-dic-2026, decisión de Ricardo) · lee: Households §9 (tope del factor en el percentil 99.9; off = sin tope)
+global cola_pareto "off"							// en prueba, sin firma · lee: Households §9 (off | α de Pareto en la cola, en lugar del tope)
+global cola_pareto_celda "ing_mixto"				// en prueba, sin firma · lee: Households §9 (ing_mixto | ing_subor | ambas; solo si cola_pareto no es off)
+global cola_pareto_umbral "auto"					// en prueba, sin firma · lee: Households §9 (auto = mínima distancia KS | percentil en (0, 1))
 global yk_ancla "b2n_b3n_d4"						// CUAD-0 §4.0 · lee: Households §9.1; NTA §4
 global cap4 "fuera"									// CUAD-0 §4.0 · lee: Households §9
 global suborrow "off"								// CUAD-0 §4.0 · lee: Households §9; Sankey
@@ -140,6 +144,9 @@ noisily _log param, nombre(d4_relativo) firmado(proxy_propiedad) doc("CUAD-0 §4
 noisily _log param, nombre(ing_mixto_ancla) firmado(b3n_d422) doc("CUAD-3 §4.0") lee("Households §9, §9.1; NTA §4")
 noisily _log param, nombre(altimir_elasticidad) firmado(1.45) doc("CUAD-3 §4.0") lee("Households §9")
 noisily _log param, nombre(altimir_tope) firmado(0.999) doc("CUAD-3 §4.0") lee("Households §9")
+noisily _log param, nombre(cola_pareto) firmado(off) doc("en prueba") lee("Households §9")
+noisily _log param, nombre(cola_pareto_celda) firmado(ing_mixto) doc("en prueba") lee("Households §9")
+noisily _log param, nombre(cola_pareto_umbral) firmado(auto) doc("en prueba") lee("Households §9")
 noisily _log param, nombre(yk_ancla) firmado(b2n_b3n_d4) doc("CUAD-0 §4.0") lee("Households §9.1; NTA §4")
 noisily _log param, nombre(cap4) firmado(fuera) doc("CUAD-0 §4.0") lee("Households §9")
 noisily _log param, nombre(suborrow) firmado(off) doc("CUAD-0 §4.0") lee("Households §9; Sankey")
@@ -240,6 +247,7 @@ noisily run "${SIMROOT}/01_modulos/AhorroNeto.do" `=anioenigh'
 
 ** 3.3 Perfiles de la política económica actual (Paquete Económico)
 noisily run "${SIMROOT}/01_modulos/PerfilesSim.do" `=anioPE'
+if "$prueba_cola" == "on" noisily run "${SIMROOT}/01_modulos/ColaPareto.do" `=anioenigh'
 if "$hasta" == "3" exit
 
 

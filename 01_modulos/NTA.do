@@ -437,9 +437,12 @@ if "$altimir_elasticidad" != "" & "$altimir_elasticidad" != "1" & ("$pensiones_e
 	local flags `"`flags' "altimir_elasticidad = $altimir_elasticidad: las reconstrucciones con TaltimirSal/TaltimirSelf (pensiones_en_yl = on, ing_mixto_depurado = off) usan el factor medio; aproximadas""'
 }
 quietly {
-	merge 1:1 folioviv foliohog numren using `prog', nogen keep(master match)
+	_cola_llave enigh	// cola_pareto parte registros: la ENIGH cruda se cruza con su llave; con off, 1:1 y sin cambios
+	local cruce "`r(cruce)'"
+	merge `cruce' folioviv foliohog numren using `prog', nogen keep(master match)
 	merge m:1 folioviv foliohog using `otor', nogen keep(master match)
-	merge 1:1 folioviv foliohog numren using `paren', nogen keep(master match)
+	merge `cruce' folioviv foliohog numren using `paren', nogen keep(master match)
+	_cola_llave partida
 	foreach v in nta_prog_raw nta_otor_ef nta_otor_inst nta_otor_esp {
 		replace `v' = 0 if `v' == .
 	}

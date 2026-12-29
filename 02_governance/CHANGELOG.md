@@ -23,6 +23,15 @@ Formato de cada entrada:
 - **Correcciones — reporte del publicador (28-dic-2026):** en el primer ensayo real, la tabla de pasos del reporte perdió la fila de `publicar-check` y juntó tres filas en un renglón. Cada paso se anota ahora en su renglón. El ensayo en sí salió en verde de punta a punta; no cambia qué se revisa ni cuándo se publica. Surte efecto al reinstalar (`instalar-publicador.sh`).
 - **Institucional — orden «prepara» del publicador (28-dic-2026, decisión de Ricardo):** el publicador también deja la versión lista para publicar: corre `ritual.sh` sobre el commit de `master` que ya declara la versión, sin sesión de un agente. No pide código porque no publica. Prueba con dobles ampliada. Runbook §18. Surte efecto al reinstalar.
 
+### Cola de ingresos altos con Pareto, en prueba y apagada (rama `noche/cola-pareto`, 2026-12-26)
+
+**No mueve números: `cola_pareto = off` por omisión.** Sin cambio de valores firmados, línea base ni versión. Decisión de Ricardo del 25-dic-2026: probar Pareto en lugar del tope, en su propio PR; adoptarla o no queda pendiente.
+
+- **Datos — parámetro `cola_pareto` (`SIM.do` §0.8; `Households.do` §9; `00_comandos/ColaPareto.ado`, nuevo):** con un número α > 1, arriba de un umbral el ingreso de `cola_pareto_celda` (`ing_mixto`, `ing_subor` o `ambas`) es el de una Pareto de forma α. ε sigue repartiendo la brecha y la celda cierra a su ancla en forma cerrada. El umbral (`cola_pareto_umbral = auto`) minimiza la distancia de Kolmogorov-Smirnov; también acepta un percentil.
+- **Datos — registros partidos:** los hogares de la cola se parten en piezas con factor entero, que suman el factor original, y llave propia (`foliohog` + `c` + pieza). `00_comandos/_cola_llave.ado` (nuevo) regresa la llave de la ENIGH en los cruces de `Households.do` §12, `NTA.do` §2.4, `PensionNTA.ado` y `Simulador.ado` (UPM y estrato del remuestreo).
+- **Institucional — `01_modulos/ColaPareto.do` (nuevo; `SIM.do` §3.3, solo con `prueba_cola = on`):** estima α con el ISR por rango del ITAN y mide la concentración del ahorro neto, la distancia al ITAN, el Gini y el ahorro por decil y sexo. `cola_base` recibe otra `nta-persona.dta` para seguir los mismos registros entre corridas. Solo imprime.
+- **Pendiente:** `TasasEfectivasMicro.ado` (corridas por entidad) cruza el gasto con la llave de la pieza; con `cola_pareto` encendido hay que pasarlo por `_cola_llave`.
+
 ## [v8.20.0] — 2026-12-27
 
 ### [v8.20.0] — Los deciles se ordenan con la pensión incluida: cambia quién recibe qué, no los totales (PR #97, rama `sesion/libro27-cinco-cambios`, 2026-12-27)
