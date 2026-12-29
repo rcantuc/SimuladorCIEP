@@ -124,6 +124,10 @@
 ****   quien cotiza. Se actualiza con el INPC de master/PIBDeflactor.dta: promedio de los cuatro cierres de trimestre que rigen el año de la
 ****   encuesta, de diciembre anterior a septiembre, sobre junio de 1997. Antes se dividía entre el deflactor del año de la encuesta, que vale 1.
 ****   Supuesto: la ley dice «por cada trabajador»; el informe actuarial del ISSSTE la cuenta también por pensionado. Aquí, por trabajador.
+****   Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado, por 360 días. El 6.55 de CSS_IMSS
+****   es un porcentaje de la UMA y aplica hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en promedio en
+****   diciembre de 2021). El código lo aplicaba a la base de cotización y multiplicaba por 52.
+****   Límite: desde 2023 la ley fija una tabla de 6.25 a 10.75 pesos diarios, solo hasta 4 UMA. Aquí sigue el promedio de 2021.
 ****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
@@ -1756,7 +1760,7 @@ matrix CSS_IMSS = ///
 	1.83,		0.00,		0.00	\				/// Riesgos de trabajo 
 	1.00,		0.00,		0.00	\				/// Guarderias y prestaciones sociales 
 	5.15,		1.12,		1.49	\				/// Retiro, cesantia en edad avanzada y vejez
-	0.00,		0.00,		6.55)					//  Cuota social -- hasta 25 UMA --
+	0.00,		0.00,		6.55)					//  Cuota social -- % de la UMA, hasta 15 UMA --
 
 * Informe Financiero Actuarial ISSSTE 2021 *
 matrix CSS_ISSSTE = ///
@@ -1812,9 +1816,9 @@ g cestyP = sbc*CSS_IMSS[6,1]/100*360 if (formal == 1 | formal == 3 | formal == 4
 g cestyT = sbc*CSS_IMSS[6,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
 g cestyF = sbc*CSS_IMSS[6,3]/100*360 if (formal == 1 | formal == 3)
 
-g cuotaP = sbc*CSS_IMSS[7,1]/100*52 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cuotaT = sbc*CSS_IMSS[7,2]/100*52 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cuotaF = sbc*CSS_IMSS[7,3]/100*52 if (formal == 1 | formal == 3)
+g cuotaP = CSS_IMSS[7,1]/100*`smdf'*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaT = CSS_IMSS[7,2]/100*`smdf'*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaF = CSS_IMSS[7,3]/100*`smdf'*360 if (formal == 1 | formal == 3) & sbc > 0 & sbc <= 15*`smdf'
 
 * INFONAVIT *
 g infonavit = sbc*`Tinfonavit'/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
