@@ -8,6 +8,10 @@
 *   | master/PEF.dta (vía PEF, cache de Precache) | SHCP | vintage del asset | montos presupuestados por ramo y función | anio divCIEP | verde |
 *   | master/perfiles<anioPE>.dta y master/<anioenigh>/households.dta (ENIGH armonizada) | INEGI vía PerfilesSim / Households | ENIGH anioenigh | alumnos, asegurados, pensionados, población | folioviv foliohog numren | según Households §2 |
 *   | PIBDeflactor | INEGI (BIE) | en vivo | deflactor para pesos constantes | anio | amarillo |
+* §4 Decisiones: salud_reparto (SIM.do §0.8) = bolsillo (el gasto de cada institución ∝ gasto de bolsillo en salud dentro del hogar) | uso (según la
+*   institución donde se atendió cada quien, con el peso por edad y sexo de los registros administrativos: SaludUso.ado). Los totales por
+*   institución y los «por derechohabiente» no dependen de este parámetro. Por omisión, uso (decisión de Ricardo, 28-dic-2026); bolsillo sigue
+*   como opción.
 * §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md filas 9, 10 y 11):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Pensiones | Pensiones contributivas y no contributivas con perfil por edad y sexo de beneficiarios y de cotizantes | IMSS, ISSSTE, Pensión Bienestar: beneficiarios y monto por edad y sexo; Ley 73/97 |
@@ -210,6 +214,25 @@ quietly {
 	replace benef_imssbien = 0 if benef_imss != 0 | benef_issste != 0 | benef_pemex != 0 | benef_issfam != 0 | benef_otros != 0
 
 	g benef_invers = gas_prom_SaluT
+
+	* salud_reparto = uso (SIM.do §0.8; decisión de Ricardo, 25-dic-2026): el peso de cada persona sale de la institución donde se atendió
+	* (SaludUso.ado). SSa e IMSS-Bienestar comparten peso, y Pemex e ISSFAM también. La inversión va en proporción a lo ya recibido y depende
+	* de los presupuestos del escenario: se arma en 4.7. El criterio viaja con la base (char), así el sitio usa el del batch. Sin el global,
+	* uso: es el valor por omisión de SIM.do §0.8 desde el 28-dic-2026 (decisión de Ricardo).
+	if "$salud_reparto" == "" global salud_reparto "uso"
+	if !inlist("$salud_reparto", "bolsillo", "uso") {
+		noisily _log aviso, tipo(IMPORTANTE) texto(`"GastoPC: salud_reparto = "$salud_reparto" no es bolsillo | uso"') ref("SIM.do §0.8") rojo
+		exit 198
+	}
+	char _dta[salud_reparto] "$salud_reparto"
+	if "$salud_reparto" == "uso" {
+		noisily SaludUso, anio(`anioenigh')
+		capture drop benef_*
+		rename (uso_ssa uso_imss uso_issste uso_pemdef) (benef_ssa benef_imss benef_issste benef_pemex)
+		g double benef_imssbien = benef_ssa
+		g double benef_issfam = benef_pemex
+		g double benef_otros = 0
+	}
 
 	tabstat benef_ssa benef_imss benef_issste benef_pemex benef_issfam benef_otros benef_imssbien ///
 		[fw=factor], stat(sum) f(%20.0fc) save
@@ -625,6 +648,19 @@ quietly {
 
 		if "``tok''" == "salud" | "`1'" == "" {
 
+			** 4.0 Criterio de reparto: el de la base de §2 (bolsillo si no lo trae) **
+			local reparto : char _dta[salud_reparto]
+			if "`reparto'" == "" local reparto "bolsillo"
+			if "$salud_reparto" != "" & "$salud_reparto" != "`reparto'" {
+				noisily _log aviso, tipo(IMPORTANTE) texto("GastoPC: la base se hizo con salud_reparto = `reparto' y la sesión pide $salud_reparto; corre PerfilesSim y Precache") ref("SIM.do §3.3, §5.1b") rojo
+				exit 198
+			}
+			local uso = "`reparto'" == "uso"
+			local doble = cond(`uso', "double", "")	// con uso, el relativo no se redondea aunque la sesión esté en float
+			foreach k in imssbien ssa imss issste pemex issfam {
+				local rel_`k' = cond(`uso', "benef_`k'", "gas_pc_Salu")
+			}
+
 			_GPCpropios imssbien ssa imss issste pemex issfam
 			local propiosSalud = r(propios)
 
@@ -707,7 +743,7 @@ quietly {
 
 			* 4.1.2 Asignación de gasto en variable *
 			tempvar gas_pc_imssbien
-			g `gas_pc_imssbien' = gas_pc_Salu if benef_imssbien != 0
+			g `doble' `gas_pc_imssbien' = `rel_imssbien' if benef_imssbien != 0
 			replace `gas_pc_imssbien' = 0 if `gas_pc_imssbien' == .
 			Distribucion imssbien, relativo(`gas_pc_imssbien') macro(`imssbien')
 			replace imssbien = 0 if imssbien == .
@@ -716,7 +752,7 @@ quietly {
 			egen equivalenciasSalu = sum(gas_pc_Salu), by(folioviv foliohog)
 			egen tot_integ = count(factor), by(folioviv foliohog)
 			_GPCsuma Salud `"scalar(`imssbienPCinc')*benef_imssbien"'  // v8.12 fase 2b: = g Salud = ... (apagado) o término acumulado (algebra)
-			if "$algebra" == "" scalar drop `imssbienPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" & !`uso' scalar drop `imssbienPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
 
 
 			** 4.2 Secretaría de Salud **
@@ -756,12 +792,12 @@ quietly {
 
 			* 4.2.2 Asignación de gasto en variable *
 			tempvar gas_pc_ssa
-			g `gas_pc_ssa' = gas_pc_Salu if benef_ssa != 0
+			g `doble' `gas_pc_ssa' = `rel_ssa' if benef_ssa != 0
 			replace `gas_pc_ssa' = 0 if `gas_pc_ssa' == .
 			Distribucion ssa, relativo(`gas_pc_ssa') macro(`ssa')
 			replace ssa = 0 if ssa == .
 			_GPCsuma Salud `"scalar(`ssaPCinc')*benef_ssa"' `""'
-			if "$algebra" == "" scalar drop `ssaPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" & !`uso' scalar drop `ssaPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
 
 
 			** 4.3 IMSS (salud) **
@@ -785,12 +821,18 @@ quietly {
 
 			* 4.3.2 Asignación de gasto en variable *	
 			tempvar gas_pc_imss
-			g `gas_pc_imss' = gas_pc_Salu if benef_imss != 0
+			g `doble' `gas_pc_imss' = `rel_imss' if benef_imss != 0
 			replace `gas_pc_imss' = 0 if `gas_pc_imss' == .
+			if `uso' {
+				* Distribucion acepta abreviaturas: con imssbien en memoria la toma por imss, la borra y reparte con sus valores. Se aparta *
+				tempvar aparte
+				rename imssbien `aparte'
+			}
 			Distribucion imss, relativo(`gas_pc_imss') macro(`imss')
+			if `uso' rename `aparte' imssbien
 			replace imss = 0 if imss == .
 			_GPCsuma Salud `"scalar(`imssPCinc')*benef_imss"' `""'
-			if "$algebra" == "" scalar drop `imssPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" & !`uso' scalar drop `imssPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
 
 
 			** 4.4 ISSSTE Federal (salud) **
@@ -814,12 +856,12 @@ quietly {
 
 			* 4.4.2 Asignación de gasto en variable *	
 			tempvar gas_pc_issste
-			g `gas_pc_issste' = gas_pc_Salu if benef_issste != 0
+			g `doble' `gas_pc_issste' = `rel_issste' if benef_issste != 0
 			replace `gas_pc_issste' = 0 if `gas_pc_issste' == .
 			Distribucion issste, relativo(`gas_pc_issste') macro(`issste')
 			replace issste = 0 if issste == .
 			_GPCsuma Salud `"scalar(`issstePCinc')*benef_issste"' `""'
-			if "$algebra" == "" scalar drop `issstePCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" & !`uso' scalar drop `issstePCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
 
 
 			** 4.5 Pemex (salud) **
@@ -845,12 +887,12 @@ quietly {
 
 			* 4.5.2 Asignación de gasto en variable *	
 			tempvar gas_pc_pemex
-			g `gas_pc_pemex' = gas_pc_Salu if benef_pemex != 0
+			g `doble' `gas_pc_pemex' = `rel_pemex' if benef_pemex != 0
 			replace `gas_pc_pemex' = 0 if `gas_pc_pemex' == .
 			Distribucion pemex, relativo(`gas_pc_pemex') macro(`pemex')
 			replace pemex = 0 if pemex == .
 			_GPCsuma Salud `"scalar(`pemexPCinc')*benef_pemex"' `""'
-			if "$algebra" == "" scalar drop `pemexPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" & !`uso' scalar drop `pemexPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
 
 			
 			** 4.6 ISSFAM (salud) **
@@ -876,13 +918,13 @@ quietly {
 
 			* 4.6.2 Asignación de gasto en variable *	
 			tempvar gas_pc_issfam
-			g `gas_pc_issfam' = gas_pc_Salu if benef_issfam != 0
+			g `doble' `gas_pc_issfam' = `rel_issfam' if benef_issfam != 0
 			replace `gas_pc_issfam' = 0 if `gas_pc_issfam' == .
 			Distribucion issfam, relativo(`gas_pc_issfam') macro(`issfam')
 			replace issfam = 0 if issfam == .
 
 			_GPCsuma Salud `"scalar(`issfamPCinc')*benef_issfam"' `""'
-			if "$algebra" == "" scalar drop `issfamPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" & !`uso' scalar drop `issfamPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
 
 
 			** 4.7 Inversión en salud **
@@ -902,17 +944,42 @@ quietly {
 			escalar pctpib inversPIB = (`invers')/`PIB'*100
 			escalar personas inversPob = `pobenigh'[1,1]
 			tempname inversPCinc
-			scalar `inversPCinc' = (`invers'/`Salud'[1,1])/`deflator'
-
-			* 4.7.2 Asignación de gasto en variable *
 			tempvar gas_pc_invers
-			g `gas_pc_invers' = gas_pc_Salu if benef_invers != 0
-			replace `gas_pc_invers' = 0 if `gas_pc_invers' == .
-			Distribucion invers, relativo(`gas_pc_invers') macro(`invers')
-			replace invers = 0 if invers == .
-			_GPCsuma Salud `"scalar(`inversPCinc')*benef_invers"' `""'
+			if `uso' {
+				* salud_reparto = uso: en proporción a lo que cada quien ya recibió de las seis partidas. Es un término más de _GPCsuma, con los
+				* mismos escalares *PCinc y benef_*, así que la forma cerrada y la ruta por persona evalúan la misma expresión. *
+				local corriente = `imssbien' + `ssa' + `imss' + `issste' + `pemex' + `issfam'
+				if `corriente' > 0 scalar `inversPCinc' = `invers'/`corriente'
+				else {
+					scalar `inversPCinc' = 0
+					if `invers' > 0 noisily _log aviso, tipo(FLAG) texto("GastoPC: inversión en salud sin repartir (las demás partidas valen cero)") ref("GastoPC §4.7") rojo
+				}
+				local recibido ""
+				foreach k in imssbien ssa imss issste pemex issfam {
+					local recibido `"`recibido'`=cond("`recibido'" == "", "", " + ")'scalar(``k'PCinc')*benef_`k'"'
+				}
+
+				* 4.7.2 Asignación de gasto en variable *
+				g double `gas_pc_invers' = `recibido'
+				if `corriente' > 0 Distribucion invers, relativo(`gas_pc_invers') macro(`invers')
+				else g double invers = 0
+				_GPCsuma Salud `"scalar(`inversPCinc')*(`recibido')"' `""'
+			}
+			else {
+				scalar `inversPCinc' = (`invers'/`Salud'[1,1])/`deflator'
+
+				* 4.7.2 Asignación de gasto en variable *
+				g `gas_pc_invers' = gas_pc_Salu if benef_invers != 0
+				replace `gas_pc_invers' = 0 if `gas_pc_invers' == .
+				Distribucion invers, relativo(`gas_pc_invers') macro(`invers')
+				replace invers = 0 if invers == .
+				_GPCsuma Salud `"scalar(`inversPCinc')*benef_invers"' `""'
+			}
 			_GPCcierra Salud	// v8.12 fase 2b: con algebra, una sola pasada: g Salud = suma de términos
-			if "$algebra" == "" scalar drop `inversPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+			if "$algebra" == "" {
+				scalar drop `inversPCinc'	// v8.12 fase 2b: con algebra el término se evalúa al cerrar el bloque
+				if `uso' scalar drop `imssbienPCinc' `ssaPCinc' `imssPCinc' `issstePCinc' `pemexPCinc' `issfamPCinc'
+			}
 
 
 			** 4.8 Total SALUD **
