@@ -42,7 +42,7 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 
 ## Subcarpetas
 
-**`1_metodologia/`** — Cómo se calcula, en lenguaje llano: `1_hogares.md` (ingreso de los hogares) y `3_economia-completa.md` (cómo llega todo el ingreso del país a las personas). Describen la v8.20.0. Reemplazarán a los memos `CUAD-*.md` en la página `/metodo`; mientras tanto, la página sigue leyendo los memos.
+**`1_metodologia/`** — Cómo se calcula, en lenguaje llano: `1_hogares.md` (ingreso de los hogares), `3_economia-completa.md` (cómo llega todo el ingreso del país a las personas), `4_cuentas-nacionales.md` (de dónde salen los totales) y `5_adaptarlo-a-otro-pais.md` (qué hace falta para replicarlo). Describen la v8.20.0. Reemplazarán a los memos `CUAD-*.md` en la página `/metodo`; mientras tanto, la página sigue leyendo los memos.
 
 **`2_decisiones/`** — `decisiones.md`: qué se decidió, por qué y qué se descartó, con la clave de cada parámetro y dónde está cada firma. Una decisión nueva se agrega en el mismo PR que la aplica.
 

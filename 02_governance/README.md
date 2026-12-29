@@ -10,10 +10,11 @@ Busca tu pregunta y abre un solo documento.
 |---|---|
 | ¿Cómo sabe cuánto gana cada quien? | [Ingreso de los hogares](1_metodologia/1_hogares.md) |
 | ¿Cómo llega todo el ingreso del país a las personas? | [La economía completa](1_metodologia/3_economia-completa.md) |
+| ¿De dónde salen los totales del país? | [Las cuentas nacionales](1_metodologia/4_cuentas-nacionales.md) |
 | ¿Por qué se calcula así y no de otra forma? | [Decisiones](2_decisiones/decisiones.md) |
 | ¿Qué significa un término? | [Vocabulario](#vocabulario), al final de esta página |
 
-Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo adaptarlo a otro país. Mientras tanto, el método por módulo está en [simuladorfiscal.ciep.mx/metodo](https://simuladorfiscal.ciep.mx/metodo).
+Falta la guía de consumo e impuestos. Mientras tanto, el método por módulo está en [simuladorfiscal.ciep.mx/metodo](https://simuladorfiscal.ciep.mx/metodo).
 
 ## Quiero usarlo
 
@@ -32,6 +33,7 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo adaptarlo a 
 |---|---|
 | ¿Cómo están conectadas las piezas? | [Arquitectura](arquitectura.md) |
 | ¿De dónde salen los datos y cómo uso los míos? | [Los datos](runbook-actualizar-assets.md) |
+| ¿Cómo lo adapto a otro país? | [Adaptarlo a otro país](1_metodologia/5_adaptarlo-a-otro-pais.md) |
 | ¿Cómo construyo mi propio simulador? | [Guía para construir un simulador](guia-simulador-bien-gobernado.md) |
 | ¿Cómo propongo un cambio? | [Versiones](versionado-y-git.md#si-quieres-proponer-un-cambio), y [qué no subir](tokens.md#si-vas-a-contribuir) |
 
