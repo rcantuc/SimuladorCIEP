@@ -1004,7 +1004,7 @@ anterior, se pagara el impuesto en los terminos de este Titulo*/
 
 * f. Horas extras *
 g tsm = p001/360/`smg' if p001 > 0
-g exen_horas = min(.5*ing_horas,5*`smdf'*360,ing_horas)
+g exen_horas = min(.5*ing_horas,5*`smdf'*52,ing_horas)
 replace exen_horas = ing_horas if tsm <= 1
 
 /* Articulo 93. No se pagara el impuesto sobre la renta por la obtencion de los siguientes ingresos: (...)
@@ -1085,7 +1085,7 @@ IV. Las jubilaciones, pensiones, haberes de retiro, asi como las pensiones vital
 provenientes de la subcuenta del seguro de retiro o de la subcuenta de retiro, cesantia en edad avanzada y vejez, 
 previstas en la Ley del Seguro Social y las provenientes de la cuenta individual del sistema de ahorro para el 
 retiro prevista en la Ley del Instituto de Seguridad y Servicios Sociales de los Trabajadores del Estado, en los 
-casos de invalidez, incapacidad, cesantia, vejez, retiro y muerte, cuyo monto diario no exceda de nueve veces el 
+casos de invalidez, incapacidad, cesantia, vejez, retiro y muerte, cuyo monto diario no exceda de quince veces el 
 salario minimo general del area geografica del contribuyente, y el beneficio previsto en la Ley de Pension Universal. 
 Por el excedente se pagara el impuesto en los terminos de este Titulo.
 
@@ -1095,7 +1095,7 @@ de quien los pague. Sobre el excedente se debera efectuar la retencion en los te
 Reglamento de esta Ley.*/
 
 * n. Jubilaciones y ahorros *
-g exen_jubila = min(9*`smdf',ing_jubila) if jubilado == 1
+g exen_jubila = min(15*`smdf'*360,ing_jubila) if jubilado == 1
 
 * TOTAL *
 * v8.15b-pre (pensiones_en_yl): la exencion de pensiones sale con el ingreso cuando las pensiones quedan fuera de ing_t4_cap1 *
