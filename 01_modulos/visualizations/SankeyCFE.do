@@ -3,7 +3,17 @@
 *** LINGO, Sankey's de CFE   ***
 ***                          ***
 ********************************
-clear all
+** §1 Propósito: un diagrama de flujos por año con las cuentas de CFE y lo que da y recibe de la Federación. Ninguna cifra se escribe aquí.
+** §2 Entradas: Energia.do (ventas, otros ingresos, subsidios, derechos, gasto y los dos balances). La regla de cada uno vive allá.
+** §3 Definiciones:
+**   Años: los observados completos en Energia.do.
+**   Balance fiscal = balance financiero menos los subsidios, más los derechos y enteros. Hacienda reporta esos derechos en cero todos los años y
+**   Energia.do no los suma: si un año dejan de ser cero, la comprobación del balance fiscal detiene la corrida.
+**   Un balance negativo se dibuja al revés y se llama déficit; la inversión negativa también se dibuja al revés, como entrada. La nota de la
+**   gráfica (let nota<año>, en el mismo .js) da los montos.
+** §4 Comprobaciones, siempre y a un peso: ingresos - gastos = balance financiero de Energia.do; balance fiscal = el de Energia.do; y en cada
+**   nodo intermedio entra lo mismo que sale. El .js redondea cada flujo a miles de millones: ahí el cierre es salvo redondeo.
+** §6 Salidas: users/$id/SankeyCFE/sankey-<año>.js. Queda en memoria la serie anual, en pesos corrientes.
 if `"${SIMROOT}"' == "" {
 	di as err "SankeyCFE.do: falta la global SIMROOT (la raíz del repo). Corre antes profile.do o SIM.do §0, o define: global SIMROOT \"<carpeta del repo>\""
 	exit 198
@@ -12,7 +22,13 @@ if "$id" == "" {
 	di as err "SankeyCFE.do: falta la global id (la carpeta users/<id>/ donde SankeySumLoop escribe SankeyCFE/). Corre antes profile.do o SIM.do §0, o define: global id \"<usuario>\""
 	exit 198
 }
-capture mkdir "${SIMROOT}/raw/temp"
+foreach s in anioPE aniovp {
+	capture confirm scalar `s'
+	if _rc {
+		di as err "SankeyCFE.do: falta el escalar `s', que lee Energia.do. Corre antes profile.do o SIM.do §0"
+		exit 198
+	}
+}
 capture mkdir "${SIMROOT}/users/$id"
 capture mkdir "${SIMROOT}/users/$id/SankeyCFE"
 cd "${SIMROOT}"
@@ -23,208 +39,120 @@ cd "${SIMROOT}"
 *** 1. Bases de datos ***
 ***                   ***
 *************************
-*local 1 "update"
-if "`1'" == "update" {
-	** 1.1. Ventas netas de bienes y servicios **
-	DatosAbiertos XKD0106, nog
-	rename monto Ventas
-	keep anio Ventas
-	save "${SIMROOT}/raw/temp/XKD0106.dta", replace
+** Cuentas de CFE: la serie de Energia.do, sin sus gráficas ni sus archivos **
+local nographs "$nographs"
+local export `"$export"'
+global nographs "nographs"
+global export ""
+capture noisily quietly run "${SIMROOT}/01_modulos/libro/Energia.do"
+local rc = _rc
+global nographs "`nographs'"
+global export `"`export'"'
+if `rc' exit `rc'
 
-	** 1.2. Otros ingresos **
-	DatosAbiertos XKD0179, nog
-	rename monto OtrosIngresos
-	keep anio OtrosIngresos
-	save "${SIMROOT}/raw/temp/XKD0179.dta", replace
+quietly keep if !presupuesto
+sort anio
 
-	** 1.3. Subsidios **
-	DatosAbiertos XKD0122, nog
-	rename monto Subsidios
-	keep anio Subsidios
-	save "${SIMROOT}/raw/temp/XKD0122.dta", replace
 
-	** 2.1. Transferencias al gobierno federal **
-	DatosAbiertos XKD0113, nog
-	rename monto Transferencias
-	keep anio Transferencias
-	save "${SIMROOT}/raw/temp/XKD0113.dta", replace
+*************************
+***                   ***
+*** 2. Cuentas        ***
+***                   ***
+*************************
+g double operativosC = progC - pensC - invC
+g double financiero = (ventasC + otrosC + apoyoC) - (derechosC + operativosC + pensC + invC + deudaC)
+g double fiscal = derechosC + financiero - apoyoC
+format operativosC-fiscal %20.0fc
 
-	** 2.2. Gasto programable **
-	DatosAbiertos XKD0131, nog
-	rename monto Programable
-	keep anio Programable
-	save "${SIMROOT}/raw/temp/XKD0131.dta", replace
-
-	** 2.2.1 Pensiones y jubilaciones **
-	DatosAbiertos XKD0139, nog
-	rename monto Pensiones
-	keep anio Pensiones
-	save "${SIMROOT}/raw/temp/XKD0139.dta", replace
-
-	** 2.2.2. Gastos de inversión **
-	DatosAbiertos XKD0145, nog
-	rename monto Inversion
-	keep anio Inversion
-	save "${SIMROOT}/raw/temp/XKD0145.dta", replace
-
-	** 2.3. Gasto no programable **
-	DatosAbiertos XKD0157, nog
-	rename monto NoProgramable
-	keep anio NoProgramable
-	save "${SIMROOT}/raw/temp/XKD0157.dta", replace
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Año") flex
+foreach t in Ventas Otros Subsidios Gasto Financiero Fiscal {
+	noisily _log cuadro col, titulo("`t'") fmt(%11.0fc) escala(1e6)
 }
+forvalues i = 1/`=_N' {
+	noisily _log cuadro fila "`=anio[`i']'" "ventasC[`i']" "otrosC[`i']" "apoyoC[`i']" "totalC[`i']" "financiero[`i']" "fiscal[`i']"
+}
+noisily _log cuadro print, titulo("CFE: lo que dibuja cada diagrama") unidad("pesos corrientes, millones") ref("SHCP")
+assert abs(financiero - balconC) < 1
+assert abs(fiscal - balsinC) < 1
 
 
-** 1.2. Información adicional **
-forvalues anio = 2019(1)2025 {
+*************************
+***                   ***
+*** 3. Diagramas      ***
+***                   ***
+*************************
+tempfile serie
+quietly save `serie'
+forvalues i = 1/`=_N' {
+	quietly use `serie', clear
+	local anio = anio[`i']
+	local intermedios = 2 + (apoyoC[`i'] != 0) + (derechosC[`i'] != 0)
 
-	************************************
-	***                              ***
-	*** Eje 1: Ingresos propios (CFE) ***
-	***                              ***
-	************************************
-	use "${SIMROOT}/raw/temp/XKD0106.dta", clear
-	append using "${SIMROOT}/raw/temp/XKD0179.dta"
-	append using "${SIMROOT}/raw/temp/XKD0122.dta"
-
-	collapse (sum) Ing_Propios__Ventas=Ventas ///
-		Ing_Propios_Otros_Ingresos=OtrosIngresos ///
-		Ing_Propios_Subsidios=Subsidios ///
-		if anio == `anio', by(anio)
-
-	tabstat Ing_Propios_Subsidios if anio == `anio', s(sum) save
-	local subsidios = r(StatTotal)[1,1] 
-
-	** 1.2. Reshape para el Sankey **
-	tempvar from to
-	g `to' = "CFE"
-	reshape long Ing_Propios_, i(`to') j(`from') string
-
-	encode `to', g(to)
-	encode `from', g(from)
-
-	rename Ing_Propios_ profile
-
-	tabstat profile, s(sum) save
-	local ingresosCFE = r(StatTotal)[1,1] 
-
-	replace profile = profile / 1000000000
-	tempfile eje`anio'1
-	save `eje`anio'1'
-
-
-	*********************************************************
-	***                                                   ***
-	*** Eje 2: Gastos operativos, financieros e impuestos ***
-	***                                                   ***
-	*********************************************************
-	use "${SIMROOT}/raw/temp/XKD0113.dta", clear
-	append using "${SIMROOT}/raw/temp/XKD0131.dta"
-	append using "${SIMROOT}/raw/temp/XKD0157.dta"
-	append using "${SIMROOT}/raw/temp/XKD0139.dta"
-	append using "${SIMROOT}/raw/temp/XKD0145.dta"
-
-	collapse (sum) Gastos_Transferencias=Transferencias ///
-		Gastos__Gastos_Operativos=Programable ///
-		Gastos__Gastos_Financieros=NoProgramable ///
-		Gastos__Pensiones=Pensiones ///
-		Gastos__Inversión=Inversion ///
-		if anio == `anio', by(anio)
-
-	replace Gastos__Gastos_Operativos = Gastos__Gastos_Operativos - Gastos__Pensiones - Gastos__Inversión
-
-	tabstat Gastos_Transferencias, s(sum) save
-	local gastosTransferencias = r(StatTotal)[1,1]
-
-	tempvar from to
-	g `from' = "CFE"
-	reshape long Gastos_, i(`from') j(`to') string
-
-	encode `to', g(to)
-	encode `from', g(from)
-
-	rename Gastos_ profile
-
-	tabstat profile, s(sum) save
-	local gastosCFE = r(StatTotal)[1,1]
-
-	local balance = 0
-	if `ingresosCFE' - `gastosCFE' > 0 {
-		local balance = `ingresosCFE' - `gastosCFE'
+	** 3.1. Flujos: origen, destino y monto **
+	tempname flujos
+	tempfile eje
+	postfile `flujos' str20(de a) double pesos using `eje'
+	foreach f in "_Ventas CFE ventasC" "Otros_Ingresos CFE otrosC" "Subsidios CFE apoyoC" "CFE Derechos_y_Enteros derechosC" ///
+		"CFE _Gastos_Operativos operativosC" "CFE _Gastos_Financieros deudaC" "CFE _Pensiones pensC" ///
+		"Derechos_y_Enteros Federación derechosC" "Federación Subsidios apoyoC" {
+		tokenize "`f'"
+		post `flujos' ("`1'") ("`2'") (`3'[`i'])
 	}
+	local nota "Balance fiscal: es el balance financiero menos los subsidios de la Federación."
+	if invC[`i'] >= 0 post `flujos' ("CFE") ("_Inversión") (invC[`i'])
+	else {
+		post `flujos' ("_Inversión") ("CFE") (-invC[`i'])
+		local nota "`nota' Hacienda reporta una inversión negativa, `=trim(string(invC[`i']/1e6, "%12.0fc"))' millones: se dibuja al revés, como entrada."
+	}
+	if financiero[`i'] >= 0 {
+		post `flujos' ("CFE") ("__BALANCE_FINANCIERO") (financiero[`i'])
+		post `flujos' ("__BALANCE_FINANCIERO") ("Federación") (financiero[`i'])
+	}
+	else {
+		post `flujos' ("Federación") ("DÉFICIT_FINANCIERO") (-financiero[`i'])
+		post `flujos' ("DÉFICIT_FINANCIERO") ("CFE") (-financiero[`i'])
+		local nota "`nota' El balance financiero de CFE es negativo, `=trim(string(financiero[`i']/1e6, "%12.0fc"))' millones: se dibuja al revés, como lo que falta para cubrir su gasto, y se resta del balance fiscal. No es una transferencia de la Federación."
+	}
+	if fiscal[`i'] >= 0 post `flujos' ("Federación") ("BALANCE_FISCAL") (fiscal[`i'])
+	else {
+		post `flujos' ("DÉFICIT_FISCAL") ("Federación") (-fiscal[`i'])
+		local nota "`nota' El balance fiscal es negativo, `=trim(string(fiscal[`i']/1e6, "%12.0fc"))' millones: se dibuja al revés."
+	}
+	postclose `flujos'
 
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 1 in -1
-	replace to = 203 in -1
-	replace profile = `balance' in -1
-	label define to 203 "__BALANCE FINANCIERO", add
+	** 3.2. Cierre: en cada nodo con entradas y salidas, entra lo mismo que sale **
+	quietly {
+		use `eje', clear
+		assert pesos >= 0 & pesos < .
+		drop if pesos == 0
+		save `eje', replace
+		collapse (sum) entra=pesos, by(a)
+		rename a nodo
+		tempfile entradas
+		save `entradas'
+		use `eje', clear
+		collapse (sum) sale=pesos, by(de)
+		rename de nodo
+		merge 1:1 nodo using `entradas', keep(match) nogen
+		count if inlist(nodo, "CFE", "Federación", "Subsidios", "Derechos_y_Enteros")
+		assert r(N) == `intermedios'
+	}
+	assert abs(entra - sale) < 1
 
-	replace profile = profile / 1000000000
-	tempfile eje`anio'2
-	save `eje`anio'2'
-
-
-	********************************************************
-	***                                                  ***
-	*** Eje 3: Aportaciones al gobierno federal          ***
-	***                                                  ***
-	********************************************************
-	use `eje`anio'2', clear
-	collapse (sum) profile if to == 1, by(to anio)
-	rename to from 
-
-	g to = 7
-	label define to 7 "Federación", add
-	label values to to
-
-	tabstat profile, s(sum) save
-	local TransferenciasEnteros = r(StatTotal)[1,1]
-
-	tempfile eje`anio'3
-	save `eje`anio'3'
-
-
-	********************************
-	** Eje 4: Balance Fiscal **
-	use `eje`anio'3', clear
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 7 in -1
-	replace to = 100 in -1
-	replace profile = (`gastosTransferencias' + `balance' - `subsidios')/1000000000 in -1
-	label define to 100 "BALANCE FISCAL", add
-
-	set obs `=_N+1'
-	replace anio = `anio' in -1
-	replace from = 203 in -1
-	replace to = 7 in -1
-	replace profile = `balance' / 1000000000 in -1
-
-	label values to to
-	tempfile eje`anio'4
-	save `eje`anio'4'
-
-
-	**********************************************
-	** Eje 5: Subsidios del gobierno federal **
-	use `eje`anio'4', clear
-	collapse (sum) profile if to == 7, by(to anio)
-	rename to from
-
-	replace profile = `subsidios' in -1
-	replace profile = profile / 1000000000
-
-	g to = 201
-	label define to 201 "Subsidios", add
-	label values to to
-
-	tempfile eje`anio'5
-	save `eje`anio'5'
-
-
-	noisily SankeySumLoop, anio(`anio') name(`anio') folder(SankeyCFE) a(`eje`anio'1') b(`eje`anio'2') c(`eje`anio'3') d(`eje`anio'4') e(`eje`anio'5')
+	** 3.3. Archivo **
+	quietly {
+		use `eje', clear
+		g anio = `anio'
+		encode de, g(from)
+		encode a, g(to)
+		g double profile = pesos/1e9
+		save `eje', replace
+	}
+	noisily SankeySumLoop, anio(`anio') name(`anio') folder(SankeyCFE) a(`eje')
+	tempname js
+	file open `js' using "${SIMROOT}/users/$id/SankeyCFE/sankey-`anio'.js", write text append
+	file write `js' `"let nota`anio' = "`nota'";"' _n
+	file close `js'
 }
-
-
+quietly use `serie', clear
