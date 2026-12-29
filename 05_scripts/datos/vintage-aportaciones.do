@@ -14,7 +14,10 @@
 *   sin cache: no se corre Precache); §7 el ciclo de vida exacto de SIM.do (AlTrabajo, AlCapital, AlConsumo,
 *   ImpuestosAportaciones, Transferencias, AportacionesNetas; Simulador ... if != 0, bootstrap(1)) → aportaciones.dta.
 *   Salud y Pensiones: sin los escalares de SIM.do §5.1, GastoPC las lee del PEF del año. Hasta el 27-dic-2026 quedaban en cero (pedía los
-*   ramos con minúsculas y PEF no las devolvía); la compuerta del final se detiene si alguna suma cero.
+*   ramos con minúsculas y PEF no las devolvía); la compuerta del final se detiene si alguna suma cero e imprime las tres sumas.
+*   salud_reparto (28-dic-2026, decisión de Ricardo): la banda usa el mismo reparto de salud que el punto. El valor se lee de la línea
+*   global salud_reparto de SIM.do §0.8, el único lugar donde está escrito; aquí no hay otro literal. Sin esa línea, o repetida, se detiene.
+*   Con una ENIGH que no es la de 2024, SaludUso usa los registros de 2024 y lo avisa en rojo.
 *   Medido (2026-10-30, StataNow 19.5 SE, 1 procesador): 28–32 min por vintage sin cachés master/<t>/, 16 min con ellas.
 *   OMITE a propósito: §3.2b NTA.do (solo 2024), §4.2–4.6 (matrices de la web: Households.do y Expenditure.do definen las
 *   suyas por vintage), §4.7 TasasEfectivasEntidad, §5.1b Precache, §6 SHRFSP y §8 (FiscalGap, Sankeys).
@@ -62,10 +65,21 @@ global seed "1111"
 set seed $seed
 global nographs "nographs"
 global algebra "algebra"
+* salud_reparto: el valor por omisión de SIM.do §0.8, leído de su línea global salud_reparto (macro drop _all borró los globales) *
+mata: vint_sim = cat(st_global("SIMROOT") + "/SIM.do")
+mata: vint_sim = select(vint_sim, substr(vint_sim, 1, 22) :== ("global salud_reparto " + char(34)))
+mata: st_local("nreparto", strofreal(rows(vint_sim)))
+if `nreparto' == 1 mata: st_global("salud_reparto", substr(vint_sim[1], 23, strpos(substr(vint_sim[1], 23, .), char(34)) - 1))
+mata: mata drop vint_sim
+if !inlist("$salud_reparto", "bolsillo", "uso") {
+	di as err `"vintage-aportaciones: ${SIMROOT}/SIM.do §0.8 debe traer una sola línea global salud_reparto con bolsillo o uso; trae `nreparto' y leí "$salud_reparto"."'
+	exit 459
+}
 capture mkdir "${SIMROOT}/users/"
 capture mkdir "${SIMROOT}/users/$id"
 noisily di _newline in g _dup(20) "." "{bf:   vintage-aportaciones: ENIGH " in y `anio' in g " — anioPE = aniovp = anioenigh = " in y `anio' in g "   }" _dup(20) "."
 noisily di in g "  usuario de la corrida: " in y "$id" in g " · SIMROOT: " in y "${SIMROOT}"
+noisily di in g "  salud_reparto: " in y "$salud_reparto" in g " (el de SIM.do §0.8)"
 
 *** 1 DEMOGRAFÍA ***
 noisily Poblacion, anioi(`=aniovp') aniofinal(2070) $nographs
@@ -169,7 +183,9 @@ foreach v in folioviv foliohog numren factor edad ingbrutotot ingconpension grup
 }
 foreach v in Salud Pensiones Educacion {
 	quietly summarize `v' [fw=factor]
-	if r(sum) <= 0 {
+	local suma = r(sum)
+	noisily di in g "  vintage-aportaciones `anio': suma de `v' = " in y %20.0fc `suma' in g " pesos de `anio'"
+	if `suma' <= 0 {
 		noisily _log aviso, tipo(GATE) texto("vintage-aportaciones `anio': `v' suma cero; GastoPC no leyó el PEF") rojo
 		exit 459
 	}

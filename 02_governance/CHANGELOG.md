@@ -18,6 +18,38 @@ Formato de cada entrada:
 
 ## [Unreleased]
 
+## [v8.21.0] — 2026-12-29
+
+### [v8.21.0] — El gasto público en salud llega a quien se atendió: cambia quién lo recibe, no cuánto se gasta (PR #102 y #123, 2026-12-29)
+
+**Lo que cambia para quien usa el sitio**
+
+- **El gasto en salud no cambia; cambia quién lo recibe.** Antes se repartía según lo que cada quien gastó de su bolsillo en salud. Ahora el gasto de cada institución se reparte entre las personas que se atendieron en ella en los últimos 12 meses, según la ENIGH.
+- **Salud por decil, todo el país:** el decil I pasa de 6.7 % a 10.3 % del total; el decil X, de 11.6 % a 5.8 %.
+- **Salud por edad:** los menores de 5 años pasan de 2.4 % a 7.4 %; de 5 a 17, de 2.0 % a 8.4 %; de 25 a 64, de 67.4 % a 54.1 %. Los de 65 y más casi no cambian: de 22.9 % a 23.2 %.
+- **Salud por sexo:** las mujeres pasan de 60.0 % a 56.4 %. **Por zona:** la rural pasa de 12.5 % a 15.5 %, y la indígena, de 4.9 % a 5.7 %.
+- **`/NTA` usa la misma regla.** Los de 65 y más reciben 23.0 % de la salud pública (antes 30.4 %), casi igual que en el sistema fiscal. La página lo explica así en español y en inglés.
+- **La deuda proyectada casi no se mueve:** en 2032 pasa de 57.396 % a 57.413 % del PIB, porque el gasto en salud futuro crece con quienes usan el servicio.
+- **`/entidades`:** la banda de encuestas de Salud usa el mismo reparto que el punto.
+
+**Baseline: `v8.21.0`. Las cifras de esta versión no se comparan con las de v8.20.0 y anteriores** (`output.txt`, los 10 sankeys y las 32 entidades), por un cambio de método, decisión de Ricardo Cantú: `salud_reparto = uso`. No cambian `INGRESOS`, `GASTOS`, `CUADRATURA`, `PIBY` ni los cinco SankeyNTA de `gate-numeros`.
+
+**Detalle técnico**
+
+- **Comandos — `salud_reparto` ∈ {`uso` (default desde el 28-dic-2026), `bolsillo`} en `SIM.do` §0.8:** con `uso`, el gasto de cada institución se reparte entre quienes se atendieron en ella en los últimos 12 meses (ENIGH, `servmed_*`), con el peso por edad y sexo de los registros administrativos de 2024. Lo leen `GastoPC.ado` §2.2 y §4, `NTA.do` §4.5 y `PerfilesSim.do` §5, que alimenta la proyección de `FiscalGap` (decisión de Ricardo, 27-dic-2026). Los totales por institución y los montos por derechohabiente no cambian. El criterio viaja con la base que hace `Precache`, así que el sitio usa siempre el del batch.
+- **Comandos — `00_comandos/SaludUso.ado` (con `.sthlp`):** la regla en un solo lugar. `$salud_h` sustituye la parte del costo que es de hospital, para sensibilidad.
+- **Datos — `05_scripts/salud-uso-2024.csv` y `05_scripts/salud-costos-2024.csv`:** egresos y días (DGIS), consultas del ISSSTE (Anuario 2024, cuadro 18.3), y costos unitarios y consultas del IMSS (DOF 14-dic-2023; Memoria Estadística, cuadro IV.3), congelados y con su fuente.
+- **Institucional — `05_scripts/pruebas/prueba-salud-reparto.do`:** se corre con `global prueba_salud "on"`; solo imprime.
+- **Decisiones de Ricardo del 27-dic-2026, documentadas en `SaludUso.ado` y su `.sthlp`:** el INSABI de 2020 y 2022 cuenta en Secretaría de Salud e IMSS-Bienestar; la parte de hospital del ISSSTE es la del IMSS; «sin seguridad social» excluye a los afiliados a IMSS, ISSSTE, ISSSTE estatal, Pemex, Defensa, Marina y «otros».
+- **Decidido por Ricardo el 27-dic-2026, total proyectado:** el gasto en salud que proyecta `FiscalGap` con `uso` debe ser igual al de `bolsillo` solo en 2027. De 2028 a 2032 puede diferir, porque crece con el número y la edad de quienes usan el servicio; las diferencias medidas van de 0.028 % en 2028 a 0.211 % en 2032. La prueba exige la igualdad en 2027 e imprime las demás como dato.
+- **Decidido por Ricardo el 28-dic-2026 — `uso` por omisión:** `SIM.do` §0.8 (`global salud_reparto "uso"` y `firmado(uso)`) y el valor que toman `GastoPC.ado`, `PerfilesSim.do` y `NTA.do` cuando el global viene vacío. `bolsillo` sigue como opción. Anotado en esos encabezados, en `SaludUso.ado`, en `SaludUso.sthlp` y en `GastoPC.sthlp`.
+- **Datos — la banda de encuestas usa el mismo reparto que el punto (28-dic-2026):** `05_scripts/datos/vintage-aportaciones.do` lee el valor de la línea `global salud_reparto` de `SIM.do` §0.8 y no trae otro literal; si `SIM.do` no trae esa línea una sola vez, se detiene. Imprime el reparto y las sumas de Salud, Pensiones y Educación. Con una encuesta que no es la de 2024, `SaludUso` usa los registros de 2024 y lo avisa en rojo. Las cinco bases `users/<usuario>-v<año>/aportaciones.dta` se rehacen con la receta del runbook §13 antes de preparar la versión: `ritual.sh` no las regenera.
+- **Comandos — listas por edad siempre de 22 (28-dic-2026, decisión de Ricardo):** las seis listas `APORT*` de cada bloque de `output.txt` traen los 22 grupos de edad, de 105-109 a 0-4, con cero donde no hay nadie (`Simulador.ado`, programa `graphpiramide`). Antes, un grupo sin nadie no se imprimía y la lista salía más corta. Ningún valor cambia: solo se agregan ceros.
+- **Correcciones — textos que describían la regla anterior (29-dic-2026):** `NTA.do` declaraba `uso` «en prueba» en los avisos de `nta-grupoedad.json`, y `/NTA` decía, en los dos idiomas, que la salud sigue al gasto privado.
+- **Release:** `manifest.json` `version`/`release_tag`/`release_url_prefix`/`baseline` = v8.21.0, `data_updated = 2026-12-29` (se rehicieron `aportaciones.dta` y las cinco bases de la banda; los insumos crudos y sus SHA-256 no cambian); `CITATION.cff` regenerada. Fixtures de la corrida del commit `10e3d40`: `output-default.txt`, `sankeys-default/`, los de NTA y el testigo de Nuevo León. Los de `/entidades` y `gate-numeros.txt` salen del ritual en un PR corto (runbook, regla 18).
+
+#### También en esta versión (ya estaban en `master`)
+
 - **Correcciones — la Fase 6 de `publicar-vps.sh` espera el commit (27-dic-2026):** preguntaba una sola vez a `health.php`, justo después del cambio de `current`; un proceso de Apache con la ruta anterior en memoria (`realpath_cache_ttl`, 120 s) puede contestar con la versión previa. Así se revirtió el primer despliegue de v8.20. Ahora reintenta hasta 150 s, exige el mismo commit exacto y, si falla, dice cuál reportó el sitio. No cambia cifras ni el sitio.
 - **Institucional — publicador (28-dic-2026, instrucción de Ricardo):** `05_scripts/publicar/publicador.sh` publica y despliega una versión ya etiquetada cuando Ricardo escribe «publica vX.Y.Z». Revisa todo antes, le manda un código por correo y solo con ese código corre `publicar.sh` y `publicar-vps.sh`. Es un guion fijo en la MacBook Pro, no un agente. Se instala una vez con `instalar-publicador.sh`. Prueba con dobles en cada PR (`prueba-publicador.sh`). Runbook §18. No cambia cifras ni el sitio.
 - **Correcciones — reporte del publicador (28-dic-2026):** en el primer ensayo real, la tabla de pasos del reporte perdió la fila de `publicar-check` y juntó tres filas en un renglón. Cada paso se anota ahora en su renglón. El ensayo en sí salió en verde de punta a punta; no cambia qué se revisa ni cuándo se publica. Surte efecto al reinstalar (`instalar-publicador.sh`).
