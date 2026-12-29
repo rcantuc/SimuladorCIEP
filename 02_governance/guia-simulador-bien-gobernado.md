@@ -141,7 +141,7 @@
 
 **Por qué.** Git no olvida: un secreto que entró una vez al historial sigue ahí aunque lo borres en el siguiente commit, y los repositorios públicos se rastrean automáticamente en busca de tokens. Una auditoría periódica de solo lectura encuentra lo que nadie estaba buscando.
 
-**Cómo lo hace el CIEP.** Los tokens personales del INEGI se leen de la global `$BIE_API_TOKEN`, que `profile.do` carga desde un archivo local ignorado; si no hay, `AccesoBIE` usa un token de cortesía, público por diseño: la única excepción —cerrada y listada— a «cero secretos en código» (`politicas-institucionales.md` Parte I §3.4). Las credenciales de los servidores viven en `credenciales-endpoint.sh` y `credenciales-vps.sh` (ignorados) y el repo versiona `*.template.sh` con los campos. El `.gitignore` bloquea `*.key`, `*.pem`, `*.p12`, `*.pfx`, `*.crt`, los `wp-config.php`. Qué cuenta como secreto, dónde vive cada uno, quién tiene acceso y qué hacer si uno se compromete está en `politicas-institucionales.md` Parte I.
+**Cómo lo hace el CIEP.** Los tokens personales del INEGI se leen de la global `$BIE_API_TOKEN`, que `profile.do` carga desde un archivo local ignorado; si no hay, `AccesoBIE` usa un token de cortesía, público por diseño: la única excepción —cerrada y listada— a «cero secretos en código» (`secretos-y-tokens.md`, sección 2). Las credenciales de los servidores viven en `credenciales-endpoint.sh` y `credenciales-vps.sh` (ignorados) y el repo versiona `*.template.sh` con los campos. El `.gitignore` bloquea `*.key`, `*.pem`, `*.p12`, `*.pfx`, `*.crt`, los `wp-config.php`. Qué no entra al repositorio y qué hacer si se expone un secreto está en `secretos-y-tokens.md`.
 
 **En tu simulador.** El día que obtengas tu primer token, crea `credenciales.template.do` versionado y `credenciales.do` ignorado, y haz que tu `profile.do` cargue el segundo. Agrega las extensiones de llaves al `.gitignore` antes de tener llaves. Si un secreto llega a entrar al historial, rotarlo es lo primero; limpiar el historial es lo segundo.
 
@@ -215,7 +215,7 @@ Esta guía es la versión general. La versión precisa y específica del Simulad
 | Cómo se escriben commits, ramas y etiquetas | `versionado-y-git.md` §1–§3 |
 | Comandos exactos para publicar un release | `runbook-deploys-ciep.md` |
 | Qué hacer cuando el candado de datos detiene | `runbook-actualizar-assets.md` |
-| Secretos, credenciales y ciclo de vida de productos | `politicas-institucionales.md` |
+| Secretos y tokens | `secretos-y-tokens.md` |
 | El principio "Stata produce todos los números" aplicado a la web | `arquitectura.md` §6.3.1 |
 | Independencia metodológica y series históricas | `paquete-economico/independencia-metodologica-series.md` |
 | El contrato `escalar` y sus auxiliares | `escalar.ado` (header), `03_help/PROGRAMAS_AUXILIARES.md` |

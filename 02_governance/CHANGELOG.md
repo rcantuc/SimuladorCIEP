@@ -23,6 +23,7 @@ Formato de cada entrada:
 - **Correcciones — reporte del publicador (28-dic-2026):** en el primer ensayo real, la tabla de pasos del reporte perdió la fila de `publicar-check` y juntó tres filas en un renglón. Cada paso se anota ahora en su renglón. El ensayo en sí salió en verde de punta a punta; no cambia qué se revisa ni cuándo se publica. Surte efecto al reinstalar (`instalar-publicador.sh`).
 - **Institucional — orden «prepara» del publicador (28-dic-2026, decisión de Ricardo):** el publicador también deja la versión lista para publicar: corre `ritual.sh` sobre el commit de `master` que ya declara la versión, sin sesión de un agente. No pide código porque no publica. Prueba con dobles ampliada. Runbook §18. Surte efecto al reinstalar.
 - **Institucional — `02_governance/README.md` para personas (28-dic-2026, decisión de Ricardo):** el índice se ordena por preguntas. Entran los 31 términos de finanzas públicas que Ricardo aprobó el 26-dic. Lo técnico pasa completo a `indice-tecnico.md`, documento nuevo.
+- **Institucional — `politicas-institucionales.md` sale del repositorio (28-dic-2026, decisión de Ricardo):** las políticas de contraseñas y de ciclo de vida de productos son de uso interno del CIEP. Lo que toca al código, con la excepción de los tokens de cortesía (antes Parte I §3.4), queda en `secretos-y-tokens.md`, documento nuevo.
 
 ## [v8.20.0] — 2026-12-27
 

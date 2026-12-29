@@ -419,7 +419,7 @@ Los Simuladores CIEP corren sobre **dos proveedores de infraestructura distintos
 | **Cloudways**   | El sitio principal `ciep.mx` y todos sus micrositios (los blogs y secciones del sitio principal). De los Simuladores CIEP: **únicamente el sub-canal Stata `net from`** del Simulador Fiscal CIEP, que vive en la ruta `ciep.mx/simuladorfiscal/` y sirve los archivos `stata.toc`, `.ado`, `.sthlp`, `.pkg`. |
 | **IONOS (VPS)** | Los **tres sitios HTML interactivos** de los Simuladores CIEP: `simuladorfiscal.ciep.mx`, `iepsaltabaco.ciep.mx`, `tenencia.ciep.mx`.                                                                                                                                                                            |
 
-**Quién tiene acceso administrativo.** El acceso a los dos proveedores no es simétrico. El detalle por persona vive en un registro interno, fuera de este repositorio público; las reglas de acceso por rol están en `02_governance/politicas-institucionales.md` §4.
+**Quién tiene acceso administrativo.** El acceso a los dos proveedores no es simétrico. El detalle por persona vive en un registro interno, fuera de este repositorio público; las reglas de acceso por rol están en la política interna del CIEP.
 
 **Decisión pendiente: consolidación de la infraestructura.** Hoy la dualidad existe por razones históricas — cada proveedor se contrató en un momento distinto, para un propósito distinto. Hay una **decisión abierta** sobre migrar el sub-canal Stata `net from` del Simulador Fiscal CIEP de Cloudways a IONOS, dejando todos los activos web de los Simuladores CIEP bajo un solo proveedor.
 
@@ -517,7 +517,7 @@ La renovación se hace a través del **VPS** (*Virtual Private Server* — un se
 
 Si la fecha de expiración del certificado se acerca y nadie con acceso está disponible (vacaciones, enfermedad), el investigador principal define un suplente formal en el gestor de secretos con anticipación. **El plan de contingencia no es "alguien le pide la contraseña a Ricardo": es "alguien tiene acceso preconfigurado al gestor de secretos".**
 
-La documentación detallada del procedimiento de renovación (comandos exactos, dónde se guarda el certificado en el servidor) es trabajo pendiente (§7). La política completa de gestión de secretos vive en `02_governance/politicas-institucionales.md`.
+La documentación detallada del procedimiento de renovación (comandos exactos, dónde se guarda el certificado en el servidor) es trabajo pendiente (§7). La política completa de gestión de secretos es de uso interno del CIEP; lo que toca a este repositorio está en `secretos-y-tokens.md`.
 
 ### 6.6 Sub-canal Stata `net from`
 
@@ -591,7 +591,7 @@ Esta operación es trivial (3 comandos), de baja frecuencia (por publicación o 
 | Alta de un investigador CIEP nuevo | Manual uno-a-uno: el investigador principal instala `sysprofile.do` (plantilla `sysprofile.template.do`) y configura Python en cada máquina. El procedimiento está descrito para el investigador en `03_help/manual-investigador-ciep.md` §2, no automatizado. | Un `setup_user.sh` o equivalente; sin calendario mientras el equipo sea pequeño. |
 | Clon de desarrollo fuera de Dropbox | **Resuelto en v8.14** con tres tipos de árbol (`runbook-deploys-ciep.md` §10.1): el clon de Dropbox es la casa de `master` y solo lee (sin operaciones pesadas ni credenciales); `~/CIEP_Simuladores/SimuladorCIEP-datos`, fuera de Dropbox, corre los rituales con los datos canónicos; cada sesión trabaja en un worktree desechable. El riesgo de corrupción de `.git/` que lo motivó está en `historico/fase-0-5-git-hygiene-audit.md`. | — |
 | Estrategia de versionado de `simulador.stpr` | **Resuelto el 2026-07-04:** se versiona, con rutas relativas al repo (§2.8; `.gitignore` l. 32–33). Desde 8.18a-2 lista cuatro archivos de `01_modulos/legacy/` que ya no existen. | Regenerarlo desde el Project Manager la próxima vez que se abra. |
-| Gestor de secretos institucional | La política existe (`politicas-institucionales.md` Parte I); falta adoptar la herramienta. | Decisión administrativa/presupuestal (1Password Business, Bitwarden, etc.). Requisito antes de incorporar al primer investigador colaborador con acceso a infraestructura. |
+| Gestor de secretos institucional | La política existe y es de uso interno; falta adoptar la herramienta. | Decisión administrativa/presupuestal (1Password Business, Bitwarden, etc.). Requisito antes de incorporar al primer investigador colaborador con acceso a infraestructura. |
 | Documentación operativa del certificado SSL | Emisor, procedimiento de renovación y calendario no están escritos como runbook; las llaves se respaldan con `respaldar-vps.sh --llaves` (§7.2). | Redactar el runbook en la próxima renovación. |
 | Consolidación de infraestructura Cloudways / IONOS | Dualidad histórica descrita en §6.2 (endpoint Stata en Cloudways; sitios HTML en IONOS). | Decisión institucional del Ecosistema CIEP. |
 

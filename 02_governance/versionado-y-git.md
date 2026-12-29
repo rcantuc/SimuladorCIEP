@@ -153,7 +153,7 @@ El Simulador Fiscal CIEP usa un esquema de tres números: `mayor.menor.parche` (
 |---|---|---|
 | **Mayor** | Cambio de tema de la versión (institucional o metodológico de fondo). No dice si los números comparan: eso lo declara `baseline` (§3.2). | `v7 → v8`. v7 fue la etapa pre-governance del Simulador como proyecto del investigador principal, con conocimiento metodológico tácito y unipersonal. v8 es la primera versión institucional citable, con governance documentada, Catálogo de datos asociados, y arquitectura de cuatro capas. |
 | **Menor** | Cambios aditivos: datos anuales nuevos, módulo nuevo, refactorización compatible. La comparabilidad de los resultados la declara `baseline` (§3.2), no este número. | `arquitectura-y-bitacoras.md v1.0 → v1.1`. La v1.1 agregó el sub-canal Stata público sin modificar el resto del documento. |
-| **Parche** | Corrección puntual sobre versión publicada y citada. Una errata, un dato mal capturado, un correo con typo. El contenido sustantivo no cambia. | Si en `politicas-institucionales.md v1.1` se detecta que un correo institucional está mal escrito, la corrección sale como `v1.1.1`: solo arregla el dato erróneo, sin cambiar el resto de la política. |
+| **Parche** | Corrección puntual sobre versión publicada y citada. Una errata, un dato mal capturado, un correo con typo. El contenido sustantivo no cambia. | Si en una política publicada como `v1.1` se detecta que un correo institucional está mal escrito, la corrección sale como `v1.1.1`: solo arregla el dato erróneo, sin cambiar el resto de la política. |
 
 **Por qué tres números y no dos o cuatro.** Tres separan los tres tipos de cambio relevantes para el Simulador (de fondo, aditivo, errata) sin sobrediscriminar. Cuatro (estilo `v8.1.0.3`) es ruido sin ganancia para un proyecto a esta escala. Dos (estilo `v8.1`) no permite distinguir entre "agregamos una funcionalidad" y "corregimos una errata sobre versión publicada", que es justamente la distinción que el lector que cita al Simulador necesita ver.
 
@@ -177,7 +177,7 @@ Reglas concretas, con casos reales del proyecto.
 **El número de parche sube cuando:**
 
 - Se corrige un error puntual en una versión publicada y citada. Sin cambio de alcance, sin contenido nuevo, sin reformulación.
-- Ejemplo: si `politicas-institucionales.md v1.1` (publicada el 2026-05-14) contiene un correo institucional con un typo, la corrección sale como `v1.1.1`. Si en cambio el cambio agrega una sección nueva sobre un rol que aún no se había considerado, ese ya no es parche; es menor (`v1.2`).
+- Ejemplo: si una política `v1.1` contiene un correo institucional con un typo, la corrección sale como `v1.1.1`. Si en cambio el cambio agrega una sección nueva sobre un rol que aún no se había considerado, ese ya no es parche; es menor (`v1.2`).
 
 **Cómo decides cuál es cuál cuando estás dudando.** Primero, aparte del número: *¿los números publicados dejan de comparar con la versión anterior?* Si sí, se mueve `baseline` (y, si cambiaron los datos, `data_updated`), con su línea en el CHANGELOG. Después, el número: si cambia el tema de la versión, es mayor; si hay contenido nuevo que querrías documentar, es menor; si solo arreglas algo mal escrito, es parche.
 

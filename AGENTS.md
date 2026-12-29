@@ -4,7 +4,7 @@
 - **Comandos:** los `.ado`, los `.scheme` y los `.sthlp` (su ayuda) están en `00_comandos/`; la plantilla del `sysprofile` sigue en la raíz del repo.
 - **Módulos:** `01_modulos/` trae un `.do` por módulo del pipeline (`Households.do`, `Expenditure.do`, `NTA.do`, `Web.Stata.do`, …), en el orden en que `SIM.do` los invoca.
 - **Sitio y scripts:** el sitio público está en `04_1_simuladorfiscal.ciep.mx/` (PHP, `css/`, `js/`) y los scripts de publicación, de prueba y de datos, en `05_scripts/`.
-- **Qué manda:** en `02_governance/`, `arquitectura.md`, `versionado-y-git.md`, `politicas-institucionales.md`, `runbook-deploys-ciep.md` y `checklist-adopcion-simulador.md`; el índice es `02_governance/README.md` y los cambios por versión, `CHANGELOG.md`.
+- **Qué manda:** en `02_governance/`, `arquitectura.md`, `versionado-y-git.md`, `secretos-y-tokens.md`, `runbook-deploys-ciep.md` y `checklist-adopcion-simulador.md`; el índice es `02_governance/README.md` y los cambios por versión, `CHANGELOG.md`.
 
 ## Reglas de operación
 

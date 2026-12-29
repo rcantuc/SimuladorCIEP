@@ -33,7 +33,7 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo replicar el 
 | Actualizar un archivo de datos, o el candado me detuvo | [Manual de datos](runbook-actualizar-assets.md) |
 | Saber qué número de versión toca, o cómo se guarda un cambio | [Versiones y Git](versionado-y-git.md) |
 | Entender cómo están conectadas las piezas | [Arquitectura](arquitectura.md) |
-| Manejar contraseñas, o decidir si algo es micrositio | [Políticas institucionales](politicas-institucionales.md) |
+| Usar un token, o no subir una contraseña por error | [Secretos y tokens](secretos-y-tokens.md) |
 | Trabajar como agente, o encargarle algo a uno | [Reglas de operación](../AGENTS.md) y [plantillas](prompts/README.md) |
 
 Estos manuales todavía están escritos para quien ya conoce el sistema. Los estamos reescribiendo uno por uno.
