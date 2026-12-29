@@ -16,7 +16,7 @@
     "log": "",
     "origen": "simulador",
     "dataset_serie": "escalares MetH de Households.do y NTA.do",
-    "generado_en": "29-Dec-2026T02:56:48"
+    "generado_en": "29-Dec-2026T03:29:39"
   },
   "unidades": {
     "saldo_nominal": {"unidad": "", "formato_sugerido": "", "divisor_sugerido": 1},
