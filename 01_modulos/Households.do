@@ -116,6 +116,8 @@
 ****   en el ISSSTE.
 ****   Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.
 ****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
+****   Días del año (§6.1, decisión de Ricardo Cantú, 28-dic-2026): toda cuota que la ley fija en porcentaje de la base se cobra por 360 días.
+****   La de riesgos de trabajo del ISSSTE (artículo 75 de su ley, 0.75 % del sueldo básico) no se multiplicaba por los días.
 ****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
@@ -1814,8 +1816,8 @@ g pensjP = sbc*CSS_ISSSTE[2,1]/100*360 if (formal == 2 | formal == 5)
 g pensjT = sbc*CSS_ISSSTE[2,2]/100*360 if (formal == 2 | formal == 5)
 g pensjF = CSS_ISSSTE[2,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
 
-g segriP = sbc*CSS_ISSSTE[3,1]/100 if (formal == 2 | formal == 5)
-g segriT = sbc*CSS_ISSSTE[3,2]/100 if (formal == 2 | formal == 5)
+g segriP = sbc*CSS_ISSSTE[3,1]/100*360 if (formal == 2 | formal == 5)
+g segriT = sbc*CSS_ISSSTE[3,2]/100*360 if (formal == 2 | formal == 5)
 g segriF = CSS_ISSSTE[3,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
 
 g prespP = sbc*CSS_ISSSTE[4,1]/100*360 if (formal == 2 | formal == 5)
