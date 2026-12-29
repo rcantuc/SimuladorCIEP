@@ -1202,8 +1202,12 @@ program graphpiramide
 			local o = mod(`j' - 1, 3) + 1
 			forvalues g = `grupos'(-1)1 {
 				local k "`fila_`s'_`o'_`g''"
-				if "`k'" == "" local aport`nm' = "`aport`nm'' 0.000,"
-				else local aport`nm' = "`aport`nm'' `=string(`=porcentaje[`k']',"%8.3f")',"
+				if "`k'" == "" {
+					local aport`nm' = "`aport`nm'' 0.000,"
+				}
+				else {
+					local aport`nm' = "`aport`nm'' `=string(`=porcentaje[`k']',"%8.3f")',"
+				}
 			}
 		}
 		* --- aportaciones-nacional.json (inicio) --- 8.16b: los mismos seis vectores sin redondear. output.txt imprime
