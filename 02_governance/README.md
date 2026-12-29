@@ -1,61 +1,103 @@
-# 02_governance — Cómo se gobierna el Simulador Fiscal CIEP
+# Cómo se gobierna el Simulador Fiscal CIEP
 
-Esta carpeta contiene las normas vivas del Simulador Fiscal CIEP (arquitectura, versionado, publicación, secretos), el registro de cambios por versión y una guía pedagógica que explica los principios detrás de esas normas. Este índice dice qué documento abrir según quién eres y qué necesitas. Si una línea de este índice deja de ser cierta, el índice está mal: corrígelo en el mismo commit que el cambio que la invalidó.
+Aquí está escrito cómo calcula el Simulador, qué decidimos y por qué, y cómo se publica una versión sin romper lo que ya funciona.
 
-## Empieza aquí
+No hace falta leerlo todo. Busca tu pregunta y abre un solo documento.
 
-| Si eres… | Abre |
+## Quiero entender el Simulador
+
+| Pregunta | Documento |
 |---|---|
-| **Alumno o colega que va a construir su propio simulador** | `guia-simulador-bien-gobernado.md` — doce principios, cada uno con el incidente que lo originó y la ruta donde se ve funcionando aquí. |
-| **Investigador CIEP que va a usar el Simulador** | `03_help/manual-investigador-ciep.md` (fuera de esta carpeta) y después `arquitectura.md` §2. |
-| **Quien va a publicar una versión** | `CHANGELOG.md` (escribe la entrada primero), `runbook-deploys-ciep.md` (comandos; el ritual hasta `--check` es `05_scripts/publicar/ritual.sh`, §14), `versionado-y-git.md` §3 (qué número). |
-| **Quien va a escribir el prompt de una sesión** | `prompts/README.md` y la plantilla que toque (`memo.md`, `implementacion.md`, `ritual.md`). |
-| **Quien tocó un archivo de `raw/` y el candado lo detuvo** | `runbook-actualizar-assets.md`. |
-| **Quien maneja credenciales del CIEP** | `politicas-institucionales.md` Parte I. |
-| **Agente (Devin, Claude) o colaborador que va a trabajar en el repo** | [`../AGENTS.md`](../AGENTS.md): resumen del repo y las reglas de operación vigentes (quién hace qué, encargos, terminal y repositorio, estándares de salida). |
+| ¿Cómo sabe cuánto gana cada quien? | [Ingreso de los hogares](1_metodologia/1_hogares.md) |
+| ¿Cómo llega todo el ingreso del país a las personas? | [La economía completa](1_metodologia/3_economia-completa.md) |
+| ¿Por qué se calcula así y no de otra forma? | [Decisiones](2_decisiones/decisiones.md) |
+| ¿Qué cambió en cada versión? | [Registro de cambios](CHANGELOG.md) |
+| ¿Qué significa un término? | [Vocabulario](#vocabulario), al final de esta página |
 
-## Documentos de norma (vivos)
+Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo replicar el Simulador en otro país. Mientras tanto, el [índice técnico](indice-tecnico.md) dice dónde está cada tema.
 
-Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno está en `git log --follow <archivo>`; los cambios al Simulador se registran solo en `CHANGELOG.md` (la bitácora interna que conservan `versionado-y-git.md` y `politicas-institucionales.md` registra cambios al propio documento, nunca al Simulador).
+## Quiero usarlo o construir uno
 
-| Documento | Qué responde |
+| Pregunta | Documento |
 |---|---|
-| `arquitectura.md` | Cómo está organizado el Simulador como sistema de cuatro capas (desarrollo, distribución a investigadores, reproducción histórica, web pública); qué es una versión publicada; cómo se reproduce un análisis; el principio «Stata produce los números» con su límite y sus puntos de control (§6.3.1); infraestructura (Cloudways / IONOS); lo que sigue pendiente (§7); apéndice de comportamientos no obvios del entorno. |
-| `versionado-y-git.md` | Parte I: convenciones de commits, ramas, etiquetas, reescritura de historia, `.gitignore`. Parte II: historia de versiones (era v7.x vs. v8.0+) y contexto de los releases. |
-| `politicas-institucionales.md` | Parte I: gestión de secretos y credenciales (qué es secreto, dónde vive, qué hacer si se compromete; §3.4, la excepción única de los tokens de cortesía). Parte II: ciclo de vida de productos del Ecosistema CIEP. |
-| `runbook-deploys-ciep.md` | Comandos para publicar un release a las tres caras (Git → endpoint Stata → VPS web), por tipo de release, con rollback. |
-| `runbook-actualizar-assets.md` | Qué es el manifiesto, por qué existe el candado `ensure_asset` y los pasos exactos para actualizar un archivo de datos sin romperlo. |
-| `checklist-adopcion-simulador.md` | El mínimo que debe cumplir cualquier otro simulador de la familia (Tabaco, Tenencia, HEEI…): repo privado sin secretos, README con datos externos, SemVer, token de cortesía, deploy verificado, validación de entrada, bitácora, precisión y baseline; con el estado de cada uno. |
-| [`../AGENTS.md`](../AGENTS.md) | Las reglas de operación de la familia de simuladores: quién hace qué, los encargos, cuándo hace falta el visto bueno de Ricardo, qué es intocable y los estándares de salida. Es copia fechada del texto único que mantiene Ricardo; cuando él lo cambia, un PR actualiza la copia. |
+| ¿Cómo lo uso en Stata? | [Manual del investigador](../03_help/manual-investigador-ciep.md) |
+| ¿Cómo repito un análisis de una versión anterior? | [Arquitectura](arquitectura.md), sección 5 |
+| ¿Cómo construyo mi propio simulador? | [Guía para un simulador bien gobernado](guia-simulador-bien-gobernado.md) |
+| ¿Qué mínimos debe cumplir un simulador del CIEP? | [Lista de adopción](checklist-adopcion-simulador.md) |
 
-## Registro y datos operativos
+## Trabajo en él
 
-| Archivo | Qué es |
+| Tarea | Documento |
 |---|---|
-| `CHANGELOG.md` | Registro de cambios por versión publicada. **Único** registro: ningún otro documento de esta carpeta lleva bitácora. El gate 1 de `publicar.sh` exige una entrada por versión. |
-| `scn-celdas.md` | Inventario de las celdas del SCN que lee el motor (series BIE con consumidor, filas de los tabulados CSI que el BIE no tiene, escalares derivados, vintage que registra cada archivo). Es lo que recorre `05_scripts/datos/refrescar-scn.sh --comparar` (política de fuente SCN, CUAD-0 §4 bis). Lo genera `05_scripts/datos/generar-scn-celdas.py` (anclas en `anioenigh`, marco del Paquete desde el último año congelado del asset); `--check` exige 0 diferencias con el repo. |
-| `../05_scripts/formales-por-anio.csv` | Trabajadores formales (IMSS + ISSSTE) al 31 de diciembre del año de cada ENIGH, con fuente, liga y fecha de consulta. Lo lee `Households.do` §11.1. |
-| `../05_scripts/scn-cuentas.csv` | Catálogo de las cuentas que anclan al motor (código SCN 2008 / serie BIE / `divSIM`, nombre tal como lo escribe INEGI, nombre SNA 2008, sectores). Lo lee `_tabla_anclas.ado` (tabla vertical de anclas en el log de `Households`, `NTA`, `Expenditure`, `TasasEfectivas` y `SCN`, 8.16a) y lo reutilizará `/metodo` (8.18b). Un código vive una sola vez. |
-| `../05_scripts/itan-catalogo.json` | Catálogo de celdas del ISR por rango de ingreso en los Informes Trimestrales de la SHCP (hoja, filas, columnas, sha256 y URL por trimestre, 2019-1 … 2026-3). Lo genera `05_scripts/datos/itan-catalogo.py` sobre `raw/ITAN/` (asset `itan-congelado.zip`); lo lee `AccesoITAN.ado`; lo vigila `refrescar-scn.sh --itan` (runbook-actualizar-assets §2e). |
-| `deploys/` | Log local del pipeline de publicación al endpoint (`endpoint-stata.log`); no se versiona y no existe en git: `publicar.sh` y `publicar-endpoint.sh` crean la carpeta al escribir. |
+| Publicar una versión | [Manual de publicación](runbook-deploys-ciep.md) |
+| Actualizar un archivo de datos, o el candado me detuvo | [Manual de datos](runbook-actualizar-assets.md) |
+| Saber qué número de versión toca, o cómo se guarda un cambio | [Versiones y Git](versionado-y-git.md) |
+| Entender cómo están conectadas las piezas | [Arquitectura](arquitectura.md) |
+| Manejar contraseñas, o decidir si algo es micrositio | [Políticas institucionales](politicas-institucionales.md) |
+| Trabajar como agente, o encargarle algo a uno | [Reglas de operación](../AGENTS.md) y [plantillas](prompts/README.md) |
 
-## Subcarpetas
+Estos manuales todavía están escritos para quien ya conoce el sistema. Los estamos reescribiendo uno por uno.
 
-**`1_metodologia/`** — Cómo se calcula, en lenguaje llano: `1_hogares.md` (ingreso de los hogares) y `3_economia-completa.md` (cómo llega todo el ingreso del país a las personas). Describen la v8.20.0. Reemplazarán a los memos `CUAD-*.md` en la página `/metodo`; mientras tanto, la página sigue leyendo los memos.
+El resto de la carpeta, archivo por archivo, está en el [índice técnico](indice-tecnico.md).
 
-**`2_decisiones/`** — `decisiones.md`: qué se decidió, por qué y qué se descartó, con la clave de cada parámetro y dónde está cada firma. Una decisión nueva se agrega en el mismo PR que la aplica.
+## Si vas a cambiar algo aquí
 
-**`paquete-economico/`** — Expediente de diseño del rediseño de `paqueteeconomico.ciep.mx` (nodos temáticos, independencia metodológica, piloto del nodo de deuda). Es un proyecto hermano que consume el Simulador, no una norma del Simulador. Tiene su propio README.
-
-**`perf/`** — Perfiles de rendimiento fechados del flujo web «Calcular» (dónde se va el tiempo, qué es invariante al escenario, metas propuestas). Son medición, no norma ni decisión; el instrumento es `05_scripts/pruebas/perfilar-web.sh`. Tiene su propio README.
-
-**`metodo/`** — Fuente de la página `/metodo` (prevista para v8.18): plantilla de capítulo y requerimientos del capítulo 0. El primer capítulo, `Households`, es `CUAD-0.md` (en la raíz de esta carpeta), memo de Cuadratura firmado por Ricardo el 2026-10-31 (la firma está en su §4.0, §4 y §10 bis) e implementado en v8.15b; `metodo/fuentes/` guarda los PDF citados con sha256. El segundo, `CUAD-1.md` (`Expenditure` y `TasasEfectivas`: Cuadratura II), fue firmado el 2026-11-07 (`CUAD-1-2-firma.md`: decisiones §B, regla de los tres árboles §C, estándar de los cuadros del log §D; fundido en CUAD-1 §4.0) e implementado en 8.16b (v8.16.0). `CUAD-2.md` (Sankey de la economía completa, 8.17) fue firmado el 2026-11-07 (`CUAD-1-2-firma.md` §A 16, 19–23 y §B 17–18) e implementado en 8.17 (v8.17.0). `CUAD-3.md` (celdas revisadas e ingresos altos: rentas efectivas a B.2n, negocios = B.3n + D.422, brecha ENIGH–SCN ∝ Y^ε calibrada contra el ITAN; sesión `sesion/cuad-3`, v8.17.2) parte de las cuatro decisiones de Ricardo del 2026-11-08 (`CEPAL-delCastillo-2023-lecciones.md`) y lo firma Ricardo al leer el PR; su fuente externa es del Castillo Negrete (CEPAL LC/TS.2023/44), en `metodo/fuentes/`.
-
-**`prompts/`** — Plantillas de prompt de sesión (`memo.md`, `implementacion.md`, `ritual.md`) con los bloques fijos de las sesiones de octubre y noviembre de 2026 y un bloque `<<CONTENIDO>>` para lo específico. Todo prompt de sesión nace de una de ellas. Tiene su propio README.
-
-**`historico/`** — Documentos congelados que un documento vigente o el código todavía cita: reportes fechados ya ejecutados, auditorías, la bitácora v1.0–v1.57 del documento de arquitectura. No se editan. Cada uno abre con una nota de cuándo se retiró, por qué y qué documento vigente lo reemplaza, y tiene una línea en `historico/README.md` (índice).
+1. **Corrige el documento; no hagas una copia.** Git guarda las versiones anteriores.
+2. **Lo que cambia en el Simulador se anota solo en el registro de cambios.** Ningún otro documento lleva esa cuenta.
+3. **Una decisión nueva se agrega a Decisiones** en el mismo cambio que la aplica.
+4. **Lo que ya no aplica se archiva o se borra.** Si un documento vigente o el código lo cita, va a `historico/` con una nota que diga qué lo reemplaza. Si nadie lo cita, se borra.
+5. **Si agregas, mueves o quitas un documento, actualiza esta página y el índice técnico** en el mismo cambio.
+6. **El diseño de otro producto va en su propia carpeta,** con su propia explicación.
 
 ## Vocabulario
+
+<details>
+<summary><strong>Finanzas públicas:</strong> 31 términos</summary>
+
+Los términos de fondo del CIEP. Salen del libro *Finanzas Públicas Antropocéntricas* y los aprobó Ricardo Cantú el 2026-12-26. Tres reglas de uso:
+
+- «Aportaciones» no se escribe sola: son «federales», «a la seguridad social» o «netas».
+- «Progresivo» y «regresivo» se miden siempre como porcentaje del ingreso bruto del hogar. Para el reparto por monto se dice «concentrado en los deciles altos» o «en los bajos».
+- «Brecha fiscal» no se abrevia como «brecha».
+
+| Área | Término | Definición |
+|---|---|---|
+| Enfoque | **Enfoque antropocéntrico** | Análisis que pone a la persona como origen (quien genera) y destino (quien consume) de los recursos económicos |
+| Enfoque | **Economía generacional** | Mecanismos e instituciones con que cada generación produce, consume, transfiere y ahorra recursos |
+| Enfoque | **Ciclo de vida económico** | Patrón de generación y consumo de recursos a lo largo de las edades |
+| Enfoque | **Déficit del ciclo de vida** | Diferencia entre el consumo y el ingreso laboral de un grupo de edad. Si es negativa, hay superávit |
+| Enfoque | **Perfil de edad** | Lo que cada grupo de edad aporta o recibe de un ingreso, un impuesto o un gasto |
+| Enfoque | **Agente etario** | Persona representativa de una edad, con la que se estudian los flujos entre generaciones |
+| Enfoque | **Armonización** | Ajuste de lo que capta la ENIGH para que sea consistente con las cuentas macroeconómicas del Sistema de Cuentas Nacionales |
+| Ingresos | **Tasa efectiva** | Recaudación de un impuesto entre la cuenta macroeconómica que grava, por 100. No es la tasa que fija la ley |
+| Ingresos | **Análisis de incidencia** | Análisis que identifica quién paga un impuesto, o quién recibe un gasto, y en qué proporción |
+| Ingresos | **Progresivo** | En un impuesto: su peso en el ingreso del hogar sube con el ingreso. En un gasto: su peso en el ingreso del hogar es mayor en los hogares de menos ingreso |
+| Ingresos | **Regresivo** | Lo contrario de progresivo, con la misma vara |
+| Ingresos | **Gasto fiscal** | Apoyo que se da por medio del sistema tributario: el contribuyente paga menos, no paga o paga después. No es una erogación. En México también se llama renuncia recaudatoria |
+| Ingresos | **Evasión fiscal** | Incumplir, en parte o del todo y con dolo, las normas fiscales para no pagar o pagar menos |
+| Ingresos | **Elusión fiscal** | Estrategia legal que reduce el pago de contribuciones con las figuras que la norma permite |
+| Gasto | **Transferencia** | Recurso público que se entrega sin contraprestación directa |
+| Gasto | **Transferencia intertemporal** | Mover consumo entre hoy y el futuro |
+| Gasto | **Subsidio** | Asignación federal para apoyar actividades prioritarias, sociales o económicas |
+| Gasto | **Gasto federalizado** | Recursos que la Federación transfiere a estados, municipios y alcaldías: participaciones, aportaciones federales, convenios y subsidios |
+| Gasto | **Participaciones federales** | Transferencias de libre disposición a estados y municipios, por su adhesión al Sistema Nacional de Coordinación Fiscal |
+| Gasto | **Aportaciones federales** | No se escribe «aportaciones» sola. Transferencias a estados y municipios con destino condicionado por la Ley de Coordinación Fiscal |
+| Gasto | **Recaudación federal participable (RFP)** | Impuestos federales, derechos de minería y una parte de los ingresos petroleros. De ahí se calculan las participaciones |
+| Deuda | **Balance presupuestario** | Ingresos de la LIF menos gasto del PEF |
+| Deuda | **Balance primario** | Balance presupuestario sin contar el costo financiero de la deuda |
+| Deuda | **Requerimientos financieros del sector público (RFSP)** | Lo que el sector público necesita financiar en un año, dentro y fuera del presupuesto. Es un flujo |
+| Deuda | **Saldo histórico de los RFSP (SHRFSP)** | Acervo neto de las obligaciones del sector público. Es el saldo, y la medida de deuda que usa el CIEP |
+| Deuda | **Costo financiero** | Intereses, comisiones y gastos de la deuda pública |
+| Sostenibilidad | **Aportación neta** | Impuestos y contribuciones que paga una persona, menos las transferencias públicas que recibe |
+| Sostenibilidad | **Cuenta generacional** | Valor presente de las aportaciones netas que una generación hará al gobierno a lo largo de su vida |
+| Sostenibilidad | **Sostenibilidad fiscal** | Capacidad del sector público de cumplir sus obligaciones de corto y largo plazo sin cambios drásticos en ingresos o gastos |
+| Sostenibilidad | **Brecha fiscal** | Ajuste que se requiere para equilibrar la restricción presupuestaria intertemporal. No se abrevia como «brecha»: en HEEI esa palabra es otra cosa |
+| Sostenibilidad | **Bono fiscal** | Periodo en que la estructura por edades permite recaudar más y gastar menos. No es lo mismo que el bono demográfico, que se refiere solo a la población |
+
+</details>
+
+<details>
+<summary><strong>El Simulador y su equipo</strong></summary>
 
 Los términos de los documentos de esta carpeta (antes `glosario-ciep.md`, de mayo de 2026, fundido aquí en 8.18a-2). Registro formal en la documentación; en conversación y presentaciones se aceptan las formas coloquiales.
 
@@ -78,11 +120,4 @@ Los términos de los documentos de esta carpeta (antes `glosario-ciep.md`, de ma
 
 Se conservan en inglés, con explicación la primera vez: `Git`, `GitHub`, `commit`, `push`, `pull`, `branch` (junto a «rama»), `merge`, `rewrite`, `SHA`. No se usan: «mantenedor» (→ investigador principal / colaborador) ni «audit trail», «single source of truth», «build artifact» (se describen en español llano). «Canónico» y «sidecar» sí se usan desde v8.14 (datos canónicos de `-datos`, sidecar de datos de la Release): la prohibición del glosario de mayo se retiró al fundirlo.
 
-## Política de higiene de esta carpeta
-
-- **Los documentos vivos se reescriben en su lugar.** No hay archivos `_v1`, `_v2` en el directorio actual; las versiones viejas viven en la historia de Git (`git log --follow <archivo>`).
-- **Los documentos que dejan de aplicar y que un documento vigente cita se archivan en `historico/`**, con una nota corta al inicio que diga por qué se retiraron y qué documento vigente los reemplaza; los que nadie cita se borran (regla siguiente).
-- **Git conserva la historia; el árbol vivo solo contiene lo que algo referencia; `historico/` guarda solo lo que un documento vigente cita, con nota de retiro e índice.** Lo que nada referencia se borra: `git log --follow <archivo>` lo recupera. (Decisión de Ricardo, 2026-11-01; sustituye a «No se borra nada permanentemente».)
-- **Ningún documento de norma registra cambios del Simulador.** Eso es exclusivo de `CHANGELOG.md`. Una bitácora interna, si existe, anota solo ediciones del propio documento; no se abren bitácoras nuevas. (Regla desde 2026-10-03, cuando la bitácora del documento de arquitectura —que había crecido a 57 filas duplicando al CHANGELOG— se congeló en `historico/bitacora-arquitectura.md`.)
-- **Los documentos de diseño de otros productos** van en subcarpeta propia con README, no en la raíz.
-- **Este índice se actualiza en el mismo commit** que agrega, mueve o archiva un documento.
+</details>
