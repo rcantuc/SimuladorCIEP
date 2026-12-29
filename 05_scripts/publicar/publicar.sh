@@ -3,7 +3,7 @@
 #
 # Qué hace:
 #   1. Verifica precondiciones (master, working tree limpio, alineación con origin/master)
-#   2. Gates de validación: entrada en 02_governance/CHANGELOG.md, tag anotado con mensaje,
+#   2. Gates de validación: entrada en CHANGELOG.md, tag anotado con mensaje,
 #      raw declarado (Gate 5: assets locales = manifest, SIM.do sin rawwip activo),
 #      cobertura de assets (Gate 6: todo asset del manifest lo solicita algun modulo),
 #      clausura transitiva de los .pkg (Gate 7: cada .pkg lista los .ado que invoca),
@@ -18,7 +18,7 @@
 #   3. Si la etiqueta de versión no existe localmente, ofrece crearla (interactivo o por flag)
 #   4. Push del tag a origin si aún no está allá
 #   5. Crea la GitHub Release <VERSION> (si no existe) con las notas extraídas del
-#      02_governance/CHANGELOG.md, y sube los assets del data sidecar declarados en 05_scripts/manifest.json
+#      CHANGELOG.md, y sube los assets del data sidecar declarados en 05_scripts/manifest.json
 #   5b. (v8.14b) Data sidecar citable: empaqueta users/ricardo/{output.txt, 10 sankeys, NTA/* (sin .dta),
 #      SankeyNTA/sankey-v3-grupoedad.json, <ABREV>/ ×32, entidades.json} en datos-<VERSION>.zip con
 #      manifest-datos.json (sha256 por archivo, commit, data_updated, vintages que registró el motor)
@@ -33,7 +33,7 @@
 #   6. Verifica integridad post-Release: descarga cada asset y compara su SHA-256
 #      contra el manifest (--skip-post-verify lo salta; son ~1.3 GB de descarga)
 #   7. Invoca publicar-endpoint.sh con la versión, que sincroniza el sub-canal Stata al
-#      servidor Cloudways (ver §3.2 y §6.6 de 02_governance/arquitectura.md)
+#      servidor Cloudways (ver §3.2 y §6.6 de 02_documentacion/3_como-modificarlo/como-esta-hecho.md)
 #
 # Orden deliberado: primero la Release inmutable en GitHub (código + datos versionados),
 # después el endpoint operativo. Así el endpoint nunca apunta a una versión sin Release.
@@ -130,7 +130,7 @@ Ejemplos:
 
 La sincronización de la Carpeta para investigadores (Dropbox-CIEP/SimuladorCIEP)
 NO la hace este script. La maneja manualmente el investigador principal con
-'git pull' en su clon local. Ver 02_governance/arquitectura.md §6.7.
+'git pull' en su clon local. Ver 02_documentacion/3_como-modificarlo/como-esta-hecho.md §6.7.
 
 Configuración: requiere 05_scripts/publicar/credenciales-endpoint.sh con SSH_ALIAS, REMOTE_PATH y
 ENDPOINT_URL definidos.
@@ -334,11 +334,11 @@ verify_repo_state() {
 gate_changelog() {
     local version="$1"
     local ver_re="${version//./\\.}"
-    if grep -qE "^## \[${ver_re}\] (—|-) [0-9]{4}-[0-9]{2}-[0-9]{2}" 02_governance/CHANGELOG.md 2>/dev/null; then
-        log_info "✓ Gate 1: 02_governance/CHANGELOG.md contiene entrada para $version"
+    if grep -qE "^## \[${ver_re}\] (—|-) [0-9]{4}-[0-9]{2}-[0-9]{2}" CHANGELOG.md 2>/dev/null; then
+        log_info "✓ Gate 1: CHANGELOG.md contiene entrada para $version"
         return 0
     fi
-    log_error "Gate 1: 02_governance/CHANGELOG.md no contiene entrada para $version. Edítalo antes de publicar."
+    log_error "Gate 1: CHANGELOG.md no contiene entrada para $version. Edítalo antes de publicar."
     log_error "        Se espera una sección '## [$version] — YYYY-MM-DD'."
     log_error "        Cadena de reproducibilidad rota — el banner del profile.do no podrá mostrar cambios."
     return 1
@@ -602,7 +602,7 @@ extract_changelog_section() {
             if (index($0, "## [" ver "]") == 1) found = 1
         }
         found { print }
-    ' 02_governance/CHANGELOG.md > "$outfile"
+    ' CHANGELOG.md > "$outfile"
 }
 
 # Emite los assets del manifest como líneas "name<TAB>local_path<TAB>sha256".
@@ -652,7 +652,7 @@ release_create() {
     extract_changelog_section "$version" "$notes_file"
     if [[ ! -s "$notes_file" ]]; then
         rm -f "$notes_file"
-        abort "No se pudo extraer la sección de $version del 02_governance/CHANGELOG.md (Gate 1 debería haberlo detectado)."
+        abort "No se pudo extraer la sección de $version del CHANGELOG.md (Gate 1 debería haberlo detectado)."
     fi
 
     log_info "Creando Release $version con notas del CHANGELOG..."
@@ -1124,7 +1124,7 @@ gate_baseline() {
         # 8.16b: una versión que mueve el baseline lo declara igual a su propia versión ANTES de que exista el tag (lo crea el paso tag del
         # ritual, después de la corrida); el PR no puede traer el tag. Se exige que la entrada [version] del CHANGELOG lo declare.
         # (python, como ritual.sh: el awk/grep de GNU en el runner y el de BSD en macOS no leían igual el CHANGELOG en UTF-8)
-        if python3 -I - "$REPO_ROOT/02_governance/CHANGELOG.md" "$version" <<'PY'
+        if python3 -I - "$REPO_ROOT/CHANGELOG.md" "$version" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r'^## \[' + re.escape(sys.argv[2]) + r'\].*?(?=^## \[|\Z)', t, re.M | re.S)

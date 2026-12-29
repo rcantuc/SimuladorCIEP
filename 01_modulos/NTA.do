@@ -140,7 +140,7 @@
 *          v2.1, §7) y sankey-v3-grupoedad.json (NTA-3: contrato v3, edades solo al inicio y al final, §7b; NTA-4: value + pctpib por enlace; el 31/79 de v1 no se toca).
 *          master/<anio>/metodo-hogares.json (§9; solo en la corrida de SIM.do): las cifras MetH* del texto para personas del capítulo de hogares de /metodo.
 * Nada de literales: todo número que sale viene de escalar/SCN/LIF/PEF o de la base.
-* §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md fila 16; CUAD-2 §9 lo completa):
+* §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 16; CUAD-2 §9 lo completa):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | NTA de referencia | Un NTA nacional publicado contra el cual validar perfiles por edad (no es insumo, es gate humano) | NTA México (perfiles publicados) para contraste |
 *********************************************************************
@@ -2651,7 +2651,7 @@ if `ok' == 0 {
 **********************************
 **# 9. Cifras del texto para personas (capítulo de hogares de /metodo)
 **********************************
-* Decisión de Ricardo (28-dic-2026): ninguna cifra publicada se escribe a mano. Las de 02_governance/1_metodologia/1_hogares.md se registran con
+* Decisión de Ricardo (28-dic-2026): ninguna cifra publicada se escribe a mano. Las de 02_documentacion/1_como-calcula/1_hogares.md se registran con
 * escalar (nombres MetH*) en el módulo que las calcula y aquí se escriben todas juntas. Este bloque solo mide y escribe: no cambia ningún resultado.
 * 9.1 Concentración del ahorro neto de los hogares en pocos registros (de 01_modulos/ColaPareto.do §3.3, rama noche/cola-pareto: solo la medición).
 * «Más alto» = ahorro por persona × factor (CUAD-3 §4.0, nota del 25-dic-2026). No ordena la base: busca el máximo MetHAhorroRegistros veces. *

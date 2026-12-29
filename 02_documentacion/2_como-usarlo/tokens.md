@@ -9,7 +9,7 @@ Un token es una clave que el INEGI usa para saber quién consulta. Es gratuito y
 Si vas a hacer muchas descargas, replicar series completas o publicar tu propia versión del Simulador. El que viene incluido lo comparten todos los que usan el programa, y su cuota se puede agotar.
 
 1. Pídelo en la [API de Indicadores del INEGI](https://www.inegi.org.mx/servicios/api-indicadores/). Es gratuito y te dan uno por correo electrónico.
-2. Copia [`set_token.template.do`](../set_token.template.do) en la misma carpeta, con el nombre `set_token.do`.
+2. Copia [`set_token.template.do`](../../set_token.template.do) en la misma carpeta, con el nombre `set_token.do`.
 3. Abre la copia y cambia `tu-token-aqui` por tu token.
 
 Git ignora `set_token.do`, así que tu token no se sube al repositorio.

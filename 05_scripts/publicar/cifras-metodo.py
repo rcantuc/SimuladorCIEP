@@ -36,7 +36,7 @@ O = FIX + 'output-default.txt'
 MH = FIX + 'metodo-hogares.json'
 
 # Textos que llevan marcas.
-TEXTOS = ['02_governance/1_metodologia/1_hogares.md']
+TEXTOS = ['02_documentacion/1_como-calcula/1_hogares.md']
 
 # Nombre → fuente. `ruta`: llaves separadas por punto; «grupos[Total]» es la fila de `grupos` cuyo `grupo` es «Total»;
 # en output.txt, «CUADRATURA[1]» es el primer valor de esa lista. `divisor` y `decimales` son el formato del texto:

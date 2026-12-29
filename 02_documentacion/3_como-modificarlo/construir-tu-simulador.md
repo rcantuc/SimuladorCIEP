@@ -59,7 +59,7 @@ Cada archivo de datos está en una lista con su nombre, su ruta, su tamaño y su
 
 **Por qué.** Los datos cambian por fuera del código: alguien actualiza un Excel, el INEGI republica una serie, un archivo se corrompe al sincronizar. Sin este candado, los resultados cambian y nada lo explica.
 
-**Míralo aquí.** La lista es `05_scripts/manifest.json`; el candado, `ensure_asset.ado`. Los datos se publican junto a cada versión en GitHub, así que una computadora nueva baja los correctos. Si el candado te detuvo, [aquí está qué hacer](runbook-actualizar-assets.md).
+**Míralo aquí.** La lista es `05_scripts/manifest.json`; el candado, `ensure_asset.ado`. Los datos se publican junto a cada versión en GitHub, así que una computadora nueva baja los correctos. Si el candado te detuvo, [aquí está qué hacer](datos.md).
 
 **En el tuyo.** Empieza la lista con tu primer archivo y haz que el candado sea la única entrada de datos. Cuando te detenga, no lo apagues «solo por hoy»: está haciendo su trabajo.
 
@@ -87,7 +87,7 @@ El número dice qué tan grande es el cambio. Una forma común de usarlo:
 | El segundo | 8.4.2 a 8.5.0 | Entraron datos o módulos nuevos |
 | El tercero | 8.4.2 a 8.4.3 | Se corrigió algo puntual |
 
-**Míralo aquí.** Cada versión tiene su etiqueta en Git, sus datos en GitHub y su entrada en [`CHANGELOG.md`](CHANGELOG.md). Para volver a una: `git checkout v8.2.0`; el candado baja los datos de esa versión.
+**Míralo aquí.** Cada versión tiene su etiqueta en Git, sus datos en GitHub y su entrada en [`CHANGELOG.md`](../../CHANGELOG.md). Para volver a una: `git checkout v8.2.0`; el candado baja los datos de esa versión.
 
 **En el tuyo.** Crea el `CHANGELOG.md` antes de la primera versión, que puede ser la `v0.1.0`. Lo importante es que exista la etiqueta.
 
@@ -97,7 +97,7 @@ Cada cambio que guardas en Git (un *commit*) contiene una sola idea y explica el
 
 **Por qué.** El historial es la única memoria que no depende de que alguien se acuerde. Si un cambio mezcla «corrige la fórmula de deuda» con «reacomoda 400 líneas», nadie puede revisar la fórmula. Y anotar lo que descartaste evita que otra persona recorra el mismo callejón.
 
-**Míralo aquí.** [`decisiones.md`](2_decisiones/decisiones.md) tiene una columna para lo que se descartó y por qué.
+**Míralo aquí.** [`decisiones.md`](../1_como-calcula/decisiones.md) tiene una columna para lo que se descartó y por qué.
 
 **En el tuyo.** Si no puedes describir el cambio en una línea sin usar «y», son dos cambios.
 
@@ -107,7 +107,7 @@ Cuando reescribes algo que no debería mover los resultados, compara las salidas
 
 **Por qué.** En julio de 2026 cambiamos cómo se guardaban nueve cifras. El razonamiento decía que no afectaba nada. La comparación encontró una línea, fuera de esas nueve, que habría detenido cada simulación en el sitio web.
 
-**Así lo hacemos en el CIEP.** Guardamos los resultados de una corrida de referencia. Una prueba los compara con los nuevos y falla si una cifra cambió. En el [registro de cambios](CHANGELOG.md), cada versión dice si sus cifras se pueden comparar con las anteriores.
+**Así lo hacemos en el CIEP.** Guardamos los resultados de una corrida de referencia. Una prueba los compara con los nuevos y falla si una cifra cambió. En el [registro de cambios](../../CHANGELOG.md), cada versión dice si sus cifras se pueden comparar con las anteriores.
 
 **En el tuyo.** Desde la primera versión que alguien cite, guarda sus salidas como referencia. Compara con `cf` o `datasignature` antes de publicar la siguiente. Si esperas diferencias, la comparación te da la lista que debes explicar.
 
@@ -127,7 +127,7 @@ Contraseñas, tokens y llaves nunca se guardan en archivos que suben a Git, ni a
 
 **Por qué.** Git no olvida. Lo que entró una vez sigue en el historial aunque lo borres después, y hay programas que revisan los repositorios públicos en busca de tokens.
 
-**Míralo aquí.** `set_token.template.do` es una plantilla sin valores y sí se sube. Tu copia, `set_token.do`, no. El Simulador trae a propósito un token público del INEGI; [aquí se explica por qué](tokens.md).
+**Míralo aquí.** `set_token.template.do` es una plantilla sin valores y sí se sube. Tu copia, `set_token.do`, no. El Simulador trae a propósito un token público del INEGI; [aquí se explica por qué](../2_como-usarlo/tokens.md).
 
 **En el tuyo.** Crea la plantilla y pon el archivo real en `.gitignore` el día que tengas tu primer token. Si uno se cuela, cámbialo primero; limpiar el historial viene después.
 
@@ -137,7 +137,7 @@ Haz tu propia estimación, con criterios escritos, y muéstrala junto a la cifra
 
 **Por qué.** Copiar la cifra oficial no la verifica: la repite. Y en la diferencia está lo que enseña: una cifra fiscal se construye con criterios, y cualquiera puede preguntar cuáles son y qué cambiaría con otros.
 
-**Míralo aquí.** El [ingreso de los hogares](1_metodologia/1_hogares.md) dice cuánto capta la encuesta y cuánto hubo que ajustar. La idea completa está en [Independencia metodológica](paquete-economico/independencia-metodologica-series.md).
+**Míralo aquí.** El [ingreso de los hogares](../1_como-calcula/1_hogares.md) dice cuánto capta la encuesta y cuánto hubo que ajustar. La idea completa está en [Independencia metodológica](../../02_governance/paquete-economico/independencia-metodologica-series.md).
 
 **En el tuyo.** Para cada cifra principal, reporta la tuya, la oficial y la diferencia. Si es grande, no la ajustes para que cuadre: explícala.
 
@@ -147,7 +147,7 @@ Los documentos se corrigen en su lugar cuando la realidad cambia, y un índice d
 
 **Por qué.** El código avisa cuando falla; un documento viejo, no. Una vez encontramos 24 documentos y un índice que listaba cinco. Uno decía que una función «aún no existe» tres meses después de estar en uso.
 
-**Míralo aquí.** [El índice de esta carpeta](README.md) se ordena por las preguntas de quien llega, no por nuestros archivos.
+**Míralo aquí.** [El índice de esta carpeta](../README.md) se ordena por las preguntas de quien llega, no por nuestros archivos.
 
 **En el tuyo.** Empieza con tres: un índice, cómo funciona y qué cambió. Cada seis meses abre el índice y pregúntate si cada línea sigue siendo cierta.
 
@@ -183,8 +183,8 @@ De ahí en adelante, cada error te dirá qué comprobación te faltaba. Así nac
 
 | Tema | Documento |
 |---|---|
-| Cómo están conectadas las piezas del Simulador | [Arquitectura](arquitectura.md) |
-| Qué versiones se pueden comparar y cómo se numeran | [Versiones](versionado-y-git.md) |
-| Qué hacer cuando el candado de datos se detiene | [Los datos](runbook-actualizar-assets.md) |
-| El comando `escalar` y sus auxiliares | [Programas auxiliares](../03_help/PROGRAMAS_AUXILIARES.md) |
-| Qué significa un término | [Vocabulario](README.md#vocabulario) |
+| Cómo están conectadas las piezas del Simulador | [Arquitectura](como-esta-hecho.md) |
+| Qué versiones se pueden comparar y cómo se numeran | [Versiones](../2_como-usarlo/versiones.md) |
+| Qué hacer cuando el candado de datos se detiene | [Los datos](datos.md) |
+| El comando `escalar` y sus auxiliares | [Programas auxiliares](../../03_help/PROGRAMAS_AUXILIARES.md) |
+| Qué significa un término | [Vocabulario](../README.md#vocabulario) |

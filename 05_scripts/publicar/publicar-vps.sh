@@ -8,7 +8,7 @@
 # al VPS IONOS, hace cutover atómico vía symlink `current`, verifica el
 # sitio con un health check y hace rollback automático si falla.
 #
-# Diseño registrado en 02_governance/arquitectura.md §7.1-§7.2
+# Diseño registrado en 02_documentacion/3_como-modificarlo/como-esta-hecho.md §7.1-§7.2
 # (decisiones D.1-D.9, bitácoras v1.20-v1.21). Estructura
 # vigente del VPS (vN.M + symlink current) en runbook-deploys-ciep.md §4.
 #

@@ -2,7 +2,7 @@
 
 Este archivo registra los cambios de cada versión publicada del Simulador Fiscal CIEP.
 
-Las versiones se numeran siguiendo el esquema descrito en `02_governance/versionado-y-git.md` §3:
+Las versiones se numeran siguiendo el esquema descrito en `02_documentacion/2_como-usarlo/versiones.md`:
 mayor cuando hay cambio metodológico o institucional de fondo, menor cuando hay datos nuevos
 o funcionalidad nueva compatible, patch para correcciones sobre versión publicada.
 
@@ -18,6 +18,7 @@ Formato de cada entrada:
 
 ## [Unreleased]
 
+- **Documentación — carpetas y nombres nuevos (29-dic-2026, decisión de Ricardo):** `02_governance/` pasa a `02_documentacion/`, ordenada por lo que busca quien la lee: cómo calcula, cómo usarlo y cómo modificarlo. `CHANGELOG.md` pasa a la raíz. Ningún cálculo cambia.
 - **Correcciones — ISR según la ley: parámetros de la encuesta (decisión de Ricardo Cantú, 28-dic-2026; rama `noche/ley-isr`):** `Households.do` leía mal cinco parámetros de la ley y se corrigen todos, un commit por paso. Cambian cifras: quién paga el ISR y las cuotas, y cuánto ISR da la ley antes de ajustarlo a Hacienda. Los totales anclados a Hacienda y a cuentas nacionales no cambian. Sin versión ni línea base nuevas: Ricardo ve las cifras antes de fusionar. `ISR_Mod.do` no se toca.
   1. **UMA y salario mínimo, separados.** `smdf` es la UMA diaria; en la encuesta de 2024 llevaba el salario mínimo, 248.93, y pasa a 108.57. `smg`, nuevo, es el salario mínimo general diario: 67.29 en 2014, 73.04 en 2016, 88.36 en 2018, 123.22 en 2020, 172.87 en 2022 y 248.93 en 2024. Con `smg` se decide quién gana el salario mínimo; las exenciones siguen en UMA. Límite declarado: no se distingue el salario mínimo de la zona fronteriza. En 2014 no existía la UMA; el código sigue con 73.04.
   2. **Base de cotización.** En pesos diarios, con piso de un salario mínimo y techo de 25 UMA en el IMSS y de 10 UMA en el ISSSTE. Ya no se redondea hacia abajo a UMA enteras. Supuesto declarado: el artículo 17 de la Ley del ISSSTE dice «salario mínimo» y el techo se lee en UMA.

@@ -3,7 +3,7 @@
 #
 # Política de fuente SCN (CUAD-0 §4 bis, firmada 2026-10-30): canal BIE por API; cada descarga queda congelada en raw/;
 # nunca hay lectura en caliente; un cambio de INEGI entra solo por PR de datos. Este script es el paso 1-5 de esa spec
-# (v8.15b-pre, 2026-10-31): el inventario de celdas vive en 02_governance/scn-celdas.md y en SCN.ado (UpdateSCN), lo
+# (v8.15b-pre, 2026-10-31): el inventario de celdas vive en 02_documentacion/_para-el-generador/scn-celdas.md y en SCN.ado (UpdateSCN), lo
 # congelado hoy es lo que el motor leyó la última vez (raw/temp/AccesoBIE/<serie>.csv, la copia exacta de la descarga, y
 # master/SCN.dta como respaldo), y el reporte dice celda, valor congelado, valor BIE, Δ, Δ % PIB, etiqueta INEGI y fecha.
 #
@@ -216,7 +216,7 @@ for s, n in calls:
     assert len(ss) == len(nn), 'SCN.ado: AccesoBIE con series y nombres desparejos'
     nombre.update(dict(zip(ss, nn)))
 etiqueta = dict(re.findall(r'label var (\S+)\s+"([^"]*)"', ado))
-# Escalares que consumen los módulos (grep scalar(...) en 01_modulos y .ado; 02_governance/scn-celdas.md) y la serie BIE
+# Escalares que consumen los módulos (grep scalar(...) en 01_modulos y .ado; 02_documentacion/_para-el-generador/scn-celdas.md) y la serie BIE
 # de la que nacen. Los derivados (MixL, ExNOpSoc, ImpNetProduccionL/K, Yl, CapIncImp, AhorroN, PIN calculado) dependen de
 # estas mismas series más las celdas CSI (IngMixto, DepMix, SSImputada, Sub*, ExBOp*/ExNOp* por sector).
 INVENTARIO = {

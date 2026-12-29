@@ -2,7 +2,7 @@
 """metodo.py — /metodo generado del repo (sesión 8.18, v8.18.0). El generador LEE, no redacta.
 
 Un capítulo por módulo, en el orden en que SIM.do los invoca, con las diez secciones de
-02_governance/metodo/plantilla-capitulo.md, más el capítulo 0 (metodo/cap0-requerimientos.md). Ninguna frase del
+02_documentacion/_para-el-generador/metodo/plantilla-capitulo.md, más el capítulo 0 (metodo/cap0-requerimientos.md). Ninguna frase del
 método nace aquí: cada celda, párrafo y cifra se copia de un archivo del repo y la sección 10 («Procedencia») dice
 de cuál y de qué líneas. Lo único que este script aporta son los rótulos estructurales (títulos de sección, nombres de
 columna de las tablas derivadas, la etiqueta «sin protección automática — gate humano» de la plantilla §6) y el orden.
@@ -14,9 +14,9 @@ Qué lee, por capítulo:
     «texto de …» como procedencia; los parámetros «nombre = valor «título» — descripción» de §4 y las líneas FLAG;
   - SIM.do §0.8–§0.8c: una línea por parámetro firmado («global x "v" // DOC · lee: módulos») y la línea en que SIM.do
     invoca cada módulo (orden_en_SIM);
-  - los memos 02_governance/CUAD-*.md (su «Encabezado» dice a qué módulo documentan; MEMOS abajo declara el reparto de
+  - los memos 02_documentacion/_para-el-generador/CUAD-*.md (su «Encabezado» dice a qué módulo documentan; MEMOS abajo declara el reparto de
     las tablas de CUAD-1 entre Expenditure y TasasEfectivas): §1–§10 como texto y tablas;
-  - 02_governance/scn-celdas.md (tablas A–D: celdas BIE/CSI que lee SCN.ado) y 05_scripts/scn-cuentas.csv (nombres INEGI);
+  - 02_documentacion/_para-el-generador/scn-celdas.md (tablas A–D: celdas BIE/CSI que lee SCN.ado) y 05_scripts/scn-cuentas.csv (nombres INEGI);
   - 05_scripts/manifest.json (version, enigh_vintage, data_updated, baseline, assets con «desde», scn_vintage) y
     05_scripts/itan-catalogo.json (fuente, rangos, archivos congelados);
   - 05_scripts/pruebas/fixtures/nta-identidad.txt y 05_scripts/pruebas/fixtures/gate-numeros.txt (resultado de los gates de la última
@@ -24,14 +24,14 @@ Qué lee, por capítulo:
   - el código de cada módulo: secciones numeradas «** N.N Título **» (§3 Procedimiento: qué hace y en qué líneas),
     ensure_asset / use master/ (§2 Entradas) y save / file open / scalarjson / SankeySumSim (§6 Salidas);
   - 05_scripts/datos/manifiesto-default.py --tsv (qué página del sitio pide cada salida).
-  - 02_governance/1_metodologia/<capítulo>.md (PERSONAS abajo): la explicación para personas con la que abre el capítulo;
+  - 02_documentacion/1_como-calcula/<capítulo>.md (PERSONAS abajo): la explicación para personas con la que abre el capítulo;
     viaja en `personas = {titulo, entrada, bloques}` y la página deja las diez secciones técnicas plegadas debajo.
 
 Qué emite (04_1_simuladorfiscal.ciep.mx/metodo/):
   - metodo.json: {version, anios, secciones, capitulos: [...], cap0, bibliografia}; un objeto por capítulo con los
     campos del esquema de la plantilla (proposito, entradas, pasos, decisiones, anclas, salidas, identidades, limites,
     especifico_mx, procedencia) y, para la página, `secciones[n] = {texto, tablas, lista, vacia, flag}`;
-  - metodo-en.json (8.19): el mismo JSON con cada cadena de texto pasada por 02_governance/metodo/traduccion-en.json (memoria
+  - metodo-en.json (8.19): el mismo JSON con cada cadena de texto pasada por 02_documentacion/_para-el-generador/metodo/traduccion-en.json (memoria
     de traducción revisable en PR; --check falla si falta una cadena, --pendientes-en <ruta> vuelca las que faltan); la página
     lo lee con ?lang=en;
   - index.php, cap0/index.php y <Modulo>/index.php: cascarones PHP sobre plantilla-metodo.php; TODO el contenido lo pinta
@@ -61,9 +61,9 @@ import tempfile
 VERSION_SCRIPT = 'metodo.py v1.0 (8.18)'
 SITE = '04_1_simuladorfiscal.ciep.mx'
 SALIDA = SITE + '/metodo'
-PLANTILLA_MD = '02_governance/metodo/plantilla-capitulo.md'
-CAP0_MD = '02_governance/metodo/cap0-requerimientos.md'
-FUENTES_MD = '02_governance/metodo/fuentes/README.md'
+PLANTILLA_MD = '02_documentacion/_para-el-generador/metodo/plantilla-capitulo.md'
+CAP0_MD = '02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md'
+FUENTES_MD = '02_documentacion/_para-el-generador/metodo/fuentes/README.md'
 
 # Módulos del motor: archivos que forman cada capítulo y la línea de SIM.do que los invoca (el orden sale de SIM.do).
 # `pagina`: la salida del capítulo ya es una página del sitio (el capítulo enlaza, no la sustituye).
@@ -94,10 +94,10 @@ MODULOS = [
 # Qué memo documenta qué capítulo (el «Encabezado» de cada memo lo dice en prosa; aquí la lectura mecánica). Una tabla
 # cuyo subtítulo empiece con la clave del diccionario va solo a ese módulo (CUAD-1: Tabla 1 consumo / Tabla 1b impuestos).
 MEMOS = [
-    ('02_governance/CUAD-0.md', ['Households'], {}),
-    ('02_governance/CUAD-1.md', ['Expenditure', 'TasasEfectivas'], {'Tabla 1 —': ['Expenditure'], 'Tabla 1b': ['TasasEfectivas']}),
-    ('02_governance/CUAD-2.md', ['NTA'], {}),
-    ('02_governance/CUAD-3.md', ['Households'], {}),
+    ('02_documentacion/_para-el-generador/CUAD-0.md', ['Households'], {}),
+    ('02_documentacion/_para-el-generador/CUAD-1.md', ['Expenditure', 'TasasEfectivas'], {'Tabla 1 —': ['Expenditure'], 'Tabla 1b': ['TasasEfectivas']}),
+    ('02_documentacion/_para-el-generador/CUAD-2.md', ['NTA'], {}),
+    ('02_documentacion/_para-el-generador/CUAD-3.md', ['Households'], {}),
 ]
 # Secciones de la plantilla (los títulos se leen de plantilla-capitulo.md; estas son las claves del esquema).
 CLAVES = {1: 'proposito', 2: 'entradas', 3: 'pasos', 4: 'decisiones', 5: 'anclas', 6: 'salidas', 7: 'identidades',
@@ -611,7 +611,7 @@ def identidades_fixtures(repo, slug):
 
 def scn_celdas(repo):
     """Tablas A–D de scn-celdas.md (las celdas que lee SCN.ado) como tablas de §5 del capítulo SCN."""
-    texto = leer(repo.p('02_governance/scn-celdas.md'))
+    texto = leer(repo.p('02_documentacion/_para-el-generador/scn-celdas.md'))
     lineas = texto.splitlines()
     out = []
     titulo = ''
@@ -623,7 +623,7 @@ def scn_celdas(repo):
         if bloque:
             t = md_tabla(bloque)
             if t:
-                out.append(dict(titulo=titulo, columnas=t[0], filas=t[1], fuente='02_governance/scn-celdas.md l. %d–%d' % (ini, fin)))
+                out.append(dict(titulo=titulo, columnas=t[0], filas=t[1], fuente='02_documentacion/_para-el-generador/scn-celdas.md l. %d–%d' % (ini, fin)))
         bloque = []
     for i, l in enumerate(lineas, 1):
         m = re.match(r'^## (.*)$', l)
@@ -747,7 +747,7 @@ def construir_capitulo(mod, repo, memos, todos, firmados):
     if slug == 'SCN':
         for tb in scn_celdas(repo):
             sec[5]['tablas'].append(tb)
-            proc.append(dict(seccion=5, archivo='02_governance/scn-celdas.md', lineas=tb['fuente'].split(' l. ')[-1], nota=tb['titulo']))
+            proc.append(dict(seccion=5, archivo='02_documentacion/_para-el-generador/scn-celdas.md', lineas=tb['fuente'].split(' l. ')[-1], nota=tb['titulo']))
         proc.append(dict(seccion=5, archivo='05_scripts/scn-cuentas.csv', lineas='catálogo completo', nota='nombres INEGI y SNA 2008 de las cuentas que anclan al motor'))
     if slug == 'Households':
         # ITAN: fuente externa de la calibración de altimir_elasticidad (CUAD-3)
@@ -923,7 +923,7 @@ metodo_pie(array('scripts' => array('/js/metodo-capitulo.js'), 'init' => 'metodo
 """
 
 PHP_CAP0 = """<?php
-// /metodo/cap0 — capítulo 0 del método: requerimientos para replicar el simulador (02_governance/metodo/cap0-requerimientos.md).
+// /metodo/cap0 — capítulo 0 del método: requerimientos para replicar el simulador (02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md).
 // GENERADO por 05_scripts/publicar/metodo.py: no editar a mano (prueba-sitio-metodo.sh regenera y exige bytes idénticos).
 // Todo el contenido lo pinta /js/metodo-capitulo.js desde /metodo/metodo.json; aquí no hay números ni frases del método.
 require_once dirname(__DIR__, 2) . '/plantilla-metodo.php';
@@ -942,12 +942,12 @@ metodo_pie(array('scripts' => array('/js/metodo-capitulo.js'), 'init' => 'metodo
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Traducción al inglés (8.19): metodo-en.json = metodo.json con cada cadena de texto pasada por la memoria de traducción
-# 02_governance/metodo/traduccion-en.json ({"cadena en español": "cadena en inglés"}). El generador sigue sin redactar:
+# 02_documentacion/_para-el-generador/metodo/traduccion-en.json ({"cadena en español": "cadena en inglés"}). El generador sigue sin redactar:
 # la memoria es un archivo del repo, revisable en PR, y una cadena sin traducción se queda en español y se cuenta
 # (--check falla; --pendientes-en <ruta> la vuelca para traducirla). Los números de una cadena pueden cambiar entre
 # corridas (fixtures): si la cadena exacta no está, se busca la misma con otros números y se sustituyen en orden.
 # ---------------------------------------------------------------------------------------------------------------------
-TRADUCCION_EN = '02_governance/metodo/traduccion-en.json'
+TRADUCCION_EN = '02_documentacion/_para-el-generador/metodo/traduccion-en.json'
 NO_TRADUCIR = {'sha256', 'sello', 'modulo', 'clave', 'tipo', 'parametro', 'programa', 'n', 'lineas', 'generador',
                'plantilla', 'version', 'baseline', 'data_updated', 'enigh_vintage', 'desde_version', 'ultima_decision',
                'ruta', 'pagina', 'hash', 'celda_scn', 'variable', 'llave'}
@@ -956,9 +956,9 @@ _RE_IDENT = re.compile(r'^[\w./$<>{}()\[\]\-*:#@=+,|~%^&!?\'"]+$')
 
 
 # Capítulos que abren con la explicación para personas (decisión de Ricardo Cantú, 28-dic-2026): la página pinta primero ese
-# texto y deja las diez secciones técnicas abajo, plegadas. El texto vive en 02_governance/1_metodologia/ y aquí solo se lee.
+# texto y deja las diez secciones técnicas abajo, plegadas. El texto vive en 02_documentacion/1_como-calcula/ y aquí solo se lee.
 PERSONAS = {
-    'Households': '02_governance/1_metodologia/1_hogares.md',
+    'Households': '02_documentacion/1_como-calcula/1_hogares.md',
 }
 
 

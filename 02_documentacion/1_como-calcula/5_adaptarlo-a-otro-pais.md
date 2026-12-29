@@ -75,7 +75,7 @@ Ningún dato las resuelve. Escríbelas antes de ver los resultados, para no eleg
 | ¿Quién paga el impuesto de las empresas? | Sus dueños |
 | ¿Qué se hace con las diferencias entre fuentes? | Se muestran |
 
-Las razones y lo que descartamos están en [Decisiones](../2_decisiones/decisiones.md).
+Las razones y lo que descartamos están en [Decisiones](decisiones.md).
 
 ## Qué cambia en el código
 
@@ -87,7 +87,7 @@ Las razones y lo que descartamos están en [Decisiones](../2_decisiones/decision
 | Reparto y cierre: `01_modulos/NTA.do` | Casi igual, si tu país usa el manual internacional de cuentas nacionales |
 | Comprobaciones | Iguales: son sumas que deben cerrar |
 
-Necesitas Stata para correrlo. Si no conoces buenas prácticas para programar un simulador, empieza con [esta guía](../guia-simulador-bien-gobernado.md).
+Necesitas Stata para correrlo. Si no conoces buenas prácticas para programar un simulador, empieza con [esta guía](../3_como-modificarlo/construir-tu-simulador.md).
 
 ## Para profundizar
 
@@ -98,4 +98,4 @@ Necesitas Stata para correrlo. Si no conoces buenas prácticas para programar un
 | Lee y Mason, eds. (2011), *Population Aging and the Generational Economy* | De dónde viene la idea |
 | Del Castillo Negrete (2023), CEPAL, LC/TS.2023/44 | Cómo ajustar una encuesta de América Latina a cuentas nacionales |
 
-Los requerimientos con todo el detalle técnico están [aquí](../metodo/cap0-requerimientos.md).
+Los requerimientos con todo el detalle técnico están [aquí](../_para-el-generador/metodo/cap0-requerimientos.md).

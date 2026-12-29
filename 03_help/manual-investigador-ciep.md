@@ -16,7 +16,7 @@ Cómo instalarlo, consultar datos fiscales y económicos de México y correr una
 
 Es un conjunto de comandos de Stata que descargan, limpian y proyectan información oficial. Con uno solo tienes la serie lista para trabajar, sin bajar archivos del INEGI o de la Secretaría de Hacienda uno por uno.
 
-También calcula el sistema fiscal completo: quién paga impuestos, quién recibe gasto público y cómo cambia eso con la edad. Cómo lo hace está en la [documentación](../02_governance/README.md).
+También calcula el sistema fiscal completo: quién paga impuestos, quién recibe gasto público y cómo cambia eso con la edad. Cómo lo hace está en la [documentación](../02_documentacion/README.md).
 
 ## 2. Instala solo los comandos
 
@@ -177,7 +177,7 @@ DatosAbiertos XAA, desde(2015)
 
 ### 4.8 `AccesoBIE`
 
-Cualquier serie del Banco de Información Económica del INEGI, por su clave. No tienes que configurar nada; si quieres usar tu propio token, [aquí está cómo](../02_governance/tokens.md).
+Cualquier serie del Banco de Información Económica del INEGI, por su clave. No tienes que configurar nada; si quieres usar tu propio token, [aquí está cómo](../02_documentacion/2_como-usarlo/tokens.md).
 
 ```stata
 AccesoBIE 734407, nombres(PIBNominal)
@@ -235,7 +235,7 @@ Baja esa versión, no trates de reconstruirla a mano. Cambiar años o parámetro
 | Se detuvo al descargar un archivo | Revisa tu conexión y vuelve a correr el comando. No bajes el archivo a mano |
 | `AccesoBIE` avisa que usó el respaldo | No es un error: la vía principal del INEGI no respondió y bajó la misma serie por otra |
 | `AccesoBIE` dice que no pudo obtener la serie | Revisa tu conexión y la clave |
-| Las variables se llaman `Indicador 734407` | El token que configuraste no es válido: [cómo comprobarlo](../02_governance/tokens.md) |
+| Las variables se llaman `Indicador 734407` | El token que configuraste no es válido: [cómo comprobarlo](../02_documentacion/2_como-usarlo/tokens.md) |
 | Números que no cuadran, años que faltan | Puede haber cambiado la fuente oficial. Avísanos |
 
 **Para avisarnos,** escribe a <ricardocantu@ciep.mx> con cuatro datos: el comando exacto, el error completo, la versión y qué esperabas que pasara.

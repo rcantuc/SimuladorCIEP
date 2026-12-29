@@ -12,7 +12,7 @@
 *   institución donde se atendió cada quien, con el peso por edad y sexo de los registros administrativos: SaludUso.ado). Los totales por
 *   institución y los «por derechohabiente» no dependen de este parámetro. Por omisión, uso (decisión de Ricardo, 28-dic-2026); bolsillo sigue
 *   como opción.
-* §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md filas 9, 10 y 11):
+* §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md filas 9, 10 y 11):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Pensiones | Pensiones contributivas y no contributivas con perfil por edad y sexo de beneficiarios y de cotizantes | IMSS, ISSSTE, Pensión Bienestar: beneficiarios y monto por edad y sexo; Ley 73/97 |
 *   | Salud | Gasto público en salud por edad y sexo (o perfil de uso) y población cubierta por régimen | IMSS, ISSSTE, IMSS-Bienestar: gasto y derechohabiencia; perfil de gasto por edad |

@@ -278,7 +278,7 @@ Esta sección asume que ya conoces las convenciones de Git que usa este reposito
 
 2. **Decide el número de versión.** ¿Es un cambio metodológico de fondo (mayor: `v7 → v8`)? ¿Datos anuales nuevos o módulo nuevo (menor: `v7.0 → v7.1`)? ¿Corrección urgente sobre versión publicada (parche: `v7.0 → v7.0.1`)? Detalle: `versionado-y-git.md` §3.2.
 
-3. **Actualiza `02_governance/CHANGELOG.md` en el Código del Simulador.** Una entrada nueva con el número de versión, la fecha, y bullets agrupados por categoría:
+3. **Actualiza `CHANGELOG.md` en el Código del Simulador.** Una entrada nueva con el número de versión, la fecha, y bullets agrupados por categoría:
    - **Cambios metodológicos** (afectan resultados — los lectores del Simulador tienen que verlos).
    - **Datos actualizados** (qué fuentes se subieron de versión).
    - **Funcionalidad nueva** (módulos o comandos nuevos).

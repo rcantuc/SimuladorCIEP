@@ -75,7 +75,7 @@ El INEGI las publica en dos lugares, y usamos los dos:
 
 El INEGI revisa sus cifras: primero publica una preliminar y después la corrige. Si el Simulador tomara siempre la última, un mismo cálculo daría otro número sin explicación.
 
-Por eso guardamos una copia con su fecha de consulta. Una revisión entra solo en una versión nueva, y el [registro de cambios](../CHANGELOG.md) dice qué movió.
+Por eso guardamos una copia con su fecha de consulta. Una revisión entra solo en una versión nueva, y el [registro de cambios](../../CHANGELOG.md) dice qué movió.
 
 ## Qué año se usa
 
@@ -96,7 +96,7 @@ Por eso guardamos una copia con su fecha de consulta. Una revisión entra solo e
 | Qué | Dónde |
 |---|---|
 | El comando | `SCN`; su ayuda está en `help SCN` |
-| Todas las celdas que lee el Simulador, con su clave | [Inventario de celdas](../scn-celdas.md) |
+| Todas las celdas que lee el Simulador, con su clave | [Inventario de celdas](../_para-el-generador/scn-celdas.md) |
 | Cómo se ajusta el ingreso de los hogares | [Ingreso de los hogares](1_hogares.md) |
 | Cómo se llega a cada persona | [La economía completa](3_economia-completa.md) |
 

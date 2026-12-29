@@ -17,7 +17,7 @@
 **   | Archivo / JSON / figura | Qué contiene | Quién lo consume | Check de CI que lo protege |
 **   | users/<id>/bootstraps/<bootstrap>/<var>RECprom.dta | promedio de las réplicas bootstrap de cada variable (perfil, incidencia, ciclo, proyección) | FiscalGap (sin fallback); viajan al VPS en la Fase 3b-bis de publicar-vps.sh | sin protección automática — gate humano (la corrida completa; FiscalGap aborta si faltan) |
 **   | master/perfiles<anioPE>.dta | base por persona del año del Paquete | GastoPC, TasasEfectivasEntidad, SankeySF, CicloEntidad | sin protección automática — gate humano |
-** §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md §0.3 «Reparto de sector a persona»):
+** §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md §0.3 «Reparto de sector a persona»):
 **   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 **   | Reparto de sector a persona | Toda partida de sector lleva una regla declarada; per cápita es el default honesto | Vigente desde 8.15b (CUAD-0 firmado): reglas propiedad / incidencia / per cápita con sello (principio B) |
 if "`1'" == "" {

@@ -7,7 +7,7 @@
 *   | Base | Fuente / institución | Vintage usado | Variables clave | Llave única | Sello |
 *   | LIFs.xlsx (Ley de Ingresos aprobada, por año) | SHCP, Paquete Económico | vintage del asset (manifest) | recaudación aprobada por divLIF / divCIEP / divSIM | anio + división | verde |
 *   | Estadísticas Oportunas de Finanzas Públicas (recaudación observada mensual, vía DatosAbiertos) | SHCP | en vivo (runbook §9) | recaudación observada por impuesto | anio mes | verde |
-* §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md fila 7):
+* §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 7):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Ingresos públicos | Recaudación efectiva por impuesto y, para lo subnacional, ingresos propios por unidad | LIF, recaudación SAT por impuesto (ISR PF/PM, IVA, IEPS, ISAN, importaciones), Cuenta Pública |
 program define LIF, return

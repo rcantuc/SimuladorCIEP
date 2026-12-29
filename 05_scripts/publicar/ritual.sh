@@ -173,7 +173,7 @@ paso_sim() {
         0) RESUMEN="end of do-file, 0 r(#), commit $CORTO, gate-numeros VERDE ($(cat "$d/tiempo.txt" | head -n 1))" ;;
         1) if [[ "$BASELINE_NUEVO" == true ]]; then
                [[ "$(manifest baseline)" == "$VERSION" ]] || { falla "gate-numeros ROJO con --baseline-nuevo, pero manifest.baseline = $(manifest baseline), no $VERSION"; return 1; }
-               python3 -I - "$ROOT/02_governance/CHANGELOG.md" "$VERSION" <<'PY' || { falla "gate-numeros ROJO con --baseline-nuevo, pero la entrada [$VERSION] del CHANGELOG no declara el baseline"; return 1; }
+               python3 -I - "$ROOT/CHANGELOG.md" "$VERSION" <<'PY' || { falla "gate-numeros ROJO con --baseline-nuevo, pero la entrada [$VERSION] del CHANGELOG no declara el baseline"; return 1; }
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r'^## \[' + re.escape(sys.argv[2]) + r'\].*?(?=^## \[|\Z)', t, re.M | re.S)
@@ -258,7 +258,7 @@ paso_release_commit() {
     errores="$(python3 -I - "$ROOT" "$VERSION" <<'PY'
 import json, re, sys
 root, v = sys.argv[1:3]
-ch = open(f"{root}/02_governance/CHANGELOG.md", encoding="utf-8").read()
+ch = open(f"{root}/CHANGELOG.md", encoding="utf-8").read()
 if not re.search(r'^## \[' + re.escape(v) + r'\]', ch, re.M):
     print(f"CHANGELOG.md no tiene la entrada «## [{v}]»")
 if re.search(r'^## \[Unreleased\]', ch, re.M | re.I):
@@ -284,7 +284,7 @@ PY
 }
 
 mensaje_tag() {   # «<v> — <título del encabezado>» o, si el encabezado no tiene título, el primer ### de la entrada
-    python3 -I - "$ROOT/02_governance/CHANGELOG.md" "$VERSION" <<'PY'
+    python3 -I - "$ROOT/CHANGELOG.md" "$VERSION" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding="utf-8").read(); v = sys.argv[2]
 m = re.search(r'^## \[' + re.escape(v) + r'\][^\n]*?(?: — \d{4}-\d{2}-\d{2})?(?: — (?P<t>[^\n]+))?\n(?P<cuerpo>.*?)(?=^## \[|\Z)', t, re.M | re.S)

@@ -44,15 +44,15 @@ Se descargan solos la primera vez, de la [página de versiones](https://github.c
 | `raw/SCN/` | Cuentas nacionales por sector | INEGI |
 | `raw/ITAN/` | ISR por rango de ingreso, de los Informes Trimestrales | Secretaría de Hacienda |
 
-La lista completa, con la huella de cada uno, está en [`manifest.json`](../05_scripts/manifest.json).
+La lista completa, con la huella de cada uno, está en [`manifest.json`](../../05_scripts/manifest.json).
 
-**Las cuentas nacionales y los Informes Trimestrales no se editan a mano.** Un programa los descarga y los guarda con su fecha de consulta. Las celdas que usa el Simulador están en [este inventario](scn-celdas.md).
+**Las cuentas nacionales y los Informes Trimestrales no se editan a mano.** Un programa los descarga y los guarda con su fecha de consulta. Las celdas que usa el Simulador están en [este inventario](../_para-el-generador/scn-celdas.md).
 
 ## Por qué están fijos
 
 El INEGI y Hacienda revisan sus cifras. Si el Simulador tomara siempre la más reciente, el mismo cálculo daría otro número sin que nada lo explicara. Por eso cada versión trae sus datos, y una revisión entra solo en una versión nueva, con una nota de qué cambió.
 
-La excepción son algunas series que se consultan en vivo. Lo explica el [manual, sección 7](../03_help/manual-investigador-ciep.md#7-repite-un-cálculo-de-una-versión-anterior).
+La excepción son algunas series que se consultan en vivo. Lo explica el [manual, sección 7](../../03_help/manual-investigador-ciep.md#7-repite-un-cálculo-de-una-versión-anterior).
 
 ## Si crees que un dato está mal
 

@@ -7,7 +7,7 @@
 #
 # Define un conjunto de referencia de paths que DEBEN y NO deben estar ignorados, y
 # reporta divergencia. Justificación e historial de la regla: ver
-#   02_governance/versionado-y-git.md §6 (Parte I)
+#   02_documentacion/2_como-usarlo/versiones.md §6 (Parte I)
 #
 # USO:
 #   bash 05_scripts/pruebas/verificar-gitignore.sh
@@ -201,7 +201,7 @@ assert_not_ignored ".windsurfrules" "Contrato de governance Windsurf"
 assert_not_ignored ".gitignore" ".gitignore mismo (sí se versiona)"
 assert_not_ignored "02_governance/historico/README.md" "Índice de historico/"
 assert_not_ignored "02_governance/historico/fase-0-5-git-hygiene-audit.md" "Doc governance"
-assert_not_ignored "02_governance/versionado-y-git.md" "Este documento"
+assert_not_ignored "02_documentacion/2_como-usarlo/versiones.md" "Este documento"
 assert_not_ignored "05_scripts/pruebas/verificar-gitignore.sh" "Este script"
 assert_not_ignored "05_scripts/publicar/generar-entidades.py" "Script Python versionado (solo se ignora su bytecode)"
 

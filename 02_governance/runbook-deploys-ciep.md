@@ -37,7 +37,7 @@ git log --oneline -3
 
 ### Los tres artefactos que hay que conocer
 
-**`02_governance/CHANGELOG.md`** — la historia pública de qué cambió en cada
+**`CHANGELOG.md`** — la historia pública de qué cambió en cada
 versión, en formato "Keep a Changelog": una sección `[vX.Y.Z]` por release con
 sus cambios en prosa. El Gate 1 de `publicar.sh` **aborta si no existe la
 sección de la versión que se está publicando** — el CHANGELOG se escribe ANTES
@@ -137,7 +137,7 @@ git add 04_1_simuladorfiscal.ciep.mx/images && git commit -m "chore(sitio): grá
 ```bash
 # el commit del release (manifest, CHANGELOG, ...) entra a master por PR, como todo (branch
 # protection: no hay push directo). Candado: jamás `git add -A` — siempre archivos explícitos.
-git add 05_scripts/manifest.json 02_governance/CHANGELOG.md <lo demás del release>
+git add 05_scripts/manifest.json CHANGELOG.md <lo demás del release>
 git commit -m "release(vX.Y.Z): ..."
 git push -u origin release/vX.Y.Z && gh pr create --base master   # CI (gates-sin-stata) se pone verde/rojo aquí
 # tras el merge, en el worktree de publicación (§10.3):
@@ -1106,7 +1106,7 @@ edición a medias produjo un `_log cug` y un «' invalid name» irreproducibles 
 
 ## 16. Cómo se genera y verifica `/metodo` (sesión 8.18, v8.18.0)
 
-`/metodo` es la sección del método del sitio: el índice, el capítulo 0 (requerimientos para replicar) y un capítulo por módulo del motor, en el orden en que `SIM.do` los invoca, con las diez secciones de `02_governance/metodo/plantilla-capitulo.md`. **Nada de la sección se redacta en el sitio: se genera del repo.** `05_scripts/publicar/metodo.py` lee el header de cada módulo (secciones «§N Título»), `SIM.do` §0.8–§0.8c, los memos `CUAD-*.md`, `scn-celdas.md`, `scn-cuentas.csv`, `manifest.json`, `itan-catalogo.json`, los fixtures `nta-identidad.txt` y `gate-numeros.txt` (resultado de la última corrida completa, con su commit), `manifiesto-default.py --tsv` y el código de cada módulo (secciones numeradas, `ensure_asset`/`use master/`, `save`/`file open`/`SankeySumSim`), y emite `04_1_simuladorfiscal.ciep.mx/metodo/metodo.json` más un cascarón PHP por página; `js/metodo-capitulo.js` pinta todo desde el JSON (cero literales de 4+ dígitos en PHP/JS, la regla de `/NTA`). La sección 10 de cada capítulo dice de qué archivo y qué líneas salió cada sección.
+`/metodo` es la sección del método del sitio: el índice, el capítulo 0 (requerimientos para replicar) y un capítulo por módulo del motor, en el orden en que `SIM.do` los invoca, con las diez secciones de `02_documentacion/_para-el-generador/metodo/plantilla-capitulo.md`. **Nada de la sección se redacta en el sitio: se genera del repo.** `05_scripts/publicar/metodo.py` lee el header de cada módulo (secciones «§N Título»), `SIM.do` §0.8–§0.8c, los memos `CUAD-*.md`, `scn-celdas.md`, `scn-cuentas.csv`, `manifest.json`, `itan-catalogo.json`, los fixtures `nta-identidad.txt` y `gate-numeros.txt` (resultado de la última corrida completa, con su commit), `manifiesto-default.py --tsv` y el código de cada módulo (secciones numeradas, `ensure_asset`/`use master/`, `save`/`file open`/`SankeySumSim`), y emite `04_1_simuladorfiscal.ciep.mx/metodo/metodo.json` más un cascarón PHP por página; `js/metodo-capitulo.js` pinta todo desde el JSON (cero literales de 4+ dígitos en PHP/JS, la regla de `/NTA`). La sección 10 de cada capítulo dice de qué archivo y qué líneas salió cada sección.
 
 ```bash
 python3 -I 05_scripts/publicar/metodo.py            # regenera metodo.json y las páginas (escribe en el repo)
@@ -1118,7 +1118,7 @@ bash 05_scripts/pruebas/prueba-sitio-metodo.sh       # el gate completo: --check
 - **Sello de un capítulo:** rojo si le falta una sección obligatoria del header (§1 Propósito, §3 Procedimiento, §6 Salidas, §9 Específico de México; FLAG «header incompleto: §n»); si no, el peor sello declarado en sus entradas (§2) y anclas (§5); «sin sello» si ninguna fila lo declara. Una sección que no está en ningún documento se publica vacía con su FLAG: no se inventa texto.
 - **Regla de gobernanza: todo header nuevo pasa por el generador.** Quien toque el header de un módulo, un memo CUAD, `cap0-requerimientos.md`, `plantilla-capitulo.md`, `fuentes/README.md`, `scn-celdas.md`, `manifest.json` o los fixtures regenera (`metodo.py`) y commitea `metodo/` en el mismo PR; el check de CI `/metodo: capítulos generados del repo = publicados` falla si lo commiteado no es lo que el repo genera. Las secciones del header se marcan «§N Título» (o «N. Título») al inicio de la línea de comentario; las tablas van como filas `| … |` (continuación con la primera celda vacía); `(procedencia: …)` en la línea del título alimenta §10.
 - **Deploy:** `/metodo`, `/metodo/cap0` y `/metodo/Households` están en `SITE_SMOKE_ASSETS` de `publicar-vps.sh` (esqueleto, Gate 7 y Fase 6) y `humo-calcular.sh` hace un GET por página de `metodo.json` tras el swap (índice, cap0, los capítulos y el propio JSON): rojo → rollback. `/metodo` no lee `users/ciepmx/`, así que no entra al manifiesto derivado de `manifiesto-default.py`; sus páginas son archivos del docroot y viajan en la Fase 2.
-- **Explicación para personas:** un capítulo listado en `PERSONAS` de `metodo.py` abre con su texto de `02_governance/1_metodologia/` y deja lo técnico plegado debajo. Quien edite ese texto regenera y completa `traduccion-en.json`, como con cualquier header.
+- **Explicación para personas:** un capítulo listado en `PERSONAS` de `metodo.py` abre con su texto de `02_documentacion/1_como-calcula/` y deja lo técnico plegado debajo. Quien edite ese texto regenera y completa `traduccion-en.json`, como con cualquier header.
 - **Capítulos `NTA` y `Entidades`:** enlazan a `/NTA` y `/entidades` como sus salidas; no las sustituyen.
 
 ## 17. El preview del sitio: ver un PR antes de publicarlo

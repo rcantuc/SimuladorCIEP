@@ -1,6 +1,6 @@
 {
  "generador": "metodo.py v1.0 (8.18)",
- "plantilla": "02_governance/metodo/plantilla-capitulo.md",
+ "plantilla": "02_documentacion/_para-el-generador/metodo/plantilla-capitulo.md",
  "version": "v8.21.0",
  "baseline": "v8.21.0",
  "data_updated": "2026-12-29",
@@ -75,7 +75,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/Poblacion.ado",
-     "sha256": "70da38b28461",
+     "sha256": "d3eea4e1a562",
      "lineas": 803
     }
    ],
@@ -225,7 +225,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 1):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 1):"
      ],
      "tablas": [
       {
@@ -476,7 +476,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/PIBDeflactor.ado",
-     "sha256": "362d075d9124",
+     "sha256": "5d06d6912a8e",
      "lineas": 1281
     }
    ],
@@ -627,7 +627,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 5):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 5):"
      ],
      "tablas": [
       {
@@ -1154,7 +1154,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/SCN.ado",
-     "sha256": "dba7a0bcf97d",
+     "sha256": "64fb8561979b",
      "lineas": 3017
     }
    ],
@@ -1169,7 +1169,7 @@
    "secciones": {
     "1": {
      "texto": [
-      "Purpose (provenance: 00_comandos/SCN.sthlp “Descripción”; 02_governance/scn-celdas.md header): `SCN` downloads, processes and projects Mexico's Sistema de Cuentas Nacionales (SCN, national accounts), integrating two official INEGI sources: BIE (income, gross output, household consumption, government expenditure and GDP by economic activity) and CSI (accounts by institutional sector: mixed income, social security contributions, subsidies and operating surplus). It allows GDP to be decomposed by its three approaches and the functional distribution of income among labor, capital and depreciation to be obtained; it is an input to TasasEfectivas, GastoPC, Households and NTA. What the engine reads is master/SCN.dta, built by UpdateSCN from the 525 BIE series and the CSI tables frozen in raw/SCN/ (asset scn-congelado-2024.zip; anchors in anioenigh, Package framework from the last frozen year)."
+      "Purpose (provenance: 00_comandos/SCN.sthlp “Descripción”; 02_documentacion/_para-el-generador/scn-celdas.md header): `SCN` downloads, processes and projects Mexico's Sistema de Cuentas Nacionales (SCN, national accounts), integrating two official INEGI sources: BIE (income, gross output, household consumption, government expenditure and GDP by economic activity) and CSI (accounts by institutional sector: mixed income, social security contributions, subsidies and operating surplus). It allows GDP to be decomposed by its three approaches and the functional distribution of income among labor, capital and depreciation to be obtained; it is an input to TasasEfectivas, GastoPC, Households and NTA. What the engine reads is master/SCN.dta, built by UpdateSCN from the 525 BIE series and the CSI tables frozen in raw/SCN/ (asset scn-congelado-2024.zip; anchors in anioenigh, Package framework from the last frozen year)."
      ],
      "tablas": [],
      "lista": [],
@@ -1178,7 +1178,7 @@
     },
     "2": {
      "texto": [
-      "Inputs (provenance: CUAD-0 §2 rows “CSI” and “BIE, series SCN”; manifest.json scn_vintage; 02_governance/scn-celdas.md):"
+      "Inputs (provenance: CUAD-0 §2 rows “CSI” and “BIE, series SCN”; manifest.json scn_vintage; 02_documentacion/_para-el-generador/scn-celdas.md):"
      ],
      "tablas": [
       {
@@ -1277,7 +1277,7 @@
         "Who consumes it",
         "Vintage (csv)"
        ],
-       "fuente": "02_governance/scn-celdas.md l. 17–111",
+       "fuente": "02_documentacion/_para-el-generador/scn-celdas.md l. 17–111",
        "filas": [
         [
          "724014",
@@ -2129,7 +2129,7 @@
         "2024 (bn)",
         "Who consumes it"
        ],
-       "fuente": "02_governance/scn-celdas.md l. 119–152",
+       "fuente": "02_documentacion/_para-el-generador/scn-celdas.md l. 119–152",
        "filas": [
         [
          "CSI_103 (S.1 total economy)",
@@ -2430,7 +2430,7 @@
         "2024 (bn)",
         "Who consumes it"
        ],
-       "fuente": "02_governance/scn-celdas.md l. 156–171",
+       "fuente": "02_documentacion/_para-el-generador/scn-celdas.md l. 156–171",
        "filas": [
         [
          "`RemSal`",
@@ -2791,7 +2791,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 4):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 4):"
      ],
      "tablas": [
       {
@@ -2856,19 +2856,19 @@
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/scn-celdas.md",
+     "archivo": "02_documentacion/_para-el-generador/scn-celdas.md",
      "lineas": "17–111",
      "nota": "A. BIE series that reach a scalar read by some module"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/scn-celdas.md",
+     "archivo": "02_documentacion/_para-el-generador/scn-celdas.md",
      "lineas": "119–152",
      "nota": "B. Cells of the CSI tables (not in the BIE API): CSI channel"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/scn-celdas.md",
+     "archivo": "02_documentacion/_para-el-generador/scn-celdas.md",
      "lineas": "156–171",
      "nota": "C. Derived scalars (formula in `SCN.ado`) and the cells they depend on"
     },
@@ -2885,7 +2885,7 @@
      "nota": "which page requests each output; checks = scripts in 05_scripts/ and the workflow that name the file"
     }
    ],
-   "proposito": "Purpose (provenance: 00_comandos/SCN.sthlp “Descripción”; 02_governance/scn-celdas.md header): `SCN` downloads, processes and projects Mexico's Sistema de Cuentas Nacionales (SCN, national accounts), integrating two official INEGI sources: BIE (income, gross output, household consumption, government expenditure and GDP by economic activity) and CSI (accounts by institutional sector: mixed income, social security contributions, subsidies and operating surplus). It allows GDP to be decomposed by its three approaches and the functional distribution of income among labor, capital and depreciation to be obtained; it is an input to TasasEfectivas, GastoPC, Households and NTA. What the engine reads is master/SCN.dta, built by UpdateSCN from the 525 BIE series and the CSI tables frozen in raw/SCN/ (asset scn-congelado-2024.zip; anchors in anioenigh, Package framework from the last frozen year).",
+   "proposito": "Purpose (provenance: 00_comandos/SCN.sthlp “Descripción”; 02_documentacion/_para-el-generador/scn-celdas.md header): `SCN` downloads, processes and projects Mexico's Sistema de Cuentas Nacionales (SCN, national accounts), integrating two official INEGI sources: BIE (income, gross output, household consumption, government expenditure and GDP by economic activity) and CSI (accounts by institutional sector: mixed income, social security contributions, subsidies and operating surplus). It allows GDP to be decomposed by its three approaches and the functional distribution of income among labor, capital and depreciation to be obtained; it is an input to TasasEfectivas, GastoPC, Households and NTA. What the engine reads is master/SCN.dta, built by UpdateSCN from the 525 BIE series and the CSI tables frozen in raw/SCN/ (asset scn-congelado-2024.zip; anchors in anioenigh, Package framework from the last frozen year).",
    "entradas": [
     {
      "base": "BIE, 525 SCN series (raw/SCN/bie/<serie>.csv → master/SCN.dta)",
@@ -4986,7 +4986,7 @@
         "Seal",
         "Source of the row"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 54–63",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 54–63",
        "filas": [
         [
          "ENIGH 2024 `gastospersona`, `gastohogar`, `gastotarjetas`, `erogaciones`, `concentrado`, `vivienda`, `poblacion`",
@@ -5183,7 +5183,7 @@
         "What it preserves",
         "Where it is"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 69–80",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 69–80",
        "filas": [
         [
          "1",
@@ -5289,7 +5289,7 @@
         "FLAG",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 86–97",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 86–97",
        "filas": [
         [
          "`consumo_precios`",
@@ -5371,7 +5371,7 @@
         "Where",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 101–107",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 101–107",
        "filas": [
         [
          "Micro IVA base = price × quantity × `va_ratio` (last link, Economic Census)",
@@ -5412,7 +5412,7 @@
         "Decision",
         "What it moves in the published results"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 115–122",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 115–122",
        "filas": [
         [
          "1 (FLAG 20)",
@@ -5454,7 +5454,7 @@
         "Value",
         "Note"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 126–138",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 126–138",
        "filas": [
         [
          "1",
@@ -5533,7 +5533,7 @@
         "External benchmark",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 148–158",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 148–158",
        "filas": [
         [
          "(0) Reference potential: LISR 2024 rate schedule on `ing_bruto_tax − cuotas netas`, **without** `exen_tot` or `deduc_isr`, wage share",
@@ -5611,7 +5611,7 @@
         "minimum *p*",
         "Σ above / LIF"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 162–167",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 162–167",
        "filas": [
         [
          "`ninguna` (LIF revenue; current threshold)",
@@ -5659,7 +5659,7 @@
         "8.17.2 (ε\\* = 1.45)",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 171–179",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 171–179",
        "filas": [
         [
          "(a) Statutory liability of employees, whole base (bounded share)",
@@ -5719,7 +5719,7 @@
         "Residual",
         "Residual / LIF"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 183–190",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 183–190",
        "filas": [
         [
          "2014",
@@ -5821,7 +5821,7 @@
         "Seal",
         "Flag"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 206–229",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 206–229",
        "filas": [
         [
          "1 `Alim`",
@@ -6105,7 +6105,7 @@
         "Who consumes it",
         "CI check that protects it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 287–293",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 287–293",
        "filas": [
         [
          "`master/<año>/consumption_categ_pc.dta`, `consumption_categ_iva_pc.dta`, `consumption_categ_ieps_pc.dta`",
@@ -6248,7 +6248,7 @@
         "Tolerance",
         "Who checks it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 299–310",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 299–310",
        "filas": [
         [
          "Σ Cpriv = P.3 S.14",
@@ -6349,7 +6349,7 @@
         "Magnitude (bn)",
         "Proposed closure"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 314–333",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 314–333",
        "filas": [
         [
          "20",
@@ -6471,7 +6471,7 @@
         "Enters in",
         "Origin (commit)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 392–401",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 392–401",
        "filas": [
         [
          "1. FLAG 20, consumption ×1.085868 (`Simulador.ado` deflates the variable in the dataset; cache of 16-Oct)",
@@ -6546,7 +6546,7 @@
         "Today (v8.15.3)",
         "With `master/itan-isr-rangos.dta` (8.16b)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 405–412",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 405–412",
        "filas": [
         [
          "Who reads it",
@@ -6639,7 +6639,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 417–425",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 417–425",
        "filas": [
         [
          "Private consumption by purpose (BIE 724600–724656)",
@@ -6701,7 +6701,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 429–440",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 429–440",
        "filas": [
         [
          "Header",
@@ -6772,61 +6772,61 @@
     },
     {
      "seccion": 1,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 48–51",
      "nota": "§1 Purpose"
     },
     {
      "seccion": 2,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 52–66",
      "nota": "§2 Inputs"
     },
     {
      "seccion": 3,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 67–81",
      "nota": "§3 Procedure"
     },
     {
      "seccion": 4,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 82–199",
      "nota": "§4 Decisions: each change of 8.16 as a parameter"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 200–284",
      "nota": "§5 Anchors"
     },
     {
      "seccion": 6,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 285–294",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 295–311",
      "nota": "§7 Identities that 8.16 must close"
     },
     {
      "seccion": 8,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 312–414",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 415–426",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 427–443",
      "nota": "§10 Provenance"
     },
@@ -7914,7 +7914,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/Households.do",
-     "sha256": "5c2c5e846fbe",
+     "sha256": "90c44b4ad768",
      "lineas": 3445
     }
    ],
@@ -7953,7 +7953,7 @@
         "Seal",
         "Source of the row"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 49–55",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 49–55",
        "filas": [
         [
          "ENIGH 2024, `ingresos.dta` and the rest",
@@ -8013,7 +8013,7 @@
         "Seal",
         "Source of the row"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 34–40",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 34–40",
        "filas": [
         [
          "ENIGH 2024 `ingresos.dta` (P023–P025, P031 rental; P068–P081 businesses; P012, P013, P019–P022, P049 professional fees and profits; P001–P009, P011, P014–P016, P018 wages)",
@@ -8171,7 +8171,7 @@
         "What it preserves",
         "Where it is"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 63–71",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 63–71",
        "filas": [
         [
          "1",
@@ -8225,7 +8225,7 @@
         "What it preserves",
         "Where it is"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 44–53",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 44–53",
        "filas": [
         [
          "0",
@@ -8369,7 +8369,7 @@
         "Memo",
         "What it does"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 77–91",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 77–91",
        "filas": [
         [
          "`pensiones_en_yl`",
@@ -8487,7 +8487,7 @@
         "Memo",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 95–100",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 95–100",
        "filas": [
         [
          "`informalidad`",
@@ -8533,7 +8533,7 @@
         "Memo",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 57–61",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 57–61",
        "filas": [
         [
          "`rentas_celda`",
@@ -8570,7 +8570,7 @@
         "Largest record, % of Σ `S_hh`",
         "Ten largest records, % of Σ `S_hh`"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 79–85",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 79–85",
        "filas": [
         [
          "1.35",
@@ -8616,7 +8616,7 @@
         "Value (bn 2024)",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 93–104",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 93–104",
        "filas": [
         [
          "B.2b S.14 gross operating surplus",
@@ -8677,7 +8677,7 @@
         "Value (bn 2024)",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 112–125",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 112–125",
        "filas": [
         [
          "Raw ENIGH Σ of own businesses P068–P081 (`ing_t2_cap1` 900.869 + `ing_t2_cap8` 118.262)",
@@ -8757,7 +8757,7 @@
         "Taxable base / wages",
         "g p99: D.1 / B.3n"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 135–145",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 135–145",
        "filas": [
         [
          "1.00",
@@ -8903,7 +8903,7 @@
         "ε = 1.75: Σ engine (bn) / share (%)",
         "ε = 2.00: Σ engine (bn) / share (%)"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 149–163",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 149–163",
        "filas": [
         [
          "1: 0–250 thousand",
@@ -9098,7 +9098,7 @@
         "National",
         "Share of decile X (`INCD2`, %): v8.17.1 → ε = 1 → ε\\*"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 175–187",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 175–187",
        "filas": [
         [
          "1 Yl",
@@ -9188,7 +9188,7 @@
         "Reading",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 195–200",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 195–200",
        "filas": [
         [
          "Taxable base of wage earners / adjusted wages",
@@ -9228,7 +9228,7 @@
         "Engine (ENIGH 2024 P)",
         "Difference"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 204–209",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 204–209",
        "filas": [
         [
          "D.1",
@@ -9289,7 +9289,7 @@
         "Seal",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 154–181",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 154–181",
        "filas": [
         [
          "`ing_subor` without pensions, l. 443, 1699–1736",
@@ -9617,7 +9617,7 @@
         "Seal",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 201–232",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 201–232",
        "filas": [
         [
          "S.11 + S.12",
@@ -9933,7 +9933,7 @@
         "Rule",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 213–219",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 213–219",
        "filas": [
         [
          "`ing_subor`",
@@ -10003,7 +10003,7 @@
         "Who consumes it",
         "CI check that protects it"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 240–246",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 240–246",
        "filas": [
         [
          "`master/<año>/households.dta`",
@@ -10045,7 +10045,7 @@
         "Who consumes it",
         "Check"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 225–231",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 225–231",
        "filas": [
         [
          "`master/2024/households.dta`",
@@ -10153,7 +10153,7 @@
         "Result",
         "Hash"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 252–269",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 252–269",
        "filas": [
         [
          "`compuerta-numeros.sh`: `output.txt` = baseline v8.14.0",
@@ -10261,7 +10261,7 @@
         "Result",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 237–255",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 237–255",
        "filas": [
         [
          "Session gate: with `rentas_celda = b3n`, `ing_mixto_ancla = b3n`, `altimir_elasticidad = 1` the engine reproduces v8.17.1",
@@ -10385,7 +10385,7 @@
         "Magnitude (bn)",
         "Proposed closure"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 275–295",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 275–295",
        "filas": [
         [
          "1",
@@ -10511,7 +10511,7 @@
         "Magnitude",
         "Status in 8.17.2"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 259–268",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 259–268",
        "filas": [
         [
          "18",
@@ -10619,7 +10619,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 299–305",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 299–305",
        "filas": [
         [
          "ENIGH (biennial)",
@@ -10661,7 +10661,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 272–277",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 272–277",
        "filas": [
         [
          "Elasticity of under-reporting calibrated against tax records by bracket",
@@ -10696,8 +10696,8 @@
     },
     "10": {
      "texto": [
-      "[CUAD-0 · §10 bis — Verification against the manual (sign-off v3 §D, 2026-10-31; verbatim paragraphs, page and URL)] Sign-off rule §D: no sentence of the method originates outside the repo; whatever is cited is copied verbatim. Sources: SNA 2008 (final text, https://unstats.un.org/unsd/nationalaccount/docs/SNA2008.pdf; drafts of chapters 7 and 8 at https://unstats.un.org/unsd/statcom/doc08/SNA-Chapter7.pdf and -Chapter8.pdf) and INEGI, *Sistema de Cuentas Nacionales de México. Cuentas por sectores institucionales 2003-2013. Año base 2008. Fuentes y metodología. Primera versión* (2014; `02_governance/metodo/fuentes/702825068479.pdf`, sha256 `20ff0c4f…`, PDF page numbers; origin https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/metodologias/SCNM/702825068479.pdf). No public PDF of the base-2018 methodology has been located (the quick guide refers to “Fuentes y metodologías. Año base 2018”).",
-      "[CUAD-0 · §10 bis — Verification against the manual (sign-off v3 §D, 2026-10-31; verbatim paragraphs, page and URL)] 1. **Households' actual rents → B.3n (decision 3; `rentas_celda = b3n`): green.** SNA 2008 §7.9: “In practice, all unincorporated enterprises owned by households that are not quasi-corporations are deemed to have mixed income as their balancing item, except owner-occupiers in their capacity as producers of housing services for own final consumption and households employing paid domestic staff. For owner-occupiers, all value added is operating surplus and for domestic staff all value added is compensation of employees.” §7.19(c): “The balance of primary incomes of the household sector consists of compensation of employees and mixed incomes accruing to households, plus property income receivable less property income payable. It also includes the operating surplus from housing services produced for own consumption by owner-occupiers.” INEGI, p. 33 (our translation): “…the surplus arising from the productive activities of an unincorporated enterprise belonging to a household represents a combination of two different kinds of income, which is why the current SCN calls it ‘Mixed income’ instead of ‘operating surplus’, except in the case of the surplus arising from own-account production of housing services.” INEGI, p. 45: “In the case of Households, the surplus originates in the own-account production of the dwelling rental service.” B.2n S.14 = imputed rent and nothing else; a landlord's actual rents are B.3n. 2. **Businesses P068–P081 wholly to B.3n: green with a quasi-corporations FLAG.** INEGI, p. 12: “‘Quasi-corporations’ are enterprises that are not incorporated but operate as such, since they behave autonomously and independently of their owners and have complete sets of accounts, a necessary condition for them to be treated as quasi-corporations. As a consequence, quasi-corporations owned by Households or by Government are grouped together with non-financial corporations”. INEGI, p. 33: “…own-account workers, independent professionals, ejidatarios, day laborers, artisans, street vendors, etc. are also counted as producer households.” The ENIGH does not identify quasi-corporations; the coverage (Σ raw / B.3n) is declared as a factor with a FLAG. Yellow seal only because of that FLAG. 3. **Neutral D.442/D.614 circuit (decision 11): green.** INEGI, p. 46: “Investment income payable on pension entitlements (D.442) comprises the returns obtained from investing the pension funds, which are owned by the workers and managed by some institution, usually a financial one”. INEGI, p. 47: “Households' social contribution supplements are the property income earned during the accounting period on the stock of pension and non-pension entitlements.” SNA 2008 ch. 8 (draft §8.77, §8.83): the supplements “represent the return to the pension fund of the property income earned on the start of year pension entitlement”. CSI_115: D.442 = D.614 = 605.932 to the peso (f.103, f.127). 4. **D.8: green.** INEGI, p. 49: “The Adjustment for the change in pension entitlements (D.8) is a transaction that arises from the difference between the pension contributions paid into the funds and the pension benefits collected by pensioners … With this adjustment the difference is treated as if it were the collective property of the households that have claims on those funds”. That is what `NTA.do` does (`YA_d8` ∝ YL of contributors). No change in 8.15b. 5. **Remittances D.752: green.** INEGI, p. 48: “…between households, consisting of the regular remittances between members of the same family resident in different parts of the same country or in different countries (D.752)”. SNA 2008 ch. 8 draft §8.26(e). Cell confirmed: CSI_115 f.150 D.752 received 1,188.474. 6. **GDP vs GNI — SNA 2008 §7.21** (supports the row “Net primary income paid abroad” of the sector identity): “It follows that the difference between the numerical values of GNI and GDP is equal to the difference between the total primary incomes receivable by residents from non-residents and the total primary incomes payable by residents to non-residents (that is, net income from abroad).” 7. **Step 0 (check to the peso that B.2n = imputed rent): it does NOT match; FLAG 18 is about content, not about reading or vintage (Ricardo, 2026-10-31).** INEGI publishes gross imputed rent in the Cuenta Satélite de Vivienda de México (housing satellite account, CSVM) 2024 (results report 47/25, 21-Nov-2025, pp. 7–8, https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/viviendasat/CSVM2024_RR.pdf): “In addition, the CSVM provides data on the valuation of imputed rent, which represents the amount an owner would pay if they rented the dwelling they live in … In 2024, this item reached 1 886 385 million pesos. This figure represented 6.0 % of the GDP of the total economy.” Against the CSI: B.2b S.14 = 2,107.569 (CSI_115 f.59), P.51c1 = 1,197.210 (f.61), B.2n = 910.359 (f.63/f.69). B.2b − CSVM imputed rent = **+221.184 bn (11.7 % of B.2b; 0.66 % of GDP)**; the comparison is in gross terms because INEGI does not publish the net GVA of imputed rent. It is not vintage (the BIE–CSI vintage of GDP is 0.25 %): something else lives in the households' B.2 despite INEGI's text (p. 45); the obvious candidate is actual rents on leased dwellings (SNA 2008 §24.55: “By convention, all the value added arising from leasing dwellings is treated as operating surplus, not mixed income”). Up to v8.17.1 the cell stayed in B.3n (SNA §7.9 + INEGI p. 33, 45): `rentas_celda = b3n`; the other scenario, `b2n`, was measured (`diag-v8.15b-2026-10-31/r2-firma-hasta3`: TaltimirSelf 3.9144, TaltimirHouse 1.9671, same totals of Yl, Yk and Σ S, different distribution). **CUAD-3 (2026-11-08) closes FLAG 18 with `b2n`:** del Castillo (CEPAL LC/TS.2023/44, p. 232) writes that “the System of National Accounts includes, under item B.2b Gross operating surplus of the Households sector (S.14), the rent from real estate, plus the imputed rent of the dwellings that families occupy”, and his table 69 (p. 233) puts X017 “Alquiler de casas, edificios e inmuebles” (rental of houses, buildings and real estate) in the B.2b group; that is the reading of SNA 2008 §24.55. Paragraphs §7.9 and §7.19(c) and INEGI p. 33/45 speak of the surplus from **own-account production of housing services** (imputed rent) and do not deny that leasing to third parties is operating surplus: too much was read into them. Current support for the cell: SNA §24.55 and del Castillo p. 232/table 69 (`02_governance/metodo/fuentes/S2300345_es.pdf`). BIE series 724611 “04.1 Alquileres efectivos de alojamiento” (actual rentals for housing) = 2,763.650 does not separate actual from imputed rents and is not evidence.",
+      "[CUAD-0 · §10 bis — Verification against the manual (sign-off v3 §D, 2026-10-31; verbatim paragraphs, page and URL)] Sign-off rule §D: no sentence of the method originates outside the repo; whatever is cited is copied verbatim. Sources: SNA 2008 (final text, https://unstats.un.org/unsd/nationalaccount/docs/SNA2008.pdf; drafts of chapters 7 and 8 at https://unstats.un.org/unsd/statcom/doc08/SNA-Chapter7.pdf and -Chapter8.pdf) and INEGI, *Sistema de Cuentas Nacionales de México. Cuentas por sectores institucionales 2003-2013. Año base 2008. Fuentes y metodología. Primera versión* (2014; `02_documentacion/_para-el-generador/metodo/fuentes/702825068479.pdf`, sha256 `20ff0c4f…`, PDF page numbers; origin https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/metodologias/SCNM/702825068479.pdf). No public PDF of the base-2018 methodology has been located (the quick guide refers to “Fuentes y metodologías. Año base 2018”).",
+      "[CUAD-0 · §10 bis — Verification against the manual (sign-off v3 §D, 2026-10-31; verbatim paragraphs, page and URL)] 1. **Households' actual rents → B.3n (decision 3; `rentas_celda = b3n`): green.** SNA 2008 §7.9: “In practice, all unincorporated enterprises owned by households that are not quasi-corporations are deemed to have mixed income as their balancing item, except owner-occupiers in their capacity as producers of housing services for own final consumption and households employing paid domestic staff. For owner-occupiers, all value added is operating surplus and for domestic staff all value added is compensation of employees.” §7.19(c): “The balance of primary incomes of the household sector consists of compensation of employees and mixed incomes accruing to households, plus property income receivable less property income payable. It also includes the operating surplus from housing services produced for own consumption by owner-occupiers.” INEGI, p. 33 (our translation): “…the surplus arising from the productive activities of an unincorporated enterprise belonging to a household represents a combination of two different kinds of income, which is why the current SCN calls it ‘Mixed income’ instead of ‘operating surplus’, except in the case of the surplus arising from own-account production of housing services.” INEGI, p. 45: “In the case of Households, the surplus originates in the own-account production of the dwelling rental service.” B.2n S.14 = imputed rent and nothing else; a landlord's actual rents are B.3n. 2. **Businesses P068–P081 wholly to B.3n: green with a quasi-corporations FLAG.** INEGI, p. 12: “‘Quasi-corporations’ are enterprises that are not incorporated but operate as such, since they behave autonomously and independently of their owners and have complete sets of accounts, a necessary condition for them to be treated as quasi-corporations. As a consequence, quasi-corporations owned by Households or by Government are grouped together with non-financial corporations”. INEGI, p. 33: “…own-account workers, independent professionals, ejidatarios, day laborers, artisans, street vendors, etc. are also counted as producer households.” The ENIGH does not identify quasi-corporations; the coverage (Σ raw / B.3n) is declared as a factor with a FLAG. Yellow seal only because of that FLAG. 3. **Neutral D.442/D.614 circuit (decision 11): green.** INEGI, p. 46: “Investment income payable on pension entitlements (D.442) comprises the returns obtained from investing the pension funds, which are owned by the workers and managed by some institution, usually a financial one”. INEGI, p. 47: “Households' social contribution supplements are the property income earned during the accounting period on the stock of pension and non-pension entitlements.” SNA 2008 ch. 8 (draft §8.77, §8.83): the supplements “represent the return to the pension fund of the property income earned on the start of year pension entitlement”. CSI_115: D.442 = D.614 = 605.932 to the peso (f.103, f.127). 4. **D.8: green.** INEGI, p. 49: “The Adjustment for the change in pension entitlements (D.8) is a transaction that arises from the difference between the pension contributions paid into the funds and the pension benefits collected by pensioners … With this adjustment the difference is treated as if it were the collective property of the households that have claims on those funds”. That is what `NTA.do` does (`YA_d8` ∝ YL of contributors). No change in 8.15b. 5. **Remittances D.752: green.** INEGI, p. 48: “…between households, consisting of the regular remittances between members of the same family resident in different parts of the same country or in different countries (D.752)”. SNA 2008 ch. 8 draft §8.26(e). Cell confirmed: CSI_115 f.150 D.752 received 1,188.474. 6. **GDP vs GNI — SNA 2008 §7.21** (supports the row “Net primary income paid abroad” of the sector identity): “It follows that the difference between the numerical values of GNI and GDP is equal to the difference between the total primary incomes receivable by residents from non-residents and the total primary incomes payable by residents to non-residents (that is, net income from abroad).” 7. **Step 0 (check to the peso that B.2n = imputed rent): it does NOT match; FLAG 18 is about content, not about reading or vintage (Ricardo, 2026-10-31).** INEGI publishes gross imputed rent in the Cuenta Satélite de Vivienda de México (housing satellite account, CSVM) 2024 (results report 47/25, 21-Nov-2025, pp. 7–8, https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/viviendasat/CSVM2024_RR.pdf): “In addition, the CSVM provides data on the valuation of imputed rent, which represents the amount an owner would pay if they rented the dwelling they live in … In 2024, this item reached 1 886 385 million pesos. This figure represented 6.0 % of the GDP of the total economy.” Against the CSI: B.2b S.14 = 2,107.569 (CSI_115 f.59), P.51c1 = 1,197.210 (f.61), B.2n = 910.359 (f.63/f.69). B.2b − CSVM imputed rent = **+221.184 bn (11.7 % of B.2b; 0.66 % of GDP)**; the comparison is in gross terms because INEGI does not publish the net GVA of imputed rent. It is not vintage (the BIE–CSI vintage of GDP is 0.25 %): something else lives in the households' B.2 despite INEGI's text (p. 45); the obvious candidate is actual rents on leased dwellings (SNA 2008 §24.55: “By convention, all the value added arising from leasing dwellings is treated as operating surplus, not mixed income”). Up to v8.17.1 the cell stayed in B.3n (SNA §7.9 + INEGI p. 33, 45): `rentas_celda = b3n`; the other scenario, `b2n`, was measured (`diag-v8.15b-2026-10-31/r2-firma-hasta3`: TaltimirSelf 3.9144, TaltimirHouse 1.9671, same totals of Yl, Yk and Σ S, different distribution). **CUAD-3 (2026-11-08) closes FLAG 18 with `b2n`:** del Castillo (CEPAL LC/TS.2023/44, p. 232) writes that “the System of National Accounts includes, under item B.2b Gross operating surplus of the Households sector (S.14), the rent from real estate, plus the imputed rent of the dwellings that families occupy”, and his table 69 (p. 233) puts X017 “Alquiler de casas, edificios e inmuebles” (rental of houses, buildings and real estate) in the B.2b group; that is the reading of SNA 2008 §24.55. Paragraphs §7.9 and §7.19(c) and INEGI p. 33/45 speak of the surplus from **own-account production of housing services** (imputed rent) and do not deny that leasing to third parties is operating surplus: too much was read into them. Current support for the cell: SNA §24.55 and del Castillo p. 232/table 69 (`02_documentacion/_para-el-generador/metodo/fuentes/S2300345_es.pdf`). BIE series 724611 “04.1 Alquileres efectivos de alojamiento” (actual rentals for housing) = 2,763.650 does not separate actual from imputed rents and is not evidence.",
       "[CUAD-3 · §10 bis — Verbatim quotations (sign-off rule §D of CUAD-0)] 1. **`dC p.232`** (ch. III §3 “Proposed adjustment of the information”; our translation): “The variable compensation of employees, from the Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH), is compared with the concept D.1 Compensation of employees (II.1.2 Allocation of primary income account) of the System of National Accounts. The mixed income of the survey will be compared with the items B.3b Gross mixed income and D.422 Withdrawals from income of quasi-corporations (II.1.2 Allocation of primary income account). Property income will be compared with the items D.41 Interest, D.421 Dividends, D.443 Investment income attributable to collective investment fund shareholders, and D.451 Rent”. 2. **`dC p.232`**: “Since the System of National Accounts includes, under item B.2b Gross operating surplus of the Households sector (S.14), the rent from real estate, plus the imputed rent of the dwellings that families occupy (owned, borrowed or mortgaged residences), the following procedure will be applied. The sum of the gross operating surplus plus the property income of the national accounts, minus the imputed rent of the survey, is compared with the sum of the property income of the survey”. 3. **`dC p.233`, table 69**, group “Property income”: “D.41 Interest (resources), D.421 Dividends (resources) D.443 Investment income attributable to collective investment fund shareholders, D.451 Rent, and B.2b Gross operating surplus. Minus the estimate of housing rent from the Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH)” ↔ “X016 Rental of land and plots; X017 Rental of houses, buildings and real estate; X018 Interest from fixed-term investments; X019 Interest from savings accounts; X020 Interest from loans to third parties; X021 Interest from shares, bonds and certificates; X022 Rental of trademarks, patents and copyrights; X023 Other property income not considered above”. 4. **`dC p.237`**: “At the level of national income, 41% of the difference between the System of National Accounts and the Encuesta de Ingresos y Gastos de los Hogares (ENIGH) is due to property income, and a very similar amount (38%) to household businesses and self-employment (see chart 76); incomes received mainly by the highest-income households. Therefore, the adjustment should not be distribution-neutral, that is, the difference should not be allocated among all households”. And: “The adjustment of compensation of employees and of mixed income is not distribution-neutral, that is, an income elasticity of under-reporting greater than one is assumed. The difference in property income and in transfers is allocated only to the families that have reported this type of income, proportionally”. 5. **`dC p.238`**, equations (3) and (4): Factor_i = [Y_i / Σ_{x=1}^{n} Y_i]^{1.75}; Ponderador_i = [Factor_i / Σ Factor_i]. “Where Y is the income of each person (i). That is, the share of the income of person (i) in the total is raised to the power 1.75 to obtain a factor. The final weight equals the factor of each income (i) divided by the sum of the factors”. 6. **`dC p.240–241`**: “according to the original survey figure (unadjusted), the labor income (wages, Christmas bonus, premiums and bonuses) of directors and officials of the private financial sector in 2018 was 53,000 pesos a month, an extremely low amount. With the adjustment carried out the figure rises to 282,000 pesos a month (see table 74). According to the firm PageGroup, the compensation of a chief executive officer (Chief Executive Officer, CEO) was in the range of 160,000 to 585,000 pesos a month in 2018”. “the adjustment carried out can be considered plausible and slightly conservative; the income under-reporting elasticity is probably somewhat higher”. 7. **`dC p.241`**: “Taxable income is estimated for subordinate employees and workers who had an employment contract […], equal to 85% of their adjusted labor income. 15% is deducted to exclude non-taxed income as well as social contributions”. 8. **`dC p.225`** (Altimir): “Under-recording in each type of income is proportional to earnings, except for property income; in this case the difference is concentrated in the top quintile of the distribution. […] Altimir opted for the most conservative hypothesis, that is, assuming that under-reporting is proportional to income (Altimir, 1975, 1982 and 1987)”. 9. **SNA 2008 §24.55** (already in CUAD-0 §10 bis 7): “By convention, all the value added arising from leasing dwellings is treated as operating surplus, not mixed income”."
      ],
      "tablas": [
@@ -10707,7 +10707,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-0.md l. 316–328",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-0.md l. 316–328",
        "filas": [
         [
          "Header",
@@ -10731,7 +10731,7 @@
         ],
         [
          "§4 (`rentas_celda = b2n`), §8 FLAG 18, §10 bis 7 (closure, 2026-11-08)",
-         "`CUAD-3.md` §4.0 and §10; `02_governance/metodo/fuentes/S2300345_es.pdf` pp. 232–233 (sha256 in `fuentes/README.md`); `Households.do` header §4 and §9 (v8.17.2)"
+         "`CUAD-3.md` §4.0 and §10; `02_documentacion/_para-el-generador/metodo/fuentes/S2300345_es.pdf` pp. 232–233 (sha256 in `fuentes/README.md`); `Households.do` header §4 and §9 (v8.17.2)"
         ],
         [
          "§5 Table 2",
@@ -10761,7 +10761,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-3.md l. 281–290",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-3.md l. 281–290",
        "filas": [
         [
          "Heading, §3",
@@ -10824,121 +10824,121 @@
     },
     {
      "seccion": 1,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 43–46",
      "nota": "§1 Purpose"
     },
     {
      "seccion": 2,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 47–58",
      "nota": "§2 Inputs"
     },
     {
      "seccion": 3,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 59–72",
      "nota": "§3 Procedure"
     },
     {
      "seccion": 4,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 73–147",
      "nota": "§4 Decisions: each change of 8.15 as a parameter"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 148–237",
      "nota": "§5 Anchors"
     },
     {
      "seccion": 6,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 238–247",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 248–270",
      "nota": "§7 Verified identities"
     },
     {
      "seccion": 8,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 271–296",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 297–313",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
-     "archivo": "02_governance/CUAD-0.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-0.md",
      "lineas": "l. 314–341",
      "nota": "§10 Provenance"
     },
     {
      "seccion": 1,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 28–31",
      "nota": "§1 Purpose"
     },
     {
      "seccion": 2,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 32–41",
      "nota": "§2 Inputs"
     },
     {
      "seccion": 3,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 42–54",
      "nota": "§3 Procedure (what changes in 8.17.2; the rest is CUAD-0 §3)"
     },
     {
      "seccion": 4,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 55–210",
      "nota": "§4 Decisions: each change of 8.17.2 as a parameter"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 211–222",
      "nota": "§5 Anchors (Table 1 of CUAD-0, rows that change)"
     },
     {
      "seccion": 6,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 223–232",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 233–256",
      "nota": "§7 Verified identities"
     },
     {
      "seccion": 8,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 257–269",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 270–278",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
-     "archivo": "02_governance/CUAD-3.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-3.md",
      "lineas": "l. 279–303",
      "nota": "§10 Provenance"
     },
@@ -13487,7 +13487,7 @@
       "texto": "**Source of the figures:** amounts and factors in the opening table and the cap table, run `01-sim-completo` of PR #97. Remittances and the labor and capital totals, CUAD-3. Pensions, calculation of December 24, 2026."
      }
     ],
-    "ruta": "02_governance/1_metodologia/1_hogares.md",
+    "ruta": "02_documentacion/1_como-calcula/1_hogares.md",
     "sha256": "10498b9898a3"
    }
   },
@@ -13496,7 +13496,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/NTA.do",
-     "sha256": "8dfa1f5802cf",
+     "sha256": "a7d0e7ce6580",
      "lineas": 2718
     }
    ],
@@ -13541,7 +13541,7 @@
         "Key",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 34–39",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 34–39",
        "filas": [
         [
          "CSI 2024 S.1, S.11, S.12, S.13, S.14, S.15, S.2 (`CSI_103/106/109/112/115/118/121`)",
@@ -13659,7 +13659,7 @@
         "What it preserves",
         "Where"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 43–47",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 43–47",
        "filas": [
         [
          "1",
@@ -13722,7 +13722,7 @@
         "FLAG",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 51–61",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 51–61",
        "filas": [
         [
          "`hub`",
@@ -13796,7 +13796,7 @@
         "What 8.16b does",
         "Where"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 69–76",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 69–76",
        "filas": [
         [
          "P.3 S.15 (ISFLSH, 388.320) and the BIE−CSI vintage of residents' consumption (49.749)",
@@ -13838,7 +13838,7 @@
         "Implemented in `NTA.do`",
         "Alternatives that run with a FLAG"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 82–93",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 82–93",
        "filas": [
         [
          "`hub`",
@@ -13924,7 +13924,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 103–121",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 103–121",
        "filas": [
         [
          "B.1n net value added",
@@ -14092,7 +14092,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 125–144",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 125–144",
        "filas": [
         [
          "B.1n (f.29)",
@@ -14269,7 +14269,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 148–167",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 148–167",
        "filas": [
         [
          "B.1n (f.29)",
@@ -14446,7 +14446,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 171–186",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 171–186",
        "filas": [
         [
          "B.1n (f.29)",
@@ -14587,7 +14587,7 @@
         "Proposed 8.17",
         "Seal"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 190–200",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 190–200",
        "filas": [
         [
          "D.1 received from abroad (f.71 U/A)",
@@ -14680,7 +14680,7 @@
         "Today",
         "Proposed"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 204–216",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 204–216",
        "filas": [
         [
          "B.5n (f.110) = D.1 10,052.962 + B.3n 6,956.984 + B.2n 910.359 + net D.4 5,602.969",
@@ -14774,7 +14774,7 @@
         "Value",
         "Source / rule"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 226–243",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 226–243",
        "filas": [
         [
          "Age groups (5) **[v3]** → `Ing laboral` **[v3]**",
@@ -14865,7 +14865,7 @@
         "Value",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 249–269",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 249–269",
        "filas": [
         [
          "hub → `Hogares ingreso disponible` **[new]**",
@@ -14971,7 +14971,7 @@
         "Value",
         "Source / rule"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 275–287",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 275–287",
        "filas": [
         [
          "`Hogares ingreso disponible` → 7 categories **[v3]** (food, housing, transport, health, education, clothing, other spending) → consuming groups (5) **[v3]**",
@@ -15036,7 +15036,7 @@
         "Group",
         "Nodes"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 293–299",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 293–299",
        "filas": [
         [
          "Survive unchanged (25)",
@@ -15150,7 +15150,7 @@
         "8.17 (v8.17.0, measured)",
         "Tolerance"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 305–319",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 305–319",
        "filas": [
         [
          "GDP BIE = YL + YA + D.442 + B.5n S.11+S.12 + B.5n S.13 + B.5n S.15 + CCF + ROW + vintage",
@@ -15434,7 +15434,7 @@
         "Magnitude",
         "Closure"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 323–335",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 323–335",
        "filas": [
         [
          "33",
@@ -15511,7 +15511,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 16; CUAD-2 §9 completes it):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 16; CUAD-2 §9 completes it):"
      ],
      "tablas": [
       {
@@ -15538,7 +15538,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 339–345",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 339–345",
        "filas": [
         [
          "CSI by institutional sector with S.14 and S.15 separate",
@@ -15588,7 +15588,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-2.md l. 349–355",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-2.md l. 349–355",
        "filas": [
         [
          "Heading, §3",
@@ -15669,61 +15669,61 @@
     },
     {
      "seccion": 1,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 28–31",
      "nota": "§1 Purpose"
     },
     {
      "seccion": 2,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 32–40",
      "nota": "§2 Inputs"
     },
     {
      "seccion": 3,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 41–48",
      "nota": "§3 Procedure (today, v8.15.3)"
     },
     {
      "seccion": 4,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 49–96",
      "nota": "§4 Decisions: parameters of 8.17"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 97–219",
      "nota": "§5 Table 2 — Principle B in full: one row per item of S.11, S.12, S.13, S.15 and S.2"
     },
     {
      "seccion": 6,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 220–302",
      "nota": "§6 Nodes, links and identities of the whole-economy Sankey"
     },
     {
      "seccion": 7,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 303–320",
      "nota": "§7 Verified identities (8.17: measured in the session's run; table 5 and gates of `nta-identidad.txt`, `SCN.ado` table of cells by sector, `prueba-nta-identidad.sh` D)"
     },
     {
      "seccion": 8,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 321–336",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 337–346",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
-     "archivo": "02_governance/CUAD-2.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-2.md",
      "lineas": "l. 347–358",
      "nota": "§10 Provenance"
     },
@@ -18053,7 +18053,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/PerfilesSim.do",
-     "sha256": "ba4597095028",
+     "sha256": "c933cd07e0a3",
      "lineas": 667
     }
    ],
@@ -18209,7 +18209,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md §0.3 “Reparto de sector a persona”):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md §0.3 “Reparto de sector a persona”):"
      ],
      "tablas": [
       {
@@ -18504,7 +18504,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/LIF.ado",
-     "sha256": "3039f12a1403",
+     "sha256": "80b5d677222d",
      "lineas": 705
     }
    ],
@@ -18655,7 +18655,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 7):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 7):"
      ],
      "tablas": [
       {
@@ -19355,7 +19355,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/IVA_Mod.do",
-     "sha256": "b3614b882276",
+     "sha256": "75e1b94d96f4",
      "lineas": 102
     }
    ],
@@ -19515,7 +19515,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 8):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 8):"
      ],
      "tablas": [
       {
@@ -19678,7 +19678,7 @@
         "Seal",
         "Source of the row"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 54–63",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 54–63",
        "filas": [
         [
          "ENIGH 2024 `gastospersona`, `gastohogar`, `gastotarjetas`, `erogaciones`, `concentrado`, `vivienda`, `poblacion`",
@@ -19794,7 +19794,7 @@
         "What it preserves",
         "Where it is"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 69–80",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 69–80",
        "filas": [
         [
          "1",
@@ -19891,7 +19891,7 @@
         "FLAG",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 86–97",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 86–97",
        "filas": [
         [
          "`consumo_precios`",
@@ -19973,7 +19973,7 @@
         "Where",
         "What changes if it is moved"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 101–107",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 101–107",
        "filas": [
         [
          "Micro IVA base = price × quantity × `va_ratio` (last link, Economic Census)",
@@ -20014,7 +20014,7 @@
         "Decision",
         "What it moves in the published results"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 115–122",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 115–122",
        "filas": [
         [
          "1 (FLAG 20)",
@@ -20056,7 +20056,7 @@
         "Value",
         "Note"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 126–138",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 126–138",
        "filas": [
         [
          "1",
@@ -20135,7 +20135,7 @@
         "External benchmark",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 148–158",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 148–158",
        "filas": [
         [
          "(0) Reference potential: LISR 2024 rate schedule on `ing_bruto_tax − cuotas netas`, **without** `exen_tot` or `deduc_isr`, wage share",
@@ -20213,7 +20213,7 @@
         "minimum *p*",
         "Σ above / LIF"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 162–167",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 162–167",
        "filas": [
         [
          "`ninguna` (LIF revenue; current threshold)",
@@ -20261,7 +20261,7 @@
         "8.17.2 (ε\\* = 1.45)",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 171–179",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 171–179",
        "filas": [
         [
          "(a) Statutory liability of employees, whole base (bounded share)",
@@ -20321,7 +20321,7 @@
         "Residual",
         "Residual / LIF"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 183–190",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 183–190",
        "filas": [
         [
          "2014",
@@ -20426,7 +20426,7 @@
         "Seal",
         "Source"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 239–259",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 239–259",
        "filas": [
         [
          "ISR on employees (`ISRAS`)",
@@ -20688,7 +20688,7 @@
         "Wage and salary withholdings (PM + PF) 2_/",
         "Other auxiliaries"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 263–277",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 263–277",
        "filas": [
         [
          "Total",
@@ -20825,7 +20825,7 @@
         "Who consumes it",
         "CI check that protects it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 287–293",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 287–293",
        "filas": [
         [
          "`master/<año>/consumption_categ_pc.dta`, `consumption_categ_iva_pc.dta`, `consumption_categ_ieps_pc.dta`",
@@ -20898,7 +20898,7 @@
         "Tolerance",
         "Who checks it"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 299–310",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 299–310",
        "filas": [
         [
          "Σ Cpriv = P.3 S.14",
@@ -20999,7 +20999,7 @@
         "Magnitude (bn)",
         "Proposed closure"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 314–333",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 314–333",
        "filas": [
         [
          "20",
@@ -21121,7 +21121,7 @@
         "Enters in",
         "Origin (commit)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 392–401",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 392–401",
        "filas": [
         [
          "1. FLAG 20, consumption ×1.085868 (`Simulador.ado` deflates the variable in the dataset; cache of 16-Oct)",
@@ -21196,7 +21196,7 @@
         "Today (v8.15.3)",
         "With `master/itan-isr-rangos.dta` (8.16b)"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 405–412",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 405–412",
        "filas": [
         [
          "Who reads it",
@@ -21246,7 +21246,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 417–425",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 417–425",
        "filas": [
         [
          "Private consumption by purpose (BIE 724600–724656)",
@@ -21308,7 +21308,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_governance/CUAD-1.md l. 429–440",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 429–440",
        "filas": [
         [
          "Header",
@@ -21367,61 +21367,61 @@
     },
     {
      "seccion": 1,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 48–51",
      "nota": "§1 Purpose"
     },
     {
      "seccion": 2,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 52–66",
      "nota": "§2 Inputs"
     },
     {
      "seccion": 3,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 67–81",
      "nota": "§3 Procedure"
     },
     {
      "seccion": 4,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 82–199",
      "nota": "§4 Decisions: each change of 8.16 as a parameter"
     },
     {
      "seccion": 5,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 200–284",
      "nota": "§5 Anchors"
     },
     {
      "seccion": 6,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 285–294",
      "nota": "§6 Outputs"
     },
     {
      "seccion": 7,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 295–311",
      "nota": "§7 Identities that 8.16 must close"
     },
     {
      "seccion": 8,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 312–414",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 415–426",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
-     "archivo": "02_governance/CUAD-1.md",
+     "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
      "lineas": "l. 427–443",
      "nota": "§10 Provenance"
     },
@@ -22264,7 +22264,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/PEF.ado",
-     "sha256": "7a7048932083",
+     "sha256": "dae17b9c712e",
      "lineas": 1718
     }
    ],
@@ -22565,7 +22565,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 6):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 6):"
      ],
      "tablas": [
       {
@@ -23575,7 +23575,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/GastoPC.ado",
-     "sha256": "8412308eb5ab",
+     "sha256": "94cc71e4ccdc",
      "lineas": 1717
     }
    ],
@@ -23745,7 +23745,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md rows 9, 10 and 11):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md rows 9, 10 and 11):"
      ],
      "tablas": [
       {
@@ -24440,7 +24440,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/SHRFSP.ado",
-     "sha256": "9637f066a253",
+     "sha256": "b4350aa14074",
      "lineas": 1109
     }
    ],
@@ -24567,7 +24567,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 13):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 13):"
      ],
      "tablas": [
       {
@@ -24847,7 +24847,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/Simulador.ado",
-     "sha256": "49d9483372ac",
+     "sha256": "8e8d4fd55993",
      "lineas": 1719
     }
    ],
@@ -24995,7 +24995,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: “Unidad de remuestreo” paragraph of this header; 02_governance/metodo/cap0-requerimientos.md row 2, generic column): With bootstrap(1) there is no resampling: a single pass with the original weights, and the files come out identical to those of v1.x (golden test). This is the mode of the production site. legacy runs the full v1.x block (slow) for comparisons."
+      "Mexico-specific (provenance: “Unidad de remuestreo” paragraph of this header; 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 2, generic column): With bootstrap(1) there is no resampling: a single pass with the original weights, and the files come out identical to those of v1.x (golden test). This is the mode of the production site. legacy runs the full v1.x block (slow) for comparisons."
      ],
      "tablas": [
       {
@@ -26238,7 +26238,7 @@
    "archivos": [
     {
      "ruta": "05_scripts/pruebas/contrato-32.do",
-     "sha256": "44f3c73f2acc",
+     "sha256": "de1eaa103afc",
      "lineas": 244
     },
     {
@@ -26470,7 +26470,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md row 14): Fault-tolerant: each step runs under `capture noisily`; the rc, the time and the note are recorded per state in <evidencia>/contrato-32.tsv and the loop continues with the next one. A partial report is worth more than nothing. The log of each state is kept in <evidencia>/entidades/<ABREV>.log. It does not touch the national flow: the national products are already written when this runs.",
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md row 14): Fault-tolerant: each step runs under `capture noisily`; the rc, the time and the note are recorded per state in <evidencia>/contrato-32.tsv and the loop continues with the next one. A partial report is worth more than nothing. The log of each state is kept in <evidencia>/entidades/<ABREV>.log. It does not touch the national flow: the national products are already written when this runs.",
       "USAGE: do \"${SIMROOT}/05_scripts/pruebas/contrato-32.do\" \"<evidence folder>\" WARNING: destroys the data in memory."
      ],
      "tablas": [
@@ -26736,7 +26736,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/output.do",
-     "sha256": "acbc28da5aef",
+     "sha256": "0262303460ca",
      "lineas": 405
     }
    ],
@@ -26857,7 +26857,7 @@
     },
     "9": {
      "texto": [
-      "Mexico-specific (provenance: 02_governance/metodo/cap0-requerimientos.md §0.3 row “Gates”):"
+      "Mexico-specific (provenance: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md §0.3 row “Gates”):"
      ],
      "tablas": [
       {
@@ -26995,7 +26995,7 @@
      {
       "tipo": "texto",
       "texto": "A module is replicated if **all** its rows have an equivalent at the same level of disaggregation (person, single year of age, sex, subnational unit). If a row has no equivalent, there are three ways out, in order of preference: (a) an alternative source at the same level; (b) a declared imputation with a red seal; (c) the module is not replicated and the absence is documented. It is never filled in silently.",
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 7–7"
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 7–7"
      }
     ]
    },
@@ -27011,8 +27011,8 @@
        "Generic requirement",
        "Other country"
       ],
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 11–29",
-      "nota": "The “Other country” column is published empty for whoever replicates to fill in; the candidate in the source document (02_governance/metodo/cap0-requerimientos.md) is not published.",
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 11–29",
+      "nota": "The “Other country” column is published empty for whoever replicates to fill in; the candidate in the source document (02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md) is not published.",
       "filas": [
        [
         "1",
@@ -27147,7 +27147,7 @@
        "Mexico",
        "Generic"
       ],
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 33–40",
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 33–40",
       "filas": [
        [
         "Engine",
@@ -27189,7 +27189,7 @@
      {
       "tipo": "texto",
       "texto": "- An **official** health spending profile by age (UPC by age group): Mexico imputes it. - Income and spending in a single survey (ENPH): avoids *matching*, at the cost of age. - Subnational unit with a more rule-based transfer regime (SGP by formula): eases the incidence of territorial spending.",
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 44–46"
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 44–46"
      }
     ]
    },
@@ -27199,7 +27199,7 @@
      {
       "tipo": "texto",
       "texto": "- A recent income survey **with spending** (the GEIH does not include it): a mandatory design decision before starting (row 3). - Age profile of pensioners and contributors in RAIS (private funds): a possible red seal in pensions (row 9). - Lag of departmental accounts (row 5): the subnational unit may end up one year behind the national one.",
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 50–52"
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 50–52"
      }
     ]
    },
@@ -27209,7 +27209,7 @@
      {
       "tipo": "texto",
       "texto": "Fill in the Colombia column without ⚠: for each row, the exact name of the source, the most recent year with accessible microdata, the actual level of disaggregation (single year of age yes/no, department yes/no), and a link. With that table filled in, it is decided which modules go into the first version and which wait.",
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 56–56"
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 56–56"
      }
     ]
    },
@@ -27219,7 +27219,7 @@
      {
       "tipo": "texto",
       "texto": "External sources cited by the memos; the frozen PDFs, with sha256, live in `metodo/fuentes/` (`fuentes/README.md`, the table the page publishes).",
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 60–60"
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 60–60"
      },
      {
       "tipo": "tabla",
@@ -27228,7 +27228,7 @@
        "What it supports in the method",
        "Where it is cited"
       ],
-      "fuente": "02_governance/metodo/cap0-requerimientos.md l. 62–68",
+      "fuente": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md l. 62–68",
       "filas": [
        [
         "United Nations et al. (2009), *System of National Accounts 2008*, final text, https://unstats.un.org/unsd/nationalaccount/docs/SNA2008.pdf",
@@ -27260,11 +27260,11 @@
     ]
    }
   ],
-  "archivo": "02_governance/metodo/cap0-requerimientos.md",
+  "archivo": "02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md",
   "sha256": "fbb480b51251"
  },
  "bibliografia": {
-  "fuente": "02_governance/metodo/fuentes/README.md",
+  "fuente": "02_documentacion/_para-el-generador/metodo/fuentes/README.md",
   "columnas": [
    "File",
    "Title",
