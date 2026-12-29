@@ -110,8 +110,11 @@
 ****   Gates nuevos (§11.5, 1e-9): Σ ISR_PF = Σ ITAN PF (pfae + pfsae) con itan_rangos; Σ ISR_PM = LIF ISR PM.
 ****
 **** Parámetros de ley del año de la encuesta (decisión de Ricardo Cantú, 28-dic-2026). §0 fija dos por encuesta: smdf, la UMA diaria, y smg,
-**** el salario mínimo general diario. Las exenciones y los topes se miden en UMA; smg solo decide quién gana el salario mínimo (§3.2, tsm).
-**** Antes de esta corrección la encuesta de 2024 llevaba el salario mínimo, 248.93, en smdf.
+**** el salario mínimo general diario. Las exenciones y los topes se miden en UMA; smg decide quién gana el salario mínimo (§3.2, tsm) y es el
+**** piso de la base de cotización (§6.1). Antes de esta corrección la encuesta de 2024 llevaba el salario mínimo, 248.93, en smdf.
+****   Base de cotización (§6.1): pesos diarios, ing_ss/360, sin redondear; piso de un salario mínimo; techo de 25 UMA en el IMSS y de 10 UMA
+****   en el ISSSTE.
+****   Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.
 ****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
 ****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
@@ -1717,18 +1720,16 @@ local Tinfonavit = 5								// Infonavit
 
 * 6.1 CUOTAS A LA SSEmpleadores
 * Salario Base de Cotizacion: IMSS *
-g sbc = ing_ss/360/`smdf' if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
-replace sbc = 1 if sbc > 0 & sbc < 1 & (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-replace sbc = 25 if sbc > 25 & (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
+g sbc = ing_ss/360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
+replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+replace sbc = 25*`smdf' if sbc > 25*`smdf' & (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
 
 * Sueldo Basico: ISSSTE
-replace sbc = ing_ss/360/`smdf' if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
-replace sbc = 1 if sbc > 0 & sbc < 1 & (formal == 2 | formal == 5)
-replace sbc = 10 if sbc > 10 & (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
+replace sbc = ing_ss/360 if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
+replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 2 | formal == 5)
+replace sbc = 10*`smdf' if sbc > 10*`smdf' & (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
 
 * Ajustes
-replace sbc = floor(sbc)
-replace sbc = sbc*`smdf'
 replace sbc = 0 if formal == 0 | sbc == .
 
 * IMSS
