@@ -1,223 +1,190 @@
-# Guía: cómo construir y gobernar un simulador
+# Cómo construir un simulador en el que se pueda confiar
 
-**Para quién es:** para quien va a construir su propio simulador de política pública en Stata y quiere que, dentro de dos años, siga funcionando, se pueda explicar y se pueda defender. Asume Stata básico y poco o nada de Git. No asume que conoces el Simulador Fiscal CIEP: aquí aparece como ejemplo trabajado, no como objeto de estudio.
+Doce reglas para quien va a hacer su propio simulador de política pública en Stata. Salieron de los errores que cometimos al construir el Simulador Fiscal CIEP.
 
-**Qué es un simulador, para efectos de esta guía:** un programa que toma datos oficiales, aplica una metodología explícita y produce cifras que otros van a citar. Esa última parte —*que otros van a citar*— es lo que lo distingue de un script de análisis y lo que obliga a gobernarlo. Un script que corre una vez y produce una gráfica no necesita gobernanza. Un modelo que alimenta un libro, un sitio web y la respuesta a un periodista, sí.
+**Qué necesitas:** Stata básico. No hace falta conocer el Simulador ni saber Git.
 
-**Cómo leerla:** doce principios. Cada uno tiene la misma estructura: **la regla**, **por qué** (casi siempre con el incidente que la originó, con fecha), **cómo lo hace el CIEP** (la ruta exacta en este repositorio, para que lo veas funcionando) y **en tu simulador** (qué haces desde el día uno). Al final hay una lista de arranque para la primera semana y un mapa hacia los documentos de norma del CIEP, que son la versión precisa y específica de todo lo que aquí está dicho en general.
+**Qué es un simulador aquí:** un programa que toma datos oficiales, aplica un método explícito y produce cifras que otros van a citar. Esto último es lo que obliga a cuidarlo. Un programa que corre una vez para hacer una gráfica no necesita nada de esto.
 
----
+**Cómo leerla:** cada regla dice por qué existe, dónde puedes verla funcionando en este repositorio y qué hacer en el tuyo. Si solo tienes diez minutos, ve a [tu primera semana](#tu-primera-semana).
 
-## Índice
+| | Regla |
+|---|---|
+| **Construir** | [1. Haz comandos, no un programa gigante](#1-haz-comandos-no-un-programa-gigante) |
+| | [2. Cada cifra nace en un solo lugar](#2-cada-cifra-nace-en-un-solo-lugar) |
+| | [3. Separa lo que se puede borrar](#3-separa-lo-que-se-puede-borrar) |
+| **Cuidar los datos** | [4. Verifica que los datos sean los que crees](#4-verifica-que-los-datos-sean-los-que-crees) |
+| | [5. Detente donde nace el error](#5-detente-donde-nace-el-error) |
+| **Dejar rastro** | [6. Una versión publicada no se edita](#6-una-versión-publicada-no-se-edita) |
+| | [7. Guarda un cambio a la vez y di por qué](#7-guarda-un-cambio-a-la-vez-y-di-por-qué) |
+| **Comprobar** | [8. Demuestra que nada cambió](#8-demuestra-que-nada-cambió) |
+| | [9. Que publicar lo decida una prueba](#9-que-publicar-lo-decida-una-prueba) |
+| **Publicar** | [10. Las contraseñas no van en el código](#10-las-contraseñas-no-van-en-el-código) |
+| | [11. Coincidir no es verificar](#11-coincidir-no-es-verificar) |
+| | [12. La documentación también envejece](#12-la-documentación-también-envejece) |
 
-1. [Un simulador es un motor, no un script](#1-un-simulador-es-un-motor-no-un-script)
-2. [Los números tienen una sola fuente](#2-los-números-tienen-una-sola-fuente)
-3. [Separa lo permanente de lo regenerable](#3-separa-lo-permanente-de-lo-regenerable)
-4. [Los datos se descargan, se verifican y se cachean](#4-los-datos-se-descargan-se-verifican-y-se-cachean)
-5. [Falla en el origen, con un mensaje que diga qué hacer](#5-falla-en-el-origen-con-un-mensaje-que-diga-qué-hacer)
-6. [Una versión es código + datos + registro, y no se edita](#6-una-versión-es-código--datos--registro-y-no-se-edita)
-7. [Un commit, una idea; y escribe lo que decidiste no hacer](#7-un-commit-una-idea-y-escribe-lo-que-decidiste-no-hacer)
-8. [Demuestra, no razones](#8-demuestra-no-razones)
-9. [Publicar tiene compuertas](#9-publicar-tiene-compuertas)
-10. [Los secretos no viven en el repositorio](#10-los-secretos-no-viven-en-el-repositorio)
-11. [Coincidir no es verificar](#11-coincidir-no-es-verificar)
-12. [La gobernanza también se gobierna](#12-la-gobernanza-también-se-gobierna)
-- [Tu simulador en la semana 1](#tu-simulador-en-la-semana-1)
-- [Mapa de lectura: de la guía a la norma](#mapa-de-lectura-de-la-guía-a-la-norma)
+## 1. Haz comandos, no un programa gigante
 
----
+Cada pieza de cálculo es un comando de Stata (`.ado`) con opciones, ayuda y una sola tarea. El programa principal solo los llama en orden; no calcula.
 
-## 1. Un simulador es un motor, no un script
+**Por qué.** Un `.do` de 3,000 líneas funciona mientras lo opera quien lo escribió. Cuando otra persona necesita solo la parte de deuda, o correrlo con otro año, no tiene por dónde entrar.
 
-**La regla.** Cada pieza de cálculo es un comando de Stata (`.ado`) con sintaxis declarada, opciones con valores por defecto, un archivo de ayuda y una sola responsabilidad. Los `.do` solo orquestan: llaman comandos en orden, no calculan.
+**Míralo aquí.** En `00_comandos/` hay un comando por fuente: `Poblacion`, `PIBDeflactor`, `SCN`, `LIF`, `PEF`, `SHRFSP`. Cada uno corre solo: `SCN, anio(2026)`. `SIM.do` los llama en secuencia.
 
-**Por qué.** Un `.do` de 3,000 líneas funciona mientras lo opera la persona que lo escribió. El día que otra persona necesita *solo* la parte de deuda, o correr el modelo con otro año, o entender de dónde salió una cifra, el `.do` monolítico no ofrece puntos de entrada. El Simulador Fiscal CIEP vivió así hasta v7 —"cuerpo de archivos en la computadora del investigador principal con conocimiento metodológico tácito y unipersonal", según su propia historia de versiones— y la transición a v8 consistió, en buena medida, en convertirlo en motor.
+**En el tuyo.** Antes de calcular nada, haz la lista de comandos: uno por fuente y uno por bloque del método. Escribe la ayuda (`.sthlp`) el mismo día que el comando; si la dejas para después, no llega.
 
-**Cómo lo hace el CIEP.** En `00_comandos/` hay un `.ado` por cuenta o fuente: `Poblacion`, `PIBDeflactor`, `SCN`, `LIF`, `PEF`, `SHRFSP`, `AccesoBIE`, `DatosAbiertos`. Cada uno acepta `anio()` y opciones como `update` o `nographs`, devuelve resultados en escalares con nombre, y tiene su `.sthlp` en `03_help/Stata/`. `SIM.do` los llama en secuencia; `01_modulos/` contiene los análisis que los consumen. Un comando se puede correr solo: `SCN, anio(2026)` reconstruye la cuenta de generación del ingreso sin tocar nada más. Para que esto no se desincronice, existe una auditoría de que cada opción documentada en el `.sthlp` existe en el `.ado` y viceversa (`historico/auditoria-drift-sthlp.md`), y el gate 7 de publicación verifica que cada `.pkg` liste todos los `.ado` que invoca.
+## 2. Cada cifra nace en un solo lugar
 
-**En tu simulador.** Antes de escribir la primera línea de cálculo, decide los comandos: uno por fuente de datos, uno por bloque metodológico. Dale a cada uno `syntax [, ANIO(int ...) UPDATE NOGraphs]` desde el principio, aunque hoy solo tenga un uso. Escribe el `.sthlp` el mismo día que el `.ado`; si lo dejas para después, nunca llega. Tu `.do` principal debe leerse como un índice: llamadas en orden, sin cálculos; si un bloque de cálculo empieza a crecer ahí, es un comando que todavía no tiene nombre.
+Todo número que sale del simulador se produce una vez, en el motor, con su tipo y su unidad. Las tablas, las gráficas y la página web solo lo muestran. Nadie lo recalcula, lo redondea a mano ni lo copia de una pantalla.
 
----
+**Por qué.** Si alguien «ajusta» un número en una hoja de cálculo, las dos versiones se separan en silencio. Cuando se nota la diferencia, nadie recuerda de dónde salió. En un solo documento nuestro encontramos 89 grupos de cifras escritas a mano.
 
-## 2. Los números tienen una sola fuente
+**Míralo aquí.** `escalar.ado` guarda cada cifra con su tipo: `pctpib`, `mxn`, `personas`. `scalarlatex` la lleva al libro y `scalarjson`, a la página web.
 
-**La regla.** Todo número que sale del simulador hacia cualquier destino —tabla, gráfica, PDF, página web, tuit— se produce una sola vez, en el motor, con tipo y unidad declarados, y los destinos lo *renderizan*. Nadie recalcula, redondea a mano ni copia de una pantalla.
+**En el tuyo.** Define los tipos cuando tengas diez cifras, no quinientas. Y pon la regla por escrito: si un número no viene del registro, no entra al documento.
 
-**Por qué.** Cuando aparece una segunda fuente de verdad (una hoja de cálculo donde alguien "ajustó" el número, un literal escrito a mano en el documento), funciona bien un tiempo, diverge en silencio y, cuando alguien nota la diferencia, nadie recuerda de dónde salió. El censo del documento del Paquete Económico 2026 encontró 89 grupos de cifras escritas como literales en la prosa; cada una era una divergencia potencial que ningún proceso iba a detectar.
+## 3. Separa lo que se puede borrar
 
-**Cómo lo hace el CIEP.** El contrato se llama `escalar` (`00_comandos/escalar.ado`): `escalar pctpib YlPIB = Yl[`obs']/PIB[`obs']*100`. El tipo (`pctpib`, `pct`, `mxn`, `mxnpc`, `personas`, `anio`) fija el formato de salida; el valor se guarda con precisión completa y el formato se aplica una sola vez, al exportar. `scalarlatex` escribe los escalares a `.tex` para el libro; `scalarjson` los escribe a JSON para la web. Y hay un mecanismo de deriva: `scalarlatex` compara los escalares que *no* pasaron por `escalar` contra una lista auditada (`scalarlatex-baseline.txt`); un nombre nuevo fuera de esa lista se reporta en rojo porque casi siempre es un `scalar` que alguien escribió sin migrar. El principio completo, aplicado a la web, está en `arquitectura.md` §6.3.1.
+Que se vea a simple vista qué es permanente, como el código, y qué se puede volver a generar, como los datos descargados y los resultados. Borrar lo segundo siempre debe ser seguro.
 
-**En tu simulador.** Define un catálogo de tipos antes de tener diez escalares, no después de tener quinientos. Escribe un comando `escalar` propio (o copia la idea) que registre nombre y tipo, y que todos los destinos lean de ahí. Prohíbete, por escrito, poner cifras a mano en los documentos: si un número no viene del registro, no entra.
+**Por qué.** Si no está claro qué se puede borrar, nadie borra nada. La carpeta crece a gigabytes y un día alguien sube al repositorio, sin querer, datos pesados o contraseñas.
 
----
+**Míralo aquí.** Las carpetas con número son permanentes: `01_modulos/`, `02_governance/`. Las demás se regeneran y Git las ignora: `raw/`, `master/`, `users/`. `prueba-maquina-virgen.sh` borra los datos y comprueba que todo se reconstruye.
 
-## 3. Separa lo permanente de lo regenerable
+**En el tuyo.** Crea `raw/`, `master/` y `users/`, y ponlas en `.gitignore` antes de descargar el primer archivo. De vez en cuando borra `master/` y vuelve a correr. Si algo no se reconstruye, dependía de tu computadora.
 
-**La regla.** El repositorio distingue a simple vista lo que es código y norma (permanente, versionado) de lo que es dato descargado, resultado intermedio o salida por usuario (regenerable, fuera de Git). Borrar lo regenerable debe ser siempre seguro.
+## 4. Verifica que los datos sean los que crees
 
-**Por qué.** Si no está claro qué se puede borrar, nadie borra nada, los directorios crecen a gigabytes y un `git add .` accidental sube datos pesados —o credenciales— al repositorio. El inventario del 2026-08-01 encontró ~9 GB sin trackear y sin ignorar en este repo, incluidos dos `wp-config.php` con contraseñas reales de base de datos; un solo `git add .` los habría publicado.
+Cada archivo de datos está en una lista con su nombre, su ruta, su tamaño y su huella: un código (SHA-256) que cambia si cambia un solo byte. Un comando lo descarga si falta, compara la huella y se detiene si no coincide.
 
-**Cómo lo hace el CIEP.** Convención de prefijos: los directorios con número (`01_modulos/`, `02_governance/`, `03_help/`, `04_*` sitios, `05_scripts/`) son permanentes; los sin prefijo (`raw/`, `raw/temp/`, `master/`, `users/`) los regenera el pipeline y están en `.gitignore`. Hay una prueba de que la regla se cumple: `05_scripts/pruebas/prueba-maquina-virgen.sh` borra `raw/` y `master/` y verifica que el simulador se reconstruye desde cero (ver §4). Y `05_scripts/pruebas/verificar-gitignore.sh` comprueba que lo que debe ignorarse se ignora y lo que debe versionarse no.
+**Por qué.** Los datos cambian por fuera del código: alguien actualiza un Excel, el INEGI republica una serie, un archivo se corrompe al sincronizar. Sin este candado, los resultados cambian y nada lo explica.
 
-**En tu simulador.** Día uno: crea `raw/`, `master/`, `users/` y mételos al `.gitignore` antes de descargar el primer archivo. Ponle prefijo numérico a todo lo demás. Cada tanto, borra `master/` y vuelve a correr: si algo no se reconstruye, encontraste un dato que dependía de tu máquina.
+**Míralo aquí.** La lista es `05_scripts/manifest.json`; el candado, `ensure_asset.ado`. Los datos se publican junto a cada versión en GitHub, así que una computadora nueva baja los correctos. Si el candado te detuvo, [aquí está qué hacer](runbook-actualizar-assets.md).
 
----
+**En el tuyo.** Empieza la lista con tu primer archivo y haz que el candado sea la única entrada de datos. Cuando te detenga, no lo apagues «solo por hoy»: está haciendo su trabajo.
 
-## 4. Los datos se descargan, se verifican y se cachean
+## 5. Detente donde nace el error
 
-**La regla.** Cada archivo de datos que el simulador necesita está declarado en un manifiesto con su nombre, su ruta, su huella SHA-256 y su tamaño. Un comando único lo descarga si falta, verifica la huella si existe y **aborta si no coincide**. No adivina.
+Si algo externo cambia, el programa se detiene en ese punto y dice qué pasó y qué sigue. No deja que el error aparezca más tarde, en otro comando y con otro nombre.
 
-**Por qué.** Los datos cambian por fuera del código: alguien actualiza el Excel de la Ley de Ingresos, el INEGI republica una serie, un archivo se corrompe al sincronizar. Sin candado, el modelo corre con datos distintos a los que el código cree tener y los resultados cambian sin que ningún commit lo explique. El 2026-09-08 el equipo cargó la ILIF 2027 en `LIFs.xlsx`; el archivo cambió, el manifiesto no, y el candado detuvo la corrida. Eso no fue un error del candado: fue el candado haciendo exactamente su trabajo.
+**Por qué.** En octubre de 2026 el INEGI empezó a escribir `2025 p1` donde antes escribía `2025/p1`. Nuestro programa leyó el año como texto y falló once pasos después, con un mensaje correcto e inútil: no decía qué archivo, ni por qué, ni qué hacer.
 
-**Cómo lo hace el CIEP.** `05_scripts/manifest.json` declara los assets; `ensure_asset.ado` es el candado y corre cada vez que un módulo pide un archivo. Los assets viven como adjuntos del GitHub Release de cada versión, así que una máquina sin `raw/` los descarga del Release correcto. Cuando el candado detiene, el mensaje de error trae la receta completa (los ocho pasos, con el SHA ya calculado) y apunta a `runbook-actualizar-assets.md`. Para la temporada en que `raw/` cambia a diario (septiembre, Paquete Económico) existe un modo de aviso sin bloqueo (`global rawwip`) que el gate 5 de publicación obliga a apagar antes de publicar. Y el gate 6 cierra el otro flanco: todo asset del manifiesto debe ser solicitado por algún módulo —en v8.3.0 dos archivos estaban en el manifiesto y en el Release pero ningún módulo los pedía, y una máquina virgen simplemente no los tenía.
+**Míralo aquí.** `AccesoBIE.ado` ahora comprueba al terminar que el año sea un número. Si no lo es, se detiene y enlista los periodos que no pudo leer.
 
-**En tu simulador.** Tu primera fuente de datos ya merece manifiesto: un JSON con nombre, ruta, SHA-256 y tamaño. Escribe el comando que lo verifica y hazlo la única puerta por la que entran archivos. Publica los datos como adjuntos del Release, no en el repo. Y cuando el candado te detenga, resiste la tentación de comentarlo "nada más por hoy".
+**En el tuyo.** Después de descargar, importar o unir bases, comprueba lo que esperas: `confirm numeric variable`, `assert _N > 0`, `assert _merge == 3`. Escribe el mensaje para alguien que no puede llamarte.
 
----
+## 6. Una versión publicada no se edita
 
-## 5. Falla en el origen, con un mensaje que diga qué hacer
+Una versión es la suma de tres cosas: el código, los datos y la nota de qué cambió. Se marca con un número y ya no se toca. Si tiene un error, se publica otra.
 
-**La regla.** Cuando algo externo cambia de formato o una precondición no se cumple, el programa se detiene en el punto donde el problema nace, con un mensaje que nombre el problema y el siguiente paso. No se deja que el error aparezca más tarde, en otro comando, con otro nombre.
+**Por qué.** Cuando un libro cita la versión 8.2, promete que cualquiera puede volver a ella y obtener los mismos números. Editarla rompe la promesa; publicar la 8.2.1 con una nota la cumple.
 
-**Por qué.** El 2026-10-03 el INEGI empezó a marcar la cifra preliminar del año como `"2025 p1"` (con espacio) en vez de `"2025/p1"`. La rutina de descarga no la reconoció, el año quedó como texto en vez de número, y once cruces de bases después `SCN, update` falló con `key variable anio is str7 in master but int in using data`. El mensaje era correcto y completamente inútil: no decía qué base, ni por qué, ni qué hacer. La corrección tuvo dos partes, y la segunda es la que importa aquí: además de limpiar el formato nuevo, `AccesoBIE` ahora verifica al terminar que `anio` sea numérico y, si no, aborta ahí mismo listando los periodos que no pudo convertir.
+El número dice qué tan grande es el cambio. Una forma común de usarlo:
 
-**Cómo lo hace el CIEP.** `AccesoBIE.ado`: después de construir `anio`, `capture confirm numeric variable anio` y, si falla, `levelsof` de los valores no numéricos + `exit 109`. `ensure_asset.ado`: cuando la huella no coincide, imprime la receta de ocho pasos con los valores ya calculados. `escalar.ado`: si el tipo no está en el catálogo, lo dice y lista el catálogo. En los tres casos el mensaje responde *qué pasó* y *qué sigue*.
+| Cambia | Ejemplo | Cuándo |
+|---|---|---|
+| El primero | 8.4.2 a 9.0.0 | Cambió el método y los resultados ya no se comparan |
+| El segundo | 8.4.2 a 8.5.0 | Entraron datos o módulos nuevos |
+| El tercero | 8.4.2 a 8.4.3 | Se corrigió algo puntual |
 
-**En tu simulador.** Después de cada paso que depende del mundo exterior (descargar, importar, cruzar), pon una verificación de la forma que esperas (`confirm numeric variable`, `assert _N > 0`, `assert _merge == 3`) y un mensaje que un colega pueda seguir sin llamarte. Cuando un error te llegue "de lejos", no lo arregles solo donde apareció: pregúntate dónde debió haberse detenido y pon la guardia ahí.
+**Míralo aquí.** Cada versión tiene su etiqueta en Git, sus datos en GitHub y su entrada en [`CHANGELOG.md`](CHANGELOG.md). Para volver a una: `git checkout v8.2.0`; el candado baja los datos de esa versión.
 
----
+**En el tuyo.** Crea el `CHANGELOG.md` antes de la primera versión, que puede ser la `v0.1.0`. Lo importante es que exista la etiqueta.
 
-## 6. Una versión es código + datos + registro, y no se edita
+## 7. Guarda un cambio a la vez y di por qué
 
-**La regla.** Una versión publicada es la combinación inmutable de tres cosas: el código, los datos de entrada declarados en el manifiesto y la entrada del CHANGELOG que dice qué cambió. Se marca con una etiqueta de Git (`vX.Y.Z`). Una vez publicada no se borra ni se modifica: si tiene un error, se publica una corrección como versión nueva. **Commit no es versión**: solo hay versión si cambió lo que se distribuye.
+Cada cambio que guardas en Git (un *commit*) contiene una sola idea y explica el motivo. Si descartaste una opción que parecía obvia, también lo dice.
 
-**Por qué.** Es la misma lógica de una publicación académica: cuando un libro cita "Simulador Fiscal v8.2", esa cita es una promesa de que cualquiera puede volver a v8.2 y obtener los mismos números. Editar v8.2 después rompe la promesa; publicar v8.2.1 con nota la cumple. El esquema de tres números dice qué tan grave es la diferencia: mayor cuando cambia la metodología y los resultados dejan de ser comparables, menor cuando entran datos o módulos nuevos, parche cuando se corrige algo sobre una versión ya citada.
+**Por qué.** El historial es la única memoria que no depende de que alguien se acuerde. Si un cambio mezcla «corrige la fórmula de deuda» con «reacomoda 400 líneas», nadie puede revisar la fórmula. Y anotar lo que descartaste evita que otra persona recorra el mismo callejón.
 
-**Cómo lo hace el CIEP.** `git tag -a v8.4.2`, Release en GitHub con los assets, entrada `## [v8.4.2] — 2026-09-23` en `CHANGELOG.md`, y `manifest.json` con `version` y `release_tag` apuntando a la misma etiqueta. `profile.do` lee el manifiesto al abrir Stata y muestra la versión en el banner; `sim_changelog` la consulta desde Stata. Reproducir una versión vieja es `git clone` + `git checkout v8.2.0` y dejar que el candado descargue los datos de ese Release. Las reglas de cuándo sube cada número, con casos reales, están en `versionado-y-git.md` §3.
+**Míralo aquí.** [`decisiones.md`](2_decisiones/decisiones.md) tiene una columna para lo que se descartó y por qué.
 
-**En tu simulador.** Crea el `CHANGELOG.md` antes de la primera versión, con el formato que vas a respetar (`## [vX.Y.Z] — AAAA-MM-DD` y categorías fijas). Tu primera versión puede ser `v0.1.0`; lo que importa es que exista la etiqueta y que el manifiesto la nombre. Nunca edites una etiqueta ya publicada.
+**En el tuyo.** Si no puedes describir el cambio en una línea sin usar «y», son dos cambios.
 
----
+## 8. Demuestra que nada cambió
 
-## 7. Un commit, una idea; y escribe lo que decidiste no hacer
+Cuando reescribes algo que no debería mover los resultados, compara las salidas de antes y después, byte por byte. No basta con explicar por qué no deberían moverse.
 
-**La regla.** Cada commit contiene un solo cambio con sentido propio y un mensaje que explica el *porqué*. Si el commit descarta una alternativa que parecía obvia, el mensaje lo dice. Si una regla nace de un incidente, el mensaje cita el commit del incidente por su SHA.
+**Por qué.** En julio de 2026 cambiamos cómo se guardaban nueve cifras. El razonamiento decía que no afectaba nada. La comparación encontró una línea, fuera de esas nueve, que habría detenido cada simulación en el sitio web.
 
-**Por qué.** El historial de Git es la única memoria que no depende de que alguien se acuerde. Un commit que mezcla "corrige la fórmula de deuda" con "reformatea 400 líneas de espacios" vuelve imposible revisar la fórmula. Un mensaje que dice "arreglo" no sirve dentro de seis meses; uno que dice "la línea 469 leía el escalar con `subinstr()` y habría tronado con `r(109)` en producción al volverse numérico" sí. Y la documentación negativa —*consideramos X y lo descartamos porque Y*— evita que la siguiente persona vuelva a recorrer el mismo callejón.
+**Míralo aquí.** `05_scripts/pruebas/compuerta-numeros.sh` compara una corrida con la de referencia y falla si una cifra cambió.
 
-**Cómo lo hace el CIEP.** Formato `tipo(ámbito): descripción` (`fix(AccesoBIE): …`, `docs(governance): …`), cuerpo en párrafos separados con varias banderas `-m`, descripción corta en español sin punto final. `git diff` antes de `git add` y `git status` + `git diff --cached` antes de `git commit`, siempre. La convención completa, con el caso real del editor que reformateó tablas y contaminó un diff, está en `versionado-y-git.md` §1. La bitácora congelada en `historico/bitacora-arquitectura.md` es un ejemplo de documentación negativa sostenida durante meses: cada decisión con su alternativa descartada.
+**En el tuyo.** Desde la primera versión que alguien cite, guarda sus salidas como referencia. Compara con `cf` o `datasignature` antes de publicar la siguiente. Si esperas diferencias, la comparación te da la lista que debes explicar.
 
-**En tu simulador.** Antes de cada commit, pregúntate si podrías describirlo en una línea sin usar "y". Si no, son dos commits. Escribe en el cuerpo la alternativa que descartaste, aunque te parezca obvio: dentro de un año no lo será.
+## 9. Que publicar lo decida una prueba
 
----
+Publicar es un guion, no una lista en tu cabeza. El guion revisa condiciones y se niega a seguir si una falla. Ninguna se salta «solo por esta vez»; si una estorba, se discute y se cambia.
 
-## 8. Demuestra, no razones
+**Por qué.** Una versión con un error sale, alguien la cita y el error se descubre semanas después. Tampoco basta con que la página abra: una vez el sitio respondía bien y el cálculo fallaba por dentro.
 
-**La regla.** Cuando cambias algo que no debería alterar resultados (una migración, una refactorización, un cambio de formato), la evidencia de que no los alteró es una comparación mecánica de salidas antes y después, no un argumento de por qué no debería haberlos alterado.
+**Míralo aquí.** `05_scripts/publicar/publicar.sh` revisa, entre otras cosas, que la versión tenga su nota de cambios, que los datos coincidan con la lista y que la cita esté al día.
 
-**Por qué.** Los argumentos tienen huecos que el código no perdona. En la migración de `Simulador.ado` al contrato `escalar` (v8.0.13, julio de 2026), el razonamiento decía que nueve sitios cambiaban de `string()` a numérico sin efecto; la prueba encontró que una línea fuera de esos nueve leía uno de esos escalares como texto y habría tronado en cada simulación web. El equivalente fiscal: nadie acepta "la reforma es neutral" sin la tabla de incidencia.
+**En el tuyo.** Empieza con dos condiciones: que exista la nota de cambios y que pase la comparación de la regla 8. Cada error que se te escape se vuelve una condición nueva.
 
-**Cómo lo hace el CIEP.** Un *test dorado*: se guarda la salida completa de una corrida de referencia (los `.tex` del libro, los archivos del flujo web) y, después del cambio, se vuelve a correr y se comparan byte a byte. En v8.0.13 la comparación cubrió nueve `.tex` y 519 valores: cero diferencias de valor, y la única clase de cambio (un decimal más en ciertos porcentajes) era exactamente la esperada. `scalarlatex-baseline.txt` es la misma idea aplicada a los nombres: la lista auditada contra la que se detecta deriva. `prueba-maquina-virgen.sh` lo aplica a la instalación: ¿puede un externo reconstruir todo desde cero? Se corre antes de cada release.
+## 10. Las contraseñas no van en el código
 
-**En tu simulador.** Desde la primera versión que alguien cite, guarda sus salidas como referencia (una carpeta `golden/` fuera de Git o un asset del Release). Escribe un `.do` que corra el modelo y compare contra la referencia con `cf` o `datasignature`. Córrelo antes de cada etiqueta. Cuando esperes diferencias, el test te obliga a enumerarlas y explicarlas; eso es el CHANGELOG escribiéndose solo.
+Contraseñas, tokens y llaves nunca se guardan en archivos que suben a Git, ni aparecen en mensajes o registros. El código los lee de un archivo local que Git ignora.
 
----
+**Por qué.** Git no olvida. Lo que entró una vez sigue en el historial aunque lo borres después, y hay programas que revisan los repositorios públicos en busca de tokens.
 
-## 9. Publicar tiene compuertas
+**Míralo aquí.** `set_token.template.do` es una plantilla sin valores y sí se sube. Tu copia, `set_token.do`, no. El Simulador trae a propósito un token público del INEGI; [aquí se explica por qué](tokens.md).
 
-**La regla.** Publicar una versión es un script, no una lista mental. El script verifica una serie de condiciones (*gates*) y se niega a continuar si alguna falla. Un gate no se salta "solo por esta vez"; si un gate estorba, se discute y se cambia el gate.
-
-**Por qué.** Los errores de publicación son silenciosos y caros: la versión sale, alguien la cita y el defecto se descubre semanas después. El 4 de julio de 2026 una prueba de humo destapó tres defectos en tres versiones seguidas (v8.0.2 a v8.0.4), todos de cosas que un gate habría atrapado antes de publicar. Y el health check no basta: el 2026-07-09 el sitio respondía HTTP 200 y el motor Stata tronaba por dentro; desde entonces el gate final es humano —una simulación real en el navegador después de cada deploy.
-
-**Cómo lo hace el CIEP.** `05_scripts/publicar/publicar.sh vX.Y.Z` corre once gates antes de tocar nada (eran siete en julio de 2026): (1) entrada en el CHANGELOG para esa versión; (2) etiqueta anotada, no ligera; (3) `manifest.json` sincronizado con la versión; (4) archivos del endpoint declarados existen; (5) `raw/` declarado: assets locales = manifiesto y sin modo aviso activo; (6) cobertura: todo asset del manifiesto lo pide algún módulo; (7) clausura transitiva de los `.pkg`; (8) si la Release ya existe, está completa; (9) el corte de datos citable cuadra con el manifest; (10) `CITATION.cff` = manifest; (11) `baseline` declarado y existe como tag. Solo entonces crea el Release, sube assets y publica al endpoint; cada paso queda en `deploys/endpoint-stata.log`. El deploy al sitio web (`publicar-vps.sh`) hace backup antes, verifica después y hace rollback solo si falla. Los comandos por tipo de release están en `runbook-deploys-ciep.md`.
-
-**En tu simulador.** Tu primer `publicar.sh` puede tener dos gates: que exista la entrada del CHANGELOG y que el test dorado pase. Cada incidente de publicación que tengas se convierte en un gate nuevo, con el incidente citado en el comentario. Nunca publiques a mano lo que el script puede publicar.
-
----
-
-## 10. Los secretos no viven en el repositorio
-
-**La regla.** Tokens de API, contraseñas, llaves SSH y SSL, rutas personales: nunca en archivos versionados, nunca en mensajes de commit, nunca en logs. Lo que el código necesita lo lee de variables de entorno o de archivos locales ignorados por Git, y el repo versiona una plantilla que documenta qué campos hacen falta.
-
-**Por qué.** Git no olvida: un secreto que entró una vez al historial sigue ahí aunque lo borres en el siguiente commit, y los repositorios públicos se rastrean automáticamente en busca de tokens. Una auditoría periódica de solo lectura encuentra lo que nadie estaba buscando.
-
-**Cómo lo hace el CIEP.** Los tokens personales del INEGI se leen de la global `$BIE_API_TOKEN`, que `profile.do` carga desde un archivo local ignorado; si no hay, `AccesoBIE` usa un token de cortesía, público por diseño: la única excepción —cerrada y listada— a «cero secretos en código» (`tokens.md`). Las credenciales de los servidores viven en `credenciales-endpoint.sh` y `credenciales-vps.sh` (ignorados) y el repo versiona `*.template.sh` con los campos. El `.gitignore` bloquea `*.key`, `*.pem`, `*.p12`, `*.pfx`, `*.crt`, los `wp-config.php`. Qué no entra al repositorio y qué hacer si se cuela un secreto está en `tokens.md`.
-
-**En tu simulador.** El día que obtengas tu primer token, crea `credenciales.template.do` versionado y `credenciales.do` ignorado, y haz que tu `profile.do` cargue el segundo. Agrega las extensiones de llaves al `.gitignore` antes de tener llaves. Si un secreto llega a entrar al historial, rotarlo es lo primero; limpiar el historial es lo segundo.
-
----
+**En el tuyo.** Crea la plantilla y pon el archivo real en `.gitignore` el día que tengas tu primer token. Si uno se cuela, cámbialo primero; limpiar el historial viene después.
 
 ## 11. Coincidir no es verificar
 
-**La regla.** El simulador rehace la estimación con criterios propios, explícitos y publicados. Si el resultado coincide con la cifra oficial, la coincidencia es información (dos rutas llegaron al mismo lugar); si difiere, la diferencia también lo es (hay una decisión de criterio que merece discutirse). La conciliación con la cifra oficial se muestra, no se esconde.
+Haz tu propia estimación, con criterios escritos, y muéstrala junto a la cifra oficial. Si coinciden, dos caminos llegaron al mismo lugar. Si no, hay un criterio que vale la pena discutir. La diferencia se enseña, no se esconde.
 
-**Por qué.** Una cifra que se copia de la fuente oficial no la verifica: la repite. Una organización que solo repite no aporta control independiente, aporta redundancia con membrete. Y el valor pedagógico está precisamente en la diferencia: una ciudadanía que entiende que una cifra fiscal es una construcción con criterios puede preguntar cuáles son, quién los eligió y qué cambiaría con otros. Si una diferencia menor confunde la discusión, el problema no es la diferencia; es que la discusión estaba anclada en una precisión falsa.
+**Por qué.** Copiar la cifra oficial no la verifica: la repite. Y en la diferencia está lo que enseña: una cifra fiscal se construye con criterios, y cualquiera puede preguntar cuáles son y qué cambiaría con otros.
 
-**Cómo lo hace el CIEP.** `SCN.ado` calcula el excedente neto de operación de sociedades como residuo para que las cuentas cuadren con el PIB oficial, y lo documenta en el código con la magnitud de la discrepancia estadística del INEGI que absorbe (~820 mil millones en los componentes desagregados). El ingreso nacional disponible se reporta como PIN + resto del mundo; en vintages viejos difería de la serie del BIE (~190 mil millones) y el código lo anotaba, pero con el SCN 2024 congelado coincide al peso con la serie BIE 724037 (CONC-1 §6.7): una nota de discrepancia se vuelve a medir con cada vintage, no se hereda. El marco completo —por qué la conciliación va en la ficha del indicador con la misma jerarquía que la cifra, no en un pie de página— está en `paquete-economico/independencia-metodologica-series.md`.
+**Míralo aquí.** El [ingreso de los hogares](1_metodologia/1_hogares.md) dice cuánto capta la encuesta y cuánto hubo que ajustar. La idea completa está en [Independencia metodológica](paquete-economico/independencia-metodologica-series.md).
 
-**En tu simulador.** Para cada cifra titular, calcula también la oficial y reporta ambas con la diferencia. Documenta en el código, junto al cálculo, cada decisión de criterio y la magnitud de lo que absorbe. Si la diferencia es grande, no la ajustes para que cuadre: explícala.
+**En el tuyo.** Para cada cifra principal, reporta la tuya, la oficial y la diferencia. Si es grande, no la ajustes para que cuadre: explícala.
 
----
+## 12. La documentación también envejece
 
-## 12. La gobernanza también se gobierna
+Los documentos se corrigen en su lugar cuando la realidad cambia, y un índice dice cuál sirve para qué. Lo que explica cómo es el programa no se mezcla con la historia de cómo llegó a serlo.
 
-**La regla.** Los documentos de norma se reescriben en su lugar cuando la realidad cambia; los que dejan de aplicar se archivan con una nota de por qué, no se borran; y hay un índice que dice la verdad sobre qué documento está vigente y para qué sirve. Los documentos que describen *cómo es* el sistema no mezclan con los que narran *cómo llegó a serlo*.
+**Por qué.** El código avisa cuando falla; un documento viejo, no. Una vez encontramos 24 documentos y un índice que listaba cinco. Uno decía que una función «aún no existe» tres meses después de estar en uso.
 
-**Por qué.** La gobernanza envejece igual que el código, pero sin compilador que avise. En este repo, la carpeta de gobernanza llegó a 24 archivos con un índice que listaba 5; el documento de arquitectura abría diciendo que `publicar.sh` y el CHANGELOG "aún no están implementados" tres meses después de que operaban en producción, y arrastraba 57 filas de bitácora que duplicaban al CHANGELOG. Nada de eso era falso cuando se escribió; era falso cuando se leyó. La limpieza del 2026-10-03 que produjo esta guía es el ejemplo: cuatro reportes cerrados a `historico/`, el expediente de un proyecto hermano a su subcarpeta, la arquitectura separada de su memoria.
+**Míralo aquí.** [El índice de esta carpeta](README.md) se ordena por las preguntas de quien llega, no por nuestros archivos.
 
-**Cómo lo hace el CIEP.** `02_governance/README.md` es el mapa y lleva la política de higiene: documentos vivos se sobrescriben (la historia está en `git log --follow`), lo obsoleto va a `historico/` con nota de retiro, nada se borra. `CHANGELOG.md` es el único registro de cambios; los documentos de norma no llevan bitácora propia. Cada documento abre diciendo para quién es, qué responde y qué no encontrarás en él.
+**En el tuyo.** Empieza con tres: un índice, cómo funciona y qué cambió. Cada seis meses abre el índice y pregúntate si cada línea sigue siendo cierta.
 
-**En tu simulador.** Empieza con tres documentos y un índice: `README.md` (mapa), `arquitectura.md` (cómo es el sistema), `CHANGELOG.md` (qué cambió por versión). Crea `historico/` el día que archives el primero. Cada seis meses, abre el índice y pregúntate si cada línea sigue siendo cierta.
+## Tu primera semana
 
----
+**Día 1. La estructura.** Crea las carpetas, corre `git init` y guarda solo eso.
 
-## Tu simulador en la semana 1
-
-Lo mínimo para arrancar con buenas prácticas en lugar de adoptarlas después, que siempre cuesta más.
-
-**Día 1 — Estructura.**
 ```
 mi-simulador/
-├── 01_modulos/        # análisis que consumen los comandos
-├── 02_governance/     # README.md, arquitectura.md, CHANGELOG.md
-├── 03_help/           # .sthlp de cada comando
+├── 01_modulos/        # análisis que usan los comandos
+├── 02_documentos/     # índice, cómo funciona, CHANGELOG.md
 ├── 05_scripts/        # manifest.json, publicar.sh
-├── raw/               # descargas        (gitignored)
-├── master/            # bases procesadas (gitignored)
-├── users/             # salidas por usuario (gitignored)
-├── profile.do         # arranque: adopath, globales, credenciales
+├── comandos/          # .ado y su ayuda .sthlp
+├── raw/               # descargas              (Git la ignora)
+├── master/            # bases procesadas       (Git la ignora)
+├── users/             # resultados             (Git la ignora)
+├── profile.do         # arranque
 ├── credenciales.template.do
 └── .gitignore         # raw/ master/ users/ credenciales.do *.key *.pem *.log
 ```
-`git init`, primer commit: solo la estructura y el `.gitignore`.
 
-**Día 2 — Primer comando.** Un `.ado` que descarga una fuente, la limpia y guarda en `master/`. Con `syntax [, ANIO(int) UPDATE]`, con verificación al final (`confirm numeric variable anio`), con su `.sthlp`.
+**Día 2. Un comando.** Descarga una fuente, la limpia y la guarda en `master/`. Que acepte el año, que compruebe el resultado al final y que tenga su ayuda.
 
-**Día 3 — Primer escalar.** Tu comando `escalar` con tres tipos. El primer resultado del modelo se registra ahí y de ahí sale a la primera tabla.
+**Día 3. Una cifra.** Escribe tu comando `escalar` con tres tipos. Registra ahí el primer resultado y que de ahí salga la primera tabla.
 
-**Día 4 — Primer manifiesto.** `manifest.json` con el archivo que descargaste el día 2: nombre, ruta, SHA-256, tamaño. Tu comando que verifica la huella. Borra `raw/` y comprueba que se reconstruye.
+**Día 4. El candado.** Haz `manifest.json` con el archivo del día 2 y el comando que compara su huella. Borra `raw/` y comprueba que se reconstruye.
 
-**Día 5 — Primera versión.** `CHANGELOG.md` con `## [v0.1.0] — fecha`, `git tag -a v0.1.0`, Release con el asset, salidas de referencia guardadas para el test dorado. Un `publicar.sh` con dos gates.
+**Día 5. La primera versión.** Escribe la nota de cambios, corre `git tag -a v0.1.0` y guarda las salidas como referencia.
 
-A partir de ahí, cada incidente te dice qué gate, qué guardia o qué documento te faltaba. Esta guía nació así.
+De ahí en adelante, cada error te dirá qué comprobación te faltaba. Así nació esta guía.
 
----
+## Para profundizar
 
-## Mapa de lectura: de la guía a la norma
-
-Esta guía es la versión general. La versión precisa y específica del Simulador Fiscal CIEP está en los documentos de norma de esta misma carpeta:
-
-| Si quieres el detalle de… | Lee |
+| Tema | Documento |
 |---|---|
-| Las cuatro capas (desarrollo, distribución, reproducción, web) y cómo se conectan | `arquitectura.md` §1, §6 |
-| El día a día del investigador que usa el Simulador | `arquitectura.md` §2 y `03_help/manual-investigador-ciep.md` |
-| Qué es una versión y por qué no se edita | `arquitectura.md` §4; `versionado-y-git.md` §3 |
-| Cómo se escriben commits, ramas y etiquetas | `versionado-y-git.md` §1–§3 |
-| Comandos exactos para publicar un release | `runbook-deploys-ciep.md` |
-| Qué hacer cuando el candado de datos detiene | `runbook-actualizar-assets.md` |
-| Tokens y contraseñas | `tokens.md` |
-| El principio "Stata produce todos los números" aplicado a la web | `arquitectura.md` §6.3.1 |
-| Independencia metodológica y series históricas | `paquete-economico/independencia-metodologica-series.md` |
-| El contrato `escalar` y sus auxiliares | `escalar.ado` (header), `03_help/PROGRAMAS_AUXILIARES.md` |
-| Los incidentes, con fecha y commit | `CHANGELOG.md`; `historico/bitacora-arquitectura.md` |
-| Vocabulario | `README.md` §Vocabulario |
+| Cómo están conectadas las piezas del Simulador | [Arquitectura](arquitectura.md) |
+| Cómo se numeran las versiones y se guardan los cambios | [Versiones y Git](versionado-y-git.md) |
+| Qué hacer cuando el candado de datos se detiene | [Archivos de datos](runbook-actualizar-assets.md) |
+| El comando `escalar` y sus auxiliares | [Programas auxiliares](../03_help/PROGRAMAS_AUXILIARES.md) |
+| Qué significa un término | [Vocabulario](README.md#vocabulario) |
