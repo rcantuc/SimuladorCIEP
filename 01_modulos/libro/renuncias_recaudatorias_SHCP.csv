@@ -1,0 +1,180 @@
+anio,impuesto,tratamiento,mdp,pct_pib,documento,tipo,fuente
+2015,ISR empresas,Deducciones,,0.076,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR empresas,Exenciones,,0.0483,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR empresas,Regímenes especiales o sectoriales,,0.0226,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR empresas,Diferimientos,,0.0552,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR empresas,Facilidades administrativas,,0.0197,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR empresas,Subsidio para el empleo,,0.2355,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR personas físicas,Deducciones,,0.0617,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR personas físicas,Exenciones,,0.7679,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR personas físicas,Regímenes especiales o sectoriales,,0.105,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,ISR personas físicas,Diferimientos,,0.0014,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,IVA,Exenciones,,0.2124,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,IVA,Tasas reducidas,,1.0649,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,Impuestos especiales,Exenciones,,0.0383,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2015,Estímulos fiscales,Estímulos fiscales,,0.2188,2015,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2015/pgf_2015.pdf
+2016,ISR empresas,Deducciones,,0.0801,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR empresas,Exenciones,,0.0619,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR empresas,Regímenes especiales o sectoriales,,0.0454,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR empresas,Diferimientos,,0.0785,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR empresas,Facilidades administrativas,,0.0209,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR empresas,Subsidio para el empleo,,0.2276,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR personas físicas,Deducciones,,0.0855,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR personas físicas,Exenciones,,0.7511,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR personas físicas,Regímenes especiales o sectoriales,,0.1619,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,ISR personas físicas,Diferimientos,,0.0058,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,IVA,Exenciones,,0.2646,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,IVA,Tasas reducidas,,1.1796,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,Impuestos especiales,Exenciones,,0.0431,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2016,Estímulos fiscales,Estímulos fiscales,,0.4843,2016,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2016/pgf_2016.pdf
+2017,ISR empresas,Deducciones,,0.086,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR empresas,Exenciones,,0.0495,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR empresas,Regímenes especiales o sectoriales,,0.0516,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR empresas,Diferimientos,,0.1291,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR empresas,Facilidades administrativas,,0.0216,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR empresas,Subsidio para el empleo,,0.2195,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR personas físicas,Deducciones,,0.097,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR personas físicas,Exenciones,,0.8014,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR personas físicas,Regímenes especiales o sectoriales,,0.1468,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,ISR personas físicas,Diferimientos,,0.0046,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,IVA,Exenciones,,0.2757,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,IVA,Tasas reducidas,,1.2416,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,Impuestos especiales,Exenciones,,0.0476,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2017,Estímulos fiscales,Estímulos fiscales,,0.7429,2017,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2017/pgf_2017.pdf
+2018,ISR empresas,Deducciones,,0.0885,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR empresas,Exenciones,,0.0513,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR empresas,Regímenes especiales o sectoriales,,0.0482,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR empresas,Diferimientos,,0.1035,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR empresas,Facilidades administrativas,,0.0215,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR empresas,Subsidio para el empleo,,0.2049,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR personas físicas,Deducciones,,0.1177,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR personas físicas,Exenciones,,0.7176,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR personas físicas,Regímenes especiales o sectoriales,,0.1281,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,ISR personas físicas,Diferimientos,,0.0036,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,IVA,Exenciones,,0.2546,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,IVA,Tasas reducidas,,1.1062,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,Impuestos especiales,Exenciones,,0.0417,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2018,Estímulos fiscales,Estímulos fiscales,,0.8087,2018,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2018/pgf_2018.pdf
+2019,ISR empresas,Deducciones,,0.099,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR empresas,Exenciones,,0.0472,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR empresas,Regímenes especiales o sectoriales,,0.0468,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR empresas,Diferimientos,,0.0817,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR empresas,Facilidades administrativas,,0.0215,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR empresas,Subsidio para el empleo,,0.1984,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR personas físicas,Deducciones,,0.1024,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR personas físicas,Exenciones,,0.7327,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR personas físicas,Regímenes especiales o sectoriales,,0.1164,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,ISR personas físicas,Diferimientos,,0.0006,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,IVA,Exenciones,,0.2652,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,IVA,Tasas reducidas,,1.1666,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,Impuestos especiales,Exenciones,,0.04,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2019,Estímulos fiscales,Estímulos fiscales,,0.8431,2019,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2019/pgf_2019.pdf
+2020,ISR empresas,Deducciones,,0.1122,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR empresas,Exenciones,,0.0489,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR empresas,Regímenes especiales o sectoriales,,0.0467,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR empresas,Diferimientos,,0.0884,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR empresas,Facilidades administrativas,,0.0226,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR empresas,Subsidio para el empleo,,0.2052,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR personas físicas,Deducciones,,0.107,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR personas físicas,Exenciones,,0.8901,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR personas físicas,Regímenes especiales o sectoriales,,0.1094,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,ISR personas físicas,Diferimientos,,0.0005,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,IVA,Exenciones,,0.2352,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,IVA,Tasas reducidas,,1.1587,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,Impuestos especiales,Exenciones,,0.0374,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2020,Estímulos fiscales,Estímulos fiscales,,0.6236,2020,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2020/pgf_2020.pdf
+2021,ISR empresas,Deducciones,,0.1184,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR empresas,Exenciones,,0.0418,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR empresas,Regímenes especiales o sectoriales,,0.0437,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR empresas,Diferimientos,,0.1025,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR empresas,Facilidades administrativas,,0.0122,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR empresas,Subsidio para el empleo,,0.1581,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR personas físicas,Deducciones,,0.1123,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR personas físicas,Exenciones,,0.9392,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR personas físicas,Regímenes especiales o sectoriales,,0.1004,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,ISR personas físicas,Diferimientos,,0.0005,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,IVA,Exenciones,,0.2425,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,IVA,Tasas reducidas,,1.2187,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,Impuestos especiales,Exenciones,,0.0284,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2021,Estímulos fiscales,Estímulos fiscales,,0.9593,2021,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2021/drr_2021.pdf
+2022,ISR empresas,Deducciones,33082,0.1144,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR empresas,Exenciones,8472,0.0293,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR empresas,Regímenes especiales o sectoriales,13047,0.0451,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR empresas,Diferimientos,29278,0.1014,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR empresas,Facilidades administrativas,3615,0.0125,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR empresas,Subsidio para el empleo,43131,0.1492,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR personas físicas,Deducciones,34068,0.1178,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR personas físicas,Exenciones,206049,0.7125,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,ISR personas físicas,Regímenes especiales o sectoriales,6257,0.0216,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,IVA,Exenciones,67027,0.2318,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,IVA,Tasas reducidas,472462,1.6339,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,Impuestos especiales,Exenciones,7563,0.0262,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2022,Estímulos fiscales,Estímulos fiscales,477717,1.6522,2022,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR empresas,Deducciones,35583,0.1144,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR empresas,Exenciones,9114,0.0293,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR empresas,Regímenes especiales o sectoriales,14034,0.0451,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR empresas,Diferimientos,31492,0.1013,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR empresas,Facilidades administrativas,3887,0.0125,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR empresas,Subsidio para el empleo,46394,0.1492,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR personas físicas,Deducciones,36645,0.1178,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR personas físicas,Exenciones,232359,0.7469,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,ISR personas físicas,Regímenes especiales o sectoriales,6255,0.02,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,IVA,Exenciones,72097,0.2318,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,IVA,Tasas reducidas,508195,1.6339,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,Impuestos especiales,Exenciones,8135,0.0262,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2023,Estímulos fiscales,Estímulos fiscales,446390,1.4353,2022,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2022/drr_2022.pdf
+2024,ISR empresas,Deducciones,,0.0991,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR empresas,Exenciones,,0.034,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR empresas,Regímenes especiales o sectoriales,,0.0468,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR empresas,Diferimientos,,0.1094,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR empresas,Facilidades administrativas,,0.0119,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR empresas,Subsidio para el empleo,,0.0968,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR personas físicas,Deducciones,,0.1333,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR personas físicas,Exenciones,,0.783,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,ISR personas físicas,Regímenes especiales o sectoriales,,0.0127,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,IVA,Exenciones,,0.2519,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,IVA,Tasas reducidas,,1.5701,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,Impuestos especiales,Exenciones,,0.0368,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2024,Estímulos fiscales,Estímulos fiscales,,0.9981,2024,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2024/drr_2024.pdf
+2025,ISR empresas,Deducciones,,0.1068,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR empresas,Exenciones,,0.0424,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR empresas,Regímenes especiales o sectoriales,,0.0493,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR empresas,Diferimientos,,0.0888,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR empresas,Facilidades administrativas,,0.0119,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR empresas,Subsidio para el empleo,,0.1184,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR personas físicas,Deducciones,,0.1264,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR personas físicas,Exenciones,,0.9324,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,ISR personas físicas,Regímenes especiales o sectoriales,,0.0128,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,IVA,Exenciones,,0.2515,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,IVA,Tasas reducidas,,1.5685,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,Impuestos especiales,Exenciones,,0.0456,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,Impuestos especiales,Tasas reducidas,,0.004,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2025,Estímulos fiscales,Estímulos fiscales,,1.0352,2025,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2025/drr_2025.pdf
+2026,ISR empresas,Deducciones,42992,0.1153,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR empresas,Exenciones,22113,0.0593,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR empresas,Regímenes especiales o sectoriales,18819,0.0504,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR empresas,Diferimientos,37128,0.0995,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR empresas,Facilidades administrativas,4375,0.0117,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR empresas,Subsidio para el empleo,50465,0.1352,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR personas físicas,Deducciones,46091,0.1235,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR personas físicas,Exenciones,387010,1.0369,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,ISR personas físicas,Regímenes especiales o sectoriales,3701,0.0099,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,IVA,Exenciones,78083,0.2092,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,IVA,Tasas reducidas,560618,1.502,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,Impuestos especiales,Exenciones,18178,0.0487,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,Impuestos especiales,Tasas reducidas,1662,0.0045,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2026,Estímulos fiscales,Estímulos fiscales,399798,1.0711,2026,año del documento,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR empresas,Deducciones,45766,0.1153,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR empresas,Exenciones,23539,0.0593,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR empresas,Regímenes especiales o sectoriales,20034,0.0504,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR empresas,Diferimientos,39524,0.0996,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR empresas,Facilidades administrativas,4656,0.0117,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR empresas,Subsidio para el empleo,53720,0.1352,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR personas físicas,Deducciones,49067,0.1235,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR personas físicas,Exenciones,415409,1.0456,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,ISR personas físicas,Regímenes especiales o sectoriales,3942,0.0099,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,IVA,Exenciones,83120,0.2092,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,IVA,Tasas reducidas,596781,1.502,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,Impuestos especiales,Exenciones,19352,0.0487,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,Impuestos especiales,Tasas reducidas,1769,0.0045,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
+2027,Estímulos fiscales,Estímulos fiscales,411651,1.036,2026,proyección,https://www.finanzaspublicas.hacienda.gob.mx/work/models/Finanzas_Publicas/docs/congreso/infoanual/2026/drr_2026.pdf
