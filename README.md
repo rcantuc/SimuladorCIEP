@@ -301,9 +301,9 @@ Los toggles (output, paros tempranos…) se activan descomentando su línea en `
 ### Inicio rápido para estudiantes (ZIP de GitHub, sin Git)
 
 1. Descarga el ZIP (`Code → Download ZIP`), descomprímelo donde quieras (queda una carpeta `SimuladorCIEP-master`) y **no la muevas después**.
-2. En Stata: `File → Change Working Directory…` y elige esa carpeta (o escribe `cd "ruta/SimuladorCIEP-master"`).
+2. Abre `SIM.do`, busca la línea que empieza con `global SIMROOT` y cambia la ruta por la de esa carpeta. Después, en Stata: `File → Change Working Directory…` y elígela.
 3. Escribe `do "SIM.do"` (o ábrelo con doble clic y pulsa *Do*). La primera vez descarga ~1.3 GB de datos del Release de GitHub y tarda ~1 h; después, ~10 min.
-4. Los resultados quedan en `users/<tu usuario>/`. Si SIM.do dice "no encuentro la carpeta del Simulador", repite el paso 2.
+4. Los resultados quedan en `users/<tu usuario>/`. Si Stata dice que no reconoce un comando, revisa el paso 2.
 5. Para salir de Stata escribe `exit, clear` (no `end`: ese no es un comando de Stata).
 
 ### Cómo usar SIM.do
@@ -313,7 +313,7 @@ Los toggles (output, paros tempranos…) se activan descomentando su línea en `
 3. Ejecuta el script completo o por secciones
 4. Los resultados se guardan en `users/$id/`
 
-Para más información, consulta el [manual del investigador](03_help/manual-investigador-ciep.md) y la documentación de gobernanza en [`02_governance/`](02_governance/).
+Para más información, consulta el [manual](03_help/manual-investigador-ciep.md) y la [documentación](02_governance/README.md).
 
 
 
