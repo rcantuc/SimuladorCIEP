@@ -20,11 +20,11 @@ El tamaño del ajuste cambia mucho según el tipo de ingreso:
 <!-- barras: 2,3 -->
 | Ingreso | La ENIGH capta | Cuentas nacionales | Ajuste medio |
 |---|---:|---:|---:|
-| Salarios^1 | 9,272.904 | 10,052.962 | <!--c:FactorSalarios-->1.08<!--/c--> veces |
-| Negocios y honorarios | 1,777.276 | <!--c:ScnNegocios-->7,606.727<!--/c--> | <!--c:FactorNegocios-->4.28<!--/c--> veces |
-| Rentas y vivienda propia | 462.792 | <!--c:ScnRentas-->910.359<!--/c--> | 1.97 veces |
-| Remesas^2 | 141.526 | <!--c:ScnRemesas-->1,186.091<!--/c--> | 8.38 veces |
-| Intereses y dividendos | menos de 1 % | 4,347.294 | no se ajusta: se reparte |
+| Salarios^1 | <!--c:MetHEnighSalarios-->9,272.904<!--/c--> | <!--c:MetHScnSalarios-->10,052.962<!--/c--> | <!--c:FactorSalarios-->1.08<!--/c--> veces |
+| Negocios y honorarios | <!--c:MetHEnighNegocios-->1,777.276<!--/c--> | <!--c:ScnNegocios-->7,606.727<!--/c--> | <!--c:FactorNegocios-->4.28<!--/c--> veces |
+| Rentas y vivienda propia | <!--c:MetHEnighRentas-->462.792<!--/c--> | <!--c:ScnRentas-->910.359<!--/c--> | <!--c:MetHFactorRentas-->1.97<!--/c--> veces |
+| Remesas^2 | <!--c:MetHEnighRemesas-->141.526<!--/c--> | <!--c:ScnRemesas-->1,186.091<!--/c--> | <!--c:MetHFactorRemesas-->8.38<!--/c--> veces |
+| Intereses y dividendos | menos de <!--c:MetHPropiedadCoberturaTecho-->1<!--/c--> % | <!--c:MetHScnPropiedad-->4,347.294<!--/c--> | no se ajusta: se reparte |
 
 ^1 Salario bruto: a lo que reporta la ENIGH ya se le sumaron el ISR y las cuotas.
 ^2 Transferencias netas del exterior.
@@ -56,7 +56,7 @@ Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve l
 | Remesas | Transferencias netas del exterior | Mismo factor para todos |
 | Intereses y dividendos | Renta de la propiedad (D.4 neta, sin D.442 ni D.422) | Según la propiedad de cada quien |
 
-**4. Separar trabajo y capital.** Los salarios son trabajo. Las rentas, la vivienda propia y los intereses y dividendos son capital. El ingreso de los negocios se divide: dos tercios son trabajo y un tercio es capital. Es una convención internacional, no una medición.
+**4. Separar trabajo y capital.** Los salarios son trabajo. Las rentas, la vivienda propia y los intereses y dividendos son capital. El ingreso de los negocios se divide: <!--c:MetHMixtoTrabajo-->dos tercios<!--/c--> son trabajo y <!--c:MetHMixtoCapital-->un tercio<!--/c--> es capital. Es una convención internacional, no una medición.
 
 <!-- barras: 3 de 100 -->
 | Resultado | Monto | % del PIB |
@@ -66,31 +66,31 @@ Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve l
 
 Las remesas se suman aparte: son ingreso de los hogares, pero no del trabajo ni del capital en México. El resto del PIB corresponde a empresas, gobierno, depreciación y resto del mundo. Se explica en `3_economia-completa.md`.
 
-**5. Ordenar en deciles.** Se suman el ingreso ajustado y las pensiones del hogar, y se divide entre sus integrantes. Con ese ingreso por persona, los hogares se ordenan en diez grupos del mismo tamaño.
+**5. Ordenar en deciles.** Se suman el ingreso ajustado y las pensiones del hogar, y se divide entre sus integrantes. Con ese ingreso por persona, los hogares se ordenan en <!--c:MetHDeciles-->diez<!--/c--> grupos del mismo tamaño.
 
 ## Por qué se ajusta más a quien gana más
 
-Un ajuste parejo supone que todos omiten la misma proporción de su ingreso. Los datos fiscales dicen otra cosa: con un ajuste parejo, nadie en el Simulador debería ISR en el rango de más de 500 millones de pesos, donde Hacienda recauda 10.7 % del ISR de las personas físicas.
+Un ajuste parejo supone que todos omiten la misma proporción de su ingreso. Los datos fiscales dicen otra cosa: con un ajuste parejo, nadie en el Simulador debería ISR en el rango de más de <!--c:MetHItanPisoAlto-->500<!--/c--> millones de pesos, donde Hacienda recauda <!--c:MetHItanPctAlto-->10.7<!--/c--> % del ISR de las personas físicas.
 
-Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = 1, a quien reporta el doble se le suma el doble. Con <!--c:Progresividad-->1.45<!--/c-->, 2.7 veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas.
+Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = <!--c:MetHProgresividadPareja-->1<!--/c-->, a quien reporta el doble se le suma el doble. Con <!--c:Progresividad-->1.45<!--/c-->, <!--c:MetHDobleVeces-->2.7<!--/c--> veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas.
 
-Usamos **<!--c:Progresividad-->1.45<!--/c-->**, la que más acercó el reparto del ISR al de Hacienda entre las que probamos sin tope. Con el tope, 1.75 se acerca más. No la usamos: lo que falta arriba es lo que recortó el tope, y eso no lo debe compensar ε.
+Usamos **<!--c:Progresividad-->1.45<!--/c-->**, la que más acercó el reparto del ISR al de Hacienda entre las que probamos sin tope. Con el tope, <!--c:MetHProgresividadMasCercana-->1.75<!--/c--> se acerca más. No la usamos: lo que falta arriba es lo que recortó el tope, y eso no lo debe compensar ε.
 
 ### El tope
 
-Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año. Una cifra nacional no puede depender de un registro.
+Sin límite, un solo registro de la encuesta llegaba a <!--c:MetHMaxSinTopeNegocios-->1,679.1<!--/c--> millones de pesos al año. Una cifra nacional no puede depender de un registro.
 
-El factor deja de crecer en el percentil 99.9 de cada tipo de ingreso:
+El factor deja de crecer en el percentil <!--c:MetHTopePercentil-->99.9<!--/c--> de cada tipo de ingreso:
 
 | | Salarios | Negocios y honorarios |
 |---|---:|---:|
-| El tope empieza en, millones de pesos al año | 2.253 | 2.532 |
-| Factor máximo | 1.20 | 9.03 |
-| Personas con el factor máximo | 50,645 | 19,918 |
-| Ingreso más alto sin tope, millones | 23.6 | 1,679.1 |
-| Ingreso más alto con tope, millones | 19.2 | 574.3 |
+| El tope empieza en, millones de pesos al año | <!--c:MetHTopeDesdeSalarios-->2.253<!--/c--> | <!--c:MetHTopeDesdeNegocios-->2.532<!--/c--> |
+| Factor máximo | <!--c:MetHTopeFactorSalarios-->1.20<!--/c--> | <!--c:MetHTopeFactorNegocios-->9.03<!--/c--> |
+| Personas con el factor máximo | <!--c:MetHTopePersonasSalarios-->50,645<!--/c--> | <!--c:MetHTopePersonasNegocios-->19,918<!--/c--> |
+| Ingreso más alto sin tope, millones | <!--c:MetHMaxSinTopeSalarios-->23.6<!--/c--> | <!--c:MetHMaxSinTopeNegocios-->1,679.1<!--/c--> |
+| Ingreso más alto con tope, millones | <!--c:MetHMaxConTopeSalarios-->19.2<!--/c--> | <!--c:MetHMaxConTopeNegocios-->574.3<!--/c--> |
 
-**El tope reduce el problema, no lo elimina.** Ese mismo registro todavía explica 30 % del ahorro de los hogares, y los diez más altos, 58 %. El total nacional no depende de ellos, porque está anclado al INEGI. El ahorro por sexo, por edad y del decil X, sí: se debe leer con esa reserva.
+**El tope reduce el problema, no lo elimina.** Ese mismo registro todavía explica <!--c:MetHAhorroPctRegistro-->30<!--/c--> % del ahorro de los hogares, y los <!--c:MetHAhorroRegistros-->diez<!--/c--> más altos, <!--c:MetHAhorroPctRegistros-->58<!--/c--> %. El total nacional no depende de ellos, porque está anclado al INEGI. El ahorro por sexo, por edad y del decil X, sí: se debe leer con esa reserva.
 
 El total no cambia. Lo que ya no reciben los más altos se reparte entre los demás, también según su ingreso.
 
@@ -104,14 +104,14 @@ factor_i = 1 + brecha × min(Y_i, Y_tope)^(ε − 1) / Σ_j [ w_j × Y_j × min(
 
 - `brecha`: total de cuentas nacionales menos total de la ENIGH.
 - `ε`: progresividad del ajuste, <!--c:Progresividad-->1.45<!--/c-->. En el código se llama `altimir_elasticidad`: es la elasticidad del monto agregado respecto al ingreso reportado.
-- `Y_tope`: percentil 99.9 de *Y* entre quienes tienen ese ingreso.
+- `Y_tope`: percentil <!--c:MetHTopePercentil-->99.9<!--/c--> de *Y* entre quienes tienen ese ingreso.
 - `w`: a cuántas personas representa cada registro.
 
-Con ε = 1 el ajuste es parejo.
+Con ε = <!--c:MetHProgresividadPareja-->1<!--/c--> el ajuste es parejo.
 
 ## Intereses y dividendos: el dato más débil
 
-La ENIGH capta menos de 1 % de este ingreso. No hay reparto observado que ajustar.
+La ENIGH capta menos de <!--c:MetHPropiedadCoberturaTecho-->1<!--/c--> % de este ingreso. No hay reparto observado que ajustar.
 
 Se reparte según lo que cada quien sí reporta de su propiedad: rentas, vivienda propia, negocios, intereses y dividendos. El total es correcto. **El reparto entre personas es un supuesto**, y así se debe leer.
 
@@ -130,7 +130,7 @@ Si una de estas pruebas falla, no se publica.
 - El ingreso laboral y el de capital suman lo que indica la cuenta de los hogares.
 - Hogares, empresas, gobierno, depreciación y resto del mundo suman <!--c:SectoresPIB-->100<!--/c--> % del PIB.
 
-La tolerancia es de una milmillonésima.
+La tolerancia es de <!--c:MetHTolerancia-->una milmillonésima<!--/c-->.
 
 ## Lo que este método no resuelve
 
@@ -139,8 +139,8 @@ La tolerancia es de una milmillonésima.
 | Intereses y dividendos | El reparto entre personas es un supuesto | `d4_relativo` |
 | Cuasisociedades | Son negocios sin personalidad propia que llevan cuentas como una empresa. La ENIGH no distingue a sus dueños de los demás. El factor de <!--c:FactorNegocios-->4.28<!--/c--> mezcla ingreso no reportado con ingreso que la encuesta no cubre | FLAG 42 |
 | Ingresos más altos | La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró. Se queda el tope | FLAG 17, 44 |
-| ISR de asalariados | El Simulador calcula 212.3 menos de lo que se recauda, en la v8.17.2. No es evasión | FLAG 27 |
-| Dos tercios y un tercio | La división también se aplica a los retiros de cuasisociedades, que en cuentas nacionales son renta de la propiedad | FLAG 46 |
+| ISR de asalariados | El Simulador calcula <!--c:MetHIsrAsalariadosFaltante-->212.9<!--/c--> menos de lo que se recauda, en la <!--c:VersionCorrida-->v8.20.0<!--/c-->. No es evasión | FLAG 27 |
+| <!--c:MetHMixtoTrabajo-->Dos tercios<!--/c--> y <!--c:MetHMixtoCapital-->un tercio<!--/c--> | La división también se aplica a los retiros de cuasisociedades, que en cuentas nacionales son renta de la propiedad | FLAG 46 |
 
 ## Para reproducirlo
 
