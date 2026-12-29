@@ -2,7 +2,7 @@
 
 Versión: 13 de mayo de 2026
 
-<hr style="border: none; height: 2px; background-color: #ff7020;">
+---
 
 <h2 style="color: #ff7020;">Tres herramientas de simulación fiscal</h2>
 
@@ -31,56 +31,11 @@ El método vigente de esas páginas es [`02_governance/CUAD-0.md`](02_governance
 
 El Simulador Fiscal CIEP facilita el acceso a toda la información económica relevante de México. Con sus programas podrás acceder a gran parte de la información económica pública a través de Stata. Además, el Simulador brinda un pre-análisis y gráficas para facilitar la comprensión de los datos.
 
-<div>
-    <p style="margin-bottom: 5px; font-weight: bold;">¿Cuánto tiempo toma acceder a datos del PIB e inflación?</p>
-    <div style="display: flex;">
-        <div style="flex: 1; padding: 10px;">
-            <h2 style="font-size: 14px; font-weight: normal; margin-top: 0; margin-bottom: 5px;">Con el Simulador</h2>
-        </div>
-        <div style="flex: 1; padding: 10px;">
-            <h2 style="font-size: 14px; font-weight: normal; margin-top: 0; margin-bottom: 5px;">Sin el Simulador</h2>
-        </div>
-    </div>
-</div>
+Con un comando de Stata obtienes tres cosas:
 
-![Demostración del Simulador](03_help/images/Video2.gif)
-<div style="display: flex;">
-    <div style="flex: 1; padding: 10px;">
-        <ul>
-            <li>Tiempo de acceso: 18 segundos</li>
-            <li>Base de datos pre-analizada y limpia</li>
-            <li>Integración directa con Stata para análisis</li>
-        </ul>
-    </div>
-    <div style="flex: 1; padding: 10px;">
-        <ul>
-            <li>Tiempo de acceso: más de 1 minuto</li>
-            <li>Base de datos cruda</li>
-            <li>Sin integración directa a Stata</li>
-        </ul>
-    </div>
-</div>
-
-
-#### Te lleva un paso más allá
-
-Además de facilitar la descarga de indicadores económicos, el simulador tiene análisis y graficas pre-cargadas que facilitan la interpretación de los datos.
-
-**1. Pre-análisis:** Destaca automáticamente la información más relevante en un formato estructurado, claro y comprensible.
-
-<div style="display: flex; justify-content: center; align-items: center;">
-    <img src="03_help/images/VentanaResultados.png" style="width: 50%; height: auto;" alt="Ventana de Resultados">
-</div>
-
-
-**2. Gráficas:** El simulador proporciona acceso a gráficas que mejoran la comprensión de los datos.
-
-**3. Base de Datos procesada:** El simulador analiza los datos e incorpora indicadores adicionales. Por ejemplo, el programa PIBDeflactor facilita el acceso a datos como el PIB Nominal, PIB Real, PIB per cápita, y PIB por población ocupada, entre otros
-
-<div style="display: flex; justify-content: center; align-items: center;">
-    <img src="03_help/images/Video3.gif" style="width: 50%; height: auto;" alt="Base de datos procesada">
-</div>
-
+- **Los datos,** tomados de la fuente oficial y ya ordenados.
+- **Los indicadores que se calculan con ellos.** Por ejemplo, `PIBDeflactor` entrega el PIB, su deflactor y la inflación.
+- **Tablas y gráficas** para leer el resultado.
 
 <h2 style="color: #ff7020;">Cómo acceder al Simulador Fiscal CIEP</h2>
 
@@ -107,70 +62,41 @@ Los datos (insumos oficiales en `raw/`, bases procesadas en `master/`, salidas e
 
 Para investigadores del CIEP y quienes quieran explorar el código fuente o contribuir al desarrollo.
 
-#### 1. Instala GitHub Desktop
+Con [GitHub Desktop](https://github.com/apps/desktop):
 
-Ve a la página de [github.com/apps/desktop](https://github.com/apps/desktop) y sigue las instrucciones para instalar GitHub Desktop en tu computadora.
+1. En el menú `File`, elige `Clone repository…` y abre la pestaña `URL`.
+2. Escribe `rcantuc/SimuladorCIEP` y elige en qué carpeta guardarlo.
+3. Presiona `Clone`.
 
-#### 2. Clona el repositorio de SimuladorCIEP en tu computadora.
+O desde una terminal:
 
-<details>
-  <summary>Instrucciones paso a paso</summary>
+```bash
+git clone https://github.com/rcantuc/SimuladorCIEP.git
+```
 
-1.   Ingresa a la aplicación de GitHub Desktop
-2.   Selecciona "Clone Repository from the Internet"
- 
- 
- <div style="display: flex; justify-content: center; align-items: center;">
-    <img src="03_help/images/Paso1.png" style="width: 50%; height: auto;" alt="Paso1">
-</div>
- 
-3. Ingresa el URL `https://github.com/rcantuc/SimuladorCIEP` y haz click en Clone
- <div style="display: flex; justify-content: center; align-items: center;">
-    <img src="03_help/images/Paso2.png" style="width: 50%; height: auto;" alt="Paso2">
-</div>
-4. El repositorio empezará a descargarse en tu computadora
- <div style="display: flex; justify-content: center; align-items: center;">
-    <img src="03_help/images/Paso3.png" style="width: 50%; height: auto;" alt="Paso3">
-</div>
- 
-</details>
-
-#### 3. Ya estás listo, verás una carpeta nueva creada en tu computadora.
-
-
-<h2 style="color: #ff7020;">Programas Disponibles</h2>
+<h2 style="color: #ff7020;">Comandos de Stata</h2>
 
 Los siguientes comandos de Stata forman parte del Simulador Fiscal CIEP. Están disponibles para cualquier usuario con Stata mediante `net from https://ciep.mx/simuladorfiscal/` (Opción B arriba), y también forman el motor de cálculo que corre detrás de `simuladorfiscal.ciep.mx`.
 
-#### 1. `Poblacion`
-Este programa importa los datos de población por edad, sexo y entidad federativa para todos los años de interés. Los datos provienen de la CONAPO. También genera gráficos de la pirámide y transición demográfica para el año de interés.
+| Comando | Qué trae | Fuente |
+|---|---|---|
+| `Poblacion` | Habitantes por entidad, sexo y edad, observados y proyectados | CONAPO |
+| `PIBDeflactor` | PIB, deflactor, inflación y empleo | INEGI y CONAPO |
+| `SCN` | Sistema de Cuentas Nacionales: producción, ingreso y consumo del país | INEGI |
+| `SHRFSP` | Deuda pública en su medida más amplia, balance y costo financiero | SHCP e INEGI |
+| `LIF` | Ingresos del gobierno federal, aprobados y recaudados | Ley de Ingresos, SHCP e INEGI |
+| `PEF` | Gasto del gobierno federal: propuesto, aprobado y ejercido | SHCP |
+| `DatosAbiertos` | Cualquier serie de las Estadísticas Oportunas de Finanzas Públicas | SHCP |
+| `AccesoBIE` | Cualquier serie del Banco de Información Económica | INEGI |
 
-#### 2. `PIBDeflactor`
-Este programa importa y procesa los datos económicos, incluyendo el PIB, el índice de precios implícitos, el INPC, la población y la población ocupada. Genera una base de datos con su deflactor y productividad laboral para todos los años. Los datos provienen del INEGI y BIE.
+<h2 style="color: #ff7020;">Cómo usar el Simulador Fiscal CIEP</h2>
 
-#### 3. `SCN` (Sistema de Cuentas Nacionales)
-Este programa importa y procesa los datos del sistema fiscal, incluyendo los ingresos, gastos y deuda para todos los años. Los datos provienen de las LIFs (Leyes de Ingresos de la Federación), PEFs (Presupuestos de Egresos de la Federación) y SHRFSP (Sistema de Información de las Finanzas Públicas Estatales y Municipales).
-
-#### 4. `SHRSFP` (Saldo Histórico de los Requerimientos Financieros del Sector Público)
-Este programa importa y procesa datos del Saldo Histórico de los Requerimientos Financieros del Sector Público desde el año 1993 hasta el año actual. Captura información para evaluar la deuda pública y estructura fiscal. Para este programa se utilizan datos de la SHCP y del INEGI.
-
-#### 5. `LIF` (Ley de Ingresos de la Federación)
-Este programa importa y procesa datos sobre los ingresos de la federación, utilizando información oficial de la SHCP y el INEGI. Permite acceder a registros históricos de ingresos fiscales, comparar su evolución a través del tiempo y analizar su elasticidad respecto al PIB.
-
-#### 6. `PEF` (Presupuesto de Egresos de la Federación)
-Este programa importa y procesa datos del Presupuesto de Egresos de la Federación (PEF), utilizando datos de la SHCP e INEGI. Permite acceder al gasto público histórico desde 2013 hasta la fecha actual, desglosando la distribución del gasto en sectores como salud, educación y seguridad.
-
-#### 7. `DatosAbiertos`
-Este programa está diseñado para proporcionar acceso estructurado a cualquier indicador económico de las Estadísticas Oportunas de Finanzas Públicas, facilitando su consulta y análisis. Para este programa se utiliza información de la SHCP y del INEGI.
-
-<h2 style="color: #ff7020;">Como usar el Simulador Fiscal CIEP</h2>
-
-Para llamar al programa es necesario escribir un comando en la consola de Stata. Cada comando tiene una sintaxis específica y puede incluir *options*, instrucciones específicas que permiten refinar tu búsqueda para adaptarlo a lo que buscas.
+Los programas se usan desde la consola de Stata: escribes el nombre del comando y, después de una coma, las opciones que necesites.
 
 Llamar al programa con la sintaxis correcta puede resultar complejo. Por ello, cada programa cuenta con su ayuda oficial dentro de Stata: escribe `help` seguido del nombre del comando (por ejemplo, `help LIF`) para ver su descripción, sintaxis, opciones y ejemplos listos para copiar. Esa ayuda es la fuente única de verdad sobre cada comando. Se recomienda consultarla antes de ejecutar cualquier comando.
 
 
-<h2 style="color: #ff7020;">Somos tu mejor aliado en la investigación</h2>
+<h2 style="color: #ff7020;">Sugerencias y dudas</h2>
 
 Como cualquier herramienta, el proceso de adaptación al Simulador Fiscal CIEP tomará tiempo. Sin embargo, creemos que una vez que pases por esta etapa de aprendizaje no volverás a acceder a los datos públicos de otra manera.
 
