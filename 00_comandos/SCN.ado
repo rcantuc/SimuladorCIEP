@@ -888,19 +888,19 @@ quietly {
 	escalar pctpib DiveTPIB = DiveT[`obs']/PIB[`obs']*100
 
 	* --- SCALARS COMPUESTOS ---
-	escalar mxn AlimBebT = (Alim + BebN)
-	escalar pctpib AlimBebTPIB = (Alim + BebN)/PIB[`obs']*100
+	escalar mxn AlimBebT = (Alim[`obs'] + BebN[`obs'])
+	escalar pctpib AlimBebTPIB = (Alim[`obs'] + BebN[`obs'])/PIB[`obs']*100
 
 	escalar pctpib Recre7132PIB = Recre7132[`obs']/PIB[`obs']*100
 	
-	escalar mxn BebTabT = (BebA + Taba)
-	escalar pctpib BebTabTPIB = (BebA + Taba)/PIB[`obs']*100
+	escalar mxn BebTabT = (BebA[`obs'] + Taba[`obs'])
+	escalar pctpib BebTabTPIB = (BebA[`obs'] + Taba[`obs'])/PIB[`obs']*100
 
-	escalar mxn VestCalT = (Vest + Calz)
-	escalar pctpib VestCalTPIB = (Vest + Calz)/PIB[`obs']*100
+	escalar mxn VestCalT = (Vest[`obs'] + Calz[`obs'])
+	escalar pctpib VestCalTPIB = (Vest[`obs'] + Calz[`obs'])/PIB[`obs']*100
 
-	escalar mxn TraT = (Vehi + FTra + STra)
-	escalar pctpib TraTPIB = (Vehi + FTra + STra)/PIB[`obs']*100
+	escalar mxn TraT = (Vehi[`obs'] + FTra[`obs'] + STra[`obs'])
+	escalar pctpib TraTPIB = (Vehi[`obs'] + FTra[`obs'] + STra[`obs'])/PIB[`obs']*100
 	
 	escalar mxn Prof541T = Prof541_T[`obs']
 	escalar mxn Salud6211 = Salud6211[`obs']
@@ -918,7 +918,7 @@ quietly {
 	escalar mxn ExBOpHog = ExBOpHog[`obs']
 	
 	escalar mxn AlojT = AlojT[`obs']
-	escalar pctpib AlojTPIB = AlojT/PIB[`obs']*100
+	escalar pctpib AlojTPIB = AlojT[`obs']/PIB[`obs']*100
 
 	* Display table header
 	noisily _log cuadro clear

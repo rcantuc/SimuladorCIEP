@@ -1,4 +1,4 @@
-*! version 2.1.0  Exporta escalares a LaTeX con el catalogo central de tipos (v8.0.13)
+*! version 2.2.0  Exporta escalares a LaTeX con el catalogo central de tipos (v8.0.13)
 *
 * Sintaxis:  scalarlatex [, Logname(string) ALTname(string)]
 *
@@ -15,6 +15,9 @@
 * mxnpc %10.0fc | personas %15.0fc | anio %4.0f | custom(%fmt)). Escalares
 * SIN registrar se exportan tal cual (as-is), igual que siempre. Si el mismo
 * nombre se registro varias veces, gana la ULTIMA entrada.
+*
+* Cada pctpib sale dos veces (v2.2.0): \<nombre><alt> con tres decimales, para
+* las tablas, y \<nombre><alt>UnD con uno, para el texto.
 *
 * Nombres con digitos: LaTeX no admite digitos en nombres de macro (el patron
 * viejo los emitia como macros delimitadas inservibles, en silencio). Al
@@ -115,6 +118,14 @@ program define scalarlatex
 
 			file write `fh' "\def\d`texname'`altname'#1{\gdef\\`texname'`altname'{#1}}" _n
 			file write `fh' `"\d`texname'`altname'{`value'}"' _n
+
+			* pctpib: segunda macro con un decimal (sufijo UnD), redondeada
+			* desde el escalar completo; un valor no numerico repite el as-is *
+			if "`tipo'" == "pctpib" {
+				capture local value = string(scalar(`name'),"%7.1fc")
+				file write `fh' "\def\d`texname'`altname'UnD#1{\gdef\\`texname'`altname'UnD{#1}}" _n
+				file write `fh' `"\d`texname'`altname'UnD{`value'}"' _n
+			}
 		}
 		file close `fh'
 

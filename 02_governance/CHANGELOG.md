@@ -16,8 +16,6 @@ Formato de cada entrada:
 - **Datos:** cambios en fuentes, actualizaciones de PEFs, LIFs, ENIGH, u otras fuentes
 - **Correcciones:** bugs corregidos que afectaban resultados o funcionamiento
 
-## [Unreleased]
-
 ## [v8.21.0] — 2026-12-29
 
 ### [v8.21.0] — El gasto público en salud llega a quien se atendió: cambia quién lo recibe, no cuánto se gasta (PR #102 y #123, 2026-12-29)
@@ -56,6 +54,8 @@ Formato de cada entrada:
 - **Institucional — orden «prepara» del publicador (28-dic-2026, decisión de Ricardo):** el publicador también deja la versión lista para publicar: corre `ritual.sh` sobre el commit de `master` que ya declara la versión, sin sesión de un agente. No pide código porque no publica. Prueba con dobles ampliada. Runbook §18. Surte efecto al reinstalar.
 - **Institucional — `02_governance/README.md` para personas (28-dic-2026, decisión de Ricardo):** el índice se ordena por preguntas. Entran los 31 términos de finanzas públicas que Ricardo aprobó el 26-dic. Lo técnico pasa completo a `indice-tecnico.md`, documento nuevo.
 - **Institucional — `politicas-institucionales.md` sale del repositorio (28-dic-2026, decisión de Ricardo):** las políticas de contraseñas y de ciclo de vida de productos son de uso interno del CIEP. También las reglas de los tokens de cortesía (antes Parte I §3.4). En el repositorio queda `tokens.md`, documento nuevo para quien usa o modifica el Simulador. Por la misma razón salen las plantillas de encargos, la lista de adopción para otros simuladores y el diseño de `paqueteeconomico.ciep.mx`.
+- **Comandos — cifras del libro con un decimal (`scalarlatex.ado` v2.2.0, 29-dic-2026):** cada escalar `pctpib` sale además con un decimal, en una macro con el mismo nombre más `UnD` (`\AlojTPIBscn` = 11.589; `\AlojTPIBscnUnD` = 11.6). Las macros de tres decimales no cambian. Solo afecta al libro (`textbook`).
+- **Correcciones — separador de miles y una cifra vacía en el libro (29-dic-2026):** los conteos `*Pob` de `GastoPC.ado` se registran como `personas` y no como `mxnpc`, cuyo formato de 10 posiciones perdía las comas desde 100 millones. `\AlojTPIBscn` valía «.»: en `SCN.ado`, `AlojT` iba sin `[obs]` y Stata leía el primer año de la variable, que no tiene dato, en vez del escalar. No cambian los cálculos ni las cifras del sitio; `/metodo` se regenera por la huella de los dos archivos. El mismo arreglo en las otras cuatro sumas que salían vacías: `AlimBebT`, `BebTabT`, `VestCalT` y `TraT`, con sus % del PIB.
 
 ## [v8.20.0] — 2026-12-27
 
