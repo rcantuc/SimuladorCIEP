@@ -10,11 +10,16 @@
 **   Presupuesto, para los años siguientes hasta anioPE: LIF (ingresos propios y FMP) y PEF (ramos 52 y 53). Aprobado si ya hay; si no, proyecto.
 **   Apoyos patrimoniales a Pemex: PEF, ramo 18, partida 73903, programas de hidrocarburos (P003 hasta 2025, P038 desde 2026).
 **   Subsidio a CFE en años de presupuesto: PEF, ramo 23, programa 129, Subsidios a las Tarifas Eléctricas (XKD0122 en lo observado).
+**   Derechos que paga Pemex: XKC0113 en lo observado, la serie que ya se resta de las ventas. La LIF no los publica: en los años de presupuesto
+**   se usan las transferencias del FMP a la Federación, el único dato presupuestal de esos derechos (incluyen también lo que pagan los contratos).
 ** §3 Definiciones:
 **   Ingresos propios = ventas - derechos y enteros. Gasto total = gasto programable + costo de la deuda.
 **   Otros ingresos de Pemex = XKC0179, que incluye los apoyos patrimoniales. La LIF también los trae dentro de los ingresos propios de Pemex:
 **   en los años de presupuesto se separan con el PEF, y otros ingresos es solo el apoyo.
-**   Balance financiero = ingresos propios + otros ingresos (+ subsidio, en CFE) - gasto total. Balance fiscal = el financiero sin el apoyo.
+**   Balance financiero = ingresos propios + otros ingresos (+ subsidio, en CFE) - gasto total.
+**   Balance fiscal de Pemex = balance financiero, menos los apoyos patrimoniales, más los derechos que paga (la regla de SankeyPemex.do).
+**   Los derechos no se suman dos veces: los ingresos propios ya los restan y aquí se devuelven; un assert lo comprueba contra las ventas.
+**   Balance fiscal de CFE = el financiero sin el subsidio.
 ** §6 Salidas, solo con $export: statalatex_energia.tex (macros \…ene) y Balance_Pemex_con, Balance_Pemex_sin, Balance_CFE_con,
 **   Balance_CFE_sin y evolucion_FMP (.png). Queda en memoria la serie anual, en pesos corrientes.
 ** Uso: run 01_modulos/libro/Energia.do [<anioPE>]   (default: el escalar anioPE; los pesos constantes son del escalar aniovp)
@@ -83,6 +88,7 @@ quietly {
 	collapse (sum) propiosP propiosC fmp, by(anio)
 	merge 1:1 anio using `pef', nogen keep(match)
 	replace propiosP = propiosP - apoyoP
+	g derechosP = fmp
 	g otrosP = apoyoP
 	g otrosC = 0
 	g presupuesto = 1
@@ -90,7 +96,7 @@ quietly {
 	merge 1:1 anio using `pef', nogen keep(1 3 4 5) keepus(apoyoP gastoAprobado) update
 	sort anio
 }
-assert propiosP != . & propiosC != . & fmp != . & apoyoP != . & apoyoC != . & progP != . & progC != .
+assert propiosP != . & propiosC != . & derechosP != . & fmp != . & apoyoP != . & apoyoC != . & progP != . & progC != .
 assert otrosP >= apoyoP
 
 ** 1.3 Balances y deflactor **
@@ -98,7 +104,8 @@ foreach e in P C {
 	g total`e' = prog`e' + deuda`e'
 }
 g balconP = propiosP + otrosP - totalP
-g balsinP = balconP - apoyoP
+g balsinP = balconP - apoyoP + derechosP
+assert abs(balsinP - (ventasP + otrosP - apoyoP - totalP)) < 1 if !presupuesto		// los derechos entran una sola vez
 g balconC = propiosC + otrosC + apoyoC - totalC
 g balsinC = balconC - apoyoC
 g otrosnetoP = otrosP - apoyoP
@@ -118,8 +125,9 @@ foreach k in propios otros total prog deuda apoyo balcon balsin otrosneto {
 		g `k'`e'R = `k'`e'/deflator
 	}
 }
+g derechosPR = derechosP/deflator
 g fmpR = fmp/deflator
-format propios* otros* total* prog* deuda* apoyo* bal* fmp* %20.0fc
+format propios* derechos* otros* total* prog* deuda* apoyo* bal* fmp* %20.0fc
 
 
 *****************
@@ -133,8 +141,9 @@ escalar anio EneFMPDesde = `desdeFMP'
 foreach par in "P Pemex" "C CFE" {
 	gettoken e empresa : par
 	local empresa = trim("`empresa'")
-	foreach con in "propios Propios" "otros Otros" "apoyo Apoyo" "total Total" "prog Prog" "deuda Deuda" "balcon Balance" "balsin BalanceSin" {
+	foreach con in "propios Propios" "derechos Derechos" "otros Otros" "apoyo Apoyo" "total Total" "prog Prog" "deuda Deuda" "balcon Balance" "balsin BalanceSin" {
 		gettoken k concepto : con
+		if "`k'`e'" == "derechosC" continue
 		local concepto = trim("`concepto'")
 		quietly summarize `k'`e'R if !presupuesto, meanonly
 		escalar custom(%12.0fc) `empresa'`concepto'Prom = r(mean)/1e9
@@ -164,12 +173,14 @@ foreach par in "P Pemex" "C CFE" {
 	gettoken e empresa : par
 	noisily _log cuadro clear
 	noisily _log cuadro col, titulo("Año") flex
-	foreach t in Propios Otros Apoyo Programable Deuda Financiero Fiscal {
+	foreach t in Propios Otros Apoyo Programable Deuda Financiero `=cond("`e'" == "P", "Derechos", "")' Fiscal {
 		noisily _log cuadro col, titulo("`t'") fmt(%11.0fc) escala(1e6)
 	}
 	forvalues i = 1/`=_N' {
+		local derechos ""
+		if "`e'" == "P" local derechos `""derechosP[`i']""'
 		noisily _log cuadro fila "`=anio[`i']' `=cond(presupuesto[`i'], cond(gastoAprobado[`i'], "aprobado", "proyecto"), "")'" ///
-			"propios`e'[`i']" "otros`e'[`i']" "apoyo`e'[`i']" "prog`e'[`i']" "deuda`e'[`i']" "balcon`e'[`i']" "balsin`e'[`i']"
+			"propios`e'[`i']" "otros`e'[`i']" "apoyo`e'[`i']" "prog`e'[`i']" "deuda`e'[`i']" "balcon`e'[`i']" `derechos' "balsin`e'[`i']"
 	}
 	noisily _log cuadro print, titulo("`=trim("`empresa'")': ingresos, gasto y balances") unidad("pesos corrientes, millones") ref("SHCP")
 }
@@ -194,7 +205,9 @@ if "$nographs" == "" {
 	local nota "Miles de millones de pesos de `aniovp'. Observado hasta `ultimo'."
 	if "`aprobados'" != "" local nota "`nota' Presupuesto aprobado: `aprobados'."
 	if "`proyectos'" != "" local nota "`nota' Proyecto de presupuesto: `proyectos'."
-	local ejes `"xlabel(`desde'(1)`=anio[_N]') xtitle("") ylabel(, format(%7.0fc)) ytitle("") yline(0, lcolor(black) lpattern(solid)) note("`nota'")"'
+	local ejes `"xlabel(`desde'(1)`=anio[_N]') xtitle("") ylabel(, format(%7.0fc)) ytitle("") yline(0, lcolor(black) lpattern(solid))"'
+	local formula "Balance fiscal = balance financiero, menos los apoyos patrimoniales, más los derechos que paga Pemex."
+	if "`aprobados'`proyectos'" != "" local formula "`formula' En el presupuesto, los derechos son las transferencias del FMP."
 	if "$export" == "" local fuente "{bf:Fuente}: Elaborado por el CIEP, con información de la SHCP."
 
 	foreach v of varlist *R {
@@ -213,23 +226,38 @@ if "$nographs" == "" {
 		capture drop s1 s2 s3 bal
 		g s1 = propios`e'R
 		g s2 = s1 + otrosneto`e'R
-		g s3 = s2 + apoyo`e'R
+		g s3 = s2 + `=cond("`nombre'" == "Balance_Pemex_sin", "derechos", "apoyo")'`e'R
 		g bal = bal`tipo'`e'R
 		format bal %7.0fc
 		local apoyo ""
 		local orden "1 2 3 4 5"
+		local cifras "mlabel(bal) mlabposition(12) mlabcolor(black) mlabsize(small)"
+		local balance "Balance"
+		local notas `""`nota'""'
 		if "`tipo'" == "con" {
 			local apoyo `"(rbar s2 s3 xi, barwidth(.36) color("255 189 0"))"'
 			local orden "1 2 6 3 4 5"
+		}
+		if "`nombre'" == "Balance_Pemex_sin" {
+			capture drop tope
+			egen tope = rowmax(s3 totalPR)
+			quietly summarize tope, meanonly
+			quietly replace tope = r(max)*1.08
+			local apoyo `"(rbar s2 s3 xi, barwidth(.36) color("255 128 0")) (scatter tope anio, msymbol(none) `=subinstr("`cifras'", "(12)", "(0)", 1)')"'
+			local orden "1 2 6 3 4 5"
+			local cifras ""
+			local balance "Balance (cifras arriba)"
+			local notas `""`formula'" "`nota'""'
 		}
 		twoway (bar s1 xi, barwidth(.36) color("0 78 198")) ///
 			(rbar s1 s2 xi, barwidth(.36) color("57 198 184")) ///
 			(bar prog`e'R xg, barwidth(.36) color("150 6 92")) ///
 			(rbar prog`e'R total`e'R xg, barwidth(.36) color("254 118 109")) ///
-			(connected bal anio, lcolor(black) lpattern(solid) mcolor(black) msize(medium) mlabel(bal) mlabposition(12) mlabcolor(black) mlabsize(small)) ///
-			`apoyo', `ejes' title("`titulo'") caption("`fuente'") name(`nombre', replace) ///
+			(connected bal anio, lcolor(black) lpattern(solid) mcolor(black) msize(medium) `cifras') ///
+			`apoyo', `ejes' note(`notas') title("`titulo'") caption("`fuente'") name(`nombre', replace) ///
 			legend(on position(6) rows(1) size(small) order(`orden') label(1 "Ingresos propios") label(2 "Otros ingresos") label(3 "Gasto programable") ///
-				label(4 "Costo de la deuda") label(5 "Balance") label(6 "`=cond("`e'" == "P", "Apoyos patrimoniales", "Subsidios")'"))
+				label(4 "Costo de la deuda") label(5 "`balance'") ///
+				label(6 "`=cond("`e'" == "C", "Subsidios", cond("`tipo'" == "con", "Apoyos patrimoniales", "Derechos"))'"))
 		if "$export" != "" graph export "$export/`nombre'.png", replace name(`nombre')
 	}
 
@@ -237,7 +265,7 @@ if "$nographs" == "" {
 	twoway (bar fmpR anio if !presupuesto, barwidth(.75) color("0 78 198")) ///
 		(bar fmpR anio if presupuesto, barwidth(.75) color("153 184 232")) ///
 		(scatter fmpR anio, msymbol(none) mlabel(fmpR) mlabposition(12) mlabcolor(black) mlabsize(medium)), ///
-		`ejes' title("`=cond("$export" == "", "{bf:Ingresos del Fondo Mexicano del Petróleo}", "")'") caption("`fuente'") ///
+		`ejes' note("`nota'") title("`=cond("$export" == "", "{bf:Ingresos del Fondo Mexicano del Petróleo}", "")'") caption("`fuente'") ///
 		legend(on position(6) rows(1) size(small) order(1 2) label(1 "Observado") label(2 "Presupuesto")) name(evolucion_FMP, replace)
 	if "$export" != "" graph export "$export/evolucion_FMP.png", replace name(evolucion_FMP)
 	restore
