@@ -177,6 +177,15 @@ Como cualquier herramienta, el proceso de adaptación al Simulador Fiscal CIEP t
 Si deseas que incluyamos nueva información económica o tienes sugerencias para cualquiera de los Simuladores CIEP, no dudes en enviarnos un correo a `ricardocantu@ciep.mx`. Estamos comprometidos en hacer estos simuladores lo más robustos posible y estamos abiertos a todas tus sugerencias.
 
 
+<h2 style="color: #ff7020;">Licencia</h2>
+
+Puedes usar, estudiar y modificar el Simulador Fiscal CIEP.
+
+- **Código:** [AGPL-3.0](LICENSE). Si distribuyes una versión modificada o la pones en línea, comparte también su código.
+- **Datos y textos propios:** [CC BY 4.0](LICENSE-datos). Puedes reutilizarlos si das crédito al CIEP.
+
+Las librerías, la plantilla del sitio y los datos oficiales conservan sus propias condiciones. El detalle está en [Licencias](02_governance/licencias.md).
+
 <h2 style="color: #ff7020;">Cómo citar</h2>
 
 Cada versión publicada deja en su Release de GitHub un **corte de datos citable**: `datos-<versión>.zip` (el escenario default del sitio `output.txt`, los 10 Sankeys, la cuenta NTA `NTA/*`, el Sankey v3 y las 32 carpetas de entidad con `entidades.json`) y `manifest-datos.json` (SHA-256 y bytes por archivo, commit, `data_updated` y los vintages que leyó la corrida tal como los registra el motor). Los empaqueta y verifica `05_scripts/publicar/publicar.sh` en cada release (Gate 9); el archivo [`CITATION.cff`](CITATION.cff) de la raíz lleva la versión y la fecha de los datos del manifest (Gate 10; GitHub muestra el botón *Cite this repository*). Cita sugerida:

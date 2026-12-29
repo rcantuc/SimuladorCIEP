@@ -24,6 +24,7 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo adaptarlo a 
 | ¿Necesito un token para bajar datos del INEGI? | [Tokens](tokens.md) |
 | ¿Cómo repito un análisis de una versión anterior? | [Arquitectura](arquitectura.md), sección 5 |
 | ¿Qué cambió en cada versión? | [Registro de cambios](CHANGELOG.md) |
+| ¿Qué me permite la licencia y cómo doy crédito? | [Licencias](licencias.md) |
 
 ## Quiero modificarlo o hacer el mío
 

@@ -18,6 +18,7 @@ authors:
     email: "ricardocantu@ciep.mx"
 version: "v8.20.0"
 date-released: "2026-12-27"
+license: AGPL-3.0-only
 repository-code: "https://github.com/rcantuc/SimuladorCIEP"
 url: "https://simuladorfiscal.ciep.mx"
 keywords:
