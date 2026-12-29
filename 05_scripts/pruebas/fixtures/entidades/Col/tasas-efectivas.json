@@ -19,4 +19,4 @@
 ,{"impuesto":"IMPORT","rec":1570851979.72,"rec_nacional":232511200000.00,"te":0.796834,"te_nacional_micro":0.796834,"dif_vs_oficial":-1.757272,"rel_vs_nac":0.000000,"top1":0.417425,"sello":0}
 ],
 "agregados":{"YlImpTE":11.502723,"ingconsumoTE":9.766198,"RecTotal":49742776747.83,"RecTotal_nacional":7488215000000.00},
-"procedencia":{"modulo":"01_modulos/TasasEfectivasEntidad.do v1.0 -> TasasEfectivasMicro.ado v1.1.0","base":"master/perfiles2027.dta + master/<anioenigh>/households.dta + consumption_categ_ieps_pc.dta (las mismas del nacional)","generado_el":"2026-12-27 11:07:04","stata":"19.5 SE","escalares":"Rec<IMP>col, Base<BASE>col, <IMP>TEcol, Dif<IMP>TEcol, Rel<IMP>TEcol, Pobcol, IngBrutocol (registro escalar, vivos en la sesion)"}}
+"procedencia":{"modulo":"01_modulos/TasasEfectivasEntidad.do v1.0 -> TasasEfectivasMicro.ado v1.1.0","base":"master/perfiles2027.dta + master/<anioenigh>/households.dta + consumption_categ_ieps_pc.dta (las mismas del nacional)","generado_el":"2026-12-29 17:14:00","stata":"19.5 SE","escalares":"Rec<IMP>col, Base<BASE>col, <IMP>TEcol, Dif<IMP>TEcol, Rel<IMP>TEcol, Pobcol, IngBrutocol (registro escalar, vivos en la sesion)"}}

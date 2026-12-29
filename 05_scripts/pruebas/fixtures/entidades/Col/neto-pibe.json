@@ -6,8 +6,8 @@
   "anio_referencia": 2027,
   "piso_serie": 2027,
   "procedencia": {
-    "version_simulador": "v8.20.0",
-    "corte_datos": "2026-12-27",
+    "version_simulador": "v8.21.0",
+    "corte_datos": "2026-12-29",
     "corte_serie": {
       "anio": 2027,
       "mes": 0,
@@ -16,7 +16,7 @@
     "log": "",
     "origen": "simulador",
     "dataset_serie": "users/ricardo/Col/ciclo-vida.json + PIBDeflactor Colima",
-    "generado_en": "27-Dec-2026T11:07:05"
+    "generado_en": "29-Dec-2026T17:14:00"
   },
   "unidades": {
     "saldo_nominal": {"unidad": "pesos corrientes de anio_vp (neto del ciclo de vida de la entidad: aporta - recibe)", "formato_sugerido": "%14.1fc", "divisor_sugerido": 1000000},
@@ -54,27 +54,27 @@
   "capas_declaradas": [
   ],
   "escalares": {
-    "NetoCicloCol": {"valor": 8505895429.580945, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
+    "NetoCicloCol": {"valor": 8848868903.3663158, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
     "AportaCicloCol": {"valor": 45586309733.462387, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
-    "RecibeCicloCol": {"valor": 37080414303.881447, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
+    "RecibeCicloCol": {"valor": 36737440830.096077, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
     "PobCicloCol": {"valor": 755998, "tipo": "personas", "formato_sugerido": "%15.0fc", "divisor_sugerido": 1},
     "pibYCol": {"valor": 257334843776.51132, "tipo": "mxn", "formato_sugerido": "%12.1fc", "divisor_sugerido": 1000000},
-    "NetoCicloPIBECol": {"valor": 3.3053803770810362, "tipo": "pctpib", "formato_sugerido": "%7.3fc", "divisor_sugerido": 1}
+    "NetoCicloPIBECol": {"valor": 3.4386594421124448, "tipo": "pctpib", "formato_sugerido": "%7.3fc", "divisor_sugerido": 1}
   },
   "titular": {
     "anio": 2027,
     "procedencia": {"origen": "serie_observada", "dataset": "users/ricardo/Col/ciclo-vida.json + PIBDeflactor Colima", "tipo_dato": "observado"},
-    "saldo_nominal": 8505895429.580945,
+    "saldo_nominal": 8848868903.3663158,
     "saldo_real": null,
     "poblacion": 755998,
     "indice_precios": null,
     "saldo_pc_nominal": null,
     "saldo_pc_real": null,
-    "saldo_pib": 3.3053803770810362
+    "saldo_pib": 3.4386594421124448
   },
   "cobertura": {"anio_min": 2027, "anio_max": 2027, "n_anios": 1, "n_esperados": 1, "anios_faltantes": []},
   "series": [
-    {"anio": 2027, "saldo_nominal": 8505895429.580945, "saldo_real": null, "poblacion": 755998, "indice_precios": null, "saldo_pc_nominal": null, "saldo_pc_real": null, "saldo_pib": 3.3053803770810362}
+    {"anio": 2027, "saldo_nominal": 8848868903.3663158, "saldo_real": null, "poblacion": 755998, "indice_precios": null, "saldo_pc_nominal": null, "saldo_pc_real": null, "saldo_pib": 3.4386594421124448}
   ],
   "faltantes": [
     "procedencia.log",
