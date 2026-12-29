@@ -98,7 +98,7 @@ global cap4 "fuera"									// CUAD-0 §4.0 · lee: Households §9
 global suborrow "off"								// CUAD-0 §4.0 · lee: Households §9; Sankey
 global cuotas_d614 "neto"							// CUAD-0 §4.0 · lee: Households §9; NTA §4; Sankey
 global oye_en_hub "off"								// CUAD-0 §4.0 · lee: Households §9; NTA §7; Sankey
-global salud_reparto "bolsillo"						// decisión de Ricardo, 25-dic-2026 · lee: GastoPC §2.2, §4; NTA §4.5; PerfilesSim §5 (uso = según la institución donde se atendió cada quien, SaludUso.ado; pasa a uso al cortar la versión)
+global salud_reparto "uso"							// decisión de Ricardo, 28-dic-2026 (el 25-dic-2026 entró en prueba, con bolsillo) · lee: GastoPC §2.2, §4; NTA §4.5; PerfilesSim §5; vintage-aportaciones.do lee esta línea (uso = según la institución donde se atendió cada quien, SaludUso.ado; bolsillo = según el gasto de bolsillo en salud, sigue como opción)
 
 ** 0.8b Cuadratura II (v8.16.0, 2026-11-08; CUAD-1 §4, firmado en CUAD-1-2-firma.md §B):
 global consumo_ancla "p3_s14"						// CUAD-1 §4.0 · lee: Expenditure §4; NTA §4; Sankey
@@ -147,7 +147,7 @@ noisily _log param, nombre(cap4) firmado(fuera) doc("CUAD-0 §4.0") lee("Househo
 noisily _log param, nombre(suborrow) firmado(off) doc("CUAD-0 §4.0") lee("Households §9; Sankey")
 noisily _log param, nombre(cuotas_d614) firmado(neto) doc("CUAD-0 §4.0") lee("Households §9; NTA §4; Sankey")
 noisily _log param, nombre(oye_en_hub) firmado(off) doc("CUAD-0 §4.0") lee("Households §9; NTA §7; Sankey")
-noisily _log param, nombre(salud_reparto) firmado(bolsillo) doc("25-dic-2026") lee("GastoPC §2.2, §4; NTA §4.5; PerfilesSim §5")
+noisily _log param, nombre(salud_reparto) firmado(uso) doc("28-dic-2026") lee("GastoPC §2.2, §4; NTA §4.5; PerfilesSim §5")
 noisily _log param, nombre(consumo_ancla) firmado(p3_s14) doc("CUAD-1 §4.0") lee("Expenditure §4; NTA §4; Sankey")
 noisily _log param, nombre(consumo_precios) firmado(comprador) doc("CUAD-1 §4.0") lee("Expenditure §0")
 noisily _log param, nombre(cuotas_por_sector) firmado(on) doc("CUAD-1 §4.0") lee("Households §6; NTA §4; ISR_Mod")

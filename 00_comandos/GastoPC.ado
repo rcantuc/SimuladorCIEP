@@ -10,7 +10,8 @@
 *   | PIBDeflactor | INEGI (BIE) | en vivo | deflactor para pesos constantes | anio | amarillo |
 * §4 Decisiones: salud_reparto (SIM.do §0.8) = bolsillo (el gasto de cada institución ∝ gasto de bolsillo en salud dentro del hogar) | uso (según la
 *   institución donde se atendió cada quien, con el peso por edad y sexo de los registros administrativos: SaludUso.ado). Los totales por
-*   institución y los «por derechohabiente» no dependen de este parámetro.
+*   institución y los «por derechohabiente» no dependen de este parámetro. Por omisión, uso (decisión de Ricardo, 28-dic-2026); bolsillo sigue
+*   como opción.
 * §9 Específico de México (procedencia: 02_governance/metodo/cap0-requerimientos.md filas 9, 10 y 11):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Pensiones | Pensiones contributivas y no contributivas con perfil por edad y sexo de beneficiarios y de cotizantes | IMSS, ISSSTE, Pensión Bienestar: beneficiarios y monto por edad y sexo; Ley 73/97 |
@@ -216,8 +217,9 @@ quietly {
 
 	* salud_reparto = uso (SIM.do §0.8; decisión de Ricardo, 25-dic-2026): el peso de cada persona sale de la institución donde se atendió
 	* (SaludUso.ado). SSa e IMSS-Bienestar comparten peso, y Pemex e ISSFAM también. La inversión va en proporción a lo ya recibido y depende
-	* de los presupuestos del escenario: se arma en 4.7. El criterio viaja con la base (char), así el sitio usa el del batch.
-	if "$salud_reparto" == "" global salud_reparto "bolsillo"
+	* de los presupuestos del escenario: se arma en 4.7. El criterio viaja con la base (char), así el sitio usa el del batch. Sin el global,
+	* uso: es el valor por omisión de SIM.do §0.8 desde el 28-dic-2026 (decisión de Ricardo).
+	if "$salud_reparto" == "" global salud_reparto "uso"
 	if !inlist("$salud_reparto", "bolsillo", "uso") {
 		noisily _log aviso, tipo(IMPORTANTE) texto(`"GastoPC: salud_reparto = "$salud_reparto" no es bolsillo | uso"') ref("SIM.do §0.8") rojo
 		exit 198

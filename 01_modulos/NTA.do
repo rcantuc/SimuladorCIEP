@@ -358,8 +358,9 @@ local Posgrado = r(posgrado)
 local OtrosEdu = r(Gasto_neto) - `Basica' - `Media' - `Superior' - `Adultos' - `Posgrado'
 
 * salud_reparto = uso (SIM.do §0.8): presupuesto de salud del año por institución, sin inversión (que va en proporción a lo ya recibido, así que no
-* cambia las partes). Secretaría de Salud e IMSS-Bienestar = todo lo que no es IMSS (50), ISSSTE (51), Pemex (52), Defensa (7) ni Marina (13). *
-if "$salud_reparto" == "" global salud_reparto "bolsillo"
+* cambia las partes). Secretaría de Salud e IMSS-Bienestar = todo lo que no es IMSS (50), ISSSTE (51), Pemex (52), Defensa (7) ni Marina (13).
+* Sin el global, uso: el valor por omisión de SIM.do §0.8 desde el 28-dic-2026 (decisión de Ricardo). *
+if "$salud_reparto" == "" global salud_reparto "uso"
 if !inlist("$salud_reparto", "bolsillo", "uso") {
 	noisily _log aviso, tipo(IMPORTANTE) texto(`"NTA: salud_reparto = "$salud_reparto" no es bolsillo | uso"') ref("SIM.do §0.8") rojo
 	exit 198

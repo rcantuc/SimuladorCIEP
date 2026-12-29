@@ -2,7 +2,8 @@
 *
 * Sintaxis:  SaludUso, ANIO(int) [H(#) MINreg(#)]
 *
-* Una sola implementación de la regla salud_reparto = uso (SIM.do §0.8; decisión de Ricardo, 25-dic-2026). La usan:
+* Una sola implementación de la regla salud_reparto = uso (SIM.do §0.8; decisión de Ricardo, 25-dic-2026). Desde el 28-dic-2026 es el valor por
+* omisión (decisión de Ricardo); bolsillo sigue como opción. La usan:
 *   NTA.do §4.5        (consumo público en salud, CpubSalud),
 *   GastoPC.ado §2.2   (benef_* de cada institución; §4 los multiplica por el presupuesto),
 *   PerfilesSim.do §5  (Salud, el perfil que FiscalGap proyecta).
@@ -28,6 +29,9 @@
 *   - Sin seguridad social (los afiliados propios de Secretaría de Salud e IMSS-Bienestar): quien no está afiliado al IMSS (inst_1), ISSSTE (inst_2),
 *     ISSSTE estatal (inst_3), Pemex, Defensa o Marina (inst_4) ni a «otros» (inst_6; inst_5 en las encuestas sin inst_6). El conteo de
 *     derechohabientes de GastoPC.ado §2.2.1 es otro: deja al ISSSTE estatal dentro de IMSS-Bienestar.
+* Decisiones (Ricardo, 28-dic-2026):
+*   - salud_reparto = uso es el valor por omisión de SIM.do §0.8. Las cinco bases de la banda de encuestas (vintage-aportaciones.do) se hacen con
+*     el mismo reparto: el guion lee el valor de SIM.do.
 * Supuestos y límites:
 *   - Solo el ISSSTE publica consultas por edad y sexo. En las demás instituciones se usan sus consultas por afiliado (inst_2) de cada grupo × los
 *     afiliados propios: inst_1 (IMSS), inst_4 (Pemex, Defensa y Marina) y sin seguridad social (Secretaría de Salud e IMSS-Bienestar).

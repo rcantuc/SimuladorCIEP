@@ -51,9 +51,9 @@ si tiene seguro médico, si recibe pensión).
 
 {pstd}
 {bf:Salud:} la global {cmd:salud_reparto} ({cmd:SIM.do} §0.8) decide entre quiénes se reparte el gasto de cada
-institución. {cmd:bolsillo} (default) lo reparte según el gasto de bolsillo en salud; {cmd:uso}, entre quienes se
-atendieron en ella, con {view "${SIMROOT}/00_comandos/SaludUso.sthlp":SaludUso}. Los totales por institución y los
-montos por derechohabiente no cambian.
+institución. {cmd:uso} (default desde el 28-dic-2026) lo reparte entre quienes se atendieron en ella, con
+{view "${SIMROOT}/00_comandos/SaludUso.sthlp":SaludUso}; {cmd:bolsillo}, según el gasto de bolsillo en salud. Los
+totales por institución y los montos por derechohabiente no cambian.
 {p_end}
 
 {hline}

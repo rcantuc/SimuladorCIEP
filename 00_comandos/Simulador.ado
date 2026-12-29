@@ -1180,11 +1180,18 @@ program graphpiramide
 		label define over 1 "Deciles I-V" 2 "VI-IX" 3 "X"
 		label values over over
 		collapse (sum) porcentaje=`POR', by(sexo grupo_edad over)
-		reshape wide porcentaje, i(sexo grupo_edad) j(over)
-		reshape wide porcentaje*, i(sexo) j(grupo_edad)
-		reshape long porcentaje1 porcentaje2 porcentaje3, i(sexo) j(grupo_edad)
-		reshape long porcentaje, i(sexo grupo_edad) j(over)
-		replace porcentaje = 0 if porcentaje == .
+		* Las seis listas traen siempre los 22 grupos de edad, de 105-109 a 0-4, con cero donde no hay nadie (decisión de Ricardo, 28-dic-2026).
+		* Antes, un grupo sin nadie en la muestra no se imprimía y la lista salía más corta. Se agrega una celda en cero por sexo, grupo y decil
+		* y se vuelve a sumar: las celdas que ya existían no cambian. Si alguien tuviera 110 años o más, el grupo 23 se conserva. *
+		summarize grupo_edad, meanonly
+		local grupos = max(22, r(max))
+		local celdas = _N
+		set obs `=`celdas' + 6*`grupos''
+		replace sexo = 1 + (_n - `celdas' > 3*`grupos') if _n > `celdas'
+		replace grupo_edad = 1 + mod(floor((_n - `celdas' - 1)/3), `grupos') if _n > `celdas'
+		replace over = 1 + mod(_n - `celdas' - 1, 3) if _n > `celdas'
+		replace porcentaje = 0 if _n > `celdas'
+		collapse (sum) porcentaje, by(sexo grupo_edad over)
 
 		forvalues k=`=_N'(-1)1 {
 			if sexo[`k'] == 1 {

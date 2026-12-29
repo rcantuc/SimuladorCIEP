@@ -23,8 +23,8 @@ Ricardo Cantú Calderón {c |} {browse "mailto:ricardocantu@ciep.mx":ricardocant
 {cmd:SaludUso} crea, para cada persona de la base en memoria, su peso en el gasto público en salud de cada
 institución: {bf:uso_imss}, {bf:uso_issste}, {bf:uso_ssa} (Secretaría de Salud e IMSS-Bienestar) y {bf:uso_pemdef}
 (Pemex, Defensa y Marina). Cada peso, multiplicado por {it:factor}, suma 1. Es la regla
-{cmd:salud_reparto = uso} de {cmd:SIM.do} §0.8; la usan {cmd:GastoPC}, {cmd:NTA.do} §4.5 y {cmd:PerfilesSim.do} §5,
-que alimenta la proyección de {cmd:FiscalGap}.
+{cmd:salud_reparto = uso} de {cmd:SIM.do} §0.8, el valor por omisión desde el 28-dic-2026; la usan {cmd:GastoPC},
+{cmd:NTA.do} §4.5 y {cmd:PerfilesSim.do} §5, que alimenta la proyección de {cmd:FiscalGap}.
 {p_end}
 
 {pstd}
@@ -60,6 +60,10 @@ En {cmd:r()}: {cmd:r(h)}, {cmd:r(h_issste)} (la que saldría con los datos del I
 {marker decisions}{...}
 {title:Decisiones}
 
+{phang}{bf:Valor por omisión.} Desde el 28-dic-2026, {cmd:salud_reparto} vale {cmd:uso} si no se indica otra cosa
+(decisión de Ricardo Cantú). {cmd:bolsillo}, el reparto según el gasto de bolsillo en salud, sigue como opción. La
+banda de encuestas de las entidades se hace con el mismo valor: {cmd:vintage-aportaciones.do} lo lee de
+{cmd:SIM.do} §0.8.{p_end}
 {phang}{bf:INSABI.} En las ENIGH 2020 y 2022, quien se atendió en el INSABI ({it:servmed_12}) cuenta en Secretaría de
 Salud e IMSS-Bienestar. Si la encuesta no trae esa clave, no se usa.{p_end}
 {phang}{bf:Parte de hospital del ISSSTE.} Se usa la {it:h} del IMSS, 0.4004, como en todas las instituciones. Con los

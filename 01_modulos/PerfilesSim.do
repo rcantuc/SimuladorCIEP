@@ -11,7 +11,8 @@
 **   users/<id>/bootstraps/<bootstrap>/<var>RECprom.dta (§8), que es lo que lee FiscalGap (sin fallback: si falta, aborta con la receta).
 ** §4 Decisiones: salud_reparto (SIM.do §0.8; decisión de Ricardo, 27-dic-2026) = bolsillo (Salud ∝ gasto de bolsillo en salud, gas_pc_Salu) | uso (el
 **   presupuesto de cada institución entre quienes se atendieron en ella: SaludUso.ado), igual que GastoPC §4 y NTA §4.5. El total es el del PEF con
-**   los dos; cambia quién lo recibe y, con eso, los beneficiarios por edad y sexo que FiscalGap §5.2 proyecta.
+**   los dos; cambia quién lo recibe y, con eso, los beneficiarios por edad y sexo que FiscalGap §5.2 proyecta. Por omisión, uso (decisión de
+**   Ricardo, 28-dic-2026); bolsillo sigue como opción.
 ** §6 Salidas (procedencia: README.md «Opciones globales», bootstrap; runbook §12 inventario «users/ricardo/bootstraps»):
 **   | Archivo / JSON / figura | Qué contiene | Quién lo consume | Check de CI que lo protege |
 **   | users/<id>/bootstraps/<bootstrap>/<var>RECprom.dta | promedio de las réplicas bootstrap de cada variable (perfil, incidencia, ciclo, proyección) | FiscalGap (sin fallback); viajan al VPS en la Fase 3b-bis de publicar-vps.sh | sin protección automática — gate humano (la corrida completa; FiscalGap aborta si faltan) |
@@ -103,8 +104,8 @@ local Energía = r(Energia)
 local Federalizado = r(Federalizado)
 
 * salud_reparto = uso (SIM.do §0.8): presupuesto de salud por institución, con la misma partición que NTA.do §1 (sin inversión, que va en proporción a
-* lo ya recibido, así que no cambia las partes). *
-if "$salud_reparto" == "" global salud_reparto "bolsillo"
+* lo ya recibido, así que no cambia las partes). Sin el global, uso: el valor por omisión de SIM.do §0.8 desde el 28-dic-2026. *
+if "$salud_reparto" == "" global salud_reparto "uso"
 if !inlist("$salud_reparto", "bolsillo", "uso") {
 	noisily _log aviso, tipo(IMPORTANTE) texto(`"PerfilesSim: salud_reparto = "$salud_reparto" no es bolsillo | uso"') ref("SIM.do §0.8") rojo
 	exit 198
