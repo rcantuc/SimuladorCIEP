@@ -9,6 +9,10 @@
 **   agregados del PEF (§1 macros: educación, otros gastos, infraestructura) y de la LIF (§2) del año del Paquete, ajusta la población (§3) y el SCN (§4),
 **   construye las variables de ingresos y gastos totales por persona (§5) y promedia las réplicas bootstrap de Simulador en
 **   users/<id>/bootstraps/<bootstrap>/<var>RECprom.dta (§8), que es lo que lee FiscalGap (sin fallback: si falta, aborta con la receta).
+** §4 Decisiones: salud_reparto (SIM.do §0.8; decisión de Ricardo, 27-dic-2026) = bolsillo (Salud ∝ gasto de bolsillo en salud, gas_pc_Salu) | uso (el
+**   presupuesto de cada institución entre quienes se atendieron en ella: SaludUso.ado), igual que GastoPC §4 y NTA §4.5. El total es el del PEF con
+**   los dos; cambia quién lo recibe y, con eso, los beneficiarios por edad y sexo que FiscalGap §5.2 proyecta. Por omisión, uso (decisión de
+**   Ricardo, 28-dic-2026); bolsillo sigue como opción.
 ** §6 Salidas (procedencia: README.md «Opciones globales», bootstrap; runbook §12 inventario «users/ricardo/bootstraps»):
 **   | Archivo / JSON / figura | Qué contiene | Quién lo consume | Check de CI que lo protege |
 **   | users/<id>/bootstraps/<bootstrap>/<var>RECprom.dta | promedio de las réplicas bootstrap de cada variable (perfil, incidencia, ciclo, proyección) | FiscalGap (sin fallback); viajan al VPS en la Fase 3b-bis de publicar-vps.sh | sin protección automática — gate humano (la corrida completa; FiscalGap aborta si faltan) |
@@ -98,6 +102,22 @@ local Educacion = r(Educacion)
 local Salud = r(Salud)
 local Energía = r(Energia)
 local Federalizado = r(Federalizado)
+
+* salud_reparto = uso (SIM.do §0.8): presupuesto de salud por institución, con la misma partición que NTA.do §1 (sin inversión, que va en proporción a
+* lo ya recibido, así que no cambia las partes). Sin el global, uso: el valor por omisión de SIM.do §0.8 desde el 28-dic-2026. *
+if "$salud_reparto" == "" global salud_reparto "uso"
+if !inlist("$salud_reparto", "bolsillo", "uso") {
+	noisily _log aviso, tipo(IMPORTANTE) texto(`"PerfilesSim: salud_reparto = "$salud_reparto" no es bolsillo | uso"') ref("SIM.do §0.8") rojo
+	exit 198
+}
+if "$salud_reparto" == "uso" {
+	quietly PEF if anio == `1' & divCIEP == "Salud" & divSIM != "Inversión" & transf_gf == 0, anio(`1') base
+	foreach par in "SalIMSS ramo==50" "SalISSSTE ramo==51" "SalPemDef inlist(ramo,52,7,13)" "SalSSA !inlist(ramo,50,51,52,7,13)" {
+		gettoken nm cual : par
+		quietly summarize gasto if `cual', meanonly
+		local `nm' = r(sum)
+	}
+}
 
 ** 1.3 Infraestructura **
 PEF if divCIEP == "Otras inversiones", anio(`1') by(entidad) min(0) nographs
@@ -459,7 +479,18 @@ label var Educacion "Educación"
 noisily _perfil_grupo Educacion, anio(`1')
 
 ** (-) Salud **
-Distribucion Salud, relativo(gas_pc_Salu) macro(`Salud')
+* salud_reparto = uso: el presupuesto de cada institución, según SaludUso.ado; bolsillo: ∝ gas_pc_Salu *
+local relSalud "gas_pc_Salu"
+if "$salud_reparto" == "uso" {
+	noisily SaludUso, anio(`anioenigh')
+	tempvar relSalud
+	g double `relSalud' = `SalIMSS'*uso_imss + `SalISSSTE'*uso_issste + `SalSSA'*uso_ssa + `SalPemDef'*uso_pemdef
+}
+Distribucion Salud, relativo(`relSalud') macro(`Salud')
+if "$salud_reparto" == "uso" {
+	quietly summarize Salud [fw=factor], meanonly
+	noisily _log gate, texto("Σ Salud por uso = PEF `1'") a(`=r(sum)') b(`Salud')
+}
 label var Salud "Salud"
 noisily _perfil_grupo Salud, anio(`1') //poblacion(defunciones)
 

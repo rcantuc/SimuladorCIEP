@@ -1186,28 +1186,28 @@ program graphpiramide
 		reshape long porcentaje, i(sexo grupo_edad) j(over)
 		replace porcentaje = 0 if porcentaje == .
 
-		forvalues k=`=_N'(-1)1 {
-			if sexo[`k'] == 1 {
-				if over[`k'] == 1 {
-					local aportHIV = "`aportHIV' `=string(`=porcentaje[`k']',"%8.3f")',"
+		* Las seis listas traen siempre los 22 grupos de edad, de 105-109 a 0-4, con cero donde no hay nadie (decisión de Ricardo, 28-dic-2026).
+		* Antes, un grupo sin nadie en la muestra no se imprimía y la lista salía más corta. La base no se toca ni se reordena (un ordenamiento
+		* más cambia los empates de los que siguen en la sesión): se anota en qué fila está cada celda y la que falta se escribe en cero. Si
+		* alguien tuviera 110 años o más, el grupo 23 se conserva. *
+		summarize grupo_edad, meanonly
+		local grupos = max(22, r(max))
+		forvalues k = 1/`=_N' {
+			if sexo[`k'] < . & over[`k'] < . & grupo_edad[`k'] < . local fila_`=sexo[`k']'_`=over[`k']'_`=grupo_edad[`k']' = `k'
+		}
+		local j = 0
+		foreach nm in HIV HVIIX HX MIV MVIIX MX {
+			local j = `j' + 1
+			local s = cond(`j' <= 3, 1, 2)
+			local o = mod(`j' - 1, 3) + 1
+			forvalues g = `grupos'(-1)1 {
+				local k "`fila_`s'_`o'_`g''"
+				if "`k'" == "" {
+					local aport`nm' = "`aport`nm'' 0.000,"
 				}
-				if over[`k'] == 2 {
-					local aportHVIIX = "`aportHVIIX' `=string(`=porcentaje[`k']',"%8.3f")',"
+				else {
+					local aport`nm' = "`aport`nm'' `=string(`=porcentaje[`k']',"%8.3f")',"
 				}
-				if over[`k'] == 3 {
-					local aportHX = "`aportHX' `=string(`=porcentaje[`k']',"%8.3f")',"			
-				}
-			}
-			if sexo[`k'] == 2 {
-				if over[`k'] == 1 {
-					local aportMIV = "`aportMIV' `=string(`=porcentaje[`k']',"%8.3f")',"
-				}
-				if over[`k'] == 2 {
-					local aportMVIIX = "`aportMVIIX' `=string(`=porcentaje[`k']',"%8.3f")',"
-				}
-				if over[`k'] == 3 {
-					local aportMX = "`aportMX' `=string(`=porcentaje[`k']',"%8.3f")',"			
-				}		
 			}
 		}
 		* --- aportaciones-nacional.json (inicio) --- 8.16b: los mismos seis vectores sin redondear. output.txt imprime
@@ -1222,13 +1222,15 @@ program graphpiramide
 			local s = cond(`j' <= 3, 1, 2)
 			local o = mod(`j' - 1, 3) + 1
 			local lista ""
-			forvalues k = `=_N'(-1)1 {
-				if sexo[`k'] == `s' & over[`k'] == `o' {
+			forvalues g = `grupos'(-1)1 {
+				local k "`fila_`s'_`o'_`g''"
+				local v "0"
+				if "`k'" != "" {
 					local v = trim(string(porcentaje[`k'], "%18.0g"))
 					if substr("`v'", 1, 1) == "." local v = "0`v'"
 					if substr("`v'", 1, 2) == "-." local v = "-0" + substr("`v'", 2, .)
-					local lista "`lista'`v', "
 				}
+				local lista "`lista'`v', "
 			}
 			local lista = substr("`lista'", 1, strlen("`lista'") - 2)
 			file write `fh' `"  "APORT`nm'": [`lista']`=cond(`j' < 6, ",", "")'"' _n

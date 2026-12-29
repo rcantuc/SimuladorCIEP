@@ -60,8 +60,9 @@
 * §3 Procedimiento — CONVENCIONES (decisiones firmadas NTA-1 y NTA-1b; no se reabren aquí): cómo se construye cada término de la identidad:
 *   C          = consumo privado a PRECIOS DE COMPRADOR (gas_pc_*, anclado a ConHog) + gasto_anualComprasN (la corrección del
 *                motor por compras netas de no residentes: C es el de los residentes) + consumo público INDIVIDUAL = D.63
-*                (SerEGob con el perfil de matrícula de PerfilesSim.do l. 365-443, SaluGob ∝ gas_pc_SaluT, resto individual per
-*                cápita) + consumo público COLECTIVO = ConGob − D.63 per cápita a todas las personas (sin dimensión de edad).
+*                (SerEGob con el perfil de matrícula de PerfilesSim.do l. 365-443, SaluGob ∝ gas_pc_SaluT o, con salud_reparto = uso,
+*                según la institución donde se atendió cada quien (SaludUso.ado), resto individual per cápita) + consumo público
+*                COLECTIVO = ConGob − D.63 per cápita a todas las personas (sin dimensión de edad).
 *   τ⁻ público = lo que los hogares pagan en S.14: ISR de personas físicas (asalariados con retenciones + PF, LIF), cuotas a la
 *                seguridad social (cuotasTP + infonavit una sola vez; ancla nta_cuotas: D.61 − D.614 de S.14 | LIF CUOTAS) e
 *                indirectos anclados a LIF (IVA, IEPS, ISAN, importaciones). FUERA: ISR_PM y OTROSK (los pagan las sociedades
@@ -356,6 +357,27 @@ local Adultos = r(educacion_para_adultos)
 local Posgrado = r(posgrado)
 local OtrosEdu = r(Gasto_neto) - `Basica' - `Media' - `Superior' - `Adultos' - `Posgrado'
 
+* salud_reparto = uso (SIM.do §0.8): presupuesto de salud del año por institución, sin inversión (que va en proporción a lo ya recibido, así que no
+* cambia las partes). Secretaría de Salud e IMSS-Bienestar = todo lo que no es IMSS (50), ISSSTE (51), Pemex (52), Defensa (7) ni Marina (13).
+* Sin el global, uso: el valor por omisión de SIM.do §0.8 desde el 28-dic-2026 (decisión de Ricardo). *
+if "$salud_reparto" == "" global salud_reparto "uso"
+if !inlist("$salud_reparto", "bolsillo", "uso") {
+	noisily _log aviso, tipo(IMPORTANTE) texto(`"NTA: salud_reparto = "$salud_reparto" no es bolsillo | uso"') ref("SIM.do §0.8") rojo
+	exit 198
+}
+if "$salud_reparto" == "uso" {
+	quietly PEF if anio == `anio' & divCIEP == "Salud" & divSIM != "Inversión" & transf_gf == 0, anio(`anio') base
+	foreach par in "SalIMSS ramo==50" "SalISSSTE ramo==51" "SalPemDef inlist(ramo,52,7,13)" "SalSSA !inlist(ramo,50,51,52,7,13)" {
+		gettoken nm cual : par
+		quietly summarize gasto if `cual', meanonly
+		local `nm' = r(sum)
+	}
+	quietly summarize gasto, meanonly
+	noisily _log gate, texto("Salud por institución = PEF sin inversión") a(`SalIMSS' + `SalISSSTE' + `SalPemDef' + `SalSSA') b(`=r(sum)')
+	noisily _log linea "Salud `anio', miles de millones: IMSS `=strtrim(string(`SalIMSS'/1e9, "%9.1fc"))'; ISSSTE `=strtrim(string(`SalISSSTE'/1e9, "%9.1fc"))'; SSa e IMSS-B `=strtrim(string(`SalSSA'/1e9, "%9.1fc"))'; Pemex y Fuerzas Armadas `=strtrim(string(`SalPemDef'/1e9, "%9.1fc"))'"
+	local flags `"`flags' "salud_reparto = uso (en prueba; firmado bolsillo): salud publica en especie segun la institucion donde se atendio cada quien (SaludUso.ado)""'
+}
+
 * 8.16a: tabla vertical de anclas (_tabla_anclas.ado; catalogo 05_scripts/scn-cuentas.csv); solo cambia el log *
 _tabla_anclas clear
 _tabla_anclas add, codigo(724600) sector("S.14+S.15") fuente("BIE 724600 · asset") valor(`ConHog') variable(Cpriv) nota("consumo de hogares e ISFLSH en territorio; Cpriv = Σ gas_pc_* anclado + compras netas (724777)")
@@ -631,7 +653,16 @@ if `RestoInd' < 0 {
 	local flags `"`flags' "SerEGob + SaluGob > D.63: educación y salud en especie escaladas por `=string(`fEsp', "%6.4f")'""'
 }
 Distribucion CpubEduc, relativo(`educ') macro(`=`SerEGob'*`fEsp'')
-Distribucion CpubSalud, relativo(gas_pc_SaluT) macro(`=`SaluGob'*`fEsp'')
+* salud_reparto = uso: SaluGob se parte entre instituciones como el PEF del año y, en cada una, según SaludUso.ado; bolsillo: ∝ gas_pc_SaluT *
+local reglaSalud "salud ∝ gasto privado"
+local relSalud "gas_pc_SaluT"
+if "$salud_reparto" == "uso" {
+	local reglaSalud "salud por uso de cada institución"
+	noisily SaludUso, anio(`anio')
+	tempvar relSalud
+	g double `relSalud' = `SalIMSS'*uso_imss + `SalISSSTE'*uso_issste + `SalSSA'*uso_ssa + `SalPemDef'*uso_pemdef
+}
+Distribucion CpubSalud, relativo(`relSalud') macro(`=`SaluGob'*`fEsp'')
 Distribucion CpubRestoInd, relativo(pob) macro(`RestoInd')
 egen double CpubInd = rsum(CpubEduc CpubSalud CpubRestoInd)
 * 8.17 (CUAD-2 §5 S.13; hub = inbd): el consumo colectivo es P.32 del gobierno general (CSI_112 f.168), no ConGob BIE − D.63 (que mezclaba el vintage
@@ -644,7 +675,7 @@ if "$hub" == "inbd" & `P32Gob' < . {
 Distribucion CpubCol, relativo(pob) macro(`Colectivo')
 g double Cpub = CpubInd + CpubCol
 label var CpubEduc "Consumo público individual: educación (SerEGob, perfil de matrícula)"
-label var CpubSalud "Consumo público individual: salud (SaluGob ∝ gas_pc_SaluT)"
+label var CpubSalud "Consumo público individual: salud (SaluGob`=cond("$salud_reparto" == "uso", ", por uso de cada institución", " ∝ gas_pc_SaluT")')"
 label var CpubRestoInd "Consumo público individual: resto de D.63 (per cápita, perfil PerfilesSim «otros gastos»)"
 label var CpubInd "Consumo público individual = D.63 TransfEspecie = τ⁺ público en especie"
 label var CpubCol "Consumo público colectivo (per cápita, sin dimensión de edad) = τ⁺ público colectivo (hub = inbd: P.32 S.13 CSI; si no ConGob − D.63)"
@@ -1344,7 +1375,7 @@ file write `fh' `""impuestos_productos":{"ImpNetosProd_D21_D31":`=trim(string(`I
 file write `fh' `""tau_mas_efectivo":{"PEF_ENIGH_pre":`=trim(string(`TpubEf_pre', "`fm'"))',"D62":`=trim(string(`PrestSocHog', "`fm'"))',"D759":`=trim(string(`OtrasTransfHog', "`fm'"))',"TauPubS14":`=trim(string(`TauPubS14', "`fm'"))',"factor":`=trim(string(`fTau', "%12.8f"))',"nta_anclaTau":"$nta_anclaTau","final":`=trim(string(scalar(NTATpubEf0), "`fm'"))',"regla":"un solo factor global multiplicativo sobre pensiones, Pensión Bienestar y becas/programas"},"' _n
 file write `fh' `""d8":{"AjustePension_D8":`=trim(string(`AjustePension', "`fm'"))',"YA_d8_micro":`=trim(string(scalar(NTAD8Nac), "`fm'"))',"nta_d8":"$nta_d8","personas_con_cuotas":`Ncotiz'},"' _n
 file write `fh' `""tau_menos":{"directos":`=trim(string(scalar(NTATmenDir0), "`fm'"))',"cuotas":`=trim(string(scalar(NTACuotasNac), "`fm'"))',"cuotas_ancla":"$nta_cuotas","CuotasHogS14_D61_menos_D614":`=trim(string(`CuotasHogS14', "`fm'"))',"LIF_CUOTAS":`=trim(string(`CUOTAS', "`fm'"))',"indirectos":`=trim(string(scalar(NTATmenInd0), "`fm'"))',"fuera_ISRPM_OTROSK":`=trim(string(scalar(NTATmenFueraNac), "`fm'"))',"LIF_ISRPM":`=trim(string(`ISRPM', "`fm'"))',"LIF_OTROSK":`=trim(string(`OTROSK', "`fm'"))'},"' _n
-file write `fh' `""congob":{"ConGob":`=trim(string(`ConGob', "`fm'"))',"individual_D63":`=trim(string(scalar(NTACpubIndNac), "`fm'"))',"TransfEspecie":`=trim(string(`TransfEspecie', "`fm'"))',"educacion":`=trim(string(scalar(NTACpubEduc0), "`fm'"))',"salud":`=trim(string(scalar(NTACpubSalud0), "`fm'"))',"resto_individual_per_capita":`=trim(string(scalar(NTACpubRestoInd0), "`fm'"))',"colectivo_per_capita":`=trim(string(scalar(NTACpubColNac), "`fm'"))',"factor_educ_salud":`=trim(string(`fEsp', "%12.8f"))',"regla":"individual = D.63 con perfil de edad (educación matrícula, salud ∝ gasto privado, resto per cápita) = τ⁺ en especie; colectivo = ConGob − D.63 per cápita = τ⁺ colectivo; ambos en C público"},"' _n
+file write `fh' `""congob":{"ConGob":`=trim(string(`ConGob', "`fm'"))',"individual_D63":`=trim(string(scalar(NTACpubIndNac), "`fm'"))',"TransfEspecie":`=trim(string(`TransfEspecie', "`fm'"))',"educacion":`=trim(string(scalar(NTACpubEduc0), "`fm'"))',"salud":`=trim(string(scalar(NTACpubSalud0), "`fm'"))',"resto_individual_per_capita":`=trim(string(scalar(NTACpubRestoInd0), "`fm'"))',"colectivo_per_capita":`=trim(string(scalar(NTACpubColNac), "`fm'"))',"factor_educ_salud":`=trim(string(`fEsp', "%12.8f"))',"regla":"individual = D.63 con perfil de edad (educación matrícula, `reglaSalud', resto per cápita) = τ⁺ en especie; colectivo = ConGob − D.63 per cápita = τ⁺ colectivo; ambos en C público"},"' _n
 file write `fh' `""grupos":["' _n
 forvalues g = 0/5 {
 	if `g' == 0 local lab "Total"
