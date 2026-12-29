@@ -65,3 +65,26 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 - **Ningún documento de norma registra cambios del Simulador.** Eso es exclusivo de `CHANGELOG.md`. Una bitácora interna, si existe, anota solo ediciones del propio documento; no se abren bitácoras nuevas. (Regla desde 2026-10-03, cuando la bitácora del documento de arquitectura —que había crecido a 57 filas duplicando al CHANGELOG— se congeló en `historico/bitacora-arquitectura.md`.)
 - **Los documentos de diseño de otros productos** van en subcarpeta propia con README, no en la raíz.
 - **Este índice se actualiza en el mismo commit** que agrega, mueve o archiva un documento.
+
+## Vocabulario del equipo
+
+Los términos de los documentos de esta carpeta (antes `glosario-ciep.md`, de mayo de 2026, fundido aquí en 8.18a-2). Registro formal en la documentación; en conversación y presentaciones se aceptan las formas coloquiales.
+
+| Concepto | Término formal | Coloquial aceptable |
+|---|---|---|
+| Quien desarrolla y mantiene el Simulador | **Investigador principal** | |
+| Co-desarrolladores futuros | **Investigadores colaboradores** | |
+| Equipo CIEP que usa el Simulador como herramienta | **Investigadores** | |
+| Personas que usan la herramienta web pública | **Usuarios externos** | |
+| Release | **Publicación** (verbo: «publicar una versión») | release |
+| Tag | **Etiqueta de versión** | tag |
+| Repositorio Git en GitHub | **Código del Simulador** | repo |
+| Carpeta Dropbox que recibe la versión publicada | **Carpeta del Simulador para investigadores** | |
+| Rama Git de desarrollo | **Rama de trabajo** | |
+| Archivo manifest con SHA-256 de datos | **Catálogo de datos asociados** | manifest |
+| Los tres simuladores web del CIEP (Fiscal, IEPS al tabaco, tenencia vehicular) | **Simuladores CIEP** (cuando se dice así, una política aplica a los tres; «el Simulador Fiscal CIEP» aplica solo a ese) | Simuladores fiscales CIEP |
+| Productos digitales + infraestructura (hosting, VPS) + dominios `*.ciep.mx` | **Ecosistema CIEP** | Ecosistema digital del CIEP |
+| Productos narrativos vinculados a proyectos bandera, sin código de cálculo | **Micrositios** | Micrositios narrativos |
+| Herramienta donde viven los valores reales de las credenciales | **Gestor de secretos institucional** (adopción formal pendiente) | |
+
+Se conservan en inglés, con explicación la primera vez: `Git`, `GitHub`, `commit`, `push`, `pull`, `branch` (junto a «rama»), `merge`, `rewrite`, `SHA`. No se usan: «mantenedor» (→ investigador principal / colaborador) ni «audit trail», «single source of truth», «build artifact» (se describen en español llano). «Canónico» y «sidecar» sí se usan desde v8.14 (datos canónicos de `-datos`, sidecar de datos de la Release): la prohibición del glosario de mayo se retiró al fundirlo.
