@@ -828,3 +828,10 @@ body.metodo {
 	font-size: 14px;
 	margin-top: 18px;
 }
+
+/* Barras dentro de la celda en las tablas del texto para personas (colores p1 y p4 de scheme-ciep.scheme) */
+.metodo-barra-celda { position: relative; width: 26%; min-width: 150px; }
+.metodo-barra { position: absolute; left: 0; top: 22%; bottom: 22%; opacity: .28; border-radius: 0 2px 2px 0; }
+.metodo-barra-1 { background: rgb(255, 128, 0); }
+.metodo-barra-2 { background: rgb(23, 151, 201); }
+.metodo-barra-num { position: relative; }

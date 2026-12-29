@@ -283,8 +283,18 @@
 			else if (b.tipo === 'notas') art.appendChild(el('p', {'class': 'metodo-personas-notas'}, b.lista.map(function (x) { return '<sup>' + esc(x.marca) + '</sup> ' + mdp(x.texto); }).join('<br>')));
 			else if (b.tipo === 'tabla') {
 				var der = function (i) { return b.alinea[i] === 'd' ? ' class="metodo-personas-der"' : ''; };
-				var h = '<table class="table table-sm metodo-tabla metodo-personas-tabla"><thead><tr>' + b.columnas.map(function (c, i) { return '<th' + der(i) + '>' + mdp(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-					b.filas.map(function (f) { return '<tr>' + f.map(function (v, i) { return '<td' + der(i) + '>' + mdp(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+				// Barras dentro de la celda (variante elegida por Ricardo; ver CHANGELOG): solo dibujan la cifra que el texto ya trae;
+				// la escala es el máximo de las columnas pedidas, o `escala` si el texto la fija.
+				var cols = b.barras ? b.barras.columnas : [], tope = b.barras && b.barras.escala ? b.barras.escala : 0;
+				var num = function (v) { var t = String(v).trim(); return /^-?\d{1,3}(,\d{3})*(\.\d+)?$/.test(t) || /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t.replace(/,/g, '')) : null; };
+				if (cols.length && !tope) b.filas.forEach(function (f) { cols.forEach(function (c) { var n = num(f[c]); if (n !== null && n > tope) tope = n; }); });
+				var celda = function (v, i) {
+					var k = cols.indexOf(i), n = k < 0 ? null : num(v);
+					if (n === null || !tope) return '<td' + der(i) + '>' + mdp(v) + '</td>';
+					return '<td class="metodo-personas-der metodo-barra-celda"><span class="metodo-barra metodo-barra-' + (k % 2 + 1) + '" style="width:' + Math.max(0, Math.min(100, 100 * n / tope)).toFixed(2) + '%"></span><span class="metodo-barra-num">' + mdp(v) + '</span></td>';
+				};
+				var h = '<table class="table table-sm metodo-tabla metodo-personas-tabla' + (cols.length ? ' metodo-personas-barras' : '') + '"><thead><tr>' + b.columnas.map(function (c, i) { return '<th' + der(i) + '>' + mdp(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+					b.filas.map(function (f) { return '<tr>' + f.map(celda).join('') + '</tr>'; }).join('') + '</tbody></table>';
 				art.appendChild(el('div', {'class': 'table-responsive metodo-tabla-caja'}, h));
 			}
 		});

@@ -13073,7 +13073,13 @@
         "4,347.294",
         "no se ajusta: se reparte"
        ]
-      ]
+      ],
+      "barras": {
+       "columnas": [
+        1,
+        2
+       ]
+      }
      },
      {
       "tipo": "notas",
@@ -13147,7 +13153,7 @@
      },
      {
       "tipo": "texto",
-      "texto": "**3. Ajustar cada tipo a su total.** Hay cuatro maneras:"
+      "texto": "**3. Ajustar cada tipo a su total.** Hay tres maneras:"
      },
      {
       "tipo": "tabla",
@@ -13216,7 +13222,13 @@
         "7,793.229",
         "23.148"
        ]
-      ]
+      ],
+      "barras": {
+       "columnas": [
+        2
+       ],
+       "escala": 100
+      }
      },
      {
       "tipo": "texto",
@@ -13250,7 +13262,7 @@
      },
      {
       "tipo": "texto",
-      "texto": "Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año y explicaba 87 % del ahorro de los hogares. Una cifra nacional no puede depender de un registro."
+      "texto": "Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año. Una cifra nacional no puede depender de un registro."
      },
      {
       "tipo": "texto",
@@ -13408,7 +13420,7 @@
        ],
        [
         "Ingresos más altos",
-        "La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró: un solo registro pasa de explicar 30.3 % del ahorro a 33.9 %. Se queda el tope",
+        "La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró. Se queda el tope",
         "FLAG 17, 44"
        ],
        [
@@ -13471,7 +13483,7 @@
      }
     ],
     "ruta": "02_governance/1_metodologia/1_hogares.md",
-    "sha256": "c6a0369019cc"
+    "sha256": "206d05985174"
    }
   },
   {

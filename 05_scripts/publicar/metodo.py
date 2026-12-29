@@ -964,13 +964,23 @@ PERSONAS = {
 
 def leer_personas(ruta, texto):
     """Markdown llano → {titulo, entrada, bloques}. Bloques: titulo (nivel 2 o 3), texto, lista, tabla (con la alineación de
-    cada columna), notas («^n …» al pie de una tabla) y codigo (bloque entre ```). El párrafo «**Estado:** …» es de gobierno
+    cada columna), notas («^n …» al pie de una tabla) y codigo (bloque entre ```). Una tabla precedida de «<!-- barras: … -->» lleva
+    `barras = {columnas, escala}`: la página dibuja una barra en esas celdas, a escala común (o de 0 a `escala`). El párrafo «**Estado:** …» es de gobierno
     del documento y no se publica."""
     lineas = texto.split('\n')
     titulo, entrada, bloques, i = '', '', [], 0
+    barras = None       # «<!-- barras: 2,3 -->» o «<!-- barras: 3 de 100 -->» antes de una tabla: columnas (desde 1) con barra
     while i < len(lineas):
         l = lineas[i].rstrip()
         if not l.strip():
+            i += 1
+        elif l.startswith('<!--'):
+            # Comentario invisible: no se publica. El único que se lee es el que pide barras en la tabla que sigue.
+            m = re.match(r'<!--\s*barras:\s*(\d+(?:\s*,\s*\d+)*)(?:\s+de\s+(\d+))?\s*-->\s*$', l)
+            if m:
+                barras = dict(columnas=[int(x) - 1 for x in m.group(1).split(',')])
+                if m.group(2):
+                    barras['escala'] = int(m.group(2))
             i += 1
         elif l.startswith('```'):
             j = i + 1
@@ -994,6 +1004,9 @@ def leer_personas(ruta, texto):
             ancho = len(filas[0])
             bloques.append(dict(tipo='tabla', columnas=filas[0], alinea=(alinea + ['i'] * ancho)[:ancho],
                                 filas=[(f + [''] * ancho)[:ancho] for f in filas[2:]]))
+            if barras:
+                bloques[-1]['barras'] = barras
+                barras = None
             i = j
         elif re.match(r'\^\d+ ', l):
             notas = []

@@ -13042,6 +13042,12 @@
        "d",
        "d"
       ],
+      "barras": {
+       "columnas": [
+        1,
+        2
+       ]
+      },
       "filas": [
        [
         "Salarios^1",
@@ -13147,7 +13153,7 @@
      },
      {
       "tipo": "texto",
-      "texto": "**3. Adjust each type to its total.** There are four ways:"
+      "texto": "**3. Adjust each type to its total.** There are three ways:"
      },
      {
       "tipo": "tabla",
@@ -13205,6 +13211,12 @@
        "d",
        "d"
       ],
+      "barras": {
+       "columnas": [
+        2
+       ],
+       "escala": 100
+      },
       "filas": [
        [
         "Labor income",
@@ -13250,7 +13262,7 @@
      },
      {
       "tipo": "texto",
-      "texto": "With no limit, a single record of the survey reached 1,679.1 million pesos a year and accounted for 87 % of household saving. A national figure cannot depend on one record."
+      "texto": "With no limit, a single record of the survey reached 1,679.1 million pesos a year. A national figure cannot depend on one record."
      },
      {
       "tipo": "texto",
@@ -13408,7 +13420,7 @@
        ],
        [
         "Highest incomes",
-        "The survey barely reaches them. The adjustment brings them closer; it does not observe them. Rebuilding the tail with a Pareto distribution was tested and did not improve it: a single record goes from accounting for 30.3 % of saving to 33.9 %. The cap stays",
+        "The survey barely reaches them. The adjustment brings them closer; it does not observe them. Rebuilding the tail with a Pareto distribution was tested and did not improve it. The cap stays",
         "FLAG 17, 44"
        ],
        [
@@ -13471,7 +13483,7 @@
      }
     ],
     "ruta": "02_governance/1_metodologia/1_hogares.md",
-    "sha256": "c6a0369019cc"
+    "sha256": "206d05985174"
    }
   },
   {

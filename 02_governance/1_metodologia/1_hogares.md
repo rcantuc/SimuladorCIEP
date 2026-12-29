@@ -17,6 +17,7 @@ El Simulador toma el total de las primeras y el reparto de la segunda. A ese aju
 
 El tamaño del ajuste cambia mucho según el tipo de ingreso:
 
+<!-- barras: 2,3 -->
 | Ingreso | La ENIGH capta | Cuentas nacionales | Ajuste medio |
 |---|---:|---:|---:|
 | Salarios^1 | 9,272.904 | 10,052.962 | 1.08 veces |
@@ -45,7 +46,7 @@ Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve l
 
 **2. Apartar lo que no es ingreso del año.** La venta de bienes, los préstamos, los retiros de ahorro y las herencias quedan fuera. Los donativos y los premios tampoco se ajustan.
 
-**3. Ajustar cada tipo a su total.** Hay cuatro maneras:
+**3. Ajustar cada tipo a su total.** Hay tres maneras:
 
 | Ingreso | Se ajusta a | Cómo se reparte la diferencia |
 |---|---|---|
@@ -57,6 +58,7 @@ Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve l
 
 **4. Separar trabajo y capital.** Los salarios son trabajo. Las rentas, la vivienda propia y los intereses y dividendos son capital. El ingreso de los negocios se divide: dos tercios son trabajo y un tercio es capital. Es una convención internacional, no una medición.
 
+<!-- barras: 3 de 100 -->
 | Resultado | Monto | % del PIB |
 |---|---:|---:|
 | Ingreso laboral | 15,124.113 | 44.923 |
@@ -76,7 +78,7 @@ Usamos **1.45**, la que más acercó el reparto del ISR al de Hacienda entre las
 
 ### El tope
 
-Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año y explicaba 87 % del ahorro de los hogares. Una cifra nacional no puede depender de un registro.
+Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año. Una cifra nacional no puede depender de un registro.
 
 El factor deja de crecer en el percentil 99.9 de cada tipo de ingreso:
 
@@ -136,7 +138,7 @@ La tolerancia es de una milmillonésima.
 |---|---|---|
 | Intereses y dividendos | El reparto entre personas es un supuesto | `d4_relativo` |
 | Cuasisociedades | Son negocios sin personalidad propia que llevan cuentas como una empresa. La ENIGH no distingue a sus dueños de los demás. El factor de 4.28 mezcla ingreso no reportado con ingreso que la encuesta no cubre | FLAG 42 |
-| Ingresos más altos | La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró: un solo registro pasa de explicar 30.3 % del ahorro a 33.9 %. Se queda el tope | FLAG 17, 44 |
+| Ingresos más altos | La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró. Se queda el tope | FLAG 17, 44 |
 | ISR de asalariados | El Simulador calcula 212.3 menos de lo que se recauda, en la v8.17.2. No es evasión | FLAG 27 |
 | Dos tercios y un tercio | La división también se aplica a los retiros de cuasisociedades, que en cuentas nacionales son renta de la propiedad | FLAG 46 |
 

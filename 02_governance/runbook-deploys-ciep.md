@@ -1155,12 +1155,17 @@ Lo ejecuta `05_scripts/publicar/publicador.sh`, un guion fijo que corre en la Ma
 - **Un rojo detiene todo.** No reintenta ni se salta pasos. Si el despliegue falla, `publicar-vps.sh` regresa solo a la
   versión anterior, como siempre.
 - **Orden `ensayo`:** hace todo, código incluido, menos publicar y desplegar. Sirve para probar la instalación.
+- **Orden `prepara`:** deja la versión en «listo para publicar». Corre `ritual.sh` (§14) sobre el commit de `master` que ya
+  trae la versión en `manifest.json`: primero `merge` y `baile`, y después el resto, con `--si`. Exige revisiones de GitHub en
+  verde y que la etiqueta todavía no exista. No pide código, porque no publica: solo ejecuta lo que `master` ya declara. Campos
+  opcionales: `Desde:` y `Hasta:` (un paso de `ritual.sh`), `Base nueva: sí` y `Mensaje:`. Una versión que cambia las cifras se
+  prepara en dos solicitudes, con el PR de fixtures en medio (§14.1, lección 18).
 - **Qué protege el código:** quien pueda escribir en la carpeta de la fila no puede publicar sin el correo de Ricardo.
   El código no se escribe en Dropbox ni en las bitácoras. Claude no lo busca en el correo: lo da Ricardo.
 - **Instalación, una vez:** `bash 05_scripts/publicar/instalar-publicador.sh`, desde `SimuladorCIEP-datos`. Lo corre Ricardo.
   Pide una contraseña de aplicación para enviar el correo y la guarda en el Llavero de la Mac. Lo instalado es una copia:
   un cambio del guion en el repositorio no surte efecto hasta volver a instalar.
-- **Qué no hace:** fusionar, crear la etiqueta, correr el ritual ni regresar a una versión anterior por orden.
+- **Qué no hace:** fusionar un PR, escribir el cambio de versión ni regresar a una versión anterior por orden.
 - **Para detenerlo:** el archivo `ALTO` en la fila, salvo durante un despliegue ya iniciado. Para apagarlo:
   `launchctl bootout gui/$(id -u)/mx.ciep.publicador`.
 - **Prueba:** `bash 05_scripts/pruebas/prueba-publicador.sh`, con dobles; corre en cada PR.
