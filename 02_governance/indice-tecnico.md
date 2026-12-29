@@ -27,7 +27,6 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 | `tokens.md` | Para quien usa o modifica el Simulador: el token del INEGI que viene incluido, cómo usar el propio y comprobarlo, y qué no subir al repositorio. |
 | `runbook-deploys-ciep.md` | Comandos para publicar un release a las tres caras (Git → endpoint Stata → VPS web), por tipo de release, con rollback. |
 | `runbook-actualizar-assets.md` | Qué es el manifiesto, por qué existe el candado `ensure_asset` y los pasos exactos para actualizar un archivo de datos sin romperlo. |
-| `checklist-adopcion-simulador.md` | El mínimo que debe cumplir cualquier otro simulador de la familia (Tabaco, Tenencia, HEEI…): repo privado sin secretos, README con datos externos, SemVer, token de cortesía, deploy verificado, validación de entrada, bitácora, precisión y baseline; con el estado de cada uno. |
 | [`../AGENTS.md`](../AGENTS.md) | Las reglas de operación de la familia de simuladores: quién hace qué, los encargos, cuándo hace falta el visto bueno de Ricardo, qué es intocable y los estándares de salida. Es copia fechada del texto único que mantiene Ricardo; cuando él lo cambia, un PR actualiza la copia. |
 
 ## Registro y datos operativos
@@ -47,13 +46,11 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 
 **`2_decisiones/`** — `decisiones.md`: qué se decidió, por qué y qué se descartó, con la clave de cada parámetro y dónde está cada firma. Una decisión nueva se agrega en el mismo PR que la aplica.
 
-**`paquete-economico/`** — Expediente de diseño del rediseño de `paqueteeconomico.ciep.mx` (nodos temáticos, independencia metodológica, piloto del nodo de deuda). Es un proyecto hermano que consume el Simulador, no una norma del Simulador. Tiene su propio README.
+**`paquete-economico/`** — Dos notas: por qué las cifras propias no tienen que coincidir con las oficiales, y cómo ver en local el nodo de deuda (la citan `01_modulos/nodos/`).
 
 **`perf/`** — Perfiles de rendimiento fechados del flujo web «Calcular» (dónde se va el tiempo, qué es invariante al escenario, metas propuestas). Son medición, no norma ni decisión; el instrumento es `05_scripts/pruebas/perfilar-web.sh`. Tiene su propio README.
 
 **`metodo/`** — Fuente de la página `/metodo` (prevista para v8.18): plantilla de capítulo y requerimientos del capítulo 0. El primer capítulo, `Households`, es `CUAD-0.md` (en la raíz de esta carpeta), memo de Cuadratura firmado por Ricardo el 2026-10-31 (la firma está en su §4.0, §4 y §10 bis) e implementado en v8.15b; `metodo/fuentes/` guarda los PDF citados con sha256. El segundo, `CUAD-1.md` (`Expenditure` y `TasasEfectivas`: Cuadratura II), fue firmado el 2026-11-07 (`CUAD-1-2-firma.md`: decisiones §B, regla de los tres árboles §C, estándar de los cuadros del log §D; fundido en CUAD-1 §4.0) e implementado en 8.16b (v8.16.0). `CUAD-2.md` (Sankey de la economía completa, 8.17) fue firmado el 2026-11-07 (`CUAD-1-2-firma.md` §A 16, 19–23 y §B 17–18) e implementado en 8.17 (v8.17.0). `CUAD-3.md` (celdas revisadas e ingresos altos: rentas efectivas a B.2n, negocios = B.3n + D.422, brecha ENIGH–SCN ∝ Y^ε calibrada contra el ITAN; sesión `sesion/cuad-3`, v8.17.2) parte de las cuatro decisiones de Ricardo del 2026-11-08 (`CEPAL-delCastillo-2023-lecciones.md`) y lo firma Ricardo al leer el PR; su fuente externa es del Castillo Negrete (CEPAL LC/TS.2023/44), en `metodo/fuentes/`.
-
-**`prompts/`** — Plantillas de prompt de sesión (`memo.md`, `implementacion.md`, `ritual.md`) con los bloques fijos de las sesiones de octubre y noviembre de 2026 y un bloque `<<CONTENIDO>>` para lo específico. Todo prompt de sesión nace de una de ellas. Tiene su propio README.
 
 **`historico/`** — Documentos congelados que un documento vigente o el código todavía cita: reportes fechados ya ejecutados, auditorías, la bitácora v1.0–v1.57 del documento de arquitectura. No se editan. Cada uno abre con una nota de cuándo se retiró, por qué y qué documento vigente lo reemplaza, y tiene una línea en `historico/README.md` (índice).
 
@@ -65,26 +62,3 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 - **Ningún documento de norma registra cambios del Simulador.** Eso es exclusivo de `CHANGELOG.md`. Una bitácora interna, si existe, anota solo ediciones del propio documento; no se abren bitácoras nuevas. (Regla desde 2026-10-03, cuando la bitácora del documento de arquitectura —que había crecido a 57 filas duplicando al CHANGELOG— se congeló en `historico/bitacora-arquitectura.md`.)
 - **Los documentos de diseño de otros productos** van en subcarpeta propia con README, no en la raíz.
 - **Este índice se actualiza en el mismo commit** que agrega, mueve o archiva un documento.
-
-## Vocabulario del equipo
-
-Los términos de los documentos de esta carpeta (antes `glosario-ciep.md`, de mayo de 2026, fundido aquí en 8.18a-2). Registro formal en la documentación; en conversación y presentaciones se aceptan las formas coloquiales.
-
-| Concepto | Término formal | Coloquial aceptable |
-|---|---|---|
-| Quien desarrolla y mantiene el Simulador | **Investigador principal** | |
-| Co-desarrolladores futuros | **Investigadores colaboradores** | |
-| Equipo CIEP que usa el Simulador como herramienta | **Investigadores** | |
-| Personas que usan la herramienta web pública | **Usuarios externos** | |
-| Release | **Publicación** (verbo: «publicar una versión») | release |
-| Tag | **Etiqueta de versión** | tag |
-| Repositorio Git en GitHub | **Código del Simulador** | repo |
-| Carpeta Dropbox que recibe la versión publicada | **Carpeta del Simulador para investigadores** | |
-| Rama Git de desarrollo | **Rama de trabajo** | |
-| Archivo manifest con SHA-256 de datos | **Catálogo de datos asociados** | manifest |
-| Los tres simuladores web del CIEP (Fiscal, IEPS al tabaco, tenencia vehicular) | **Simuladores CIEP** (cuando se dice así, una política aplica a los tres; «el Simulador Fiscal CIEP» aplica solo a ese) | Simuladores fiscales CIEP |
-| Productos digitales + infraestructura (hosting, VPS) + dominios `*.ciep.mx` | **Ecosistema CIEP** | Ecosistema digital del CIEP |
-| Productos narrativos vinculados a proyectos bandera, sin código de cálculo | **Micrositios** | Micrositios narrativos |
-| Herramienta donde viven los valores reales de las credenciales | **Gestor de secretos institucional** (adopción formal pendiente) | |
-
-Se conservan en inglés, con explicación la primera vez: `Git`, `GitHub`, `commit`, `push`, `pull`, `branch` (junto a «rama»), `merge`, `rewrite`, `SHA`. No se usan: «mantenedor» (→ investigador principal / colaborador) ni «audit trail», «single source of truth», «build artifact» (se describen en español llano). «Canónico» y «sidecar» sí se usan desde v8.14 (datos canónicos de `-datos`, sidecar de datos de la Release): la prohibición del glosario de mayo se retiró al fundirlo.
