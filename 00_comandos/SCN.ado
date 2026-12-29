@@ -918,7 +918,7 @@ quietly {
 	escalar mxn ExBOpHog = ExBOpHog[`obs']
 	
 	escalar mxn AlojT = AlojT[`obs']
-	escalar pctpib AlojTPIB = AlojT/PIB[`obs']*100
+	escalar pctpib AlojTPIB = AlojT[`obs']/PIB[`obs']*100
 
 	* Display table header
 	noisily _log cuadro clear

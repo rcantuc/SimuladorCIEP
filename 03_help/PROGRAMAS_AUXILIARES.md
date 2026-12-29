@@ -264,6 +264,9 @@ promedia las réplicas por año para la proyección puntual.
 - A los registrados en `$scalarlatex_reg` (vía `escalar`) les aplica el formato
   canónico de su tipo; los NO registrados se exportan tal cual (as-is)
 - El valor exportado es el scalar real, no su impresión en pantalla
+- Cada `pctpib` sale dos veces: `\<Nombre><sufijo>` con tres decimales, para las
+  tablas, y `\<Nombre><sufijo>UnD` con uno, para el texto (`\SHRFSPPIBgap` →
+  `\SHRFSPPIBgapUnD`)
 
 **Opciones:**
 - `log(nombre)`: Nombre del archivo .tex de salida (`statalatex_<nombre>.tex`)

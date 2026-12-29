@@ -373,7 +373,7 @@ quietly {
 			** 3.1.1 Scalars **
 			escalar mxnpc iniciaAPC = ((`iniciaA' + `iniciaB')/`Educacion'[1,7])/`deflator'
 			escalar pctpib iniciaAPIB = (`iniciaA' + `iniciaB')/`PIB'*100
-			escalar mxnpc iniciaAPob = `Educacion'[1,7]
+			escalar personas iniciaAPob = `Educacion'[1,7]
 
 			** 3.1.2 Asignación de gasto en variable **
 			capture drop Educacion
@@ -395,7 +395,7 @@ quietly {
 			** 3.2.1 Scalars **
 			escalar mxnpc basicaPC = ((`basica')/`Educacion'[1,1])/`deflator'
 			escalar pctpib basicaPIB = (`basica')/`PIB'*100
-			escalar mxnpc basicaPob = `Educacion'[1,1]
+			escalar personas basicaPob = `Educacion'[1,1]
 
 			** 3.2.2 Asignación de gasto en variable **
 			_GPCsuma Educacion `"scalar(basicaPC)*alum_basica"' `""'
@@ -416,7 +416,7 @@ quietly {
 			** 3.3.1 Scalars **
 			escalar mxnpc medsupPC = ((`medsup')/`Educacion'[1,2])/`deflator'
 			escalar pctpib medsupPIB = (`medsup')/`PIB'*100
-			escalar mxnpc medsupPob = `Educacion'[1,2]
+			escalar personas medsupPob = `Educacion'[1,2]
 
 			** 3.3.2 Asignación de gasto en variable **
 			_GPCsuma Educacion `"scalar(medsupPC)*alum_medsup"' `""'
@@ -437,7 +437,7 @@ quietly {
 			** 3.4.1 Scalars **
 			escalar mxnpc superiPC = ((`superi')/`Educacion'[1,3])/`deflator'
 			escalar pctpib superiPIB = (`superi')/`PIB'*100
-			escalar mxnpc superiPob = `Educacion'[1,3]
+			escalar personas superiPob = `Educacion'[1,3]
 
 			** 3.4.2 Asignación de gasto en variable **
 			_GPCsuma Educacion `"scalar(superiPC)*alum_superi"' `""'
@@ -458,7 +458,7 @@ quietly {
 			** 3.5.1 Scalars **
 			escalar mxnpc posgraPC = ((`posgra')/`Educacion'[1,4])/`deflator'
 			escalar pctpib posgraPIB = (`posgra')/`PIB'*100
-			escalar mxnpc posgraPob = `Educacion'[1,4]
+			escalar personas posgraPob = `Educacion'[1,4]
 
 			** 3.5.2 Asignación de gasto en variable **
 			_GPCsuma Educacion `"scalar(posgraPC)*alum_posgra"' `""'
@@ -483,7 +483,7 @@ quietly {
 			* detectado en FiscalGap A, 2026-09-12). *
 			escalar mxnpc eduaduPC = ((`eduadu')/`Educacion'[1,5])/`deflator'
 			escalar pctpib eduaduPIB = (`eduadu')/`PIB'*100
-			escalar mxnpc eduaduPob = `Educacion'[1,5]
+			escalar personas eduaduPob = `Educacion'[1,5]
 
 			** 3.6.2 Asignación de gasto en variable **
 			_GPCsuma Educacion `"scalar(eduaduPC)*alum_adulto"' `""'
@@ -504,7 +504,7 @@ quietly {
 			** 3.7.1 Scalars **
 			escalar mxnpc inverePC = ((`invere')/`Educacion'[1,6])/`deflator'
 			escalar pctpib inverePIB = (`invere')/`PIB'*100
-			escalar mxnpc inverePob = `Educacion'[1,6]
+			escalar personas inverePob = `Educacion'[1,6]
 
 			** 3.7.2 Asignación de gasto en variable **
 			_GPCsuma Educacion `"scalar(inverePC)"' `"alum_totales > 0"'
@@ -529,15 +529,15 @@ quietly {
 			** 3.8.1 Scalars **
 			escalar mxnpc otrosePC = ((`otrose')/(`Educacion'[1,1]+`Educacion'[1,2]+`Educacion'[1,3]+`Educacion'[1,4]+`Educacion'[1,5]))/`deflator'
 			escalar pctpib otrosePIB = (`otrose')/`PIB'*100
-			escalar mxnpc otrosePob = `Educacion'[1,6]
+			escalar personas otrosePob = `Educacion'[1,6]
 
 			escalar mxnpc culturPC = ((`cultur')/`pobenigh'[1,1])/`deflator'
 			escalar pctpib culturPIB = (`cultur')/`PIB'*100
-			escalar mxnpc culturPob = `pobenigh'[1,1]
+			escalar personas culturPob = `pobenigh'[1,1]
 
 			escalar mxnpc investPC = ((`invest')/`pobenigh'[1,1])/`deflator'
 			escalar pctpib investPIB = (`invest')/`PIB'*100
-			escalar mxnpc investPob = `pobenigh'[1,1]
+			escalar personas investPob = `pobenigh'[1,1]
 
 
 			** 3.8.2 Asignación de gasto en variable **
@@ -550,11 +550,11 @@ quietly {
 			** 3.9 Total Educación **
 			escalar pctpib educacPIB = scalar(basicaPIB) + scalar(medsupPIB) + scalar(superiPIB) + scalar(posgraPIB) + scalar(eduaduPIB) + scalar(otrosePIB) + scalar(inverePIB) + scalar(iniciaAPIB)
 			escalar mxnpc educacPC = (scalar(educacPIB)/100*`PIB'/(`Educacion'[1,1]+`Educacion'[1,2]+`Educacion'[1,3]+`Educacion'[1,4]+`Educacion'[1,5]))/`deflator'
-			escalar mxnpc educacPob = `Educacion'[1,6]
+			escalar personas educacPob = `Educacion'[1,6]
 
 			escalar pctpib EducacPIB = scalar(basicaPIB) + scalar(medsupPIB) + scalar(superiPIB) + scalar(posgraPIB) + scalar(eduaduPIB) + scalar(otrosePIB) + scalar(inverePIB) + scalar(iniciaAPIB) + scalar(culturPIB) + scalar(investPIB)
 			escalar mxnpc EducacPC = (scalar(EducacPIB)/100*`PIB'/`pobenigh'[1,1])/`deflator'
-			escalar mxnpc EducacPob = `pobenigh'[1,1]
+			escalar personas EducacPob = `pobenigh'[1,1]
 
 
 			** 3.10 Resultados **
@@ -701,7 +701,7 @@ quietly {
 			* para no contaminar scalarlatex.
 			escalar mxnpc imssbienPC = ((`imssbien')/`SaludPer'[1,5])/`deflator'
 			escalar pctpib imssbienPIB = (`imssbien')/`PIB'*100
-			escalar mxnpc imssbienPob = `SaludPer'[1,5]
+			escalar personas imssbienPob = `SaludPer'[1,5]
 			tempname imssbienPCinc
 			scalar `imssbienPCinc' = ((`imssbien')/`Salud'[1,7])/`deflator'
 
@@ -750,7 +750,7 @@ quietly {
 			* con Energía/Cultura); incidencia con hogares-equivalentes.
 			escalar mxnpc ssaPC = (`ssa'/`pobenigh'[1,1])/`deflator'
 			escalar pctpib ssaPIB = (`ssa')/`PIB'*100
-			escalar mxnpc ssaPob = `pobenigh'[1,1]
+			escalar personas ssaPob = `pobenigh'[1,1]
 			tempname ssaPCinc
 			scalar `ssaPCinc' = (`ssa'/`Salud'[1,1])/`deflator'
 
@@ -779,7 +779,7 @@ quietly {
 			* 4.3.1 Scalars *
 			escalar mxnpc imssPC = (`imss'/`SaludPer'[1,1])/`deflator'
 			escalar pctpib imssPIB = (`imss')/`PIB'*100
-			escalar mxnpc imssPob = `SaludPer'[1,1]
+			escalar personas imssPob = `SaludPer'[1,1]
 			tempname imssPCinc
 			scalar `imssPCinc' = (`imss'/`Salud'[1,2])/`deflator'
 
@@ -808,7 +808,7 @@ quietly {
 			* 4.4.1 Scalars *
 			escalar mxnpc issstePC = (`issste'/`SaludPer'[1,2])/`deflator'
 			escalar pctpib issstePIB = (`issste')/`PIB'*100
-			escalar mxnpc issstePob = `SaludPer'[1,2]
+			escalar personas issstePob = `SaludPer'[1,2]
 			tempname issstePCinc
 			scalar `issstePCinc' = (`issste'/`Salud'[1,3])/`deflator'
 
@@ -839,7 +839,7 @@ quietly {
 			local pemexPer = `SaludPer'[1,3]*602513/1169476
 			escalar mxnpc pemexPC = (`pemex'/`pemexPer')/`deflator'
 			escalar pctpib pemexPIB = (`pemex')/`PIB'*100
-			escalar mxnpc pemexPob = `pemexPer'
+			escalar personas pemexPob = `pemexPer'
 			tempname pemexPCinc
 			scalar `pemexPCinc' = (`pemex'/`Salud'[1,4])/`deflator'
 
@@ -870,7 +870,7 @@ quietly {
 			local issfamPer = `SaludPer'[1,3] - `pemexPer'
 			escalar mxnpc issfamPC = (`issfam'/`issfamPer')/`deflator'
 			escalar pctpib issfamPIB = (`issfam')/`PIB'*100
-			escalar mxnpc issfamPob = `issfamPer'
+			escalar personas issfamPob = `issfamPer'
 			tempname issfamPCinc
 			scalar `issfamPCinc' = (`issfam'/`Salud'[1,5])/`deflator'
 
@@ -900,7 +900,7 @@ quietly {
 			* 4.7.1 Scalars *
 			escalar mxnpc inversPC = (`invers'/`pobenigh'[1,1])/`deflator'
 			escalar pctpib inversPIB = (`invers')/`PIB'*100
-			escalar mxnpc inversPob = `pobenigh'[1,1]
+			escalar personas inversPob = `pobenigh'[1,1]
 			tempname inversPCinc
 			scalar `inversPCinc' = (`invers'/`Salud'[1,1])/`deflator'
 
@@ -920,7 +920,7 @@ quietly {
 				rubro(Salud) anio(`aniope') total(`=cond(`propiosSalud', 0, 0`netoSalud')')
 			escalar pctpib saludPIB = scalar(ssaPIB)+scalar(imssbienPIB)+scalar(imssPIB)+scalar(issstePIB)+scalar(pemexPIB)+scalar(issfamPIB)+scalar(inversPIB)
 			escalar mxnpc saludPC = (scalar(saludPIB)/100*`PIB'/`pobenigh'[1,1])/`deflator'
-			escalar mxnpc saludPob = `pobenigh'[1,1]
+			escalar personas saludPob = `pobenigh'[1,1]
 
 
 			** 4.9 Resultados **
@@ -999,7 +999,7 @@ quietly {
 			** 5.1.1 Scalars **
 			escalar mxnpc pamPC = (`pam'/`pens_pam')/`deflator'
 			escalar pctpib pamPIB = (`pam')/`PIB'*100
-			escalar mxnpc pamPob = `pens_pam'
+			escalar personas pamPob = `pens_pam'
 
 			** 5.1.2 Asignación de gasto en variable **
 			g Pensión_AM = scalar(pamPC)*pens_pam
@@ -1020,7 +1020,7 @@ quietly {
 			** 5.2.1 Scalars **
 			escalar mxnpc penimssPC = (`penimss'/`pens_imss')/`deflator'
 			escalar pctpib penimssPIB = (`penimss')/`PIB'*100
-			escalar mxnpc penimssPob = `pens_imss'
+			escalar personas penimssPob = `pens_imss'
 
 			** 5.2.2 Asignación de gasto en variable **
 			capture drop Pensiones
@@ -1042,7 +1042,7 @@ quietly {
 			** 5.3.1 Scalars **
 			escalar mxnpc penisssPC = (`penisss'/`pens_issste')/`deflator'
 			escalar pctpib penisssPIB = (`penisss')/`PIB'*100
-			escalar mxnpc penisssPob = `pens_issste'
+			escalar personas penisssPob = `pens_issste'
 
 			** 5.3.2 Asignación de gasto en variable **
 			_GPCsuma Pensiones `"scalar(penisssPC)*pens_issste"' `""'
@@ -1063,7 +1063,7 @@ quietly {
 			** 5.4.1 Scalars **
 			escalar mxnpc penpemePC = (`penpeme'/`pens_pemex')/`deflator'
 			escalar pctpib penpemePIB = (`penpeme')/`PIB'*100
-			escalar mxnpc penpemePob = `pens_pemex'
+			escalar personas penpemePob = `pens_pemex'
 
 			** 5.4.2 Asignación de gasto en variable **
 			_GPCsuma Pensiones `"scalar(penpemePC)*pens_pemex"' `""'
@@ -1085,7 +1085,7 @@ quietly {
 			** 5.5.1 Scalars **
 			escalar mxnpc penotroPC = (`penotro'/`pens_otro')/`deflator'
 			escalar pctpib penotroPIB = (`penotro')/`PIB'*100
-			escalar mxnpc penotroPob = `pens_otro'
+			escalar personas penotroPob = `pens_otro'
 
 			** 5.5.2 Asignación de gasto en variable **
 			_GPCsuma Pensiones `"scalar(penotroPC)*pens_otro"' `""'
@@ -1094,7 +1094,7 @@ quietly {
 			noisily _GPCexige penimss penisss penpeme penotro, valores(`penimss' `penisss' `penpeme' `penotro') ///
 				rubro(Pensiones) anio(`aniope') total(`=cond(`propiosPensiones', 0, 0`netoPensiones')')
 			escalar pctpib pensionPIB = scalar(pamPIB)+scalar(penimssPIB)+scalar(penisssPIB)+scalar(penpemePIB)+scalar(penotroPIB)
-			escalar mxnpc pensionPob = scalar(pamPob)+scalar(penimssPob)+scalar(penisssPob)+scalar(penpemePob)+scalar(penotroPob)
+			escalar personas pensionPob = scalar(pamPob)+scalar(penimssPob)+scalar(penisssPob)+scalar(penpemePob)+scalar(penotroPob)
 			escalar mxnpc pensionPC = (scalar(pensionPIB)/100*`PIB')/scalar(pensionPob)
 
 
@@ -1173,7 +1173,7 @@ quietly {
 			}
 			escalar mxnpc gascfePC = (`gascfe'/`Energia'[1,1])/`deflator'
 			escalar pctpib gascfePIB = `gascfe'/`PIB'*100
-			escalar mxnpc gascfePob = `Energia'[1,1]
+			escalar personas gascfePob = `Energia'[1,1]
 			
 			capture drop Energia
 			_GPCsuma Energia `"scalar(gascfePC)"'  // v8.12 fase 2b: = g Energia = ... (apagado) o término acumulado (algebra)
@@ -1192,7 +1192,7 @@ quietly {
 			}
 			escalar mxnpc gaspemexPC = (`gaspemex'/`Energia'[1,1])/`deflator'
 			escalar pctpib gaspemexPIB = `gaspemex'/`PIB'*100
-			escalar mxnpc gaspemexPob = `Energia'[1,1]
+			escalar personas gaspemexPob = `Energia'[1,1]
 			_GPCsuma Energia `"scalar(gaspemexPC)"' `""'
 
 
@@ -1209,7 +1209,7 @@ quietly {
 			}
 			escalar mxnpc gassenerPC = (`gassener'/`Energia'[1,1])/`deflator'
 			escalar pctpib gassenerPIB = `gassener'/`PIB'*100
-			escalar mxnpc gassenerPob = `Energia'[1,1]
+			escalar personas gassenerPob = `Energia'[1,1]
 			_GPCsuma Energia `"scalar(gassenerPC)"' `""'
 
 
@@ -1226,7 +1226,7 @@ quietly {
 			}
 			escalar mxnpc gasinverfPC = (`gasinverf'/`Energia'[1,1])/`deflator'
 			escalar pctpib gasinverfPIB = `gasinverf'/`PIB'*100
-			escalar mxnpc gasinverfPob = `Energia'[1,1]
+			escalar personas gasinverfPob = `Energia'[1,1]
 			_GPCsuma Energia `"scalar(gasinverfPC)"' `""'
 
 
@@ -1243,14 +1243,14 @@ quietly {
 			}
 			escalar mxnpc gascosdeuePC = (`gascosdeue'/`Energia'[1,1])/`deflator'
 			escalar pctpib gascosdeuePIB = `gascosdeue'/`PIB'*100
-			escalar mxnpc gascosdeuePob = `Energia'[1,1]
+			escalar personas gascosdeuePob = `Energia'[1,1]
 			_GPCsuma Energia `"scalar(gascosdeuePC)"' `""'
 			_GPCcierra Energia	// v8.12 fase 2b: con algebra, una sola pasada: g Energia = suma de términos
 
 			noisily _GPCexige gascfe gaspemex gassener, valores(`gascfe' `gaspemex' `gassener') rubro(Energía) anio(`aniope')
 			escalar pctpib gasenergiaPIB = scalar(gaspemexPIB)+scalar(gascfePIB)+scalar(gassenerPIB)+scalar(gasinverfPIB)+scalar(gascosdeuePIB)
 			escalar mxnpc gasenergiaPC = scalar(gaspemexPC)+scalar(gascfePC)+scalar(gassenerPC)+scalar(gasinverfPC)+scalar(gascosdeuePC)
-			escalar mxnpc gasenergiaPob = `Energia'[1,1]
+			escalar personas gasenergiaPob = `Energia'[1,1]
 
 
 			** 6.6 Resultados **
@@ -1288,7 +1288,7 @@ quietly {
 			}
 			escalar mxnpc gasfederPC = (`gasfeder'/`Energia'[1,1])/`deflator'
 			escalar pctpib gasfederPIB = `gasfeder'/`PIB'*100
-			escalar mxnpc gasfederPob = `Energia'[1,1]
+			escalar personas gasfederPob = `Energia'[1,1]
 			
 			capture drop Federalizado
 			Distribucion Federalizado, relativo(infra_entidad) macro(`gasfeder')
@@ -1310,7 +1310,7 @@ quietly {
 			}
 			escalar mxnpc gascostoPC = (`gascosto'/`Energia'[1,1])/`deflator'
 			escalar pctpib gascostoPIB = `gascosto'/`PIB'*100
-			escalar mxnpc gascostoPob = `Energia'[1,1]
+			escalar personas gascostoPob = `Energia'[1,1]
 			replace OtrosGastosT = OtrosGastosT + scalar(gascostoPC)
 
 
@@ -1327,7 +1327,7 @@ quietly {
 			}
 			escalar mxnpc gasinfraPC = (`gasinfra'/`Energia'[1,1])/`deflator'
 			escalar pctpib gasinfraPIB = `gasinfra'/`PIB'*100
-			escalar mxnpc gasinfraPob = `Energia'[1,1]
+			escalar personas gasinfraPob = `Energia'[1,1]
 			replace OtrosGastosT = OtrosGastosT + scalar(gasinfraPC)
 			
 			capture drop OtrasInversiones
@@ -1361,7 +1361,7 @@ quietly {
 			}
 			escalar mxnpc gascuidadosPC = (`gascuidados'/`Resto'[1,1])/`deflator'
 			escalar pctpib gascuidadosPIB = `gascuidados'/`PIB'*100
-			escalar mxnpc gascuidadosPob = `Resto'[1,1]
+			escalar personas gascuidadosPob = `Resto'[1,1]
 
 			** 7.6 Otros gastos **
 			capture confirm scalar gasotros
@@ -1378,13 +1378,13 @@ quietly {
 			}
 			escalar mxnpc gasotrosPC = (`gasotros'/`Energia'[1,1])/`deflator'
 			escalar pctpib gasotrosPIB = `gasotros'/`PIB'*100
-			escalar mxnpc gasotrosPob = `Energia'[1,1]
+			escalar personas gasotrosPob = `Energia'[1,1]
 			replace OtrosGastosT = OtrosGastosT + scalar(gasotrosPC)
 			replace OtrosGastos = scalar(gasotrosPC)
 
 			escalar pctpib otrosgasPIB = scalar(gasfederPIB)+scalar(gascostoPIB)+scalar(gasinfraPIB)+scalar(gasotrosPIB)
 			escalar mxnpc otrosgasPC = scalar(gasfederPC)+scalar(gascostoPC)+scalar(gasinfraPC)+scalar(gasotrosPC)
-			escalar mxnpc otrosgasPob = `Energia'[1,1]
+			escalar personas otrosgasPob = `Energia'[1,1]
 
 			* Resultados *
 			noisily _log cuadro clear
@@ -1435,7 +1435,7 @@ quietly {
 			}
 			escalar mxnpc gascuidadosPC = (`gascuidados'/`Resto'[1,1])/`deflator'
 			escalar pctpib gascuidadosPIB = `gascuidados'/`PIB'*100
-			escalar mxnpc gascuidadosPob = `Resto'[1,1]
+			escalar personas gascuidadosPob = `Resto'[1,1]
 
 			** 8.2 Apoyo a madres trabajadoras (cuidados) **
 			capture confirm scalar gasmadres
@@ -1453,7 +1453,7 @@ quietly {
 			}
 			escalar mxnpc gasmadresPC = (`gasmadres'/`MADRES'[1,1])/`deflator'
 			escalar pctpib gasmadresPIB = `gasmadres'/`PIB'*100
-			escalar mxnpc gasmadresPob = `MADRES'[1,1]
+			escalar personas gasmadresPob = `MADRES'[1,1]
 
 			local bititle = "General"
 			capture confirm scalar ingbasico18
@@ -1500,11 +1500,11 @@ quietly {
 			}
 			escalar mxnpc IngBasPC = (`IngBas'/`pobIngBas'[1,1])/`deflator'
 			escalar pctpib IngBasPIB = `IngBas'/`PIB'*100
-			escalar mxnpc IngBasPob = `pobIngBas'[1,1]
+			escalar personas IngBasPob = `pobIngBas'[1,1]
 			
 			escalar pctpib transfPIB = scalar(IngBasPIB)+scalar(gasmadresPIB)+scalar(gascuidadosPIB)
 			escalar mxnpc transfPC = scalar(IngBasPC)+scalar(gasmadresPC)+scalar(gascuidadosPC)
-			escalar mxnpc transfPob = `pobIngBas'[1,1]
+			escalar personas transfPob = `pobIngBas'[1,1]
 
 			capture drop IngBasico
 			g IngBasico = 0
