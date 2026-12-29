@@ -2,9 +2,9 @@
 
 Cómo el Simulador reparte entre las personas el ingreso que mide el INEGI.
 
-**Estado:** aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con las decisiones del 27 de diciembre de 2026. Describe la v8.20.0, que aún no se publica. Reemplazará a CUAD-0 y CUAD-3 cuando cambie la página de método; hasta entonces, los memos siguen vigentes.
+**Estado:** aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con las decisiones del 27 de diciembre de 2026. Describe la v8.20.0, publicada el 28 de diciembre de 2026. Es el texto con el que abre el capítulo en la página de método; los memos CUAD-0 y CUAD-3 quedan como detalle técnico.
 
-**Unidades:** miles de millones de pesos de 2024. El PIB de ese año es 33,667.023.
+**Unidades:** miles de millones de pesos de 2024. El PIB de ese año es <!--c:PIB-->33,667.023<!--/c-->.
 
 ## La idea
 
@@ -17,12 +17,13 @@ El Simulador toma el total de las primeras y el reparto de la segunda. A ese aju
 
 El tamaño del ajuste cambia mucho según el tipo de ingreso:
 
+<!-- barras: 2,3 -->
 | Ingreso | La ENIGH capta | Cuentas nacionales | Ajuste medio |
 |---|---:|---:|---:|
-| Salarios^1 | 9,272.904 | 10,052.962 | 1.08 veces |
-| Negocios y honorarios | 1,777.276 | 7,606.727 | 4.28 veces |
-| Rentas y vivienda propia | 462.792 | 910.359 | 1.97 veces |
-| Remesas^2 | 141.526 | 1,186.091 | 8.38 veces |
+| Salarios^1 | 9,272.904 | 10,052.962 | <!--c:FactorSalarios-->1.08<!--/c--> veces |
+| Negocios y honorarios | 1,777.276 | <!--c:ScnNegocios-->7,606.727<!--/c--> | <!--c:FactorNegocios-->4.28<!--/c--> veces |
+| Rentas y vivienda propia | 462.792 | <!--c:ScnRentas-->910.359<!--/c--> | 1.97 veces |
+| Remesas^2 | 141.526 | <!--c:ScnRemesas-->1,186.091<!--/c--> | 8.38 veces |
 | Intereses y dividendos | menos de 1 % | 4,347.294 | no se ajusta: se reparte |
 
 ^1 Salario bruto: a lo que reporta la ENIGH ya se le sumaron el ISR y las cuotas.
@@ -45,7 +46,7 @@ Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve l
 
 **2. Apartar lo que no es ingreso del año.** La venta de bienes, los préstamos, los retiros de ahorro y las herencias quedan fuera. Los donativos y los premios tampoco se ajustan.
 
-**3. Ajustar cada tipo a su total.** Hay cuatro maneras:
+**3. Ajustar cada tipo a su total.** Hay tres maneras:
 
 | Ingreso | Se ajusta a | Cómo se reparte la diferencia |
 |---|---|---|
@@ -57,10 +58,11 @@ Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve l
 
 **4. Separar trabajo y capital.** Los salarios son trabajo. Las rentas, la vivienda propia y los intereses y dividendos son capital. El ingreso de los negocios se divide: dos tercios son trabajo y un tercio es capital. Es una convención internacional, no una medición.
 
+<!-- barras: 3 de 100 -->
 | Resultado | Monto | % del PIB |
 |---|---:|---:|
-| Ingreso laboral | 15,124.113 | 44.923 |
-| Ingreso de capital | 7,793.229 | 23.148 |
+| Ingreso laboral | <!--c:IngresoLaboral-->15,124.113<!--/c--> | <!--c:IngresoLaboralPIB-->44.923<!--/c--> |
+| Ingreso de capital | <!--c:IngresoCapital-->7,793.229<!--/c--> | <!--c:IngresoCapitalPIB-->23.148<!--/c--> |
 
 Las remesas se suman aparte: son ingreso de los hogares, pero no del trabajo ni del capital en México. El resto del PIB corresponde a empresas, gobierno, depreciación y resto del mundo. Se explica en `3_economia-completa.md`.
 
@@ -70,13 +72,13 @@ Las remesas se suman aparte: son ingreso de los hogares, pero no del trabajo ni 
 
 Un ajuste parejo supone que todos omiten la misma proporción de su ingreso. Los datos fiscales dicen otra cosa: con un ajuste parejo, nadie en el Simulador debería ISR en el rango de más de 500 millones de pesos, donde Hacienda recauda 10.7 % del ISR de las personas físicas.
 
-Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = 1, a quien reporta el doble se le suma el doble. Con 1.45, 2.7 veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas.
+Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = 1, a quien reporta el doble se le suma el doble. Con <!--c:Progresividad-->1.45<!--/c-->, 2.7 veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas.
 
-Usamos **1.45**, la que más acercó el reparto del ISR al de Hacienda entre las que probamos sin tope. Con el tope, 1.75 se acerca más. No la usamos: lo que falta arriba es lo que recortó el tope, y eso no lo debe compensar ε.
+Usamos **<!--c:Progresividad-->1.45<!--/c-->**, la que más acercó el reparto del ISR al de Hacienda entre las que probamos sin tope. Con el tope, 1.75 se acerca más. No la usamos: lo que falta arriba es lo que recortó el tope, y eso no lo debe compensar ε.
 
 ### El tope
 
-Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año y explicaba 87 % del ahorro de los hogares. Una cifra nacional no puede depender de un registro.
+Sin límite, un solo registro de la encuesta llegaba a 1,679.1 millones de pesos al año. Una cifra nacional no puede depender de un registro.
 
 El factor deja de crecer en el percentil 99.9 de cada tipo de ingreso:
 
@@ -101,7 +103,7 @@ factor_i = 1 + brecha × min(Y_i, Y_tope)^(ε − 1) / Σ_j [ w_j × Y_j × min(
 ```
 
 - `brecha`: total de cuentas nacionales menos total de la ENIGH.
-- `ε`: progresividad del ajuste, 1.45. En el código se llama `altimir_elasticidad`: es la elasticidad del monto agregado respecto al ingreso reportado.
+- `ε`: progresividad del ajuste, <!--c:Progresividad-->1.45<!--/c-->. En el código se llama `altimir_elasticidad`: es la elasticidad del monto agregado respecto al ingreso reportado.
 - `Y_tope`: percentil 99.9 de *Y* entre quienes tienen ese ingreso.
 - `w`: a cuántas personas representa cada registro.
 
@@ -117,7 +119,7 @@ Se reparte según lo que cada quien sí reporta de su propiedad: rentas, viviend
 
 Las pensiones son una transferencia. No cuentan como ingreso laboral ni de capital, y por eso no entran en los totales de arriba.
 
-Sí cuentan para ordenar los deciles, porque definen el nivel de vida de quien las recibe. Se incluyen las contributivas (2,496.0) y la del Bienestar (804.2), ajustadas a cuentas nacionales. Riesgo conocido: ese ajuste puede exagerar el ingreso del decil X.
+Sí cuentan para ordenar los deciles, porque definen el nivel de vida de quien las recibe. Se incluyen las contributivas (<!--c:PensionContributiva-->2,496.0<!--/c-->) y la del Bienestar (<!--c:PensionBienestar-->804.2<!--/c-->), ajustadas a cuentas nacionales. Riesgo conocido: ese ajuste puede exagerar el ingreso del decil X.
 
 ## Qué se comprueba en cada corrida
 
@@ -126,7 +128,7 @@ Si una de estas pruebas falla, no se publica.
 - Cada tipo de ingreso suma su total de cuentas nacionales.
 - Las partes del ingreso de los negocios suman el ingreso de los negocios.
 - El ingreso laboral y el de capital suman lo que indica la cuenta de los hogares.
-- Hogares, empresas, gobierno, depreciación y resto del mundo suman 100 % del PIB.
+- Hogares, empresas, gobierno, depreciación y resto del mundo suman <!--c:SectoresPIB-->100<!--/c--> % del PIB.
 
 La tolerancia es de una milmillonésima.
 
@@ -135,8 +137,8 @@ La tolerancia es de una milmillonésima.
 | Límite | Qué significa | Clave |
 |---|---|---|
 | Intereses y dividendos | El reparto entre personas es un supuesto | `d4_relativo` |
-| Cuasisociedades | Son negocios sin personalidad propia que llevan cuentas como una empresa. La ENIGH no distingue a sus dueños de los demás. El factor de 4.28 mezcla ingreso no reportado con ingreso que la encuesta no cubre | FLAG 42 |
-| Ingresos más altos | La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró: un solo registro pasa de explicar 30.3 % del ahorro a 33.9 %. Se queda el tope | FLAG 17, 44 |
+| Cuasisociedades | Son negocios sin personalidad propia que llevan cuentas como una empresa. La ENIGH no distingue a sus dueños de los demás. El factor de <!--c:FactorNegocios-->4.28<!--/c--> mezcla ingreso no reportado con ingreso que la encuesta no cubre | FLAG 42 |
+| Ingresos más altos | La encuesta casi no los alcanza. El ajuste los acerca, no los observa. Se probó reconstruir la cola con una distribución de Pareto y no mejoró. Se queda el tope | FLAG 17, 44 |
 | ISR de asalariados | El Simulador calcula 212.3 menos de lo que se recauda, en la v8.17.2. No es evasión | FLAG 27 |
 | Dos tercios y un tercio | La división también se aplica a los retiros de cuasisociedades, que en cuentas nacionales son renta de la propiedad | FLAG 46 |
 

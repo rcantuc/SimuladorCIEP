@@ -54,6 +54,8 @@
 			fuente: 'Fuente', no_cap: 'No hay capítulo «{x}» en metodo.json.', indice: 'Índice', anterior: 'anterior', siguiente: 'siguiente',
 			cap0_fuente: 'Cada fila nace de la sección 9 de un capítulo; la columna «Otro país» se publica vacía para que la llene quien replica.',
 			bib: 'Bibliografía del método (fuentes congeladas)', error: 'No se pudo leer',
+			tecnico: 'Detalle técnico', tecnico_nota: 'Fuentes fila por fila, parámetros, comprobaciones y procedencia. Para quien audita o replica el cálculo.',
+			personas_fuente: 'Texto',
 			meta: {modulo: 'modulo', archivo: 'archivo', orden: 'orden_en_SIM', desde: 'desde_version', ultima: 'ultima_decision', sello: 'sello'}
 		},
 		en: {
@@ -91,6 +93,8 @@
 			fuente: 'Source', no_cap: 'There is no chapter “{x}” in metodo-en.json.', indice: 'Index', anterior: 'previous', siguiente: 'next',
 			cap0_fuente: 'Each row comes from section 9 of a chapter; the “Other country” column is published empty, for whoever replicates the model to fill in.',
 			bib: 'Bibliography of the method (frozen sources)', error: 'Could not read',
+			tecnico: 'Technical detail', tecnico_nota: 'Sources row by row, parameters, checks and provenance. For those who audit or replicate the calculation.',
+			personas_fuente: 'Text',
 			meta: {modulo: 'module', archivo: 'file', orden: 'order in SIM.do', desde: 'since version', ultima: 'latest decision', sello: 'seal'}
 		}
 	}[LANG];
@@ -266,6 +270,37 @@
 		});
 		cont.appendChild(caja);
 	}
+	// Explicación para personas (c.personas, de 02_governance/1_metodologia/): con ella abre el capítulo; lo técnico va plegado debajo.
+	function mdp(s) { return md(s).replace(/\^(\d+)/g, '<sup>$1</sup>'); }
+	function pintaPersonas(p) {
+		var art = el('article', {'class': 'metodo-personas'});
+		if (p.entrada) art.appendChild(el('p', {'class': 'metodo-personas-entrada'}, mdp(p.entrada)));
+		p.bloques.forEach(function (b) {
+			if (b.tipo === 'titulo') art.appendChild(el(b.nivel > 2 ? 'h3' : 'h2', {'class': 'metodo-personas-titulo'}, mdp(b.texto)));
+			else if (b.tipo === 'texto') art.appendChild(el('p', {'class': 'metodo-personas-p'}, mdp(b.texto)));
+			else if (b.tipo === 'codigo') art.appendChild(el('pre', {'class': 'metodo-personas-formula'}, esc(b.texto)));
+			else if (b.tipo === 'lista') art.appendChild(el('ul', {'class': 'metodo-personas-lista'}, b.lista.map(function (x) { return '<li>' + mdp(x) + '</li>'; }).join('')));
+			else if (b.tipo === 'notas') art.appendChild(el('p', {'class': 'metodo-personas-notas'}, b.lista.map(function (x) { return '<sup>' + esc(x.marca) + '</sup> ' + mdp(x.texto); }).join('<br>')));
+			else if (b.tipo === 'tabla') {
+				var der = function (i) { return b.alinea[i] === 'd' ? ' class="metodo-personas-der"' : ''; };
+				// Barras dentro de la celda (variante elegida por Ricardo; ver CHANGELOG): solo dibujan la cifra que el texto ya trae;
+				// la escala es el máximo de las columnas pedidas, o `escala` si el texto la fija.
+				var cols = b.barras ? b.barras.columnas : [], tope = b.barras && b.barras.escala ? b.barras.escala : 0;
+				var num = function (v) { var t = String(v).trim(); return /^-?\d{1,3}(,\d{3})*(\.\d+)?$/.test(t) || /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t.replace(/,/g, '')) : null; };
+				if (cols.length && !tope) b.filas.forEach(function (f) { cols.forEach(function (c) { var n = num(f[c]); if (n !== null && n > tope) tope = n; }); });
+				var celda = function (v, i) {
+					var k = cols.indexOf(i), n = k < 0 ? null : num(v);
+					if (n === null || !tope) return '<td' + der(i) + '>' + mdp(v) + '</td>';
+					return '<td class="metodo-personas-der metodo-barra-celda"><span class="metodo-barra metodo-barra-' + (k % 2 + 1) + '" style="width:' + Math.max(0, Math.min(100, 100 * n / tope)).toFixed(2) + '%"></span><span class="metodo-barra-num">' + mdp(v) + '</span></td>';
+				};
+				var h = '<table class="table table-sm metodo-tabla metodo-personas-tabla' + (cols.length ? ' metodo-personas-barras' : '') + '"><thead><tr>' + b.columnas.map(function (c, i) { return '<th' + der(i) + '>' + mdp(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+					b.filas.map(function (f) { return '<tr>' + f.map(celda).join('') + '</tr>'; }).join('') + '</tbody></table>';
+				art.appendChild(el('div', {'class': 'table-responsive metodo-tabla-caja'}, h));
+			}
+		});
+		art.appendChild(el('p', {'class': 'metodo-fuente-bloque'}, T.personas_fuente + ': <code>' + esc(p.ruta) + '</code> (sha256 <code>' + esc(p.sha256) + '</code>)'));
+		return art;
+	}
 	function pintaCapitulo(cont, d, slug) {
 		var c = null;
 		d.capitulos.forEach(function (x) { if (x.modulo === slug) c = x; });
@@ -274,8 +309,20 @@
 		var nav = el('p', {'class': 'metodo-nav-caps'});
 		var ant = d.capitulos[c.orden_en_SIM - 2], sig = d.capitulos[c.orden_en_SIM];
 		nav.innerHTML = '<a href="' + url('/metodo/') + '">' + T.indice + '</a>' + (ant ? ' · ' + T.anterior + ': <a href="' + url('/metodo/' + esc(ant.modulo) + '/') + '">' + esc(ant.modulo) + '</a>' : '') + (sig ? ' · ' + T.siguiente + ': <a href="' + url('/metodo/' + esc(sig.modulo) + '/') + '">' + esc(sig.modulo) + '</a>' : '');
+		if (!c.personas) {
+			cont.appendChild(nav);
+			d.secciones.forEach(function (s) { pintaSeccion(cont, d, c, s); });
+			return true;
+		}
+		var h1 = document.querySelector('h1.metodo-titulo');
+		if (h1 && c.personas.titulo) h1.textContent = c.personas.titulo;
+		var tec = el('details', {'class': 'metodo-tecnico'});
+		tec.appendChild(el('summary', null, '<span class="metodo-tecnico-titulo">' + T.tecnico + ' · <code>' + esc(c.modulo) + '</code></span> <span class="metodo-tecnico-nota">' + T.tecnico_nota + '</span>'));
+		tec.appendChild(cont.querySelector('dl.metodo-meta'));
+		d.secciones.forEach(function (s) { pintaSeccion(tec, d, c, s); });
 		cont.appendChild(nav);
-		d.secciones.forEach(function (s) { pintaSeccion(cont, d, c, s); });
+		cont.appendChild(pintaPersonas(c.personas));
+		cont.appendChild(tec);
 		return true;
 	}
 

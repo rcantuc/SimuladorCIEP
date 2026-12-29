@@ -5,6 +5,8 @@
 //     nota solo con MOSTRAR_SELLO = true; a 360 px la página no desborda; enlace al cap0;
 //   - capítulo: la cabecera (dl.metodo-meta) y las diez secciones de la plantilla en orden; cada sección no vacía en el JSON trae
 //     al menos una tabla o un párrafo y cada vacía su aviso con el FLAG; el sello de la cabecera es el del JSON;
+//   - capítulo con explicación para personas (c.personas): abre con ella, el título es el suyo y la cabecera y las diez secciones
+//     quedan dentro de un <details> cerrado; en inglés se pinta traducida. Sin ella, las diez secciones siguen a la vista;
 //   - capítulo 0: tantas secciones como el JSON más la bibliografía; en la tabla de requerimientos la columna «Otro país» está vacía;
 //   - cero errores de JS (pageerror / console.error) en todas las páginas;
 //   - todo enlace interno (href que empieza con «/») de esas páginas responde 200 (una petición por URL distinta);
@@ -154,6 +156,32 @@ function get(url) {
     });
     ok(meta >= 6 && selloPag === c.sello, '  ' + c.modulo + ': cabecera con ' + meta + ' campos y sello «' + selloPag + '» = JSON');
     ok(ordenOk && contenidoOk, '  ' + c.modulo + ': 10 secciones en orden; las no vacías con tabla o párrafo, las vacías con su FLAG (' + secs.filter(s => s.vacia === '1').length + ' vacías)');
+    // explicación para personas (c.personas): abre el capítulo; lo técnico queda plegado debajo
+    const per = await page.evaluate(() => {
+      const art = document.querySelector('#metodo-contenido article.metodo-personas'), tec = document.querySelector('#metodo-contenido details.metodo-tecnico');
+      return {
+        hay: !!art, plegado: !!tec && !tec.open, antes: !!art && !!tec && !!(art.compareDocumentPosition(tec) & Node.DOCUMENT_POSITION_FOLLOWING),
+        dentro: !!tec && tec.querySelectorAll('section[data-metodo-seccion]').length === 10 && !!tec.querySelector('dl.metodo-meta'),
+        h1: (document.querySelector('h1.metodo-titulo') || {}).textContent || '',
+        tablas: art ? art.querySelectorAll('table').length : 0, titulos: art ? art.querySelectorAll('h2, h3').length : 0,
+        visibles: [...document.querySelectorAll('section[data-metodo-seccion]')].filter(x => x.checkVisibility()).length,
+        entrada: art ? ((art.querySelector('.metodo-personas-entrada') || {}).textContent || '') : '',
+      };
+    });
+    if (c.personas) {
+      const b = c.personas.bloques;
+      ok(per.hay && per.plegado && per.antes && per.dentro && per.visibles === 0, '  ' + c.modulo + ': abre con la explicación para personas y lo técnico va plegado debajo (cabecera y 10 secciones dentro, ninguna a la vista)');
+      ok(per.h1 === c.personas.titulo && per.entrada.length > 0 && per.tablas === b.filter(x => x.tipo === 'tabla').length && per.titulos === b.filter(x => x.tipo === 'titulo').length,
+        '  ' + c.modulo + ': título «' + per.h1 + '», entrada, ' + per.tablas + ' tablas y ' + per.titulos + ' subtítulos = JSON');
+      const en = await browser.newPage();
+      await en.goto(urlBase + ruta + '?lang=en', { waitUntil: 'networkidle0' });
+      await en.waitForFunction(() => { const x = document.getElementById('metodo-contenido'); return x && x.getAttribute('data-metodo-estado') !== 'cargando'; }, { timeout: 30 * 1e3 });
+      const pe = await en.evaluate(() => ({ h1: document.querySelector('h1.metodo-titulo').textContent, json: ((window.metodoData.capitulos.find(x => x.personas && x.modulo === document.getElementById('metodo-contenido').getAttribute('data-metodo-capitulo')) || {}).personas || {}).titulo, art: !!document.querySelector('article.metodo-personas') }));
+      ok(pe.art && pe.h1 === pe.json && pe.h1 !== c.personas.titulo, '  ' + c.modulo + ' en inglés: la explicación se pinta traducida («' + pe.h1 + '»)');
+      await en.close();
+    } else {
+      ok(!per.hay && per.visibles === 10, '  ' + c.modulo + ': sin explicación para personas, las 10 secciones siguen a la vista');
+    }
     await page.close();
   }
 
