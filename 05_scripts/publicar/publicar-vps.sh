@@ -655,8 +655,7 @@ log_info "Fase 2: rsync del sitio PHP → $VPS_HTML_ROOT/$VPS_HTML_VERSION/"
 # Exclusiones (revisadas contra el diff local↔remoto del 2026-07-09,
 # hecho sobre /var/www/html/v7/ antes del cutover a current):
 #   ssl/                 el clon local aún contiene material SSL de renovación;
-#                        NUNCA se propaga (regla:
-#                        politicas-institucionales.md §3)
+#                        NUNCA se propaga
 #   logs/                bitácoras de runtime del servidor, no código
 #   calcular_clicks.log  log suelto en la raíz del clon local
 #   .DS_Store            basura de Finder
