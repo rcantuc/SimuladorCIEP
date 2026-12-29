@@ -967,6 +967,8 @@ def leer_personas(ruta, texto):
     cada columna), notas («^n …» al pie de una tabla) y codigo (bloque entre ```). Una tabla precedida de «<!-- barras: … -->» lleva
     `barras = {columnas, escala}`: la página dibuja una barra en esas celdas, a escala común (o de 0 a `escala`). El párrafo «**Estado:** …» es de gobierno
     del documento y no se publica."""
+    # Las marcas de cifra «<!--c:Nombre-->…<!--/c-->» (cifras-metodo.py las llena desde Stata) no se publican: queda la cifra.
+    texto = re.sub(r'<!--c:[A-Za-z][A-Za-z0-9]*-->|<!--/c-->', '', texto)
     lineas = texto.split('\n')
     titulo, entrada, bloques, i = '', '', [], 0
     barras = None       # «<!-- barras: 2,3 -->» o «<!-- barras: 3 de 100 -->» antes de una tabla: columnas (desde 1) con barra

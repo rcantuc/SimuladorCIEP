@@ -15074,7 +15074,7 @@
          "`dirnta'/nta-grupoedad.json",
          "",
          "NTA/index.php",
-         "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.do; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar.sh",
+         "cifras-metodo.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.do; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar.sh",
          "01_modulos/NTA.do l. 1331"
         ],
         [
@@ -15109,7 +15109,7 @@
          "`dirnta'/nta-panel-grupoedad-sexo.json",
          "",
          "NTA/index.php",
-         "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh",
+         "cifras-metodo.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh",
          "01_modulos/NTA.do l. 2477"
         ]
        ],
@@ -17628,7 +17628,7 @@
     {
      "archivo": "`dirnta'/nta-grupoedad.json",
      "consume": "NTA/index.php",
-     "check": "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.do; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar.sh"
+     "check": "cifras-metodo.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.do; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh; publicar.sh"
     },
     {
      "archivo": "`dirnta'/nta-quinquenio-sexo.json",
@@ -17653,7 +17653,7 @@
     {
      "archivo": "`dirnta'/nta-panel-grupoedad-sexo.json",
      "consume": "NTA/index.php",
-     "check": "prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh"
+     "check": "cifras-metodo.py; prueba-humo-calcular.sh; prueba-manifiesto-default.sh; prueba-nta-identidad.sh; prueba-sitio-nta.js; prueba-sitio-nta.sh; prueba-sitio-seguridad.sh"
     },
     {
      "archivo": "/NTA/",
