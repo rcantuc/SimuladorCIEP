@@ -1154,7 +1154,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/SCN.ado",
-     "sha256": "094a08ace3bb",
+     "sha256": "dba7a0bcf97d",
      "lineas": 3017
     }
    ],
@@ -23025,7 +23025,7 @@
    "archivos": [
     {
      "ruta": "00_comandos/GastoPC.ado",
-     "sha256": "861ae85e8512",
+     "sha256": "82f88cec19c6",
      "lineas": 1650
     }
    ],
