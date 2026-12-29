@@ -184,7 +184,7 @@ De ahí en adelante, cada error te dirá qué comprobación te faltaba. Así nac
 | Tema | Documento |
 |---|---|
 | Cómo están conectadas las piezas del Simulador | [Arquitectura](arquitectura.md) |
-| Cómo se numeran las versiones y se guardan los cambios | [Versiones y Git](versionado-y-git.md) |
-| Qué hacer cuando el candado de datos se detiene | [Archivos de datos](runbook-actualizar-assets.md) |
+| Qué versiones se pueden comparar y cómo se numeran | [Versiones](versionado-y-git.md) |
+| Qué hacer cuando el candado de datos se detiene | [Los datos](runbook-actualizar-assets.md) |
 | El comando `escalar` y sus auxiliares | [Programas auxiliares](../03_help/PROGRAMAS_AUXILIARES.md) |
 | Qué significa un término | [Vocabulario](README.md#vocabulario) |

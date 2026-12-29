@@ -23,10 +23,10 @@ Se reescriben en su lugar cuando la realidad cambia. La historia de cada uno est
 | Documento | Qué responde |
 |---|---|
 | `arquitectura.md` | Cómo está organizado el Simulador como sistema de cuatro capas (desarrollo, distribución a investigadores, reproducción histórica, web pública); qué es una versión publicada; cómo se reproduce un análisis; el principio «Stata produce los números» con su límite y sus puntos de control (§6.3.1); infraestructura (Cloudways / IONOS); lo que sigue pendiente (§7); apéndice de comportamientos no obvios del entorno. |
-| `versionado-y-git.md` | Parte I: convenciones de commits, ramas, etiquetas, reescritura de historia, `.gitignore`. Parte II: historia de versiones (era v7.x vs. v8.0+) y contexto de los releases. |
+| `versionado-y-git.md` | Para cualquier persona: qué versiones se pueden comparar, cómo se numeran, cómo citar una y cómo proponer un cambio. Las secciones que citan los guiones (§1 a §6) son del manual anterior, que pasó a uso interno del CIEP el 2026-12-29. |
 | `tokens.md` | Para quien usa o modifica el Simulador: el token del INEGI que viene incluido, cómo usar el propio y comprobarlo, y qué no subir al repositorio. |
 | `runbook-deploys-ciep.md` | Comandos para publicar un release a las tres caras (Git → endpoint Stata → VPS web), por tipo de release, con rollback. |
-| `runbook-actualizar-assets.md` | Qué es el manifiesto, por qué existe el candado `ensure_asset` y los pasos exactos para actualizar un archivo de datos sin romperlo. |
+| `runbook-actualizar-assets.md` | Para cualquier persona: qué hacer si el candado `ensure_asset` se detiene, cómo usar datos propios y qué archivos hay. Las secciones que citan los guiones (§2b a §2e) son del manual anterior, que pasó a uso interno del CIEP el 2026-12-29. |
 | [`../AGENTS.md`](../AGENTS.md) | Las reglas de operación de la familia de simuladores: quién hace qué, los encargos, cuándo hace falta el visto bueno de Ricardo, qué es intocable y los estándares de salida. Es copia fechada del texto único que mantiene Ricardo; cuando él lo cambia, un PR actualiza la copia. |
 
 ## Registro y datos operativos

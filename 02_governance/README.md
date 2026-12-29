@@ -22,7 +22,7 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo adaptarlo a 
 | ¿Cómo lo instalo? | [Página principal](../README.md) |
 | ¿Cómo uso sus comandos en Stata? | [Manual](../03_help/manual-investigador-ciep.md) |
 | ¿Necesito un token para bajar datos del INEGI? | [Tokens](tokens.md) |
-| ¿Cómo repito un análisis de una versión anterior? | [Arquitectura](arquitectura.md), sección 5 |
+| ¿Puedo comparar dos versiones? ¿Cómo cito una o vuelvo a una anterior? | [Versiones](versionado-y-git.md) |
 | ¿Qué cambió en cada versión? | [Registro de cambios](CHANGELOG.md) |
 
 ## Quiero modificarlo o hacer el mío
@@ -30,9 +30,9 @@ Faltan tres guías: consumo e impuestos, cuentas nacionales y cómo adaptarlo a 
 | Pregunta | Documento |
 |---|---|
 | ¿Cómo están conectadas las piezas? | [Arquitectura](arquitectura.md) |
-| ¿Cómo cambio un archivo de datos sin que el programa se detenga? | [Archivos de datos](runbook-actualizar-assets.md) |
+| ¿De dónde salen los datos y cómo uso los míos? | [Los datos](runbook-actualizar-assets.md) |
 | ¿Cómo construyo mi propio simulador? | [Guía para construir un simulador](guia-simulador-bien-gobernado.md) |
-| ¿Cómo propongo un cambio? | [Tokens](tokens.md#si-vas-a-contribuir) dice qué no subir. Después, abre un pull request |
+| ¿Cómo propongo un cambio? | [Versiones](versionado-y-git.md#si-quieres-proponer-un-cambio), y [qué no subir](tokens.md#si-vas-a-contribuir) |
 
 Algunos de estos documentos todavía hablan de cómo trabaja el CIEP por dentro. Los estamos reescribiendo para quien llega de fuera. El resto de la carpeta está en el [índice técnico](indice-tecnico.md).
 
