@@ -13,8 +13,9 @@
 **   Años: los observados completos en Energia.do que además tienen destinos del FMP.
 **   Derechos que pasan por el FMP = los de Pemex, sin exceder lo que el FMP repartió; el sobrante va directo a la Federación. El FMP también recibe
 **   lo que pagan los contratos: por eso su total puede superar los derechos de Pemex. Esa parte no es de Pemex y no entra al diagrama.
-**   Lo que se queda en fondos del FMP = esos derechos por la proporción de XOA0807 que no va a la Tesorería (supone la misma mezcla para Pemex
-**   que para los contratos, porque Hacienda no la separa).
+**   Lo que se queda en fondos del FMP = esos derechos por la proporción de XOA0807 que no va a la Tesorería. Supuesto aceptado por Ricardo Cantú
+**   el 29-dic-2026, que cada archivo de salida lleva en su nota: Hacienda no separa qué parte de los fondos del FMP viene de Pemex; se supone la
+**   misma proporción que en el total.
 **   Balance fiscal del diagrama = el de Energia.do menos lo que se queda en los fondos del FMP: ese dinero no llega a la Tesorería.
 **   Un balance negativo se dibuja al revés y se llama déficit; la nota de la gráfica (let nota<año>, en el mismo .js) da su monto.
 ** §4 Comprobaciones, siempre y a un peso: ingresos - gastos = balance financiero; balance fiscal = el de Energia.do menos los fondos; y en cada
@@ -131,7 +132,7 @@ forvalues i = 1/`=_N' {
 		tokenize "`f'"
 		post `flujos' ("`1'") ("`2'") (`3'[`i'])
 	}
-	local nota "Balance fiscal: descuenta `=trim(string(fondos[`i']/1e6, "%12.0fc"))' millones de pesos de derechos que se quedan en los fondos del FMP."
+	local nota "Balance fiscal: descuenta `=trim(string(fondos[`i']/1e6, "%12.0fc"))' millones de pesos de derechos que se quedan en los fondos del FMP. Hacienda no separa qué parte de los fondos del FMP viene de Pemex; se supone la misma proporción que en el total."
 	if financiero[`i'] >= 0 {
 		post `flujos' ("Pemex") ("__BALANCE_FINANCIERO") (financiero[`i'])
 		post `flujos' ("__BALANCE_FINANCIERO") ("Federación") (financiero[`i'])
