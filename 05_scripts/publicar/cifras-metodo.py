@@ -11,16 +11,20 @@ Aquí, CIFRAS:   Nombre → de qué archivo de Stata sale, cómo se lee y con qu
 Uso (desde la raíz del repo; solo biblioteca estándar; sin Stata):
     python3 05_scripts/publicar/cifras-metodo.py            llena las marcas de cada texto con el valor del archivo
     python3 05_scripts/publicar/cifras-metodo.py --check    no escribe: falla si una marca no trae el valor del archivo,
-                                                            si nombra algo que no existe o si está mal formada
-    --raiz <dir>    otra raíz (la usa la prueba para su control negativo)
+                                                            si nombra algo que no existe, si está mal formada o si
+                                                            queda un número fuera de marcas que no esté permitido
+    --raiz <dir>    otra raíz (la usa la prueba para sus controles negativos)
 
-Primera rebanada: las 14 cifras del capítulo de hogares que Stata YA exporta (fixtures del ritual). Las demás entran
-cuando el motor las registre con `escalar` y las escriba `scalarjson` en metodo-hogares.json: se agregan a CIFRAS y se
-marcan en el texto; este guion y su prueba no cambian. Lo que hay fuera de marcas todavía no se vigila: el guion solo
-informa cuántas cifras del texto siguen sin marca.
+Fuentes del capítulo de hogares: los fixtures del ritual (14 cifras, primera rebanada) y metodo-hogares.json, que escribe
+NTA.do §9 con scalarjson: los escalares MetH* que Households.do y NTA.do registran con `escalar` donde los calculan.
+
+Fuera de marcas solo pueden quedar años, códigos, secciones y versiones (PERMITIDOS dice qué cuenta como cada uno). Un
+número escrito con letra («dos tercios», «diez») va entre marcas como cualquier otro: el archivo trae el número y
+PALABRAS dice cómo se escribe; si el motor cambia el número y no hay palabra para el nuevo, la prueba falla.
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -29,14 +33,18 @@ FIX = '05_scripts/pruebas/fixtures/'
 G = FIX + 'nta-grupoedad.json'
 PN = FIX + 'nta-panel-grupoedad-sexo.json'
 O = FIX + 'output-default.txt'
+MH = FIX + 'metodo-hogares.json'
 
 # Textos que llevan marcas.
 TEXTOS = ['02_governance/1_metodologia/1_hogares.md']
 
 # Nombre → fuente. `ruta`: llaves separadas por punto; «grupos[Total]» es la fila de `grupos` cuyo `grupo` es «Total»;
 # en output.txt, «CUADRATURA[1]» es el primer valor de esa lista. `divisor` y `decimales` son el formato del texto:
-# el número completo vive en el archivo de Stata; el texto no decide redondeos.
+# el número completo vive en el archivo de Stata; el texto no decide redondeos. `palabras`: el número se escribe con
+# letra. `texto`: se copia tal cual (la versión de la corrida).
 MMDP = dict(divisor=1e9, decimales=3)          # miles de millones de pesos, tres decimales
+MDP = dict(divisor=1e6)                        # millones de pesos
+PALABRAS = [(10, 'diez'), (2 / 3, 'dos tercios'), (1 / 3, 'un tercio'), (1e-9, 'una milmillonésima')]
 CIFRAS = {
     'PIB':                 dict(archivo=PN, ruta='pib.valor', **MMDP),
     'ScnNegocios':         dict(archivo=G, ruta='S_vs_B8n.mixto_motor', **MMDP),
@@ -52,10 +60,68 @@ CIFRAS = {
     'Progresividad':       dict(archivo=G, ruta='parametros.altimir_elasticidad', divisor=1, decimales=2),
     'PensionContributiva': dict(archivo=G, ruta='grupos[Total].TpubPens', divisor=1e9, decimales=1),
     'PensionBienestar':    dict(archivo=G, ruta='grupos[Total].TpubPAM', divisor=1e9, decimales=1),
+    'VersionCorrida':      dict(archivo=MH, ruta='procedencia.version_simulador', texto=True),
 }
+# Escalares MetH* de metodo-hogares.json (scalarjson: escalares.<Nombre>.valor), con el formato del texto.
+for _nombre, _formato in {
+    'MetHEnighSalarios': MMDP, 'MetHScnSalarios': MMDP, 'MetHEnighNegocios': MMDP, 'MetHEnighRentas': MMDP,
+    'MetHEnighRemesas': MMDP, 'MetHScnPropiedad': MMDP,
+    'MetHFactorRentas': dict(divisor=1, decimales=2), 'MetHFactorRemesas': dict(divisor=1, decimales=2),
+    'MetHPropiedadCoberturaTecho': dict(divisor=1, decimales=0),
+    'MetHItanPisoAlto': dict(decimales=0, **MDP), 'MetHItanPctAlto': dict(divisor=1, decimales=1),
+    'MetHProgresividadPareja': dict(divisor=1, decimales=0), 'MetHProgresividadMasCercana': dict(divisor=1, decimales=2),
+    'MetHDobleVeces': dict(divisor=1, decimales=1), 'MetHTopePercentil': dict(divisor=1, decimales=1),
+    'MetHTopeDesdeSalarios': dict(decimales=3, **MDP), 'MetHTopeDesdeNegocios': dict(decimales=3, **MDP),
+    'MetHTopeFactorSalarios': dict(divisor=1, decimales=2), 'MetHTopeFactorNegocios': dict(divisor=1, decimales=2),
+    'MetHTopePersonasSalarios': dict(divisor=1, decimales=0), 'MetHTopePersonasNegocios': dict(divisor=1, decimales=0),
+    'MetHMaxSinTopeSalarios': dict(decimales=1, **MDP), 'MetHMaxSinTopeNegocios': dict(decimales=1, **MDP),
+    'MetHMaxConTopeSalarios': dict(decimales=1, **MDP), 'MetHMaxConTopeNegocios': dict(decimales=1, **MDP),
+    'MetHIsrAsalariadosFaltante': dict(divisor=1e9, decimales=1),
+    'MetHAhorroPctRegistro': dict(divisor=1, decimales=0), 'MetHAhorroPctRegistros': dict(divisor=1, decimales=0),
+    'MetHAhorroRegistros': dict(palabras=PALABRAS), 'MetHDeciles': dict(palabras=PALABRAS),
+    'MetHMixtoTrabajo': dict(palabras=PALABRAS), 'MetHMixtoCapital': dict(palabras=PALABRAS),
+    'MetHTolerancia': dict(palabras=PALABRAS),
+}.items():
+    CIFRAS[_nombre] = dict(archivo=MH, ruta='escalares.%s.valor' % _nombre, **_formato)
 
 MARCA = re.compile(r'<!--c:([A-Za-z][A-Za-z0-9]*)-->(.*?)<!--/c-->')
 SUELTA = re.compile(r'<!--/?c[:\-]')
+
+# Lo único con dígitos que puede quedar fuera de marcas: años, códigos, secciones y versiones. Cada patrón dice qué es.
+MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre'
+PERMITIDOS = [
+    ('código: archivo, clave o comando entre acentos graves', r'`[^`\n]*[A-Za-z_][^`\n]*`'),
+    ('versión', r'\bv\d+\.\d+\.\d+\b'),
+    ('sección', r'§ ?\d+(?:\.\d+)*'),
+    ('año: fecha con día', r'\b\d{1,2} de (?:%s)\b' % MESES),
+    ('código: cuenta nacional', r'\b[BDPS]\.\d+[a-z]?\b'),
+    ('código: memo', r'\bCUAD-\d+\b'),
+    ('código: FLAG', r'\bFLAG \d+(?:, \d+)*'),
+    ('código: PR', r'\bPR #\d+\b'),
+    ('código: publicación y sus páginas', r'\bLC/TS\.\d{4}/\d+|\bpp?\. \d+(?: y \d+)*'),
+    ('código: llamada de nota al pie', r'\^\d+'),
+    ('código: paso numerado', r'^\*\*\d+\. '),
+    ('año', r'\b(?:19|20)\d{2}\b'),
+]
+PERMITIDOS = [(que, re.compile(patron)) for que, patron in PERMITIDOS]
+NUMERO = re.compile(r'\d[\d.,]*\d|\d')
+
+
+def fuera_de_marcas(texto):
+    """[(línea, número)] de lo que tiene dígitos, no va entre marcas y no está en PERMITIDOS. No se revisan los
+    comentarios HTML (instrucciones como «barras: 2,3», que no se publican) ni los bloques de código (la fórmula)."""
+    sueltos, en_bloque = [], False
+    for n, linea in enumerate(texto.split('\n'), 1):
+        if linea.startswith('```'):
+            en_bloque = not en_bloque
+            continue
+        if en_bloque:
+            continue
+        linea = re.sub(r'<!--.*?-->', ' ', MARCA.sub(' ', linea))
+        for _, patron in PERMITIDOS:
+            linea = patron.sub(' ', linea)
+        sueltos += [(n, m.group(0)) for m in NUMERO.finditer(linea)]
+    return sueltos
 
 
 class Fuentes:
@@ -68,7 +134,7 @@ class Fuentes:
                 self.cache[archivo] = f.read() if archivo.endswith('.txt') else json.load(f)
         return self.cache[archivo]
 
-    def valor(self, nombre):
+    def dato(self, nombre):
         c = CIFRAS[nombre]
         dato = self.abrir(c['archivo'])
         if c['archivo'].endswith('.txt'):
@@ -76,7 +142,7 @@ class Fuentes:
             fila = re.search(r'^%s:\[(.*)\]\s*$' % m.group(1), dato, re.M)
             if not fila:
                 raise KeyError('%s no está en %s' % (m.group(1), c['archivo']))
-            return float(fila.group(1).split(',')[int(m.group(2)) - 1])
+            return fila.group(1).split(',')[int(m.group(2)) - 1]
         for paso in c['ruta'].split('.'):
             m = re.fullmatch(r'(\w+)\[(\w+)\]', paso)
             if m:
@@ -86,11 +152,22 @@ class Fuentes:
                 dato = filas[0]
             else:
                 dato = dato[paso]
-        return float(dato)
+        return dato
+
+    def valor(self, nombre):
+        return float(self.dato(nombre))
 
     def texto(self, nombre):
         c = CIFRAS[nombre]
-        return '{:,.{d}f}'.format(self.valor(nombre) / c['divisor'], d=c['decimales'])
+        if c.get('texto'):
+            return str(self.dato(nombre))
+        v = self.valor(nombre)
+        if 'palabras' in c:
+            for numero, palabra in c['palabras']:
+                if math.isclose(v, numero, rel_tol=1e-6):
+                    return palabra
+            raise ValueError('no hay palabra para %r' % v)
+        return '{:,.{d}f}'.format(v / c['divisor'], d=c['decimales'])
 
 
 def revisar(raiz, escribir):
@@ -106,9 +183,11 @@ def revisar(raiz, escribir):
                 return m.group(0)
             try:
                 bueno = fuentes.texto(nombre)
-            except (KeyError, IndexError, ValueError, OSError) as e:
+            except (KeyError, IndexError, ValueError, TypeError, OSError) as e:
                 fallos.append('%s: «%s» no se pudo leer de %s (%s)' % (ruta, nombre, CIFRAS[nombre]['archivo'], e))
                 return m.group(0)
+            if 'palabras' in CIFRAS[nombre] and escrito[:1].isupper():      # al inicio de una frase o de una celda
+                bueno = bueno[:1].upper() + bueno[1:]
             usadas.add(nombre)
             if escrito != bueno and not escribir:
                 fallos.append('%s: «%s» dice %s y el archivo de Stata da %s' % (ruta, nombre, escrito, bueno))
@@ -121,8 +200,10 @@ def revisar(raiz, escribir):
         if escribir and nuevo != original:
             with open(os.path.join(raiz, ruta), 'w', encoding='utf-8') as f:
                 f.write(nuevo)
-        sin_marca = len(re.findall(r'(?<![\w.,§^#-])\d[\d,]*\.\d+', MARCA.sub('', original)))
-        print('%s: %d marcas; %d cifras con decimales siguen sin marca (informativo)' % (ruta, len(MARCA.findall(original)), sin_marca))
+        sueltos = fuera_de_marcas(original)
+        for n, numero in sueltos:
+            fallos.append('%s: línea %d: «%s» es un número fuera de marcas (no es año, código, sección ni versión)' % (ruta, n, numero))
+        print('%s: %d marcas; %d números fuera de marcas' % (ruta, len(MARCA.findall(original)), len(sueltos)))
     for nombre in sorted(set(CIFRAS) - usadas):
         fallos.append('«%s» está en CIFRAS y ningún texto la usa' % nombre)
     return fallos, total
