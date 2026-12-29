@@ -44,11 +44,7 @@ Está en `AccesoBIE.ado` a propósito; no es un descuido. Solo identifica al Sim
 
 ## Si vas a contribuir
 
-**No subas contraseñas, llaves ni tokens personales.** El repositorio es público, y borrar algo después no lo quita de la historia de Git. `.gitignore` bloquea los casos más comunes; para revisarlo:
-
-```bash
-bash 05_scripts/pruebas/verificar-gitignore.sh
-```
+**No subas contraseñas, llaves ni tokens personales.** El repositorio es público, y borrar algo después no lo quita de la historia de Git. `.gitignore` bloquea los casos más comunes, y una prueba automática revisa esas reglas en cada pull request.
 
 **Si subiste uno por error,** cámbialo primero en el servicio que te lo dio; después, quítalo del código.
 

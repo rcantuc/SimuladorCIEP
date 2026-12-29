@@ -49,7 +49,7 @@ Que se vea a simple vista qué es permanente, como el código, y qué se puede v
 
 **Por qué.** Si no está claro qué se puede borrar, nadie borra nada. La carpeta crece a gigabytes y un día alguien sube al repositorio, sin querer, datos pesados o contraseñas.
 
-**Míralo aquí.** Las carpetas con número son permanentes: `01_modulos/`, `02_governance/`. Las demás se regeneran y Git las ignora: `raw/`, `master/`, `users/`. `prueba-maquina-virgen.sh` borra los datos y comprueba que todo se reconstruye.
+**Míralo aquí.** Las carpetas con número son permanentes: `01_modulos/`, `02_governance/`. Las demás se regeneran y Git las ignora: `raw/`, `master/`, `users/`. En el CIEP comprobamos, en una carpeta vacía, que los datos de una versión se pueden descargar completos.
 
 **En el tuyo.** Crea `raw/`, `master/` y `users/`, y ponlas en `.gitignore` antes de descargar el primer archivo. De vez en cuando borra `master/` y vuelve a correr. Si algo no se reconstruye, dependía de tu computadora.
 
@@ -107,7 +107,7 @@ Cuando reescribes algo que no debería mover los resultados, compara las salidas
 
 **Por qué.** En julio de 2026 cambiamos cómo se guardaban nueve cifras. El razonamiento decía que no afectaba nada. La comparación encontró una línea, fuera de esas nueve, que habría detenido cada simulación en el sitio web.
 
-**Míralo aquí.** `05_scripts/pruebas/compuerta-numeros.sh` compara una corrida con la de referencia y falla si una cifra cambió.
+**Así lo hacemos en el CIEP.** Guardamos los resultados de una corrida de referencia. Una prueba los compara con los nuevos y falla si una cifra cambió. En el [registro de cambios](CHANGELOG.md), cada versión dice si sus cifras se pueden comparar con las anteriores.
 
 **En el tuyo.** Desde la primera versión que alguien cite, guarda sus salidas como referencia. Compara con `cf` o `datasignature` antes de publicar la siguiente. Si esperas diferencias, la comparación te da la lista que debes explicar.
 
@@ -117,7 +117,7 @@ Publicar es un guion, no una lista en tu cabeza. El guion revisa condiciones y s
 
 **Por qué.** Una versión con un error sale, alguien la cita y el error se descubre semanas después. Tampoco basta con que la página abra: una vez el sitio respondía bien y el cálculo fallaba por dentro.
 
-**Míralo aquí.** `05_scripts/publicar/publicar.sh` revisa, entre otras cosas, que la versión tenga su nota de cambios, que los datos coincidan con la lista y que la cita esté al día.
+**Así lo hacemos en el CIEP.** Antes de publicar, un guion revisa, entre otras cosas, que la versión tenga su nota de cambios, que los datos coincidan con la lista y que la cita esté al día.
 
 **En el tuyo.** Empieza con dos condiciones: que exista la nota de cambios y que pase la comparación de la regla 8. Cada error que se te escape se vuelve una condición nueva.
 
