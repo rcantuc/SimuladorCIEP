@@ -16,6 +16,8 @@
 **   IVA por nombre (29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»): cada categoría busca su renglón de IVAT por
 **   nombre, con IVACategorias.ado, la misma rutina de Expenditure.do §5.2. El orden de IVAT no cambia: es el contrato del formulario y de output.txt.
 **   Antes el renglón 11, transporte local, se aplicaba al transporte foráneo, y el 12 al local.
+**   IVA de los exentos (misma orden): en un bien exento queda en el precio el IVA de los insumos, (1 − prop) × precio × t / (1 + t); se usaba prop,
+**   el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
 ** §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 8):
 **   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 **   | Legislación fiscal parametrizable | Tarifas, umbrales, tasas y exenciones en forma de parámetros (tabla por año), no texto | LISR tarifas y subsidio al empleo; LIVA tasas y exenciones por bien; cuotas IMSS/ISSSTE/INFONAVIT por rango salarial |

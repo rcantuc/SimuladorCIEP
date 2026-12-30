@@ -461,7 +461,8 @@ manual queda para 2012–2018 con sello amarillo). Hasta 8.16a el motor seguía 
 su renglón por nombre, nunca por posición: el orden de `IVAT` es el contrato del formulario del sitio
 y de `output.txt`, y no es el orden alfabético en que Stata recorre las categorías. Una categoría sin
 renglón declarado detiene el módulo. Imprime un cuadro con el renglón y el tratamiento que tomó cada
-categoría (tasa cero, exento o gravado) y su IVA. Con `ley()` compara el tratamiento con el de la ley
+categoría (tasa cero, exento o gravado) y su IVA. En un bien exento cuenta el IVA de los insumos:
+`(1 − prop)` del precio, donde `prop` es el valor agregado del último eslabón. Con `ley()` compara el tratamiento con el de la ley
 y se detiene si difieren. La usan `Expenditure.do` §5.2, con `ley()`, e `IVA_Mod.do`, sin ella: ahí
 el tratamiento lo escribe la persona en el sitio.
 

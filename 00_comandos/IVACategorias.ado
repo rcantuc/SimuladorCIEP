@@ -11,8 +11,10 @@
 *   Renglón 1: tasa general, en por ciento. Renglones 2 a 12, con el nombre de la categoría en la base: 2 Alimentos, 3 Alquiler,
 *   4 CanastaBas, 5 Educación, 6 FueraHog, 7 Mascotas, 8 Medicinas, 9 Mujer (toallas sanitarias), 10 Otros, 11 TransporteLoc y
 *   12 TransporteFor. Renglón 13: evasión e informalidad, en por ciento; aquí no se usa.
-* Tratamiento, renglones 2 a 12: 1 tasa cero, sin IVA; 2 exento, el IVA que queda en el precio es prop × precio × t / (1 + t);
+* Tratamiento, renglones 2 a 12: 1 tasa cero, sin IVA; 2 exento, el IVA que queda en el precio es (1 − prop) × precio × t / (1 + t);
 *   3 gravado, precio × t / (1 + t). prop es el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
+*   En un bien exento el último eslabón no causa IVA: lo que queda en el precio es el IVA de sus insumos, la parte (1 − prop). Hasta el
+*   28-dic-2026 se usaba prop, la parte que justo no lo causa.
 * ley(): lista «nombre tratamiento nombre tratamiento …» con lo que dice la ley para cada categoría. Si una categoría tomó otro
 *   tratamiento, el módulo se detiene con r(459). Sin ley() solo imprime: en IVA_Mod.do el tratamiento lo escribe la persona en el sitio.
 * Imprime un cuadro: categoría, renglón de IVAT que tomó, tratamiento, el de la ley y el IVA de la categoría (Σ con factor), en
@@ -70,7 +72,7 @@ program define IVACategorias, rclass
 		}
 		quietly {
 			if `t' == 2 {
-				replace `generate' = `generate' + precio*cant_pc_*prop*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
+				replace `generate' = `generate' + precio*cant_pc_*(1-prop)*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
 			}
 			if `t' == 3 {
 				replace `generate' = `generate' + precio*cant_pc_*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"

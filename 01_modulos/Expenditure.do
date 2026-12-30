@@ -62,6 +62,9 @@
 ****                               El transporte local queda exento (LIVA, artículo 15, fracción V) y el foráneo, gravado; estaban cruzados.
 ****                               Las toallas sanitarias van a tasa cero desde la ENIGH 2022 y gravadas en las anteriores. La rutina compara
 ****                               el tratamiento que tomó cada categoría con el de la ley y se detiene si difiere.
+****                               IVA de los exentos (§5): en un bien exento el último eslabón no causa IVA; lo que queda en el precio es el
+****                               IVA de sus insumos. La rutina usa (1 − prop); usaba prop, el valor agregado del último eslabón entre su
+****                               producción (§2.7 y §2.8).
 ****                               Límites declarados, sin cambiar: las cuotas de IEPST son las de 2024 en todas las encuestas; cant_pc_ no
 ****                               viene en litros ni en cigarros, porque §2.16 deja cantidad = 1 en los registros sin frecuencia, que son casi
 ****                               todos, y la parte de cuota del IEPS queda casi en cero; la base del IEPS sigue siendo prop, el valor
