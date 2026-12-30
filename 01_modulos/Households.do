@@ -791,11 +791,20 @@ else {
 g ing_anual = ing_tri*4
 egen double ing_unico = rsum(ing_1 ing_2 ing_3 ing_4 ing_5 ing_6)
 
-* Alquiler imputado: dividir entre miembros del hogar para evitar duplicación
+* Alquiler imputado: del trimestre al año, y dividir entre miembros del hogar para evitar duplicación *
+*   Qué hace: lleva al año el alquiler que el hogar pagaría por la vivienda que no renta (estim_alqu de concentrado.dta) y lo divide entre
+*     las filas del hogar. estim_alqu viene en pesos por trimestre, como ing_tri, y un año son cuatro trimestres.
+*   Por qué: entraba por trimestre y se sumaba con ingresos ya anuales en dos lugares: ing_d4_rel (§4.4), que reparte la renta de la
+*     propiedad y el ISR de personas morales, y el ancla del excedente de operación (§9), que comparte con las rentas cobradas (ing_t4_cap3).
+*     Pesaba la cuarta parte. Que es trimestral se comprueba en concentrado.dta: es sumando de ing_cor, cuyo promedio por hogar es el
+*     ingreso corriente trimestral que publica el INEGI.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú del 29-dic-2026: lo trimestral de la ENIGH va al año por 4.
+*   Dónde se usa: ing_estim_alqu entra a ing_d4_rel (§4.4), al cuadro 3.2.0 (§4.7), al ancla de B.2n (§9) y a Yk (§12). NTA.do y
+*     TasasEfectivasMicro.ado la leen de households.dta, ya anclada. *
 tempvar miembros_hogar
 bysort folioviv foliohog: g `miembros_hogar' = _N
 rename estim_alqu ing_estim_alqu
-replace ing_estim_alqu = ing_estim_alqu/`miembros_hogar'
+replace ing_estim_alqu = ing_estim_alqu*4/`miembros_hogar'
 
 * Tipo de trabajo *
 g id_trabajo = "1" if clave >= "P001" & clave <= "P013"				// Ingresos del trabajo principal
