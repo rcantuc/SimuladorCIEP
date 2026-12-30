@@ -157,6 +157,25 @@ if scalar(anioenigh) != 2024 {
 	exit 459
 }
 
+* INPC de la cuota social del ISSSTE: junio de 1997 y el promedio de los cuatro cierres de trimestre que rigen el año de la encuesta.
+*   Qué hace: lee de master/PIBDeflactor.dta el INPC con que se actualiza el salario mínimo de 1997, igual que Households.do §1.1.
+*   Qué significan los valores: inpc1997, el INPC de junio de 1997; inpcsocial, el promedio de diciembre del año anterior a la encuesta
+*     y de marzo, junio y septiembre del año de la encuesta. La ley actualiza la cuota social cada trimestre.
+*   Por qué: sbc y dias_cot llegan en pesos y días del año de la encuesta; la cuota social tiene que estar en los mismos pesos.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+*   Dónde se usa: columna GOBIERNO FEDERAL de CSS_ISSSTE, abajo. Si faltan esos cinco datos, el módulo se detiene.
+use anio trimestre inpc using "${SIMROOT}/master/PIBDeflactor.dta", clear
+summarize inpc if anio == 1997 & trimestre == 2, meanonly
+local inpc1997 = r(mean)
+local inpc1997_n = r(N)
+summarize inpc if (anio == scalar(anioenigh) - 1 & trimestre == 4) | (anio == scalar(anioenigh) & trimestre <= 3), meanonly
+local inpcsocial = r(mean)
+if `inpc1997_n' != 1 | r(N) != 4 {
+	di as err "ISR_Mod: sin INPC para la cuota social del ISSSTE."
+	di as err "  master/PIBDeflactor.dta no trae el INPC de junio de 1997 o el de los cuatro trimestres que rigen " scalar(anioenigh) "."
+	exit 459
+}
+
 
 *********************
 ** INFORMACIÓN PIB **
@@ -220,45 +239,58 @@ g cestyvejP = sbc*CSS_IMSS[6,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | f
 g cestyvejT = sbc*CSS_IMSS[6,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 g cestyvejF = sbc*CSS_IMSS[6,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g cuotasocimssP = CSS_IMSS[7,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
-replace cuotasocimssP = 15*CSS_IMSS[7,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
-g cuotasocimssT = CSS_IMSS[7,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
-replace cuotasocimssT = 15*CSS_IMSS[7,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
-g cuotasocimssF = sbc/`smdf'*CSS_IMSS[7,3]*52 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
-replace cuotasocimssF = 15*CSS_IMSS[7,3]*52 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
+* Cuota social: renglón «Cuota social» de CSS_IMSS y columna GOBIERNO FEDERAL de CSS_ISSSTE.
+*   Qué hace: la calcula como Households.do §6.1: pesos por día cotizado, para quien cotiza. No es un porcentaje de la base.
+*   Qué significan los valores:
+*     IMSS, 6.55: porcentaje de la UMA diaria, para quien cotiza hasta 15 UMA (artículo 168, fracción IV, de la Ley del Seguro Social;
+*       informe del IMSS 2021-2022, cuadro A.3, nota 8). Cuota = 6.55 % × UMA × días cotizados. La paga el Gobierno Federal a quien
+*       tiene IMSS o Pemex, como en Households.do.
+*     ISSSTE, toda la columna: porcentaje del salario mínimo del Distrito Federal del 1 de julio de 1997, 26.45 pesos (CONASAMI),
+*       actualizado con el INPC (arriba), por los días cotizados, solo en el ISSSTE federal (artículos 42 y 102 de la Ley del ISSSTE).
+*       13.9, en el renglón «Cuota social», es la del seguro de salud; 5.5, en el de retiro, cesantía y vejez, la de ese seguro.
+*   Por qué: el módulo multiplicaba la cuota social del IMSS por la base medida en UMA y por 52; aplicaba el 5.5 % a la base de
+*     cotización; multiplicaba el 13.9 por 52, sin el salario mínimo, y el 391.0 del renglón de salud, que es esa misma cuota social en
+*     pesos por mes de 2021, también por 52. cuotasF, además, solo sumaba del ISSSTE el renglón «Cuota social». SIM.do §4.4 lleva
+*     ahora 0 en lugar de 391.0.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+*   Dónde se usa: cuotasF, que solo entra a cuotasTPF con cuotas_por_sector = off. Con on, el valor firmado, la cuota social es gasto
+*     del gobierno y este bloque no mueve ningún resultado del sitio.
+g cuotasocimssP = CSS_IMSS[7,1]/100*`smdf'*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotasocimssT = CSS_IMSS[7,2]/100*`smdf'*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotasocimssF = CSS_IMSS[7,3]/100*`smdf'*dias_cot if (formal2 == 1 | formal2 == 3) & sbc > 0 & sbc <= 15*`smdf'
 
 * ISSSTE *
 g fondomedP = sbc*CSS_ISSSTE[1,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g fondomedT = sbc*CSS_ISSSTE[1,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g fondomedF = CSS_ISSSTE[1,3]*52 if (formal2 == 2 | formal2 == 5)
+g fondomedF = CSS_ISSSTE[1,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g pensjubP = sbc*CSS_ISSSTE[2,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g pensjubT = sbc*CSS_ISSSTE[2,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g pensjubF = sbc*CSS_ISSSTE[2,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g pensjubF = CSS_ISSSTE[2,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g segriesgP = sbc*CSS_ISSSTE[3,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g segriesgT = sbc*CSS_ISSSTE[3,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g segriesgF = sbc*CSS_ISSSTE[3,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g segriesgF = CSS_ISSSTE[3,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g presperP = sbc*CSS_ISSSTE[4,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g presperT = sbc*CSS_ISSSTE[4,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g presperF = sbc*CSS_ISSSTE[4,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g presperF = CSS_ISSSTE[4,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g servsocculP = sbc*CSS_ISSSTE[5,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g servsocculT = sbc*CSS_ISSSTE[5,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g servsocculF = sbc*CSS_ISSSTE[5,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g servsocculF = CSS_ISSSTE[5,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g admingenP = sbc*CSS_ISSSTE[6,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g admingenT = sbc*CSS_ISSSTE[6,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g admingenF = sbc*CSS_ISSSTE[6,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g admingenF = CSS_ISSSTE[6,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g fvivP = sbc*CSS_ISSSTE[7,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g fvivT = sbc*CSS_ISSSTE[7,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g fvivF = sbc*CSS_ISSSTE[7,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g fvivF = CSS_ISSSTE[7,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 g cuotasocisssteP = CSS_ISSSTE[8,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g cuotasocisssteT = CSS_ISSSTE[8,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
-g cuotasocisssteF = CSS_ISSSTE[8,3]*52 if (formal2 == 2 | formal2 == 5)
+g cuotasocisssteF = CSS_ISSSTE[8,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal2 == 2) & sbc > 0
 
 * Agregación *
 egen double CUOTAS = rsum(gmasgT gmpenT invyvidaT riesgoT guardT cestyvejT cuotasocimssT ///
@@ -266,7 +298,8 @@ egen double CUOTAS = rsum(gmasgT gmpenT invyvidaT riesgoT guardT cestyvejT cuota
 	fondomedT pensjubT segriesgT presperT servsocculT admingenT fvivT ///
 	fondomedP pensjubP segriesgP presperP servsocculP admingenP fvivP)
 
-egen double cuotasF = rsum(gmasgF gmpenF invyvidaF riesgoF guardF cestyvejF cuotasocimssF cuotasocisssteF)
+egen double cuotasF = rsum(gmasgF gmpenF invyvidaF riesgoF guardF cestyvejF cuotasocimssF ///
+	fondomedF pensjubF segriesgF presperF servsocculF admingenF fvivF cuotasocisssteF)
 * 8.16b (cuotas_por_sector = on): la cuota social y las aportaciones federales (cuotasF) no son contribucion de las personas, como en Households.do §6 *
 if "$cuotas_por_sector" == "" global cuotas_por_sector "on"
 if "$cuotas_por_sector" == "on" replace cuotasTPF = CUOTAS + infonavit

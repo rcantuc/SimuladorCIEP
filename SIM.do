@@ -309,11 +309,20 @@ matrix CSS_IMSS = ///
 	1.83,		0.00,			0.00	\		/// Riesgos de trabajo (Triesgo*)
 	1.00,		0.00,			0.00	\		/// Guarderias y prestaciones sociales (Tguard*)
 	5.15,		1.12,			1.49	\		/// Retiro, cesantia en edad avanzada y vejez (Tcestyvej*)
-	0.00,		0.00,			6.55)			//  Cuota social -- hasta 25 UMA -- (TcuotaSocIMSS*)
+	0.00,		0.00,			6.55)			//  Cuota social -- % de la UMA, hasta 15 UMA -- (TcuotaSocIMSS*)
 * Informe Financiero Actuarial ISSSTE 2021 *
+* Columna GOBIERNO FEDERAL de las dos matrices: la cuota social no es un porcentaje de la base de cotización.
+*   Qué significan los valores: en CSS_IMSS, el 6.55 del renglón «Cuota social» es un porcentaje de la UMA diaria, para quien cotiza
+*     hasta 15 UMA. En CSS_ISSSTE, toda la columna es un porcentaje del salario mínimo del Distrito Federal del 1 de julio de 1997
+*     (26.45 pesos), actualizado con el INPC: 13.9, la cuota social del seguro de salud (renglón «Cuota social»), y 5.5, la de retiro,
+*     cesantía y vejez. Las dos se pagan por trabajador y por día cotizado.
+*   Por qué: el renglón de salud traía 391.0, que es la misma cuota social de salud en pesos por mes de 2021 (13.9 % × 26.45 × INPC de
+*     diciembre de 2020 / INPC de junio de 1997 × 365/12): estaba dos veces, en dos unidades. Ahora vale 0.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+*   Dónde se usa: ISR_Mod.do (cuotasF) y output.do (llaves CSSIMSS y CSSISSSTE, los valores por omisión del formulario del sitio).
 matrix CSS_ISSSTE = ///
 ///	PATRONES	TRABAJADORES	GOBIERNO FEDERAL
-	(7.375,		2.750,			391.0	\		/// Seguro de salud, trabajadores
+	(7.375,		2.750,			0.000	\		/// Seguro de salud, trabajadores
 	0.720,		0.625,			0.000	\		/// Seguro de salud, pensionados
 	0.750,		0.000,			0.000	\		/// Riesgo de trabajo
 	0.625,		0.625,			0.000	\		/// Invalidez y vida
