@@ -1,6 +1,6 @@
 # `/metodo` — Capítulo 0: Requerimientos para replicar el simulador
 
-*Publicado en `/metodo/cap0` desde v8.18.0 (sesión 8.18); la página muestra la columna «Otro país» vacía y la candidata colombiana se queda en este documento. Antecedente mexicano del ajuste encuesta–SCN: del Castillo Negrete (CEPAL, 2023), §0.7. Borrador para el equipo de Colombia. Cada fila nace de la sección 9 de un capítulo de módulo. Tres columnas: cómo lo resuelve México → qué se necesita genéricamente → candidato colombiano. La columna Colombia es un punto de partida: **todo lo marcado ⚠ debe verificarlo el equipo local** (nombres, periodicidad, acceso a microdatos, nivel departamental).*
+Este capítulo es una invitación. Si quieres hacer un simulador como este para tu país, aquí está lo que necesitas reunir y lo que conviene pensar antes de programar. Cada fila dice qué se necesita y cómo lo resuelve México; la última columna está vacía para que la llenes con las fuentes de tu país. La versión corta está en la guía «Cómo adaptarlo a otro país».
 
 ## 0.1 Criterio de viabilidad
 
@@ -8,25 +8,25 @@ Un módulo se replica si **todas** sus filas tienen equivalente con el mismo niv
 
 ## 0.2 Tabla de requerimientos
 
-| # | Módulo | México | Requerimiento genérico | Colombia (candidato) |
+| # | Módulo | México | Requerimiento genérico | Otro país |
 |---|---|---|---|---|
-| 1 | Población | CONAPO, proyecciones por edad simple, sexo y entidad (un vintage fijo por versión; hoy CONAPO pry23) | Proyecciones oficiales por **edad simple** (0–100+), sexo y unidad subnacional, serie que cubra los años de la encuesta y del SCN | DANE, proyecciones de población base CNPV 2018, nacional y departamental por edad y sexo ⚠ verificar edad simple hasta 100+ por departamento |
-| 2 | Hogares: ingreso | ENIGH (bienal 2016–2024): ingreso por persona y fuente, folio hogar/persona, factor de expansión, cotización a seguridad social | Encuesta de hogares con **ingreso por fuente a nivel persona**, factor, identificador hogar-persona, afiliación a seguridad social, representativa por unidad subnacional | GEIH (mensual, módulo de ingresos; afiliación a pensión/salud; representativa por departamento) ⚠ versión y año base; la GEIH no trae gasto |
-| 3 | Hogares: gasto | ENIGH, gasto por rubro con clave de bien, mismo folio que ingreso | Gasto del hogar por **rubro clasificable** (alimentos, salud, educación, etc.) ligado al mismo hogar que el ingreso, para incidencia de impuestos indirectos y consumo privado por edad | ENPH 2016–17 (ingreso y gasto en la misma encuesta, representativa por ciudad/departamento ⚠). Decisión de diseño: usar ENPH como base única (ingreso + gasto, pero vieja) o GEIH + ENPH con *matching* (declarado, sello amarillo) |
-| 4 | Cuentas nacionales por sector | INEGI, cuentas por sector institucional (CSI; canal BIE, congelado en `raw/`, política §4 bis de CUAD-0): S.11, S.12, S.13, S.14, S.15, S.2; partidas D.1, B.2n, B.3n, D.21/D.31, D.29/D.39, D.4, D.5, D.61, D.62, D.63, D.7, D.8, P.3, P.32, P.51c, B.5n, B.6n, B.8n, B.9 | **Cuentas económicas integradas por sector institucional**, con hogares separados de ISFLSH si es posible; al menos 5 años consecutivos; vintage identificable | DANE, Cuentas Económicas Integradas (CEI) por sector institucional ⚠ verificar si S.14 y S.15 vienen separados y hasta qué año |
-| 5 | PIB y deflactores | INEGI, PIB nacional y PIBE por entidad; deflactor implícito | PIB nacional y **subnacional** nominal, mismo año base, deflactor | DANE, PIB nacional y Cuentas Departamentales ⚠ rezago del PIB departamental (≈2 años) |
-| 6 | Gasto público funcional | Cuenta Pública (SHCP), clasificación funcional y económica CONAC, Transparencia Presupuestaria; ramos 28 y 33 para lo estatal | Gasto **ejecutado** (no aprobado) por función y por nivel de gobierno, con clasificación que permita separar consumo individual (salud, educación, pensiones) de colectivo | SIIF Nación / MHCP para el gobierno nacional; FUT (Formulario Único Territorial) para departamentos y municipios ⚠ homologar clasificaciones; SGP y SGR como transferencias territoriales |
-| 7 | Ingresos públicos | LIF, recaudación SAT por impuesto (ISR PF/PM, IVA, IEPS, ISAN, importaciones), Cuenta Pública | Recaudación **efectiva** por impuesto y, para lo subnacional, ingresos propios por unidad | DIAN, estadísticas de recaudo por impuesto (renta personas naturales/jurídicas, IVA, consumo); MHCP; ingresos propios departamentales (licores, cerveza, vehículos, registro) ⚠ vía FUT |
-| 8 | Legislación fiscal parametrizable | LISR tarifas y subsidio al empleo; LIVA tasas y exenciones por bien; cuotas IMSS/ISSSTE/INFONAVIT por rango salarial | Tarifas, umbrales, tasas y exenciones **en forma de parámetros** (tabla por año), no texto | Estatuto Tributario: tarifa de renta personas naturales en UVT, IVA 19 % / 5 % / excluidos por bien, aportes salud 4 % + pensión 4 % del trabajador, aportes del empleador y parafiscales ⚠ tabla por año y la UVT anual |
-| 9 | Pensiones | IMSS, ISSSTE, Pensión Bienestar: beneficiarios y monto por edad y sexo; Ley 73/97 | Pensiones contributivas y no contributivas con **perfil por edad y sexo** de beneficiarios y de cotizantes | Colpensiones (RPM), fondos privados (RAIS), Colombia Mayor; Superfinanciera para RAIS ⚠ acceso a perfil por edad |
-| 10 | Salud | IMSS, ISSSTE, IMSS-Bienestar: gasto y derechohabiencia; perfil de gasto por edad | Gasto público en salud **por edad y sexo** (o perfil de uso) y población cubierta por régimen | SGSSS: UPC por grupo etario y sexo (ADRES/MinSalud) — ventaja: Colombia ya publica un perfil por edad; régimen contributivo vs subsidiado ⚠ gasto efectivo vs UPC |
-| 11 | Educación | SEP matrícula por nivel y edad; gasto por nivel | Matrícula por **nivel y edad** y gasto público por nivel, nacional y subnacional | SIMAT / MEN (básica y media), SNIES (superior); gasto vía SGP educación ⚠ edad simple en SIMAT |
-| 12 | Informalidad | ENIGH: cotización, contrato, prestaciones → modelo de probabilidad; corte por ranking (8.14) o esperanza `p×obligación` (8.16) | Variable de **afiliación/cotización a nivel persona** en la encuesta de ingreso, y una definición oficial de informalidad para validar | GEIH: afiliación a pensiones y salud (contributivo); definición DANE de informalidad (empresas ≤5 personas) ⚠ elegir definición y declararla |
-| 13 | Deuda y balance | SHCP: SHRFSP, costo financiero, balance presupuestario; deuda estatal por entidad | Deuda, costo financiero y balance del gobierno general, y deuda subnacional por unidad | MHCP / Banco de la República; deuda territorial vía MHCP (Ley 358 semáforos) ⚠ |
-| 14 | Unidad subnacional | 32 entidades; contrato-32: celdas n<100 selladas, participaciones, PIBE, Ley de Ingresos estatal (9.x) | Lista cerrada de unidades con **representatividad muestral** en la encuesta, PIB propio, transferencias recibidas e ingresos propios | 32 departamentos + Bogotá D.C. (33 unidades); GEIH representativa por departamento ⚠ tamaños de muestra por celda edad×sexo×departamento; SGP/SGR como transferencias |
-| 15 | Remesas | ROWTrans del BIE (balanza de pagos vía INEGI); Banxico, remesas familiares, como contraste; ENIGH ingreso del exterior | Remesas recibidas (balanza de pagos) y su contraparte en la encuesta | Banco de la República, remesas de trabajadores; GEIH ingresos del exterior ⚠ |
-| 16 | NTA de referencia | NTA México (perfiles publicados) para contraste | Un NTA nacional **publicado** contra el cual validar perfiles por edad (no es insumo, es gate humano) | NTA Colombia (Urdinola y colaboradores, red NTA) ⚠ año de referencia |
-| 17 | Registros fiscales por rango (ITAN) | SHCP, Informes Trimestrales, anexo `itanfp02_<AAAA><TT>.xlsx`: ISR recaudado por rango de ingreso anual declarado × tipo de contribuyente (PF con y sin actividad empresarial, PM, retenciones), 2019-1 en adelante; asset `itan-congelado.zip`, `AccesoITAN.ado` → `master/itan-isr-rangos.dta` (CUAD-1 decisión 9; CUAD-3: calibra la elasticidad del subreporte) | Recaudación del impuesto a la renta de personas **por rango de ingreso declarado** (y, si existe, por tipo), para anclar la obligación por rango y calibrar la cola alta del ajuste encuesta–SCN | DIAN, agregados de declaraciones de renta de personas naturales por rango de ingreso bruto (estadísticas de declaraciones) ⚠ verificar publicación anual y rangos comparables |
+| 1 | Población | CONAPO, proyecciones por edad simple, sexo y entidad (un vintage fijo por versión; hoy CONAPO pry23) | Proyecciones oficiales por **edad simple** (0–100+), sexo y unidad subnacional, serie que cubra los años de la encuesta y del SCN | |
+| 2 | Hogares: ingreso | ENIGH (bienal 2016–2024): ingreso por persona y fuente, folio hogar/persona, factor de expansión, cotización a seguridad social | Encuesta de hogares con **ingreso por fuente a nivel persona**, factor, identificador hogar-persona, afiliación a seguridad social, representativa por unidad subnacional | |
+| 3 | Hogares: gasto | ENIGH, gasto por rubro con clave de bien, mismo folio que ingreso | Gasto del hogar por **rubro clasificable** (alimentos, salud, educación, etc.) ligado al mismo hogar que el ingreso, para incidencia de impuestos indirectos y consumo privado por edad | |
+| 4 | Cuentas nacionales por sector | INEGI, cuentas por sector institucional (CSI; canal BIE, congelado en `raw/`, política §4 bis de CUAD-0): S.11, S.12, S.13, S.14, S.15, S.2; partidas D.1, B.2n, B.3n, D.21/D.31, D.29/D.39, D.4, D.5, D.61, D.62, D.63, D.7, D.8, P.3, P.32, P.51c, B.5n, B.6n, B.8n, B.9 | **Cuentas económicas integradas por sector institucional**, con hogares separados de ISFLSH si es posible; al menos 5 años consecutivos; vintage identificable | |
+| 5 | PIB y deflactores | INEGI, PIB nacional y PIBE por entidad; deflactor implícito | PIB nacional y **subnacional** nominal, mismo año base, deflactor | |
+| 6 | Gasto público funcional | Cuenta Pública (SHCP), clasificación funcional y económica CONAC, Transparencia Presupuestaria; ramos 28 y 33 para lo estatal | Gasto **ejecutado** (no aprobado) por función y por nivel de gobierno, con clasificación que permita separar consumo individual (salud, educación, pensiones) de colectivo | |
+| 7 | Ingresos públicos | LIF, recaudación SAT por impuesto (ISR PF/PM, IVA, IEPS, ISAN, importaciones), Cuenta Pública | Recaudación **efectiva** por impuesto y, para lo subnacional, ingresos propios por unidad | |
+| 8 | Legislación fiscal parametrizable | LISR tarifas y subsidio al empleo; LIVA tasas y exenciones por bien; cuotas IMSS/ISSSTE/INFONAVIT por rango salarial | Tarifas, umbrales, tasas y exenciones **en forma de parámetros** (tabla por año), no texto | |
+| 9 | Pensiones | IMSS, ISSSTE, Pensión Bienestar: beneficiarios y monto por edad y sexo; Ley 73/97 | Pensiones contributivas y no contributivas con **perfil por edad y sexo** de beneficiarios y de cotizantes | |
+| 10 | Salud | IMSS, ISSSTE, IMSS-Bienestar: gasto y derechohabiencia; perfil de gasto por edad | Gasto público en salud **por edad y sexo** (o perfil de uso) y población cubierta por régimen | |
+| 11 | Educación | SEP matrícula por nivel y edad; gasto por nivel | Matrícula por **nivel y edad** y gasto público por nivel, nacional y subnacional | |
+| 12 | Informalidad | ENIGH: cotización, contrato, prestaciones → modelo de probabilidad; corte por ranking (8.14) o esperanza `p×obligación` (8.16) | Variable de **afiliación/cotización a nivel persona** en la encuesta de ingreso, y una definición oficial de informalidad para validar | |
+| 13 | Deuda y balance | SHCP: SHRFSP, costo financiero, balance presupuestario; deuda estatal por entidad | Deuda, costo financiero y balance del gobierno general, y deuda subnacional por unidad | |
+| 14 | Unidad subnacional | 32 entidades; contrato-32: celdas n<100 selladas, participaciones, PIBE, Ley de Ingresos estatal (9.x) | Lista cerrada de unidades con **representatividad muestral** en la encuesta, PIB propio, transferencias recibidas e ingresos propios | |
+| 15 | Remesas | ROWTrans del BIE (balanza de pagos vía INEGI); Banxico, remesas familiares, como contraste; ENIGH ingreso del exterior | Remesas recibidas (balanza de pagos) y su contraparte en la encuesta | |
+| 16 | NTA de referencia | NTA México (perfiles publicados) para contraste | Un NTA nacional **publicado** contra el cual validar perfiles por edad (no es insumo, es gate humano) | |
+| 17 | Registros fiscales por rango (ITAN) | SHCP, Informes Trimestrales, anexo `itanfp02_<AAAA><TT>.xlsx`: ISR recaudado por rango de ingreso anual declarado × tipo de contribuyente (PF con y sin actividad empresarial, PM, retenciones), 2019-1 en adelante; asset `itan-congelado.zip`, `AccesoITAN.ado` → `master/itan-isr-rangos.dta` (CUAD-1 decisión 9; CUAD-3: calibra la elasticidad del subreporte) | Recaudación del impuesto a la renta de personas **por rango de ingreso declarado** (y, si existe, por tipo), para anclar la obligación por rango y calibrar la cola alta del ajuste encuesta–SCN | |
 
 ## 0.3 Requerimientos de procedimiento (no de datos)
 
@@ -39,21 +39,24 @@ Un módulo se replica si **todas** sus filas tienen equivalente con el mismo niv
 | Versionado y cita | Tags, sidecar `datos-<v>.zip` con sha256, `CITATION.cff` | Cada número publicado es rastreable a un commit y a un vintage |
 | Equipo | Una persona dueña del método + agentes para ejecución; un entregable por sesión | Separar quién decide (método) de quién ejecuta (código); decisión = parámetro + FLAG |
 
-## 0.4 Lo que México no tiene y Colombia sí (ventajas al replicar)
+## 0.4 Lo que tu país puede tener mejor que México
 
-- Perfil de gasto en salud por edad **oficial** (UPC por grupo etario): México lo imputa.
-- Ingreso y gasto en una misma encuesta (ENPH): evita el *matching*, a costa de antigüedad.
-- Unidad subnacional con régimen de transferencias más reglado (SGP por fórmula): facilita la incidencia del gasto territorial.
+- **Gasto en salud por edad.** Algunos países publican un perfil oficial; en México se estima.
+- **Ingreso y gasto en la misma encuesta, con buena cobertura de los ingresos altos.** Reduce el ajuste a cuentas nacionales.
+- **Transferencias a las regiones con fórmula conocida.** Facilita saber a quién llega el gasto regional.
 
-## 0.5 Lo que Colombia probablemente no tiene (riesgos)
+## 0.5 Lo que conviene revisar primero
 
-- Encuesta de ingreso reciente **con gasto** (GEIH no lo trae): decisión de diseño obligatoria antes de empezar (fila 3).
-- Perfil por edad de pensionados y cotizantes en RAIS (fondos privados): posible sello rojo en pensiones (fila 9).
-- Rezago de cuentas departamentales (fila 5): la unidad subnacional puede quedar un año detrás del nacional.
+- **¿Tu encuesta de ingreso también trae gasto?** Si no, decide antes de empezar si usas una encuesta más antigua que traiga los dos o si unes dos encuestas (fila 3).
+- **¿Se conocen las pensiones por edad y sexo?** Si una parte la administran fondos privados, puede faltar ese detalle (fila 9).
+- **¿Qué tan atrasado sale el PIB regional?** La versión por región puede quedar uno o más años detrás de la nacional (fila 5).
+- **¿Alcanza la muestra para cada región?** Con pocas personas por edad y sexo, el resultado regional no es confiable (fila 14).
 
-## 0.6 Siguiente paso para el equipo de Colombia
+## 0.6 Por dónde empezar
 
-Llenar la columna Colombia sin ⚠: para cada fila, nombre exacto de la fuente, año más reciente con microdatos accesibles, nivel de desagregación real (edad simple sí/no, departamento sí/no), y enlace. Con esa tabla llena se decide qué módulos entran en la primera versión y cuáles esperan.
+Llena la columna vacía de la tabla. Para cada fila anota el nombre exacto de la fuente, el año más reciente con datos por persona, el nivel de detalle real (edad año por año, sexo, región) y la liga.
+
+Con la tabla llena decides qué entra en tu primera versión y qué espera. Si haces uno, cuéntanos: ricardocantu@ciep.mx.
 
 ## 0.7 Bibliografía del método
 

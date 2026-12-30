@@ -7,7 +7,7 @@
 Desde 8.15 todo header de módulo lleva la sección 9, «Específico de México»; de ahí sale el capítulo 0. Desde 8.18 el header de cada módulo marca sus secciones con «§N Título» (1 Propósito, 2 Entradas, 3 Procedimiento, 4 Decisiones, 5 Anclas, 6 Salidas, 7 Identidades, 8 Límites, 9 Específico de México) y el generador las lee tal cual (convención en `plantilla-capitulo.md`, «Convención de headers»).
 
 - `plantilla-capitulo.md`: formato de cada capítulo (encabezado, secciones 1–10, esquema de `metodo.json`, convención de headers, reglas de generación).
-- `cap0-requerimientos.md`: qué hace falta para replicar el simulador en otro país; cada fila nace de la sección 9 de un capítulo. La página publica la columna «Otro país» vacía (la candidata colombiana del documento se queda aquí). §0.7 es la bibliografía del método.
+- `cap0-requerimientos.md`: qué hace falta para replicar el simulador en otro país; cada fila nace de la sección 9 de un capítulo. La columna «Otro país» va vacía: la llena quien lo adapte. §0.7 es la bibliografía del método.
 - `fuentes/`: los PDF citados por los memos, con sha256 (`fuentes/README.md`; la página los lista como bibliografía).
 
 Qué memo documenta qué capítulo (lo declara `metodo.py`, `MEMOS`): `CUAD-0.md` y `CUAD-3.md` → `Households`; `CUAD-1.md` → `Expenditure` (Tabla 1, consumo) y `TasasEfectivas` (Tabla 1b, impuestos y cuotas; el resto del memo a los dos); `CUAD-2.md` → `NTA`. Los capítulos `NTA` y `Entidades` enlazan a `/NTA` y `/entidades` como sus salidas.

@@ -844,12 +844,9 @@ def construir_cap0(repo):
         if t:
             columnas, filas = t
             item = dict(tipo='tabla', columnas=columnas, filas=filas, fuente='%s l. %d–%d' % (CAP0_MD, ini, fin))
-            # tabla de requerimientos: la columna del otro país se publica VACÍA (la candidata del documento se queda en el .md)
-            if any(c.lower().startswith('colombia') for c in columnas):
-                i_c = next(i for i, c in enumerate(columnas) if c.lower().startswith('colombia'))
-                item['columnas'] = columnas[:i_c] + ['Otro país'] + columnas[i_c + 1:]
-                item['filas'] = [f[:i_c] + [''] + f[i_c + 1:] for f in filas]
-                item['nota'] = 'La columna «Otro país» se publica vacía para que la llene quien replica; la candidata del documento fuente (%s) no se publica.' % CAP0_MD
+            # tabla de requerimientos: la columna «Otro país» va vacía en el documento y en la página
+            if 'Otro país' in columnas:
+                item['nota'] = 'La columna «Otro país» va vacía para que la llenes con las fuentes de tu país.'
         else:
             item = dict(tipo='texto', texto=' '.join(b[1].strip() for b in bloque), fuente='%s l. %d–%d' % (CAP0_MD, ini, fin))
         if destino is None:
