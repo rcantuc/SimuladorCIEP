@@ -5235,8 +5235,8 @@
         ],
         [
          "9",
-         "`ISR_Mod.do`: recomputes contributions and the rate schedule with the form parameters; cut-off by probit; hard-coded splicing factors (3.793/3.255, 0.241/0.553, 4.176/2.781, 1.675/1.525)",
-         "Σ simulated ISR = LIF in the default (the ratios are calibrated by hand)",
+         "`ISR_Mod.do`: recalcula cuotas y tarifa con los parámetros del formulario; cut-off por probit; factores de empalme cableados (3.793/3.255, 0.241/0.553, 4.176/2.781, 1.675/1.525) hasta el 29-dic-2026 y, desde entonces, los cocientes de la regla de tres que `SIM.do` §4.4b escribe en `master/isr-cocientes.do` (FLAG 29, §8)",
+         "Σ ISR simulado = LIF en el default (los cocientes estaban calibrados a mano; desde el 29-dic-2026 los calcula cada corrida completa y `prueba-web-batch.sh --regla-de-tres` lo comprueba a 1e-9)",
          "`I l.59–246`"
         ],
         [
@@ -5383,7 +5383,7 @@
          "Splicing factors hard-coded in `ISR_Mod.do`",
          "3.793/3.255 (ISRAS), 0.241/0.553 (ISRPF), 4.176/2.781 (ISRPM), 1.675/1.525 (CUOTAS)",
          "`I l.184, 193, 208, 213`",
-         "They are LIF/micro ratios from some year; they are not read from any source. Without them “Calcular” does not match the LIF"
+         "Son cocientes LIF/micro de algún año; no se leen de ninguna fuente. Sin ellos el «Calcular» no cuadra con la LIF. **Retirados el 29-dic-2026:** los sustituye la regla de tres (FLAG 29, §8)"
         ],
         [
          "`IEPST` rates/specific amounts and excluded gasoline",
@@ -6330,6 +6330,7 @@
     "8": {
      "texto": [
       "[CUAD-1] **Status in 8.16b (v8.16.0; sign-off `CUAD-1-2-firma.md`).** Closed: 20 (`Simulador.ado` restores the variable; caches regenerated), 21 (`consumo_ancla = p3_s14`), 22 (G5 counts; G2 out), 24 (R004/R012 out → D.59), 25 (G009–G016 and R003 → 724614), 26 and 34 (`iepsnp_macro = divsim`, `ieps_relativo = micro` in both modules), 19 (`isrpm_incidencia = propiedad`), 13 in its 8.16 part (`cuotas_por_sector = on`: destinations by receiving sector; the nodes belong to 8.17), 28 (`cuotasF` out of `cuotasTPF`), 30 (`obligacion_isrpf_ancla = itan_rangos`), 33 (`gastotarjetas` out; the amount is declared). Declared with a seal: 27 (`isras_share = acotado`; with `ancla_formales = imss` the residual Σ obligation(formal) − LIF is printed as **adjustment for under-reporting of high incomes**, red seal: the ENIGH does not see high incomes; **8.17.2, CUAD-3:** the gap in D.1 and B.3n is distributed ∝ Y^ε and the residual becomes −212.324 bn, still < 0 → residual under-reporting, red seal (no identifiable evasion)), 31 (2021 contribution tables with UMA 2024), 32 (the chosen `imss` anchor; the residual is not evasion), 35 (micro IEPS incomplete). Open: 23 (G6 is D.63: 8.17), 29 (splice factors in `ISR_Mod.do`), the row τ⁺ vs net D.62 + D.7 (+461.0 bn; CUAD-2, 8.17) and, with it, the unanchored Σ S gap (see §7).",
+      "[CUAD-1] **Estado al 29-dic-2026.** Cerrado: 29, con la regla de tres (método aprobado por Ricardo Cantú el 28-dic-2026: «Va la regla de tres. Ese era el espíritu de lo que había hardcodeado»). Los cuatro cocientes escritos a mano salen de `ISR_Mod.do`. Para ISR de salarios, ISR de personas físicas, ISR de personas morales y cuotas del IMSS, cociente = cifra de Hacienda (`SIM.do` §4.1) / resultado del módulo con los parámetros por omisión; el sitio da resultado = módulo con los parámetros de la persona × cociente. `SIM.do` §4.4b lo calcula una vez por corrida completa y lo guarda con precisión completa en `master/isr-cocientes.do`, junto con la cifra de Hacienda, el resultado del módulo, el año del Paquete y la fecha. Si el archivo falta o es de otro Paquete, `ISR_Mod.do` se detiene: no hay cociente de respaldo. `prueba-web-batch.sh --regla-de-tres`, que el ritual corre siempre, comprueba que el sitio sin cambios dé la cifra de Hacienda a 1e-9. Queda sin cerrar por qué el módulo se aleja de Hacienda antes del cociente: los cocientes absorben esa distancia, no la explican.",
       "[CUAD-1 · §8 bis — Diagnosis of the findings (session 8.16a, 2026-11-07)] One entry per finding of the CUAD-1 report: where (file and lines in `9b1c758`), mechanism (economics, not Stata), since when (`git log -S` / `git blame`; “predates the repo” = it was already in the first upload of 2018-10-29), how much it weighs (bn 2024 and keys of `output.txt`), proposed correction and its type. Nothing is corrected here; the figures come from the `.dta` files of `-datos` (pandas, `probes/`) and from three runs in disposable worktrees (`diag-8.16a-2026-11-07/`): R0 (`PIBDeflactor`), R1 (`Expenditure.do` without cache and without graphs) and R2 (full `SIM.do` with `isras_share = acotado`).",
       "[CUAD-1 · §8 bis — Diagnosis of the findings (session 8.16a, 2026-11-07)] **Entry 1 — FLAG 20: consumption ×1.085868 uniform.** 1. *Where.* `Simulador.ado` l. 109, inside the graphing routine: `replace `varlist' = `varlist'/`deflator'` (no `if`, no `restore`), with `deflator` = `PIBDeflactor, anio(aniovp)` and `aniovp` = the **calendar year of the run** when it is not passed (l. 64–66). `Expenditure.do` l. 801 (`noisily Simulador o`vars'pc_`k' … aniope(`anioenigh') …`) and l. 830 (`gas_pc_`k'`), only when `$nographs` is empty. The cache `master/2024/consumption_*_pc.dta` is built once (§3, guard `capture confirm file`) and nobody regenerates it afterwards. 2. *Mechanism.* The routine that draws the profiles expresses the variable in pesos of the present-value year by dividing it by the deflator, and it does so on the variable itself, not on a copy. The intra-household split (`perfilpc`) preserves household expenditure exactly (verified: residual ≤ 0.0003 bn in the 19 categories), so the whole jump is the deflator: `1/deflactor_2024` with base 2026 = `1/0.920922131` = **1.085868139** (R0, with the globals `def2026 = 3.8` of `SIM.do`; with base 2027 it would be 1.1293 and with 2025, 1.0461: the constant depends on the date of the run). That is why `ogas_pc_<k>` = 1.085868 × `gas_hog<k>` in the same record (the “original” copy was already deflated) and Σ gas_pc = 1.085868 × (hog + ind) to the peso. 3. *Since when.* The `replace` in `Simulador.ado` exists since `cda5c1d` (2023-03-28, v5.5); the call in `Expenditure.do` on `ogas_pc` since `0afac4e` (2025-09-02, ENIGH 2024; `perfilpc` kept it in `4eba8a7`, 2026-10-03). The canonical cache of `-datos` is from 2026-10-16 02:45 (run with graphs, before v8.10.0); later runs (`nographs`) reuse it. 4. *How much it weighs.* **0.000 bn in what is published**: the factor is uniform and `TT<k>` absorbs it; R1 (cache regenerated without graphs) leaves `gas_pc_*` anchored, micro IVA and the 19 Σ identical to 1e-15. In the log: Σ engine 11,026.332 → 10,154.393 (`ETotPIB` 32.751 → 30.161 % of GDP), `TT<k>` ×1.085868 (`TTConHog` 2.1940 → 2.3824, `TTBebA` 12.17 → 13.21), `DifIEPSNP` 15.0 → 14.8 % (the quantities were deflated too: micro IEPS 28.308 → 28.268 bn, it does not reach `output.txt`). Keys: none (`INGRESOS`, `GASTOS`, `INCD*`, `TE*` unchanged). 5. *Correction.* `Simulador.ado`: work on a `tempvar` (or restore the variable on exit) and have `Expenditure.do` regenerate `consumption_*_pc.dta` (`global update` already deletes them). **Code correction with no effect on published numbers**: it moves neither `data_updated` nor `baseline`; it enters in 8.16b together with the new cache in `-datos`. Side note: the first version of this memo underestimated Σ ENIGH by 293.933 bn because `preconsumption.dta` carries an empty factor in the 88,626 rows of `gastotarjetas` (19,464) and `erogaciones` (69,162); today `append` + `merge` in Stata match them all (0 unmatched: the October cache has a cause that cannot be reproduced without rebuilding `preconsumption.dta`, ~1 h) and the engine recovers the factor in §3.3, so those 293.933 bn **are** in the base (FLAG 33: decide whether card spending is consumption).",
       "[CUAD-1 · §8 bis — Diagnosis of the findings (session 8.16a, 2026-11-07)] **Entry 2 — Non-oil IEPS compared against 24.075 instead of 224.780.** 1. *Where.* `Expenditure.do` l. 120–124: `LIF, anio(`anioenigh') by(divCIEP)` and `local IEPSNP = r(IEPS__no_petrolero_)`; `TasasEfectivas.ado` l. 34–40 uses `LIF … by(divSIM)` and `IEPSNP`. 2. *Mechanism.* The `divCIEP` classification of the LIF splits IEPS in three: oil (403.584), “non-oil” (24.075: telecommunications, gambling, pesticides…) and **“health”** (200.705: alcoholic beverages, beer, tobacco, flavored beverages, high-calorie foods); `divSIM` combines the last two into `IEPSNP` = 224.780. The micro IEPS of `Expenditure.do` (alcohol, tobacco, beverages, foods) is almost all “health”, and the display compares it against the group that does not contain it. 3. *Since when.* Predates the repo: the line is in the first upload (`509d108`, 2018-10-29) and survived v5.0 (`36f7a96`) and the refactor `b7a87e0`. 4. *How much it weighs.* **0 in `output.txt`**: it only feeds `IEPSNPSCNPIB`/`DifIEPSNP` (log and `scalarlatex`); the anchor of the distributed `IEPSNP` (224.780, `TasasEfectivas`) is correct. In the log: “informality” of non-oil IEPS 15.0 % (28.3 vs 24.075) → with the correct macro the micro covers **12.6 %** of 224.780 (−694 %): the micro IEPS is incomplete (gasoline is skipped, l. 1297) and the comparison hid it. 5. *Correction.* `local IEPSNP = r(IEPS__no_petrolero_) + r(IEPS__salud_)` or `LIF … by(divSIM)` (parameter `iepsnp_macro = divsim`). **Display correction**: moves neither numbers nor `baseline`; 8.16b.",
@@ -6421,7 +6422,7 @@
          "29",
          "Splice factors hard-coded in `ISR_Mod.do` (3.793/3.255, …)",
          "ISR web vs batch",
-         "8.16: read them from the run (`char`), like `TaltimirSal`"
+         "8.16: leerlos de la corrida (`char`), como `TaltimirSal`. **Cerrado el 29-dic-2026 con la regla de tres** (método aprobado por Ricardo Cantú el 28-dic-2026): cociente = cifra de Hacienda / resultado del módulo con los parámetros por omisión, calculado en cada corrida completa de `SIM.do` (§4.4b) y guardado en `master/isr-cocientes.do`; ver «Estado al 29-dic-2026»"
         ],
         [
          "30",
@@ -6471,7 +6472,7 @@
         "Enters in",
         "Origin (commit)"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 392–401",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 394–403",
        "filas": [
         [
          "1. FLAG 20, consumption ×1.085868 (`Simulador.ado` deflates the variable in the dataset; cache of 16-Oct)",
@@ -6546,7 +6547,7 @@
         "Today (v8.15.3)",
         "With `master/itan-isr-rangos.dta` (8.16b)"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 405–412",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 407–414",
        "filas": [
         [
          "Who reads it",
@@ -6639,7 +6640,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 417–425",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 419–427",
        "filas": [
         [
          "Private consumption by purpose (BIE 724600–724656)",
@@ -6701,7 +6702,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 429–440",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 431–442",
        "filas": [
         [
          "Header",
@@ -6815,19 +6816,19 @@
     {
      "seccion": 8,
      "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
-     "lineas": "l. 312–414",
+     "lineas": "l. 312–416",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
      "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
-     "lineas": "l. 415–426",
+     "lineas": "l. 417–428",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
      "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
-     "lineas": "l. 427–443",
+     "lineas": "l. 429–445",
      "nota": "§10 Provenance"
     },
     {
@@ -10121,8 +10122,8 @@
         [
          "master/`anioenigh'/cuadratura.do",
          "",
-         "01_modulos/output.do",
-         "prueba-web-batch.sh; publicar-vps.sh",
+         "01_modulos/ISR_Mod.do; 01_modulos/output.do",
+         "perfilar-web.py; prueba-web-batch.sh; publicar-vps.sh",
          "01_modulos/Households.do l. 3186"
         ],
         [
@@ -12658,8 +12659,8 @@
     },
     {
      "archivo": "master/`anioenigh'/cuadratura.do",
-     "consume": "01_modulos/output.do",
-     "check": "prueba-web-batch.sh; publicar-vps.sh"
+     "consume": "01_modulos/ISR_Mod.do; 01_modulos/output.do",
+     "check": "perfilar-web.py; prueba-web-batch.sh; publicar-vps.sh"
     },
     {
      "archivo": "master/`anioenigh'/households.dta",
@@ -18966,12 +18967,12 @@
    "archivos": [
     {
      "ruta": "01_modulos/ISR_Mod.do",
-     "sha256": "db9b7cab855c",
-     "lineas": 285
+     "sha256": "8701e153cd85",
+     "lineas": 473
     }
    ],
    "orden_en_SIM": 9,
-   "sim_linea": 349,
+   "sim_linea": 338,
    "sim_seccion": "4. FISCAL SYSTEM: REVENUE",
    "pagina": "",
    "desde_version": "",
@@ -18981,7 +18982,7 @@
    "secciones": {
     "1": {
      "texto": [
-      "Purpose (provenance: SIM.do §4.2 “Submódulo ISR (web)” and the block `if \"`cambioisrpf'\" == \"1\"` (NUEVA ESTIMACIÓN ISR ASALARIADOS / P. FÍSICAS / P. MORALES / CUOTAS IMSS); SIM.do §7 merge of users/<id>/isr_mod.dta; runbook §12 inventory “ISR_Mod, IVA_Mod, output → Web.Stata.do, web”): ISR submodule (web): when the site's form changes the tax schedule (cambioisrpf = 1), it recomputes on the harmonized dataset the new estimate of ISR for wage earners, ISR for individuals (personas físicas), ISR for legal entities (personas morales) and IMSS contributions with the ISR, SE, DED, PM, CSS_IMSS and CSS_ISSSTE matrices of SIM.do §4.2–§4.4, and writes users/<id>/isr_mod.dta, which SIM.do §7 merges into the life cycle. It runs only in the web flow (Web.Stata.do)."
+      "Propósito (procedencia: SIM.do §4.2 «Submódulo ISR (web)» y el bloque `if \"`cambioisrpf'\" == \"1\"` (NUEVA ESTIMACIÓN ISR ASALARIADOS / P. FÍSICAS / P. MORALES / CUOTAS IMSS); SIM.do §7 merge de users/<id>/isr_mod.dta; runbook §12 inventario «ISR_Mod, IVA_Mod, output → Web.Stata.do, web»): submódulo ISR (web): cuando el formulario del sitio cambia la tarifa (cambioisrpf = 1), recalcula sobre la base armonizada la nueva estimación de ISR asalariados, ISR personas físicas, ISR personas morales y cuotas IMSS con las matrices ISR y SE de ISR_Tarifa.do y DED, PM, CSS_IMSS y CSS_ISSSTE de SIM.do §4.2–§4.4, multiplica cada una por su cociente de la regla de tres y escribe users/<id>/isr_mod.dta, que SIM.do §7 funde en el ciclo de vida. Con el argumento calibrar (SIM.do §4.4b, en cada corrida nacional completa) no estima nada para el sitio: calcula esos cocientes."
      ],
      "tablas": [],
      "lista": [],
@@ -18990,7 +18991,21 @@
     },
     "2": {
      "texto": [
-      "Inputs (provenance: sections “INFORMACIÓN PIB” and “INFORMACIÓN HOUSEHOLDS” of this file; SIM.do §4.2–§4.4):"
+      "Inputs (provenance: sections “INFORMACIÓN PIB” and “INFORMACIÓN HOUSEHOLDS” of this file; SIM.do §4.2–§4.4):",
+      "Regla de tres (FLAG 29 de CUAD-1, cerrado).",
+      "Qué hace: para ISR de salarios, ISR de personas físicas, ISR de personas morales y cuotas del IMSS,",
+      "cociente  = cifra de Hacienda / resultado del módulo con los parámetros por omisión",
+      "resultado = módulo con los parámetros de la persona usuaria × cociente",
+      "Así, sin cambios, el sitio da la cifra de Hacienda; con cambios, da el cambio relativo que calcula el módulo sobre esa cifra.",
+      "Qué significan los valores: la cifra de Hacienda es la de SIM.do §4.1, en % del PIB; el resultado del módulo es lo que este",
+      "archivo calcula con la tarifa y la base de hogares antes de multiplicar; el cociente dice cuántas veces cabe uno en la otra.",
+      "Por qué se eligió: el módulo solo no reproduce la recaudación y el sitio debe arrancar de la cifra de Hacienda. Los cocientes",
+      "absorben esa distancia; no la explican. Antes había cuatro cocientes escritos a mano (3.793/3.255, 0.241/0.553,",
+      "4.176/2.781 y 1.675/1.525), de algún año anterior: caducaron y el sitio dejó de dar la cifra de Hacienda sin cambios.",
+      "Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026.",
+      "Dónde se usa: los escribe este archivo con el argumento calibrar (SIM.do §4.4b), una vez por corrida completa, en",
+      "master/isr-cocientes.do; los lee este archivo sin argumento (Web.Stata.do §3.1.6 y la palanca cambioisrpf de SIM.do §4.4).",
+      "Si el archivo falta o es de otro Paquete, el módulo se detiene. No hay cociente de respaldo."
      ],
      "tablas": [
       {
@@ -19003,7 +19018,7 @@
         "Unique key",
         "Seal"
        ],
-       "fuente": "01_modulos/ISR_Mod.do l. 28–31",
+       "fuente": "01_modulos/ISR_Mod.do l. 29–48",
        "filas": [
         [
          "master/<anioenigh>/households.dta (harmonized dataset from Households.do) and scalars from PIBDeflactor",
@@ -19015,11 +19030,19 @@
         ],
         [
          "ISR, SE, DED, PM, CSS_IMSS, CSS_ISSSTE matrices from the form",
-         "SIM.do §4.2–§4.4 (LISR art. 96/152, Anexo 8 RMF; IMSS Informe 2021-2022 Anexo A.4; IFA ISSSTE 2021)",
+         "ISR_Tarifa.do y SIM.do §4.2–§4.4 (LISR art. 96/152, Anexo 8 RMF; IMSS Informe 2021-2022 Anexo A.4; IFA ISSSTE 2021)",
          "hard-coded",
          "schedule, employment subsidy, deductions, PM rate, contributions by branch",
          "—",
          "yellow (2021 vintage for 2024, CUAD-1 §2)"
+        ],
+        [
+         "master/isr-cocientes.do (cocientes de la regla de tres)",
+         "motor: SIM.do §4.4b, este archivo con el argumento calibrar",
+         "corrida completa vigente; año del Paquete y fecha dentro del archivo",
+         "ISRCoc<concepto>, ISRCocHacienda<concepto>, ISRCocModulo<concepto>, ISRCocAnio, ISRCocFecha",
+         "—",
+         "sin el archivo o con otro año, el módulo se detiene"
         ]
        ]
       },
@@ -19043,7 +19066,7 @@
          "",
          "",
          "",
-         "01_modulos/ISR_Mod.do l. 68"
+         "01_modulos/ISR_Mod.do l. 172"
         ]
        ]
       }
@@ -19088,11 +19111,18 @@
        "fuente": "01_modulos/ISR_Mod.do; 05_scripts/datos/manifiesto-default.py --tsv; grep in 05_scripts/",
        "filas": [
         [
+         "fcoc",
+         "",
+         "",
+         "no automatic protection — human gate",
+         "01_modulos/ISR_Mod.do l. 407"
+        ],
+        [
          "users/$id/isr_mod.dta",
          "",
          "",
          "no automatic protection — human gate",
-         "01_modulos/ISR_Mod.do l. 282"
+         "01_modulos/ISR_Mod.do l. 470"
         ]
        ]
       }
@@ -19132,7 +19162,7 @@
         [
          "Annual LISR schedule and subsidy",
          "Progressive schedule of the personal income tax and the",
-         "LISR art. 96/152 (ISR and SE matrices of SIM.do §4); UMA 2024 248.93;"
+         "LISR art. 96/152 (matrices ISR y SE de ISR_Tarifa.do); UMA 2024 108.57;"
         ],
         [
          "for employment",
@@ -19167,7 +19197,7 @@
         [
          "Linking factors",
          "LIF / micro ratio by tax, read from the run",
-         "Hardwired today (3.793/3.255, 0.241/0.553, 4.176/2.781, 1.675/1.525): CUAD-1 FLAG 29"
+         "Regla de tres (29-dic-2026): cociente = cifra de Hacienda / modulo con los parametros por omision; master/isr-cocientes.do (CUAD-1 FLAG 29)"
         ]
        ]
       }
@@ -19194,13 +19224,13 @@
     {
      "seccion": 1,
      "archivo": "01_modulos/ISR_Mod.do",
-     "lineas": "l. 23–27",
+     "lineas": "l. 23–28",
      "nota": "header"
     },
     {
      "seccion": 2,
      "archivo": "01_modulos/ISR_Mod.do",
-     "lineas": "l. 28–31",
+     "lineas": "l. 29–48",
      "nota": "header"
     },
     {
@@ -19212,7 +19242,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/ISR_Mod.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 32–285)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 49–473)",
      "nota": "what it does = section title; lines = its length"
     },
     {
@@ -19228,7 +19258,7 @@
      "nota": "which page requests each output; checks = scripts in 05_scripts/ and the workflow that name the file"
     }
    ],
-   "proposito": "Purpose (provenance: SIM.do §4.2 “Submódulo ISR (web)” and the block `if \"`cambioisrpf'\" == \"1\"` (NUEVA ESTIMACIÓN ISR ASALARIADOS / P. FÍSICAS / P. MORALES / CUOTAS IMSS); SIM.do §7 merge of users/<id>/isr_mod.dta; runbook §12 inventory “ISR_Mod, IVA_Mod, output → Web.Stata.do, web”): ISR submodule (web): when the site's form changes the tax schedule (cambioisrpf = 1), it recomputes on the harmonized dataset the new estimate of ISR for wage earners, ISR for individuals (personas físicas), ISR for legal entities (personas morales) and IMSS contributions with the ISR, SE, DED, PM, CSS_IMSS and CSS_ISSSTE matrices of SIM.do §4.2–§4.4, and writes users/<id>/isr_mod.dta, which SIM.do §7 merges into the life cycle. It runs only in the web flow (Web.Stata.do).",
+   "proposito": "Propósito (procedencia: SIM.do §4.2 «Submódulo ISR (web)» y el bloque `if \"`cambioisrpf'\" == \"1\"` (NUEVA ESTIMACIÓN ISR ASALARIADOS / P. FÍSICAS / P. MORALES / CUOTAS IMSS); SIM.do §7 merge de users/<id>/isr_mod.dta; runbook §12 inventario «ISR_Mod, IVA_Mod, output → Web.Stata.do, web»): submódulo ISR (web): cuando el formulario del sitio cambia la tarifa (cambioisrpf = 1), recalcula sobre la base armonizada la nueva estimación de ISR asalariados, ISR personas físicas, ISR personas morales y cuotas IMSS con las matrices ISR y SE de ISR_Tarifa.do y DED, PM, CSS_IMSS y CSS_ISSSTE de SIM.do §4.2–§4.4, multiplica cada una por su cociente de la regla de tres y escribe users/<id>/isr_mod.dta, que SIM.do §7 funde en el ciclo de vida. Con el argumento calibrar (SIM.do §4.4b, en cada corrida nacional completa) no estima nada para el sitio: calcula esos cocientes.",
    "entradas": [
     {
      "base": "master/<anioenigh>/households.dta (harmonized dataset from Households.do) and scalars from PIBDeflactor",
@@ -19241,11 +19271,20 @@
     },
     {
      "base": "ISR, SE, DED, PM, CSS_IMSS, CSS_ISSSTE matrices from the form",
-     "fuente": "SIM.do §4.2–§4.4 (LISR art. 96/152, Anexo 8 RMF; IMSS Informe 2021-2022 Anexo A.4; IFA ISSSTE 2021)",
+     "fuente": "ISR_Tarifa.do y SIM.do §4.2–§4.4 (LISR art. 96/152, Anexo 8 RMF; IMSS Informe 2021-2022 Anexo A.4; IFA ISSSTE 2021)",
      "vintage": "hard-coded",
      "variables": "schedule, employment subsidy, deductions, PM rate, contributions by branch",
      "llave": "—",
      "sello": "amarillo (vintage 2021 para 2024, CUAD-1 §2)",
+     "tabla": ""
+    },
+    {
+     "base": "master/isr-cocientes.do (cocientes de la regla de tres)",
+     "fuente": "motor: SIM.do §4.4b, este archivo con el argumento calibrar",
+     "vintage": "corrida completa vigente; año del Paquete y fecha dentro del archivo",
+     "variables": "ISRCoc<concepto>, ISRCocHacienda<concepto>, ISRCocModulo<concepto>, ISRCocAnio, ISRCocFecha",
+     "llave": "—",
+     "sello": "sin el archivo o con otro año, el módulo se detiene",
      "tabla": ""
     },
     {
@@ -19263,7 +19302,7 @@
      "n": "6.1",
      "hace": "cuotasTPF TO SSEmpleadores",
      "conserva": "",
-     "lineas": "l. 81–285",
+     "lineas": "l. 187–473",
      "programa": "",
      "archivo": "01_modulos/ISR_Mod.do"
     }
@@ -19284,6 +19323,11 @@
    "anclas": [],
    "salidas": [
     {
+     "archivo": "fcoc",
+     "consume": "",
+     "check": "no automatic protection — human gate"
+    },
+    {
      "archivo": "users/$id/isr_mod.dta",
      "consume": "",
      "check": "no automatic protection — human gate"
@@ -19295,7 +19339,7 @@
     {
      "elemento": "Annual LISR schedule and subsidy",
      "requerimiento": "Progressive schedule of the personal income tax and the",
-     "por_que_mx": "LISR art. 96/152 (ISR and SE matrices of SIM.do §4); UMA 2024 248.93;",
+     "por_que_mx": "LISR art. 96/152 (matrices ISR y SE de ISR_Tarifa.do); UMA 2024 108.57;",
      "tabla": ""
     },
     {
@@ -19337,15 +19381,15 @@
     {
      "elemento": "Linking factors",
      "requerimiento": "LIF / micro ratio by tax, read from the run",
-     "por_que_mx": "Hardwired today (3.793/3.255, 0.241/0.553, 4.176/2.781, 1.675/1.525): CUAD-1 FLAG 29",
+     "por_que_mx": "Regla de tres (29-dic-2026): cociente = cifra de Hacienda / modulo con los parametros por omision; master/isr-cocientes.do (CUAD-1 FLAG 29)",
      "tabla": ""
     }
    ],
    "conteos": {
-    "entradas": 3,
+    "entradas": 4,
     "anclas": 0,
     "decisiones": 1,
-    "salidas": 1,
+    "salidas": 2,
     "identidades": 0,
     "pasos": 1
    }
@@ -19360,7 +19404,7 @@
     }
    ],
    "orden_en_SIM": 10,
-   "sim_linea": 399,
+   "sim_linea": 391,
    "sim_seccion": "4. FISCAL SYSTEM: REVENUE",
    "pagina": "",
    "desde_version": "",
@@ -19645,7 +19689,7 @@
     }
    ],
    "orden_en_SIM": 11,
-   "sim_linea": 408,
+   "sim_linea": 400,
    "sim_seccion": "4. FISCAL SYSTEM: REVENUE",
    "pagina": "",
    "desde_version": "8.1",
@@ -19846,8 +19890,8 @@
         ],
         [
          "9",
-         "`ISR_Mod.do`: recomputes contributions and the rate schedule with the form parameters; cut-off by probit; hard-coded splicing factors (3.793/3.255, 0.241/0.553, 4.176/2.781, 1.675/1.525)",
-         "Σ simulated ISR = LIF in the default (the ratios are calibrated by hand)",
+         "`ISR_Mod.do`: recalcula cuotas y tarifa con los parámetros del formulario; cut-off por probit; factores de empalme cableados (3.793/3.255, 0.241/0.553, 4.176/2.781, 1.675/1.525) hasta el 29-dic-2026 y, desde entonces, los cocientes de la regla de tres que `SIM.do` §4.4b escribe en `master/isr-cocientes.do` (FLAG 29, §8)",
+         "Σ ISR simulado = LIF en el default (los cocientes estaban calibrados a mano; desde el 29-dic-2026 los calcula cada corrida completa y `prueba-web-batch.sh --regla-de-tres` lo comprueba a 1e-9)",
          "`I l.59–246`"
         ],
         [
@@ -19985,7 +20029,7 @@
          "Splicing factors hard-coded in `ISR_Mod.do`",
          "3.793/3.255 (ISRAS), 0.241/0.553 (ISRPF), 4.176/2.781 (ISRPM), 1.675/1.525 (CUOTAS)",
          "`I l.184, 193, 208, 213`",
-         "They are LIF/micro ratios from some year; they are not read from any source. Without them “Calcular” does not match the LIF"
+         "Son cocientes LIF/micro de algún año; no se leen de ninguna fuente. Sin ellos el «Calcular» no cuadra con la LIF. **Retirados el 29-dic-2026:** los sustituye la regla de tres (FLAG 29, §8)"
         ],
         [
          "`IEPST` rates/specific amounts and excluded gasoline",
@@ -20980,6 +21024,7 @@
     "8": {
      "texto": [
       "[CUAD-1] **Status in 8.16b (v8.16.0; sign-off `CUAD-1-2-firma.md`).** Closed: 20 (`Simulador.ado` restores the variable; caches regenerated), 21 (`consumo_ancla = p3_s14`), 22 (G5 counts; G2 out), 24 (R004/R012 out → D.59), 25 (G009–G016 and R003 → 724614), 26 and 34 (`iepsnp_macro = divsim`, `ieps_relativo = micro` in both modules), 19 (`isrpm_incidencia = propiedad`), 13 in its 8.16 part (`cuotas_por_sector = on`: destinations by receiving sector; the nodes belong to 8.17), 28 (`cuotasF` out of `cuotasTPF`), 30 (`obligacion_isrpf_ancla = itan_rangos`), 33 (`gastotarjetas` out; the amount is declared). Declared with a seal: 27 (`isras_share = acotado`; with `ancla_formales = imss` the residual Σ obligation(formal) − LIF is printed as **adjustment for under-reporting of high incomes**, red seal: the ENIGH does not see high incomes; **8.17.2, CUAD-3:** the gap in D.1 and B.3n is distributed ∝ Y^ε and the residual becomes −212.324 bn, still < 0 → residual under-reporting, red seal (no identifiable evasion)), 31 (2021 contribution tables with UMA 2024), 32 (the chosen `imss` anchor; the residual is not evasion), 35 (micro IEPS incomplete). Open: 23 (G6 is D.63: 8.17), 29 (splice factors in `ISR_Mod.do`), the row τ⁺ vs net D.62 + D.7 (+461.0 bn; CUAD-2, 8.17) and, with it, the unanchored Σ S gap (see §7).",
+      "[CUAD-1] **Estado al 29-dic-2026.** Cerrado: 29, con la regla de tres (método aprobado por Ricardo Cantú el 28-dic-2026: «Va la regla de tres. Ese era el espíritu de lo que había hardcodeado»). Los cuatro cocientes escritos a mano salen de `ISR_Mod.do`. Para ISR de salarios, ISR de personas físicas, ISR de personas morales y cuotas del IMSS, cociente = cifra de Hacienda (`SIM.do` §4.1) / resultado del módulo con los parámetros por omisión; el sitio da resultado = módulo con los parámetros de la persona × cociente. `SIM.do` §4.4b lo calcula una vez por corrida completa y lo guarda con precisión completa en `master/isr-cocientes.do`, junto con la cifra de Hacienda, el resultado del módulo, el año del Paquete y la fecha. Si el archivo falta o es de otro Paquete, `ISR_Mod.do` se detiene: no hay cociente de respaldo. `prueba-web-batch.sh --regla-de-tres`, que el ritual corre siempre, comprueba que el sitio sin cambios dé la cifra de Hacienda a 1e-9. Queda sin cerrar por qué el módulo se aleja de Hacienda antes del cociente: los cocientes absorben esa distancia, no la explican.",
       "[CUAD-1 · §8 bis — Diagnosis of the findings (session 8.16a, 2026-11-07)] One entry per finding of the CUAD-1 report: where (file and lines in `9b1c758`), mechanism (economics, not Stata), since when (`git log -S` / `git blame`; “predates the repo” = it was already in the first upload of 2018-10-29), how much it weighs (bn 2024 and keys of `output.txt`), proposed correction and its type. Nothing is corrected here; the figures come from the `.dta` files of `-datos` (pandas, `probes/`) and from three runs in disposable worktrees (`diag-8.16a-2026-11-07/`): R0 (`PIBDeflactor`), R1 (`Expenditure.do` without cache and without graphs) and R2 (full `SIM.do` with `isras_share = acotado`).",
       "[CUAD-1 · §8 bis — Diagnosis of the findings (session 8.16a, 2026-11-07)] **Entry 1 — FLAG 20: consumption ×1.085868 uniform.** 1. *Where.* `Simulador.ado` l. 109, inside the graphing routine: `replace `varlist' = `varlist'/`deflator'` (no `if`, no `restore`), with `deflator` = `PIBDeflactor, anio(aniovp)` and `aniovp` = the **calendar year of the run** when it is not passed (l. 64–66). `Expenditure.do` l. 801 (`noisily Simulador o`vars'pc_`k' … aniope(`anioenigh') …`) and l. 830 (`gas_pc_`k'`), only when `$nographs` is empty. The cache `master/2024/consumption_*_pc.dta` is built once (§3, guard `capture confirm file`) and nobody regenerates it afterwards. 2. *Mechanism.* The routine that draws the profiles expresses the variable in pesos of the present-value year by dividing it by the deflator, and it does so on the variable itself, not on a copy. The intra-household split (`perfilpc`) preserves household expenditure exactly (verified: residual ≤ 0.0003 bn in the 19 categories), so the whole jump is the deflator: `1/deflactor_2024` with base 2026 = `1/0.920922131` = **1.085868139** (R0, with the globals `def2026 = 3.8` of `SIM.do`; with base 2027 it would be 1.1293 and with 2025, 1.0461: the constant depends on the date of the run). That is why `ogas_pc_<k>` = 1.085868 × `gas_hog<k>` in the same record (the “original” copy was already deflated) and Σ gas_pc = 1.085868 × (hog + ind) to the peso. 3. *Since when.* The `replace` in `Simulador.ado` exists since `cda5c1d` (2023-03-28, v5.5); the call in `Expenditure.do` on `ogas_pc` since `0afac4e` (2025-09-02, ENIGH 2024; `perfilpc` kept it in `4eba8a7`, 2026-10-03). The canonical cache of `-datos` is from 2026-10-16 02:45 (run with graphs, before v8.10.0); later runs (`nographs`) reuse it. 4. *How much it weighs.* **0.000 bn in what is published**: the factor is uniform and `TT<k>` absorbs it; R1 (cache regenerated without graphs) leaves `gas_pc_*` anchored, micro IVA and the 19 Σ identical to 1e-15. In the log: Σ engine 11,026.332 → 10,154.393 (`ETotPIB` 32.751 → 30.161 % of GDP), `TT<k>` ×1.085868 (`TTConHog` 2.1940 → 2.3824, `TTBebA` 12.17 → 13.21), `DifIEPSNP` 15.0 → 14.8 % (the quantities were deflated too: micro IEPS 28.308 → 28.268 bn, it does not reach `output.txt`). Keys: none (`INGRESOS`, `GASTOS`, `INCD*`, `TE*` unchanged). 5. *Correction.* `Simulador.ado`: work on a `tempvar` (or restore the variable on exit) and have `Expenditure.do` regenerate `consumption_*_pc.dta` (`global update` already deletes them). **Code correction with no effect on published numbers**: it moves neither `data_updated` nor `baseline`; it enters in 8.16b together with the new cache in `-datos`. Side note: the first version of this memo underestimated Σ ENIGH by 293.933 bn because `preconsumption.dta` carries an empty factor in the 88,626 rows of `gastotarjetas` (19,464) and `erogaciones` (69,162); today `append` + `merge` in Stata match them all (0 unmatched: the October cache has a cause that cannot be reproduced without rebuilding `preconsumption.dta`, ~1 h) and the engine recovers the factor in §3.3, so those 293.933 bn **are** in the base (FLAG 33: decide whether card spending is consumption).",
       "[CUAD-1 · §8 bis — Diagnosis of the findings (session 8.16a, 2026-11-07)] **Entry 2 — Non-oil IEPS compared against 24.075 instead of 224.780.** 1. *Where.* `Expenditure.do` l. 120–124: `LIF, anio(`anioenigh') by(divCIEP)` and `local IEPSNP = r(IEPS__no_petrolero_)`; `TasasEfectivas.ado` l. 34–40 uses `LIF … by(divSIM)` and `IEPSNP`. 2. *Mechanism.* The `divCIEP` classification of the LIF splits IEPS in three: oil (403.584), “non-oil” (24.075: telecommunications, gambling, pesticides…) and **“health”** (200.705: alcoholic beverages, beer, tobacco, flavored beverages, high-calorie foods); `divSIM` combines the last two into `IEPSNP` = 224.780. The micro IEPS of `Expenditure.do` (alcohol, tobacco, beverages, foods) is almost all “health”, and the display compares it against the group that does not contain it. 3. *Since when.* Predates the repo: the line is in the first upload (`509d108`, 2018-10-29) and survived v5.0 (`36f7a96`) and the refactor `b7a87e0`. 4. *How much it weighs.* **0 in `output.txt`**: it only feeds `IEPSNPSCNPIB`/`DifIEPSNP` (log and `scalarlatex`); the anchor of the distributed `IEPSNP` (224.780, `TasasEfectivas`) is correct. In the log: “informality” of non-oil IEPS 15.0 % (28.3 vs 24.075) → with the correct macro the micro covers **12.6 %** of 224.780 (−694 %): the micro IEPS is incomplete (gasoline is skipped, l. 1297) and the comparison hid it. 5. *Correction.* `local IEPSNP = r(IEPS__no_petrolero_) + r(IEPS__salud_)` or `LIF … by(divSIM)` (parameter `iepsnp_macro = divsim`). **Display correction**: moves neither numbers nor `baseline`; 8.16b.",
@@ -21071,7 +21116,7 @@
          "29",
          "Splice factors hard-coded in `ISR_Mod.do` (3.793/3.255, …)",
          "ISR web vs batch",
-         "8.16: read them from the run (`char`), like `TaltimirSal`"
+         "8.16: leerlos de la corrida (`char`), como `TaltimirSal`. **Cerrado el 29-dic-2026 con la regla de tres** (método aprobado por Ricardo Cantú el 28-dic-2026): cociente = cifra de Hacienda / resultado del módulo con los parámetros por omisión, calculado en cada corrida completa de `SIM.do` (§4.4b) y guardado en `master/isr-cocientes.do`; ver «Estado al 29-dic-2026»"
         ],
         [
          "30",
@@ -21121,7 +21166,7 @@
         "Enters in",
         "Origin (commit)"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 392–401",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 394–403",
        "filas": [
         [
          "1. FLAG 20, consumption ×1.085868 (`Simulador.ado` deflates the variable in the dataset; cache of 16-Oct)",
@@ -21196,7 +21241,7 @@
         "Today (v8.15.3)",
         "With `master/itan-isr-rangos.dta` (8.16b)"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 405–412",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 407–414",
        "filas": [
         [
          "Who reads it",
@@ -21246,7 +21291,7 @@
         "Why Mexico solves it this way",
         "In cap0"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 417–425",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 419–427",
        "filas": [
         [
          "Private consumption by purpose (BIE 724600–724656)",
@@ -21308,7 +21353,7 @@
         "Section",
         "File and lines"
        ],
-       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 429–440",
+       "fuente": "02_documentacion/_para-el-generador/CUAD-1.md l. 431–442",
        "filas": [
         [
          "Header",
@@ -21410,19 +21455,19 @@
     {
      "seccion": 8,
      "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
-     "lineas": "l. 312–414",
+     "lineas": "l. 312–416",
      "nota": "§8 Known limits"
     },
     {
      "seccion": 9,
      "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
-     "lineas": "l. 415–426",
+     "lineas": "l. 417–428",
      "nota": "§9 Mexico-specific"
     },
     {
      "seccion": 10,
      "archivo": "02_documentacion/_para-el-generador/CUAD-1.md",
-     "lineas": "l. 427–443",
+     "lineas": "l. 429–445",
      "nota": "§10 Provenance"
     },
     {
@@ -22269,7 +22314,7 @@
     }
    ],
    "orden_en_SIM": 12,
-   "sim_linea": 418,
+   "sim_linea": 410,
    "sim_seccion": "5. FISCAL SYSTEM: EXPENDITURE",
    "pagina": "",
    "desde_version": "8.1",
@@ -23362,7 +23407,7 @@
     }
    ],
    "orden_en_SIM": 13,
-   "sim_linea": 475,
+   "sim_linea": 467,
    "sim_seccion": "5. FISCAL SYSTEM: EXPENDITURE",
    "pagina": "",
    "desde_version": "8.15.1",
@@ -23580,7 +23625,7 @@
     }
    ],
    "orden_en_SIM": 14,
-   "sim_linea": 478,
+   "sim_linea": 470,
    "sim_seccion": "5. FISCAL SYSTEM: EXPENDITURE",
    "pagina": "",
    "desde_version": "8.0",
@@ -24445,7 +24490,7 @@
     }
    ],
    "orden_en_SIM": 15,
-   "sim_linea": 540,
+   "sim_linea": 532,
    "sim_seccion": "6. FISCAL SYSTEM: DEBT",
    "pagina": "",
    "desde_version": "8.0",
@@ -24852,7 +24897,7 @@
     }
    ],
    "orden_en_SIM": 16,
-   "sim_linea": 600,
+   "sim_linea": 592,
    "sim_seccion": "7. FISCAL LIFECYCLE",
    "pagina": "",
    "desde_version": "2.0.1",
@@ -25372,7 +25417,7 @@
     }
    ],
    "orden_en_SIM": 17,
-   "sim_linea": 618,
+   "sim_linea": 610,
    "sim_seccion": "7. FISCAL LIFECYCLE",
    "pagina": "",
    "desde_version": "",
@@ -25873,7 +25918,7 @@
     }
    ],
    "orden_en_SIM": 18,
-   "sim_linea": 622,
+   "sim_linea": 614,
    "sim_seccion": "7. FISCAL LIFECYCLE",
    "pagina": "",
    "desde_version": "",
@@ -26253,7 +26298,7 @@
     }
    ],
    "orden_en_SIM": 19,
-   "sim_linea": 628,
+   "sim_linea": 620,
    "sim_seccion": "7. FISCAL LIFECYCLE",
    "pagina": "/entidades/",
    "desde_version": "",
@@ -26741,7 +26786,7 @@
     }
    ],
    "orden_en_SIM": 20,
-   "sim_linea": 639,
+   "sim_linea": 631,
    "sim_seccion": "7. FISCAL LIFECYCLE",
    "pagina": "",
    "desde_version": "",
