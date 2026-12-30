@@ -13,6 +13,11 @@
 **   | IVAT[1] tasa general | 16 | la que fije el formulario | — | SIM.do §4.5 | base × tasa |
 **   | IVAT[2..12] tratamiento por rubro (1 tasa cero, 2 exento, 3 gravado) | alimentos 1, alquiler 2, canasta básica 1, educación 2, consumo fuera del hogar 3, mascotas 3, medicinas 1, toallas sanitarias 1, otros 3, transporte local 2, transporte foráneo 3 | 1 / 2 / 3 por rubro | — | SIM.do §4.5 | qué rubros gravan |
 **   | IVAT[13] evasión e informalidad (%) | 23.1 | input [0–100] | se recalibra y documenta cada vez que cambie lo que mueve el cierre (perfiles, PIB del SCN, recaudación); nunca se hereda a ciegas | runbook §9.6; Expenditure.do §5 «Informalidad %» (recalibrado 2026-10-06: 22.96 → 23.14 por la revisión del PIB 2024) | IVA potencial × (1 − informalidad) |
+**   IVA por nombre (29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»): cada categoría busca su renglón de IVAT por
+**   nombre, con IVACategorias.ado, la misma rutina de Expenditure.do §5.2. El orden de IVAT no cambia: es el contrato del formulario y de output.txt.
+**   Antes el renglón 11, transporte local, se aplicaba al transporte foráneo, y el 12 al local.
+**   IVA de los exentos (misma orden): en un bien exento queda en el precio el IVA de los insumos, (1 − prop) × precio × t / (1 + t); se usaba prop,
+**   el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
 ** §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 8):
 **   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 **   | Legislación fiscal parametrizable | Tarifas, umbrales, tasas y exenciones en forma de parámetros (tabla por año), no texto | LISR tarifas y subsidio al empleo; LIVA tasas y exenciones por bien; cuotas IMSS/ISSSTE/INFONAVIT por rango salarial |
@@ -41,21 +46,11 @@ use "${SIMROOT}/master/`=anioenigh'/categ_iva.dta", clear
 
 
 ** 5.2. Cálculo del IVA **
+** Cada categoría busca su renglón de IVAT por nombre, con la misma rutina que Expenditure.do §5.2 (IVACategorias.ado; orden de Ricardo
+** Cantú, 28-dic-2026). Antes la lista iba en orden alfabético, con el transporte foráneo antes que el local, y el formulario los trae al
+** revés: quien cambiaba el transporte local movía el foráneo. Sin ley(): el tratamiento de cada categoría es el que la persona escribió.
 replace precio = precio/`deflator'
-capture drop IVA
-g IVA = 0
-*levelsof categs, local(categs)
-local j = 2
-*foreach k of local categs {
-foreach k in `"Alimentos"' `"Alquiler"' `"CanastaBas"' `"Educación"' `"FueraHog"' `"Mascotas"' `"Medicinas"' `"Mujer"' `"Otros"' `"TransporteFor"' `"TransporteLoc"' {
-	if IVAT[`j',1] == 2 {
-		replace IVA = IVA + precio*cant_pc_*prop*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
-	}
-	if IVAT[`j',1] == 3 {
-		replace IVA = IVA + precio*cant_pc_*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
-	}
-	local ++j
-}
+noisily IVACategorias, generate(IVA) unidad("miles de millones de pesos de `=anioPE'") ref("IVA_Mod.do")
 collapse (sum) IVA_Sim=IVA (max) factor, by(folioviv foliohog numren)
 tabstat IVA_Sim [aw=factor], stat(sum) f(%20.0fc) save
 

@@ -455,6 +455,21 @@ obligación de ISR de personas físicas por rango (`obligacion_isrpf_ancla = ita
 manual queda para 2012–2018 con sello amarillo). Hasta 8.16a el motor seguía leyendo la captura manual
 (`DatosAbiertos.ado` §4.1); el plan de retiro está en CUAD-1 §8 ter.
 
+## 20. IVACategorias.ado
+
+**Descripción:** Calcula el IVA de cada categoría de gasto con la matriz `IVAT`. Cada categoría busca
+su renglón por nombre, nunca por posición: el orden de `IVAT` es el contrato del formulario del sitio
+y de `output.txt`, y no es el orden alfabético en que Stata recorre las categorías. Una categoría sin
+renglón declarado detiene el módulo. Imprime un cuadro con el renglón y el tratamiento que tomó cada
+categoría (tasa cero, exento o gravado) y su IVA. En un bien exento cuenta el IVA de los insumos:
+`(1 − prop)` del precio, donde `prop` es el valor agregado del último eslabón. Con `ley()` compara el tratamiento con el de la ley
+y se detiene si difieren. La usan `Expenditure.do` §5.2, con `ley()`, e `IVA_Mod.do`, sin ella: ahí
+el tratamiento lo escribe la persona en el sitio.
+
+**Sintaxis:** `noisily IVACategorias [, generate(name) ley(string) unidad(string) ref(string)]`.
+Requiere en memoria `categs`, `precio`, `cant_pc_`, `prop` y `factor`, y la matriz `IVAT`. Devuelve
+`r(difiere)`.
+
 ## Notas Técnicas Generales
 
 **Archivos de soporte común:**
