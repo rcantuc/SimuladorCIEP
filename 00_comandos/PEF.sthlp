@@ -277,6 +277,10 @@ y costo financiero de la deuda (capítulo 9000). Lo marca la variable {cmd:nopro
 {phang2}— {bf:Transferencias del Gobierno Federal}: aportaciones que el Gobierno Federal
 hace a otros ejecutores (Ramos 28, 33 y parte del 19). Se excluyen del gasto neto
 para evitar la doble contabilización. Las marca la variable {cmd:transf_gf}.{p_end}
+{phang2}— {bf:Cuotas ISSSTE}: lo que Hacienda llama «aportaciones al ISSSTE» en la consolidación
+del gasto. {cmd:PEF, update} las calcula por año: gasto bruto, sin las transferencias del ramo 19
+al IMSS y al ISSSTE, menos el gasto neto total de {cmd:05_scripts/gasto-neto-total.csv}. Desde
+2016 esa resta incluye también los subsidios a las tarifas eléctricas (ramo 23, U129).{p_end}
 
 {pstd}{bf:Limitaciones conocidas:}{p_end}
 
