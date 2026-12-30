@@ -1,0 +1,52 @@
+# gasto-neto-total.csv — gasto neto total del sector público presupuestario, por año y momento, en pesos. Separador «;». Lo lee PEF.ado (_PEFaportaciones).
+# Para qué: aportaciones al ISSSTE = gasto bruto del PEF, sin las transferencias del ramo 19 al IMSS y al ISSSTE, menos este gasto neto total.
+# proyecto y aprobado: decreto del Presupuesto, al peso. ejercido: Cuenta Pública, en millones con un decimal (precisión de 0.1 millones), salvo 2015.
+# No se usa la serie XAC de Datos Abiertos: es el gasto neto PAGADO, que no incluye el diferimiento de pagos; no es comparable con el ejercido.
+# Un dato que no se encontró en la fuente va vacío y con POR CONFIRMAR en la nota; no se deduce de CuotasISSSTE.xlsx. PEF.ado avisa en el log si le falta uno.
+# «leído en el buscador»: el texto del documento se leyó en el extracto que da el buscador; no se abrió el archivo completo.
+anio;momento;gasto_neto;documento;ubicacion;liga;consulta;nota
+2013;proyecto;3931289500000;Decreto de PEF 2013, DOF 27-dic-2012;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2013/PEF_2013_abro.pdf;2026-12-30;leído en el buscador
+2013;aprobado;3956361600000;Decreto de PEF 2013, DOF 27-dic-2012;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5283490;2026-12-30;leído en el buscador
+2013;ejercido;4206350900000;SHCP, Cuenta Pública 2013;ASF, auditoría 13-0-06100-02-0109, resultado 1;https://www.asf.gob.mx/Trans/Informes/IR2013i/Documentos/Auditorias/2013_0109_a.pdf;2026-12-30;leído en el buscador
+2014;proyecto;4479954200000;Decreto de PEF 2014, DOF 3-dic-2013;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2014/PEF_2014_orig_03dic13.pdf;2026-12-30;leído en el buscador
+2014;aprobado;4467225800000;Decreto de PEF 2014, DOF 3-dic-2013;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle.php?codigo=5324132&fecha=03/12/2013;2026-12-30;leído en el buscador
+2014;ejercido;4566808900000;SHCP, Cuenta Pública 2014;Quinto Informe de Gobierno, cuadro M04_415A;https://cdn.datos.gob.mx/public/presidencia/quinto_informe/M04_415A.xlsx;2026-12-30;leído en el buscador
+2015;proyecto;4676237100000;Decreto de PEF 2015, DOF 3-dic-2014;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2014/PEF_2014_abro_03dic14.pdf;2026-12-30;leído en el buscador
+2015;aprobado;4694677400000;Decreto de PEF 2015, DOF 3-dic-2014;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5374053;2026-12-30;leído en el buscador
+2015;ejercido;4917247443705;SHCP, Cuenta Pública 2015;Quinto Informe de Gobierno, cuadro M04_415A;https://cdn.datos.gob.mx/public/presidencia/quinto_informe/M04_415A.xlsx;2026-12-30;leído en el buscador. El cuadro lo trae con más decimales: 4917247.44370464 millones
+2016;proyecto;4746945700000;Decreto de PEF 2016, DOF 27-nov-2015;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2016/PEF_2016_orig_27nov15.pdf;2026-12-30;leído en el buscador
+2016;aprobado;4763874000000;Decreto de PEF 2016, DOF 27-nov-2015;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5417699;2026-12-30;leído en el buscador
+2016;ejercido;5377849600000;SHCP, Cuenta Pública 2016, Tomo I;ASF, auditoría 16-0-06100-02-0049, resultado 1;https://asf.gob.mx/Trans/Informes/IR2016b/Documentos/Auditorias/2016_0049_a.pdf;2026-12-30;leído en el buscador
+2017;proyecto;4837512300000;Decreto de PEF 2017, DOF 30-nov-2016;Anexo 32, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2017/PEF_2017_orig_30nov16.pdf;2026-12-30;leído en el buscador
+2017;aprobado;4888892500000;Decreto de PEF 2017, DOF 30-nov-2016;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5463184;2026-12-30;leído en el buscador
+2017;ejercido;5255867600000;SHCP, Cuenta Pública 2017;ASF, Informe General Ejecutivo 2017, gasto federalizado;https://www.asf.gob.mx/Trans/Informes/IR2017c/documentos/informegeneral/Informe_feb2019_CP.pdf;2026-12-30;leído en el buscador
+2018;proyecto;5236375600000;Decreto de PEF 2018, DOF 29-nov-2017;Anexo 32, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2018/PEF_2018_orig_29nov17.pdf;2026-12-30;leído en el buscador
+2018;aprobado;5279667000000;Decreto de PEF 2018, DOF 29-nov-2017;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5506080;2026-12-30;leído en el buscador
+2018;ejercido;5611559100000;SHCP, Cuenta Pública 2018, Tomo I;ASF, Informe General Ejecutivo 2018, finanzas públicas;https://asf.gob.mx/uploads/55_Informes_de_auditoria/IGE_2018_PROTEGIDO.pdf;2026-12-30;leído en el buscador
+2019;proyecto;5814291700000;Decreto de PEF 2019, DOF 28-dic-2018;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2019/PEF_2019_orig_28dic18.pdf;2026-12-30;leído en el buscador
+2019;aprobado;5838059700000;Decreto de PEF 2019, DOF 28-dic-2018;artículo 2 y Anexo 1;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2019/PEF_2019_abro.pdf;2026-12-30;leído en el buscador
+2019;ejercido;5814441500000;SHCP, Cuenta Pública 2019;ASF, Informe General Ejecutivo 2019, finanzas públicas;https://www.asf.gob.mx/uploads/55_Informes_de_auditoria/IGE_2019_PROTEGIDO.pdf;2026-12-30;leído en el buscador. El decreto de revisión (DOF 20-dic-2021) lo da redondeado: 5,814,441 millones
+2020;proyecto;6096335800000;Decreto de PEF 2020, DOF 11-dic-2019;Anexo 31, columna Proyecto PEF;https://dof.gob.mx/nota_detalle_popup.php?codigo=5581629;2026-12-30;leído en el buscador
+2020;aprobado;6107732400000;Decreto de PEF 2020, DOF 11-dic-2019;artículo 3 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5581629;2026-12-30;leído en el buscador
+2020;ejercido;6007719300000;SHCP, Cuenta Pública 2020;Transparencia Presupuestaria, Cuenta Pública 2020;https://www.transparenciapresupuestaria.gob.mx/es/PTP/Cuenta_Publica_2020;2026-12-30;leído en el buscador
+2021;proyecto;6295736200000;Decreto de PEF 2021, DOF 30-nov-2020;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://dof.gob.mx/nota_detalle_popup.php?codigo=5606271;2026-12-30;leído en el buscador
+2021;aprobado;6295736200000;Decreto de PEF 2021, DOF 30-nov-2020;artículo 2 y Anexo 1;https://dof.gob.mx/nota_detalle_popup.php?codigo=5606271;2026-12-30;leído en el buscador
+2021;ejercido;6748950700000;SHCP, Cuenta Pública 2021;Decreto de revisión, DOF 19-dic-2023, punto tercero;https://www.diputados.gob.mx/LeyesBiblio/decretos/65/CP-2021/03_dof_19dic23.pdf;2026-12-30;leído en el buscador
+2022;proyecto;7088250300000;Decreto de PEF 2022, DOF 29-nov-2021;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://dof.gob.mx/2021/SHCP/SHCP_291121_EV.pdf;2026-12-30;leído en el buscador
+2022;aprobado;7088250300000;Decreto de PEF 2022, DOF 29-nov-2021;artículo 2 y Anexo 1;https://dof.gob.mx/2021/SHCP/SHCP_291121_EV.pdf;2026-12-30;leído en el buscador
+2022;ejercido;7595307900000;SHCP, Cuenta Pública 2022;Transparencia Presupuestaria, Cuenta Pública 2022;https://www.transparenciapresupuestaria.gob.mx/es/PTP/Cuenta_Publica_2022;2026-12-30;leído en el buscador
+2023;proyecto;8299647800000;Proyecto de PEF 2023, Gaceta Parlamentaria 8-sep-2022;artículo 2;https://gaceta.diputados.gob.mx/PDF/65/2022/sep/20220908-B.pdf;2026-12-30;leído en el buscador
+2023;aprobado;8299647800000;Decreto de PEF 2023, DOF 28-nov-2022;artículo 2 y Anexo 1;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2023/PEF_2023_abro.pdf;2026-12-30;leído en el buscador
+2023;ejercido;8162986800000;SHCP, Cuenta Pública 2023;Decreto de revisión, DOF 29-oct-2025, punto tercero;https://gaceta.diputados.gob.mx/PDF/66/2025/oct/DOF29OCT2025-CuentaPublica2023.pdf;2026-12-30;leído en el buscador
+2024;proyecto;9066045800000;Decreto de PEF 2024, DOF 25-nov-2023;Anexo 32, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/abro/pef_2024/PEF_2024_orig_25nov23.pdf;2026-12-30;leído en el buscador
+2024;aprobado;9066045800000;Decreto de PEF 2024, DOF 25-nov-2023;artículo 2 y Anexo 1;https://dof.gob.mx/2023/SHCP/PEF_2024.html;2026-12-30;leído en el buscador
+2024;ejercido;9205438200000;SHCP, Cuenta Pública 2024;ASF, marco de referencia MR-AI-MUN, Cuenta Pública 2024;https://asf.gob.mx/Trans/Informes/IR2024c/Documentos/Auditorias/MR-AI-MUN_a.pdf;2026-12-30;leído en el buscador
+2025;proyecto;9302015800000;Decreto de PEF 2025, DOF 24-dic-2024;Anexo 31, columna Proyecto PEF;https://dof.gob.mx/2024/SHCP/PEF_2025.html;2026-12-30;leído en el buscador
+2025;aprobado;9302015800000;Decreto de PEF 2025, DOF 24-dic-2024;artículo 2 y Anexo 1;https://dof.gob.mx/2024/SHCP/PEF_2025.html;2026-12-30;leído en el buscador
+2025;ejercido;9775287900000;SHCP, Cuenta Pública 2025;CIEP, Cuenta Pública 2025, 6-may-2026, sección 2;https://ciep.mx/cuenta-publica-2025-postergar-el-ajuste-ante-la-desaceleracion/;2026-12-30;leído en el buscador, en fuente secundaria. El CEFP da 9,775.3 miles de millones con la misma Cuenta Pública. POR CONFIRMAR la página del Tomo I
+2026;proyecto;10193683700000;Decreto de PEF 2026, DOF 21-nov-2025;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://dof.gob.mx/2025/SHCP/PEF_2026.html;2026-12-30;leído en el buscador
+2026;aprobado;10193683700000;Decreto de PEF 2026, DOF 21-nov-2025;artículo 2 y Anexo 1;https://dof.gob.mx/2025/SHCP/PEF_2026.html;2026-12-30;leído en el buscador
+2026;ejercido;;SHCP, Cuenta Pública 2026;;;2026-12-30;POR CONFIRMAR: la Cuenta Pública 2026 no se ha publicado; se entrega en abril de 2027
+2027;proyecto;10636488100000;Decreto de PEF 2027, DOF 27-nov-2026;anexo de adecuaciones aprobadas, columna Proyecto PEF;https://www.diputados.gob.mx/LeyesBiblio/pdf/PEF_2027.pdf;2026-12-30;leído en el buscador
+2027;aprobado;10636488100000;Decreto de PEF 2027, DOF 27-nov-2026;artículo 2 y Anexo 1;https://dof.gob.mx/2026/SHCP/PEF_2027_DOF_271126.html;2026-12-30;leído en el buscador
+2027;ejercido;;SHCP, Cuenta Pública 2027;;;2026-12-30;POR CONFIRMAR: el año no ha empezado; la Cuenta Pública 2027 se entrega en abril de 2028

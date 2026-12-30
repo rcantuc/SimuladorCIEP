@@ -5,7 +5,8 @@
 *   educación, pensiones, seguridad, etc.) y evaluar su relación con el PIB.
 * §2 Entradas (procedencia: 00_comandos/PEF.sthlp «Descripción»; CUAD-0 §2 fila «LIF / PEF»; manifest.json assets raw/PEFs/):
 *   | Base | Fuente / institución | Vintage usado | Variables clave | Llave única | Sello |
-*   | CP <año>.xlsx (Cuenta Pública), PEF <año>.xlsx, PPEF <año>.xlsx, Diccionario.csv, CuotasISSSTE.xlsx | SHCP, Paquete Económico y Cuenta Pública | vintage del asset (manifest) | gasto por ramo, función y capítulo (divCIEP, divSIM) | anio + división | verde |
+*   | CP <año>.xlsx (Cuenta Pública), PEF <año>.xlsx, PPEF <año>.xlsx, Diccionario.csv | SHCP, Paquete Económico y Cuenta Pública | vintage del asset (manifest) | gasto por ramo, función y capítulo (divCIEP, divSIM) | anio + división | verde |
+*   | 05_scripts/gasto-neto-total.csv | SHCP, decretos del PEF y Cuenta Pública | fecha de consulta por renglón | gasto neto total, para calcular las aportaciones al ISSSTE («Cuotas ISSSTE») | anio + momento | verde |
 * §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 6):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Gasto público funcional | Gasto ejecutado (no aprobado) por función y por nivel de gobierno, con clasificación que permita separar consumo individual (salud, educación, pensiones) de colectivo | Cuenta Pública (SHCP), clasificación funcional y económica CONAC, Transparencia Presupuestaria; ramos 28 y 33 para lo estatal |
@@ -655,7 +656,8 @@ program define UpdatePEF
 	capture confirm file "${SIMROOT}/raw/temp/prePEF.dta"
 	if _rc != 0 {
 		* Asegurar que los assets esten descargados: TODOS los que el manifest
-		* declara bajo raw/PEFs/ (CP/PEF/PPEF por anio, CuotasISSSTE, Diccionario).
+		* declara bajo raw/PEFs/ (CP/PEF/PPEF por anio, Diccionario; CuotasISSSTE *
+		* sigue declarado, pero ya no se lee).                                   *
 		* La lista se DERIVA del manifest — hasta v8.3.0 era un foreach tecleado
 		* a mano desde v7.0 y dejo fuera PPEF.2027.xlsx y Diccionario.csv: el
 		* modulo descubre anios con `dir raw/PEFs`, asi que un asset no pedido
@@ -672,6 +674,11 @@ program define UpdatePEF
 			* macval() evita que Stata expanda el "$" como macro global.         *
 			if strpos(`"`macval(k)'"', "~$") == 1 {
 				noisily di in g "Omitiendo archivo de bloqueo de Excel (cerrar el xlsx abierto)."
+				continue
+			}
+			* CuotasISSSTE.xlsx ya no se lee (30-dic-2026): era una cifra por año, *
+			* escrita a mano. Ahora se calcula (_PEFaportaciones, seccion 5).     *
+			if `"`k'"' == "CuotasISSSTE.xlsx" {
 				continue
 			}
 			if regexm(`"`k'"', "^(CP|PEF|PPEF) ([0-9][0-9][0-9][0-9])\.xlsx$") {
@@ -768,6 +775,23 @@ program define UpdatePEF
 					error `rc'
 				}
 			}
+		}
+
+		* Un renglon por año para las aportaciones al ISSSTE (ramo -1), sin monto: *
+		* _PEFaportaciones lo calcula en la seccion 5. desc_ramo conserva la      *
+		* escritura que ya tenia, porque r() de by(ramo) sale de ella.           *
+		foreach v in proyecto aprobado ejercido {
+			capture confirm variable `v', exact
+			if _rc != 0 {
+				g double `v' = .
+			}
+		}
+		levelsof anio, local(aniosPEF)
+		foreach a of local aniosPEF {
+			set obs `=_N+1'
+			replace anio = `a' in `=_N'
+			replace ramo = "-1" in `=_N'
+			replace desc_ramo = "Cuotas Issste" in `=_N'
 		}
 
 		* Quinto, verificar comparabilidad intertemporal (año por año) *
@@ -1255,15 +1279,13 @@ program define UpdatePEF
 	*** 5. NETEO DEL GASTO ***
 	***                    ***
 	**************************
-	replace ejercido = . if ramo == -1 & ejercido == 0
-	replace aprobado = . if ramo == -1 & aprobado == 0
-	replace proyecto = . if ramo == -1 & proyecto == 0
+	g byte transf_gf = (ramo == 19 & ur == "Gyn") | (ramo == 19 & ur == "Gyr")
+	noisily _PEFaportaciones
 
 	g double gasto = ejercido if ejercido != .
 	replace gasto = aprobado if ejercido == . & aprobado != .
 	replace gasto = proyecto if ejercido == . & aprobado == . & proyecto != .
-
-	g byte transf_gf = (ramo == 19 & ur == "Gyn") | (ramo == 19 & ur == "Gyr")
+	order transf_gf, after(gasto)
 
 	g byte noprogramable = ramo == 28 | capitulo == 9
 	replace noprogramable = 0 if ramo == -1
@@ -1290,6 +1312,91 @@ end
 
 
 ****************************************************************
+**** _PEFaportaciones: aportaciones al ISSSTE, por diferencia ****
+****************************************************************
+* Qué es: las «aportaciones al ISSSTE», como las llama Hacienda en la consolidación del gasto (Anexo 1 del decreto del PEF, renglón
+*   «Neteo: Resta de: a) aportaciones ISSSTE; y, b) subsidios, transferencias y apoyos fiscales a las entidades de control directo y
+*   empresas»). Las dependencias las pagan y el ISSSTE las vuelve a gastar: se restan para no contarlas dos veces. En el Simulador
+*   aparecen como «Cuotas ISSSTE» (ramo -1); ese nombre y las llaves no cambian.
+* Cómo se calcula, por año y momento (proyecto, aprobado, ejercido):
+*   aportaciones = gasto bruto del PEF, sin las transferencias del ramo 19 al IMSS y al ISSSTE (transf_gf), − gasto neto total.
+*   El gasto neto total sale de 05_scripts/gasto-neto-total.csv, cada dato con su documento.
+* Por qué así: no hay una serie oficial directa. Lo explicó Ricardo Cantú el 30-dic-2026. Antes se leía CuotasISSSTE.xlsx, una cifra
+*   por año escrita a mano; 2025 ejercido repetía el aprobado.
+* Qué trae la resta además de las aportaciones: desde 2016, el programa U129 «Subsidios a las Tarifas Eléctricas» del ramo 23, que
+*   Hacienda también resta (inciso b; Manual de Programación y Presupuesto 2025, Anexo 9) y transf_gf no marca. En 2024 aprobado,
+*   140,457.7 millones = 58,876.3 de aportaciones (partidas 14101, 14105, 16104, 16107, 83102, 83110, 83113 y 83116, sin el ramo 51)
+*   + 81,581.4 del U129. En lo ejercido queda además un resto sin explicar, de 2,836 a 40,589 millones según el año. Pendiente de
+*   decisión: aquí no se separa.
+* Qué cubren esas partidas: lo que paga la dependencia, no la cuota que se retiene al trabajador. Traen cesantía y vejez; no traen
+*   el 2 % de retiro (14301), ni vivienda (14201), ni ahorro solidario (14302).
+* Dónde se usa: PEF.ado (conciliación de bruto a neto, r(Cuotas_ISSSTE)), Households.do §1.3 y §6.1 (cuadro 3.2.1), PerfilesSim.do
+*   §1.2 y §5, y FiscalGap.ado (gasto por divCIEP).
+* Si falta el gasto neto de un año con gasto bruto, avisa en rojo y deja vacío ese momento; gasto toma entonces el momento siguiente.
+program define _PEFaportaciones
+
+	local csv "${SIMROOT}/05_scripts/gasto-neto-total.csv"
+	capture confirm file "`csv'"
+	if _rc != 0 {
+		capture findfile gasto-neto-total.csv
+		if _rc != 0 {
+			noisily di as error "ALARMA UpdatePEF: falta 05_scripts/gasto-neto-total.csv; sin él no hay aportaciones al ISSSTE."
+			error 601
+		}
+		local csv "`r(fn)'"
+	}
+
+	noisily _log cuadro clear
+	noisily _log cuadro col, titulo("Año") ancho(6)
+	noisily _log cuadro col, titulo("Momento") flex
+	noisily _log cuadro col, titulo("Gasto bruto") fmt(%16.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Gasto neto total") fmt(%16.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Aportaciones") fmt(%16.1fc) escala(1e6)
+
+	tempname bruto neto
+	quietly levelsof anio if ramo != -1, local(anios)
+	foreach a of local anios {
+		foreach v in proyecto aprobado ejercido {
+			quietly replace `v' = . if ramo == -1 & anio == `a'
+			quietly summarize `v' if ramo != -1 & transf_gf == 0 & anio == `a', meanonly
+			if r(N) == 0 | r(sum) == 0 {
+				continue
+			}
+			scalar `bruto' = r(sum)
+			mata: _pef_gasto_neto("`csv'", "`a'", "`v'", "`neto'")
+			if `neto' >= . {
+				noisily _log aviso, tipo(IMPORTANTE) texto("PEF `a' `v': falta el gasto neto total; aportaciones sin calcular") ref("gasto-neto-total.csv") rojo
+				continue
+			}
+			if `bruto' <= `neto' {
+				noisily di as error "ALARMA UpdatePEF (`a', `v'): el gasto neto total no es menor que el bruto; revisar gasto-neto-total.csv."
+				error 459
+			}
+			quietly replace `v' = `bruto' - `neto' if ramo == -1 & anio == `a'
+			noisily _log cuadro fila "`a'" "`v'" "`bruto'" "`neto'" "`bruto'-`neto'"
+		}
+	}
+	noisily _log cuadro nota "Gasto bruto sin las transferencias del ramo 19 al IMSS y al ISSSTE. Desde 2016 la resta incluye también los subsidios a las tarifas eléctricas (ramo 23, U129)."
+	noisily _log cuadro print, titulo("Aportaciones al ISSSTE («Cuotas ISSSTE»): bruto − neto") unidad("millones de pesos") ref("gasto-neto-total.csv")
+end
+
+* _pef_gasto_neto: el gasto neto total de un año y momento, en el escalar destino; vacío si no hay renglón o dato. Dos renglones, error.
+mata:
+void _pef_gasto_neto(string scalar csv, string scalar anio, string scalar momento, string scalar destino)
+{
+	string colvector L
+	L = cat(csv)
+	L = select(L, strpos(L, anio + ";" + momento + ";") :== 1)
+	if (rows(L) > 1) {
+		errprintf("ALARMA UpdatePEF: gasto-neto-total.csv trae dos renglones de %s, %s.\n", anio, momento)
+		exit(459)
+	}
+	st_numscalar(destino, rows(L) == 0 ? . : strtoreal(ustrsplit(L[1], ";")[3]))
+}
+end
+
+
+****************************************************************
 **** _PEFhomologa: nombres de columna SHCP -> layout canonico ****
 ****************************************************************
 * Un solo diccionario para todos los layouts que ha publicado la SHCP:
@@ -1298,7 +1405,6 @@ end
 *   PEF 2026      : ID_PARTIDA_ESPECIFICA en vez de OBJETO_DEL_GASTO, + capitulo/concepto
 *   PPEF 2027     : RAMO_DESCRIPCION, UNIDAD, PROGR_PRES, TIPO_GASTO, FUENTE_FINAN,
 *                   IMPORTE_PROYECTO, ..._DESCRIPCION
-*   CuotasISSSTE  : ciclo ramo desc_ramo proyecto aprobado ejercido
 * Recibe la base con nombres en minusculas (case(lower)). Elimina columnas
 * fantasma (100% vacias), renombra segun el diccionario y DETIENE con lista
 * explicita si queda una columna desconocida o falta una canonica requerida.
@@ -1407,17 +1513,10 @@ program define _PEFhomologa
 		error 459
 	}
 
-	** 4. Canonicas requeridas segun el tipo de archivo **
-	capture confirm variable ur, exact
-	if _rc != 0 {
-		* CuotasISSSTE: solo ciclo ramo desc_ramo + montos *
-		local requeridas anio ramo desc_ramo
-	}
-	else {
-		local requeridas anio ramo desc_ramo ur desc_ur finalidad desc_finalidad funcion desc_funcion ///
-			subfuncion desc_subfuncion ai desc_ai modalidad desc_modalidad pp desc_pp ///
-			objeto desc_objeto tipogasto desc_tipogasto fuente desc_fuente entidad desc_entidad clave_cartera
-	}
+	** 4. Canonicas requeridas **
+	local requeridas anio ramo desc_ramo ur desc_ur finalidad desc_finalidad funcion desc_funcion ///
+		subfuncion desc_subfuncion ai desc_ai modalidad desc_modalidad pp desc_pp ///
+		objeto desc_objeto tipogasto desc_tipogasto fuente desc_fuente entidad desc_entidad clave_cartera
 	local faltantes
 	foreach v of local requeridas {
 		capture confirm variable `v', exact
@@ -1553,14 +1652,11 @@ program define _PEFlimpia
 	quietly tostring ramo, replace
 	quietly replace ramo = trim(ramo)
 
-	** 5. Un archivo CP/PEF/PPEF = un año (CuotasISSSTE trae todos los años) **
-	capture confirm variable ur, exact
-	if _rc == 0 {
-		quietly levelsof anio, local(anios)
-		if `: word count `anios'' != 1 {
-			noisily di as error "ALARMA UpdatePEF (`archivo'): el archivo trae mas de un CICLO: `anios'"
-			error 459
-		}
+	** 5. Un archivo CP/PEF/PPEF = un año **
+	quietly levelsof anio, local(anios)
+	if `: word count `anios'' != 1 {
+		noisily di as error "ALARMA UpdatePEF (`archivo'): el archivo trae mas de un CICLO: `anios'"
+		error 459
 	}
 end
 
