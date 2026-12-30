@@ -481,7 +481,7 @@ void perfilpc_fixedpoint(string scalar pcvar,  string scalar hogvar,
 	converged = 0
 	// Variable idénticamente cero (nada que repartir): una "iteración" trivial y salir
 	if (rows(sel) == 0 | max(editmissing(xs, 0)) <= 0) {
-		perfilpc_store(P, 1, num, den, cell_of_panel)
+		(void) perfilpc_store(P, 1, num, den, cell_of_panel)
 		C[1, .] = (1, 0, 0, 0, 0, 0)
 		if (eqvar != "") st_store(., eqvar, J(n, 1, 0))
 		st_matrix(Pname, P[|1, 1 \ 2*220, 5|])

@@ -467,7 +467,7 @@ y se detiene si difieren. La usan `Expenditure.do` §5.2, con `ley()`, e `IVA_Mo
 el tratamiento lo escribe la persona en el sitio.
 
 **Sintaxis:** `noisily IVACategorias [, generate(name) ley(string) unidad(string) ref(string)]`.
-Requiere en memoria `categs`, `precio`, `cant_pc_`, `prop` y `factor`, y la matriz `IVAT`. Devuelve
+Requiere en memoria `categs`, `gas_pc_`, `prop` y `factor`, y la matriz `IVAT`. Devuelve
 `r(difiere)`.
 
 ## Notas Técnicas Generales

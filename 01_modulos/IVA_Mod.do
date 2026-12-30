@@ -16,7 +16,7 @@
 **   IVA por nombre (29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»): cada categoría busca su renglón de IVAT por
 **   nombre, con IVACategorias.ado, la misma rutina de Expenditure.do §5.2. El orden de IVAT no cambia: es el contrato del formulario y de output.txt.
 **   Antes el renglón 11, transporte local, se aplicaba al transporte foráneo, y el 12 al local.
-**   IVA de los exentos (misma orden): en un bien exento queda en el precio el IVA de los insumos, (1 − prop) × precio × t / (1 + t); se usaba prop,
+**   IVA de los exentos (misma orden): en un bien exento queda en el precio el IVA de los insumos, (1 − prop) × gasto × t / (1 + t); se usaba prop,
 **   el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
 ** §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 8):
 **   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
@@ -49,7 +49,9 @@ use "${SIMROOT}/master/`=anioenigh'/categ_iva.dta", clear
 ** Cada categoría busca su renglón de IVAT por nombre, con la misma rutina que Expenditure.do §5.2 (IVACategorias.ado; orden de Ricardo
 ** Cantú, 28-dic-2026). Antes la lista iba en orden alfabético, con el transporte foráneo antes que el local, y el formulario los trae al
 ** revés: quien cambiaba el transporte local movía el foráneo. Sin ley(): el tratamiento de cada categoría es el que la persona escribió.
-replace precio = precio/`deflator'
+* El deflactor va sobre el gasto, que es lo que lee IVACategorias v1.1 (30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026); iba sobre el
+* precio, que queda vacío donde la encuesta no trae cantidad. *
+replace gas_pc_ = gas_pc_/`deflator'
 noisily IVACategorias, generate(IVA) unidad("miles de millones de pesos de `=anioPE'") ref("IVA_Mod.do")
 collapse (sum) IVA_Sim=IVA (max) factor, by(folioviv foliohog numren)
 tabstat IVA_Sim [aw=factor], stat(sum) f(%20.0fc) save

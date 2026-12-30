@@ -54,9 +54,9 @@
 ****                               IEPS por nombre (§6): cada categoría busca su tasa y su cuota en IEPST por el nombre del renglón. Antes las
 ****                               categorías se recorrían en orden alfabético y la matriz en el suyo, y cada una tomaba lo de otra: la cerveza,
 ****                               la cuota de las bebidas saborizadas; el tabaco, 3 %; telecomunicaciones, nada. Una categoría sin tasa
-****                               declarada detiene el módulo. La cuota de Combustibles va en pesos por litro: 0.198607, los 19.8607 centavos
-****                               del diésel (DOF 22-dic-2023). §6.2b imprime lo que tomó cada categoría, lo compara con la ley y se detiene
-****                               si difiere.
+****                               declarada detiene el módulo. La cuota de Combustibles va en pesos por litro: la del gas LP desde la ENIGH
+****                               2024 (véase «Cantidades del IEPS») y 0.198607, la del diésel, en las anteriores (DOF 22-dic-2023). §6.2b
+****                               imprime lo que tomó cada categoría, lo compara con la ley y se detiene si difiere.
 ****                               IVA por nombre (§5): cada categoría busca su renglón de IVAT por nombre, con IVACategorias.ado, la misma
 ****                               rutina de IVA_Mod.do. El orden de IVAT no cambia: es el contrato del formulario del sitio y de output.txt.
 ****                               El transporte local queda exento (LIVA, artículo 15, fracción V) y el foráneo, gravado; estaban cruzados.
@@ -65,10 +65,21 @@
 ****                               IVA de los exentos (§5): en un bien exento el último eslabón no causa IVA; lo que queda en el precio es el
 ****                               IVA de sus insumos. La rutina usa (1 − prop); usaba prop, el valor agregado del último eslabón entre su
 ****                               producción (§2.7 y §2.8).
-****                               Límites declarados, sin cambiar: las cuotas de IEPST son las de 2024 en todas las encuestas; cant_pc_ no
-****                               viene en litros ni en cigarros, porque §2.16 deja cantidad = 1 en los registros sin frecuencia, que son casi
-****                               todos, y la parte de cuota del IEPS queda casi en cero; la base del IEPS sigue siendo prop, el valor
-****                               agregado del último eslabón.
+****                               Límites declarados, sin cambiar: las cuotas de IEPST son las de 2024 en todas las encuestas; la base del
+****                               IEPS sigue siendo prop, el valor agregado del último eslabón.
+****   Cantidades del IEPS         orden de Ricardo Cantú del 28 y 29-dic-2026, corregir los errores de lectura de la ley; cambió el 30-dic-2026.
+****                               Qué hace: la cuota se cobra por los litros y los cigarros comprados en el año (§2.16 y §6). La ENIGH da la
+****                               cantidad de cada compra, en kilos o litros; se lleva al año en la proporción del gasto del registro.
+****                               Por qué: §2.16 ponía cantidad = 1 en los registros sin frecuencia, casi todos, y la cuota se cobraba por
+****                               número de compras. frecuencia solo se pregunta de lo que el hogar recibe sin comprarlo.
+****                               Cigarros: la encuesta los da en kilos y se convierten con 1.25 gramos por cigarro. Gas LP: la encuesta no
+****                               trae cantidad en ningún registro; los litros son el gasto entre el precio al público de la CRE.
+****                               Dónde se usa: IEPS (§6), que es el relativo del IEPS no petrolero en PerfilesSim.do §6 y NTA.do §4. El IVA
+****                               y la parte de tasa del IEPS se calculan con el gasto y no dependen de la cantidad. Antes se perdían en los
+****                               registros con frecuencia y sin cantidad: su precio era gasto entre cero (0.005 % del IVA en la ENIGH 2024).
+****                               POR CONFIRMAR: los concentrados y polvos para preparar bebidas (A219) vienen en kilos y la ley grava los
+****                               litros que rinden, según el fabricante; se cuenta un litro por kilo, que subestima. La mezcla del gas LP.
+****                               Límite: antes de 2024 no hay precio declarado del gas LP; su cantidad queda vacía y su cuota, en cero.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -232,8 +243,15 @@ local pobtotNacional = r(StatTotal)[1,1]
 ***  2. DATOS MICROECONóMICOS  ***
 ***                            ***
 **********************************
-capture confirm file "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta"
-if _rc != 0 {
+** 2.0. Vigencia de los archivos guardados **
+* Qué hace: preconsumption.dta y consumption_*_pc.dta se reutilizan solo si llevan la marca de la regla de cantidades de §2.16; si no, se rehacen.
+* Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros y la cuota del IEPS volvería a contar compras.
+* Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Dónde se usa: aquí y en §3. *
+local regla_cant "cantidad anual en litros y cigarros, 30-dic-2026"
+capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
+local pre_vigente = (_rc == 0)
+if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
+if !`pre_vigente' {
 	capture confirm file "${SIMROOT}/raw/temp/`anioenigh'/pre_iva.dta"
 	if _rc != 0 {
 
@@ -627,17 +645,101 @@ if _rc != 0 {
 
 
 	** 2.16. Cálculo de la cantidad anual **
-	replace cantidad = cantidad*365 if frecuencia == "1"
-	replace cantidad = cantidad*52 if frecuencia == "2"
-	replace cantidad = cantidad*12 if frecuencia == "3"
-	replace cantidad = cantidad*4 if frecuencia == "4"
-	replace cantidad = 1 if frecuencia == "5" | frecuencia == "6" 
-	replace cantidad = 1 if frecuencia == "0" | frecuencia == ""
-	replace cantidad = 1 if gasto_anual > 0 & cantidad == 0
-	replace cantidad = 1 if letra == "E" & (num >= 1 & num <= 7) // Educación
+	* Qué hace: cantidad = cantidad reportada × gasto_anual / gasto del registro: litros en bebidas, cigarros en tabaco, kilos en alimentos. Si el
+	*   registro no trae cantidad, se estima con el gasto entre el precio mediano del producto; si el producto no tiene precio, queda vacía.
+	* Por qué: la ENIGH anota la cantidad y el gasto de la misma compra, y gasto_tri es ese gasto llevado al trimestre: la cantidad del año
+	*   guarda la misma proporción. frecuencia solo se pregunta de lo recibido sin comprar («¿Con qué frecuencia lo recibe?»).
+	* Unidades. Bebidas: litros (manual del entrevistador, columna de equivalencia en kilogramos o litros). Cigarros: kilos; 1.25 gramos por
+	*   cigarro, el factor de Jiménez-Ruiz et al. (2008), Tobacco Control 17(2):105-110, para la ENIGH, igual a los 25 gramos por cajetilla de 20
+	*   del catálogo de códigos del INEGI (2005 y 2006). El INEGI anota 1 gramo por cigarro suelto: con ese factor habría 25 % más cigarros.
+	*   Puros y otros tabacos: un cigarro por cada 0.75 gramos (LIEPS, artículo 2, fracción I, inciso C).
+	* Gas LP (G009): sin cantidad en ningún registro. Precio al público, promedio ponderado nacional al 30-sep-2024 con IVA, centro del
+	*   levantamiento: CRE, «Precios al público de gas LP reportados por los distribuidores» (Precios_GLP_20240930.xlsx), consultado el 30-dic-2026.
+	* Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Hasta entonces cantidad = 1 si faltaba frecuencia.
+	* Dónde se usa: cant_pc_ en §3 y la cuota del IEPS en §6. *
+	local gramos_cigarro = 1.25
+	local gramos_tabaco = 0.75
+	local precio_glp = 10.3877584063596
 
+	recast double cantidad
+	replace cantidad = cantidad*1000/`gramos_cigarro' if letra == "A" & num == 239
+	replace cantidad = cantidad*1000/`gramos_tabaco' if letra == "A" & (num == 240 | num == 241)
+
+	egen double gasto_reg = rowtotal(gasto gasto_nm)
+	replace cantidad = . if cantidad <= 0 | gasto_reg <= 0
+	replace cantidad = cantidad*gasto_anual/gasto_reg
+
+	g double precio_reg = gasto_anual/cantidad if gasto_anual > 0
+	egen double precio_prod = median(precio_reg), by(clave)
+	if `anioenigh' >= 2024 replace precio_prod = `precio_glp' if letra == "G" & num == 9 & precio_prod == .
+	g byte cant_estimada = cantidad == . & precio_prod < . & gasto_anual > 0
+	replace cantidad = gasto_anual/precio_prod if cant_estimada
+
+	quietly count if gasto_anual > 0
+	local n_reg = r(N)
+	quietly count if cant_estimada
+	local n_est = r(N)
+	quietly count if cantidad == . & gasto_anual > 0
+	noisily _log linea "Cantidad anual: `=strtrim(string(`n_reg', "%12.0fc"))' registros con gasto; `=strtrim(string(`n_est', "%12.0fc"))' estimados con el precio; `=strtrim(string(r(N), "%12.0fc"))' vacíos"
+	noisily _log cuadro clear
+	noisily _log cuadro col, titulo("Producto con cuota") flex
+	noisily _log cuadro col, titulo("Unidad") ancho(8)
+	noisily _log cuadro col, titulo("Registros") fmt(%9.0fc)
+	noisily _log cuadro col, titulo("Estimados") fmt(%9.0fc)
+	noisily _log cuadro col, titulo("Vacíos") fmt(%9.0fc)
+	noisily _log cuadro col, titulo("Precio mediano") fmt(%9.2fc)
+	noisily _log cuadro col, titulo("Millones") fmt(%12.1fc)
+	foreach k in 4 8 10 {
+		levelsof num if categ_ieps == `k' & gasto_anual > 0, local(nums)
+		foreach n of local nums {
+			local cond "categ_ieps == `k' & num == `n' & gasto_anual > 0"
+			quietly levelsof clave if `cond', local(cl) clean
+			quietly count if `cond'
+			local c_reg = r(N)
+			quietly count if `cond' & cant_estimada
+			local c_est = r(N)
+			quietly count if `cond' & cantidad == .
+			local c_vac = r(N)
+			quietly summarize precio_prod if `cond', meanonly
+			local c_pre = r(mean)
+			quietly summarize cantidad [aw=factor] if `cond', meanonly
+			local c_mil = r(sum)/1e6
+			local uni = cond(`k' == 4, "cigarros", "litros")
+			noisily _log cuadro fila "`: label categ_ieps `k'', `cl'" "`uni'" "`c_reg'" "`c_est'" "`c_vac'" "`c_pre'" "`c_mil'"
+		}
+	}
+	noisily _log cuadro print, titulo("Cantidad anual de los productos con cuota de IEPS, antes de cuentas nacionales") unidad("pesos de `anioenigh' por unidad; millones de unidades") ref("Expenditure.do §2.16")
+	drop gasto_reg precio_reg precio_prod
+}
+else use letra num categ_ieps cantidad gasto_anual using "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
+
+
+** 2.17. Prueba: la cantidad de los productos con cuota no es un número de compras **
+* Qué hace: por producto con cuota (tabaco, bebidas saborizadas y combustibles), si más de la mitad de los registros con gasto tiene cantidad 1,
+*   el módulo se detiene. Corre en cada corrida, antes de guardar la base nueva o sobre la ya guardada.
+* Por qué: una cantidad 1 repetida es una compra contada como un litro o un cigarro; así dieron los refrescos 0.2 miles de millones de IEPS.
+* Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Dónde se usa: protege la cuota de §6.2. *
+local cant_probados = 0
+foreach k in 4 8 10 {
+	quietly levelsof num if categ_ieps == `k' & gasto_anual > 0, local(nums)
+	foreach n of local nums {
+		quietly count if categ_ieps == `k' & num == `n' & gasto_anual > 0
+		local n_reg = r(N)
+		quietly count if categ_ieps == `k' & num == `n' & gasto_anual > 0 & cantidad == 1
+		local n_uno = r(N)
+		local ++cant_probados
+		if `n_uno' > `n_reg'/2 {
+			noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.17: `n_uno' de `n_reg' registros de `: label categ_ieps `k'' (`n') tienen cantidad 1; el módulo se detiene") ref("LIEPS, artículo 2") rojo
+			exit 459
+		}
+	}
+}
+noisily _log linea "Prueba de §2.17: `cant_probados' productos con cuota de IEPS, ninguno con más de la mitad de sus registros en cantidad 1"
+
+if !`pre_vigente' {
 
 	** 2.18. Guardar pre-base **
+	char _dta[regla_cantidad] "`regla_cant'"
 	capture drop __*
 	compress
 	sort folioviv foliohog numren clave
@@ -664,8 +766,10 @@ if _rc != 0 {
 ***                                                  ***
 ********************************************************
 foreach categ in categ categ_iva categ_ieps {
-	capture confirm file "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta"
-	if _rc != 0 {
+	capture use "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta" in 1, clear
+	local pc_vigente = (_rc == 0) & `pre_vigente'
+	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
+	if !`pc_vigente' {
 
 		** 3.1 Consumo de los individuos **
 		use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
@@ -929,7 +1033,10 @@ foreach categ in categ categ_iva categ_ieps {
 				* Perfil original *
 				g o`vars'pc_`k' = `vars'pc_`k'
 				label var o`vars'pc_`k' "`label' (original)"
-				if "`nohouseholds'" == "" & "$nographs" != "nographs" {
+				* Sin gráficas si la variable es toda cero: los servicios, la ropa y la vivienda no traen cantidad en la ENIGH (§2.16) *
+				quietly count if o`vars'pc_`k' != 0 & o`vars'pc_`k' < .
+				local con_datos = r(N) > 0
+				if "`nohouseholds'" == "" & "$nographs" != "nographs" & `con_datos' {
 					//noisily Perfiles ``vars'pc_`k'' [fw=factor] ///
 					//	if ``vars'pc_`k'' != 0 & hogar_outlier == . & ind_outlier == ., ///
 					//	aniope(`anioenigh')
@@ -950,14 +1057,16 @@ foreach categ in categ categ_iva categ_ieps {
 				* per cápita, pirámide del gasto total, convergencia) quedan en memoria y en
 				* users/$id/graphs/ para seguir el reparto iteración a iteración.
 				local pgraf
-				if "$nographs" != "nographs" local pgraf grafica(`vars'`k'_`anioenigh') title("`label'")	// gráficas `vars'`k'_`anioenigh'_{pc,tot,conv}
+				if "$nographs" != "nographs" & `con_datos' local pgraf grafica(`vars'`k'_`anioenigh') title("`label'")	// gráficas `vars'`k'_`anioenigh'_{pc,tot,conv}
 				noisily perfilpc `vars'pc_`k', hogar(`vars'hog`k') integrantes(tot_integ) factor(factor) ///
 					hhid(hhid) equiv(equivalencias`k') `pgraf'
 				local convlog `"`convlog' "`vars'`k'" `=r(iter)' `=r(converged)' `=r(relL1)'"'
 				replace `vars'pc_`k' = `vars'pc_`k' + `vars'ind`k'
 				*noisily tabstat `vars'pc_`k' `vars'hog`k' `vars'ind`k' [fw=factor], stat(sum) f(%20.0fc)
 
-				if "`nohouseholds'" == "" & "$nographs" != "nographs" {
+				quietly count if `vars'pc_`k' != 0 & `vars'pc_`k' < .
+				local con_datos = r(N) > 0
+				if "`nohouseholds'" == "" & "$nographs" != "nographs" & `con_datos' {
 					//noisily Perfiles `vars'pc_`k' [fw=factor] ///
 					//	if `vars'pc_`k' != 0 & hogar_outlier == . & ind_outlier == ., ///
 					//	aniope(`anioenigh') ///
@@ -1020,6 +1129,7 @@ foreach categ in categ categ_iva categ_ieps {
 		capture drop __*
 		drop hhid
 		compress
+		char _dta[regla_cantidad] "`regla_cant'"
 		sort folioviv foliohog numren
 		capture mkdir "${SIMROOT}/master/`anioenigh'"
 		save "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta", replace
@@ -1214,6 +1324,7 @@ reshape long gas_pc_ cant_pc_ prop, i(folioviv foliohog numren) j(categs) string
 ** 5.1. Cálculo de precios (8.16b: la base micro se reescala al consumo anclado de §4.1, ConsAncla = ConHog × TTp3) **
 replace gas_pc_ = gas_pc_*scalar(ConsAncla)/MTot
 replace cant_pc_ = cant_pc_*scalar(ConsAncla)/MTot
+* precio es informativo: queda vacío en las categorías sin cantidad en la ENIGH. IVACategorias.ado calcula el IVA con gas_pc_ (30-dic-2026) *
 g precio = gas_pc_/cant_pc_
 tabstat precio gas_pc_ cant_pc_ [aw=factor], f(%20.0fc) by(categs)
 
@@ -1258,13 +1369,23 @@ save "${SIMROOT}/master/`anioenigh'/consumption_categ_iva.dta", replace
 *** (incompleto) ***
 *******************
 if `anioenigh' >= 2014 {
+	* Cuota de Combustibles, pesos por litro.
+	*   Qué hace: desde la ENIGH 2024 es la del gas LP: 60 % propano, a 9.3315 centavos, y 40 % butano, a 12.0759. En las anteriores, la del diésel.
+	*   Por qué: en la ENIGH 2024 la categoría solo trae gas LP. En una mezcla, la cuota va según la cantidad de cada combustible (LIEPS, artículo 2,
+	*     fracción I, inciso H). Cuotas: acuerdo de actualización para 2024, artículo quinto (DOF 22-dic-2023). Mezcla: los límites de la
+	*     NOM-016-CRE-2016, tabla 13: propano, mínimo 60 % en volumen; butanos, máximo 40 %. La mezcla media vendida, POR CONFIRMAR: con más
+	*     propano la cuota baja, hasta 10.5 % menos.
+	*   Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Antes, la del diésel en todas las encuestas.
+	*   Dónde se usa: §6.2, por los litros de §2.16. *
+	local glp_propano = 0.60
+	local cuota_comb = cond(`anioenigh' >= 2024, `glp_propano'*0.093315 + (1 - `glp_propano')*0.120759, 0.198607)
 	matrix IEPST = (26.5	,		0 			\ /// Cervezas y licores
 		30.0	,		0 			\ /// Alcohol 14+ a 20
 		53.0	,		0 			\ /// Alcohol 20+
 		8.0		,		0 			\ /// Alto contenido calórico
 		25.0	,		0 			\ /// Bebidas energéticas
 		0		,		1.5737		\ /// Bebidas saborizadas
-		0		,		0.198607	\ /// Combustibles (diesel): 19.8607 centavos por litro, en pesos (DOF 22-dic-2023)
+		0		,		`cuota_comb'	\ /// Combustibles: gas LP desde la ENIGH 2024; diésel en las anteriores (DOF 22-dic-2023)
 		30.0	,		0 			\ /// Juegos y sorteos
 		160.0	,		0.6166		\ /// Tabaco y cigarros
 		3.0		,		0 			) //  Telecomunicaciones
@@ -1281,7 +1402,14 @@ reshape long gas_pc_ cant_pc_ prop, i(folioviv foliohog numren) j(categs) string
 
 
 ** 6.1. Cálculo de precios (8.16b: reescalado al consumo anclado de §4.1) **
-g precio = gas_pc_/cant_pc_*scalar(ConsAncla)/MTot
+** Qué hace: lleva a cuentas nacionales, con el mismo factor, el gasto (parte de tasa) y la cantidad (parte de cuota).
+** Por qué: solo se reescalaba el gasto, dentro del precio, y la cuota se cobraba sobre los litros de la encuesta sin ajustar.
+** Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Dónde se usa: §6.2 y el cuadro D1.
+** gasto_ieps queda vacío donde no hay gasto, como quedaba precio × cantidad: Gini promedia por hogar sin esas filas. precio es informativo.
+replace gas_pc_ = gas_pc_*scalar(ConsAncla)/MTot
+replace cant_pc_ = cant_pc_*scalar(ConsAncla)/MTot
+g double gasto_ieps = gas_pc_ if gas_pc_ != 0
+g precio = gas_pc_/cant_pc_
 *noisily tabstat precio gas_pc_ cant_pc_ [aw=factor], f(%20.0fc) by(categs)
 
 
@@ -1311,7 +1439,7 @@ foreach k of local categs {
 	replace tasa_ieps = IEPST[`j',1] if categs == "`k'"
 	replace cuota_ieps = IEPST[`j',2] if categs == "`k'"
 	local tasa_ieps = IEPST[`j',1]/100
-	replace IEPS = IEPS + (precio*cant_pc_*prop/(1+0.16))*`tasa_ieps'/(1+`tasa_ieps') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
+	replace IEPS = IEPS + (gasto_ieps*prop/(1+0.16))*`tasa_ieps'/(1+`tasa_ieps') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
 }
 
 tabstat IEPS [aw=factor], stat(sum) f(%20.0fc) save by(categs)
@@ -1332,14 +1460,15 @@ foreach k of local categs {
 ** 6.2b. Prueba: la tasa y la cuota que tomó cada categoría, contra las de la ley **
 ** La ley se declara aquí por nombre, aparte de IEPST: si alguien mueve un renglón de la matriz o la vuelve a recorrer por posición, lo
 ** que tomó una categoría deja de coincidir y el módulo se detiene antes de guardar. Tasa en por ciento; cuota en pesos por unidad
-** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST.
+** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST. Combustibles: desde la
+** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel.
 local ley_Cervezas "26.5 0"
 local ley_Alcohol_20 "30 0"
 local ley_Alcohol_20_ "53 0"
 local ley_AltoContCal "8 0"
 local ley_BebidasEner "25 0"
 local ley_BebidasSabor "0 1.5737"
-local ley_Combustibles "0 0.198607"
+local ley_Combustibles "0 `=cond(`anioenigh' >= 2024, 0.1042926, 0.198607)'"
 local ley_Juegos "30 0"
 local ley_Tabaco "160 0.6166"
 local ley_Telecom "3 0"
@@ -1379,6 +1508,41 @@ if `ieps_difiere' > 0 {
 	exit 459
 }
 noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS comparadas con la ley, `ieps_difiere' distintas"
+
+** 6.2c. Cuadro: litros y cigarros que implica la cuota, y el IEPS contra lo recaudado por producto **
+** Qué hace: por categoría con cuota, la cantidad ya en cuentas nacionales, la parte de cuota, la de tasa y lo que Hacienda recaudó en el año.
+** Por qué: la cantidad se comprueba contra lo recaudado; con cantidad = 1 los refrescos daban 0.2 miles de millones. No detiene el módulo.
+** Lo recaudado sale de Datos Abiertos por la clave de la serie: XNA0125 tabacos labrados, XNA0223 bebidas saborizadas y XNA0226 combustibles
+** fósiles, que incluye gasolinas y diésel y no solo gas LP. No se usan los escalares de LIF.ado: los asigna por posición y están cruzados.
+** Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Dónde se usa: solo se imprime.
+preserve
+use anio clave_de_concepto monto if anio == `anioenigh' using "${SIMROOT}/master/DatosAbiertos.dta", clear
+foreach par in "Tabaco XNA0125" "BebidasSabor XNA0223" "Combustibles XNA0226" {
+	quietly summarize monto if clave_de_concepto == "`: word 2 of `par''", meanonly
+	local obs_`: word 1 of `par'' = cond(r(N) > 0, r(sum)/1e9, .)
+}
+restore
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Categoría") flex
+noisily _log cuadro col, titulo("Unidad") ancho(8)
+noisily _log cuadro col, titulo("Miles de millones") fmt(%9.3f)
+noisily _log cuadro col, titulo("Cuota") fmt(%9.6f)
+noisily _log cuadro col, titulo("Por cuota") fmt(%9.3f)
+noisily _log cuadro col, titulo("Por tasa") fmt(%9.3f)
+noisily _log cuadro col, titulo("IEPS") fmt(%9.3f)
+noisily _log cuadro col, titulo("Hacienda") fmt(%9.3f)
+foreach k of local categs {
+	local j = rownumb(IEPST, "`k'")
+	if `j' >= . continue
+	if IEPST[`j',2] == 0 continue
+	quietly summarize cant_pc_ [aw=factor] if categs == "`k'", meanonly
+	local c_can = r(sum)/1e9
+	local c_cuo = `c_can'*IEPST[`j',2]
+	local c_tas = cond(IEPST[`j',1] == 0, 0, IEPS`k'[1,1]/1e9 - `c_cuo')
+	local uni = cond("`k'" == "Tabaco", "cigarros", "litros")
+	noisily _log cuadro fila "`k'" "`uni'" "`c_can'" "IEPST[`j',2]" "`c_cuo'" "`c_tas'" "IEPS`k'[1,1]/1e9" "`obs_`k''"
+}
+noisily _log cuadro print, titulo("D1. IEPS por cantidad: litros y cigarros, en cuentas nacionales") unidad("miles de millones de unidades y de pesos de `anioenigh'; cuota en pesos por unidad") ref("LIEPS, artículo 2")
 
 foreach k of local categs {
 	Gini IEPS if categs == "`k'", hogar(folioviv foliohog) factor(factor)
