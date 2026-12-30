@@ -388,6 +388,11 @@ _CACHE_DU="$(awk -F'\t' '$1=="sello" && $2=="data_updated" {print $3}' "$_CACHE_
 _MAN_DU="$(sed -nE 's/^[[:space:]]*"data_updated"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p' "$LOCAL_REPO_ROOT/05_scripts/manifest.json" | head -1)"
 [[ "$_CACHE_DU" == "$_MAN_DU" ]] || die "users/ricardo/cache/sello.txt se generó con data_updated=$_CACHE_DU y manifest.json dice $_MAN_DU: regenera el cache (Precache) antes de publicar."
 log_info "Gate 5: cache de lo invariante: $(awk -F'\t' '$1=="item"' "$_CACHE_DIR/sello.txt" | wc -l | tr -d ' ') item(s) en users/ricardo/cache/ (sello: data_updated $_CACHE_DU, commit $(awk -F'\t' '$1=="sello" && $2=="commit" {print $3}' "$_CACHE_DIR/sello.txt"))."
+# Regla de tres del submódulo ISR (29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026). Qué revisa: que exista
+# master/isr-cocientes.do, el archivo que escribe SIM.do §4.4b con los cocientes que ISR_Mod.do aplica cuando alguien cambia
+# el ISR en el sitio. Por qué aquí: sin él ese «Calcular» se detiene, y es más barato saberlo antes de subir nada. El
+# Gate 5-remoto lo vuelve a revisar en el servidor (MOTOR_LECTURAS_VPS).
+[[ -s "$LOCAL_REPO_ROOT/master/isr-cocientes.do" ]] || die "No hay $LOCAL_REPO_ROOT/master/isr-cocientes.do (cocientes de la regla de tres del submódulo ISR). Lo escribe SIM.do §4.4b en la corrida completa."
 [[ -f "$LOCAL_SITE_ROOT/health.php" ]] || die "No existe $LOCAL_SITE_ROOT/health.php. El health check post-deploy depende de él."
 log_ok "Gate 5: fuentes locales verificadas."
 
@@ -779,6 +784,15 @@ log_info "Fase 3b: rsync de .dta procesados → $VPS_SIM_ROOT/$VPS_SIM_VERSION/m
 #                              PEF, Poblacion, Poblaciontot, SCN, SHRFSP, LIF,
 #                              Deflactor, PIBDeflactor — ninguno matchea los
 #                              patrones de años ni de perfiles)
+#   5b. /isr-cocientes.do      los cocientes de la regla de tres del submódulo
+#                              ISR SÍ. Qué es: el archivo que escribe SIM.do
+#                              §4.4b y que ISR_Mod.do lee cuando alguien cambia
+#                              el ISR en el sitio; sin él, ese «Calcular» se
+#                              detiene. Es el único producto de la raíz de
+#                              master/ que no es .dta, así que la regla 5 no lo
+#                              cubre. Desde el 29-dic-2026; método aprobado por
+#                              Ricardo Cantú el 28-dic-2026. También está en
+#                              MOTOR_LECTURAS_VPS (Gate 5-remoto).
 #   6. *                       catch-all: nada más viaja, y protege del
 #                              --delete lo excluido en el receptor (los años
 #                              viejos ya subidos NO se borran: para eso está
@@ -798,6 +812,7 @@ RSYNC_MASTER_OPTS=(
     --include="/${WEB_PERFIL}"
     --exclude='/perfiles*.dta'
     --include='/*.dta'
+    --include='/isr-cocientes.do'
     --exclude='*'
 )
 [[ $DRY_RUN -eq 1 ]] && RSYNC_MASTER_OPTS+=(--dry-run)
@@ -1131,6 +1146,7 @@ MOTOR_LECTURAS_VPS=(
     "05_scripts/manifest.json"                       # _precache_manifest.ado (candado 2 del cache)
     "01_modulos/Web.Stata.do"                        # calculaStata.php: la plantilla del .do
     "01_modulos/ISR_Mod.do"                          # Web.Stata.do §3.1
+    "01_modulos/ISR_Tarifa.do"                       # Web.Stata.do §3.1.2: tarifa del ISR y tabla del subsidio por omisión, en todo «Calcular» (29-dic-2026)
     "01_modulos/IVA_Mod.do"
     "01_modulos/output.do"                           # Web.Stata.do §8
     "01_modulos/visualizations/SankeySF.do"          # Web.Stata.do §7.2
@@ -1141,6 +1157,7 @@ MOTOR_LECTURAS_VPS=(
     "master/${WEB_PERFIL}"                           # insumo del sello (GastoPC_base)
     "master/${WEB_MASTER_YEAR}/households.dta"       # insumo del sello
     "master/${WEB_MASTER_YEAR}/cuadratura.do"        # Web.Stata.do §7.3: Cuad*PIB para output.do CUADRATURA (v8.15.1; producto de Households.do §9.1)
+    "master/isr-cocientes.do"                        # ISR_Mod.do: cocientes de la regla de tres (29-dic-2026; producto de SIM.do §4.4b; viaja por la regla 5b de la Fase 3b)
     "users/ricardo/cache/sello.txt"                  # Fase 3b-bis: cache de lo invariante
     "users/ricardo/bootstraps/${_B_WEB}"             # Fase 3b-bis: *RECprom (insumos del sello)
     # users/ciepmx/… (Fase 3b-ter): las entradas del manifiesto derivado se añaden abajo, una por archivo

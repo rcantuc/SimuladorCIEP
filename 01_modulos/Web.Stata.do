@@ -127,34 +127,38 @@ scalar IMPORTPIB      = {{INGRESOS11}}				// Importaciones
 
 
 ** 3.1.2 Parámetros: ISR **
-* Anexo 8 de la Resolución Miscelánea Fiscal para 2025 *
-* Tarifa para el cálculo del impuesto correspondiente al ejericio 2025 a que se refieren los artículos 97 y 152 de la Ley del ISR
-* Tabla del subsidio para el empleo aplicable a la tarifa del numeral 5 del rubro B (página 773) *
-*             INFERIOR		SUPERIOR	CF		TASA
-matrix ISR =  (0.01,		8952.49,	0.0,		{{ISRTASA0}}	\    /// 1
-	8952.49    +.01,	75984.55,	171.88,		{{ISRTASA1}}	\    /// 2
-	75984.55   +.01,	133536.07,	4461.94,	{{ISRTASA2}}	\    /// 3
-	133536.07  +.01,	155229.80,	10723.55,	{{ISRTASA3}}	\    /// 4
-	155229.80  +.01,	185852.57,	14194.54,	{{ISRTASA4}}	\    /// 5
-	185852.57  +.01,	374837.88,	19682.13,	{{ISRTASA5}}	\    /// 6
-	374837.88  +.01,	590795.99,	60049.40,	{{ISRTASA6}}	\    /// 7
-	590795.99  +.01,	1127926.84,	110842.74,	{{ISRTASA7}}	\    /// 8
-	1127926.84 +.01,	1503902.46,	271981.99,	{{ISRTASA8}}	\    /// 9
-	1503902.46 +.01,	4511707.37,	392294.17,	{{ISRTASA9}}	\    /// 10
-	4511707.37 +.01,	1E+12,		1414947.85,	{{ISRTASA10}})	     //  11
+* Tarifa del ISR (matriz ISR) y tabla del subsidio para el empleo (matriz SE).
+*   Qué hace: 01_modulos/ISR_Tarifa.do define las dos con sus valores por omisión; es el único lugar donde se escriben los límites y
+*     las cuotas fijas (antes estaban aquí y otra vez en SIM.do §4.2). Después entra lo que la persona escribió en el formulario.
+*   Qué significan los valores: las llaves ISRTASA0 a ISRTASA10 son la tasa de cada tramo de la tarifa, en por ciento (columna 4 de
+*     ISR); las llaves SE0 a SE10, el subsidio anual de cada tramo, en pesos (columna 3 de SE). Sin comillas, como en 3.1.1: una
+*     llave sin sustituir truena en sintaxis.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026.
+*   Dónde se usa: ISR_Mod.do (3.1.6) y output.do (llaves ISRTASA, ISRCUFI e ISRSUBS).
+run "${SIMROOT}/01_modulos/ISR_Tarifa.do"
+matrix ISR[1,4]  = {{ISRTASA0}}
+matrix ISR[2,4]  = {{ISRTASA1}}
+matrix ISR[3,4]  = {{ISRTASA2}}
+matrix ISR[4,4]  = {{ISRTASA3}}
+matrix ISR[5,4]  = {{ISRTASA4}}
+matrix ISR[6,4]  = {{ISRTASA5}}
+matrix ISR[7,4]  = {{ISRTASA6}}
+matrix ISR[8,4]  = {{ISRTASA7}}
+matrix ISR[9,4]  = {{ISRTASA8}}
+matrix ISR[10,4] = {{ISRTASA9}}
+matrix ISR[11,4] = {{ISRTASA10}}
 
-*             INFERIOR		SUPERIOR	SUBSIDIO
-matrix	SE =  (0.01,		1768.96*12,	{{SE0}}			\    /// 1
-	1768.96*12 +.01,	2653.38*12,	{{SE1}}		\    /// 2
-	2653.38*12 +.01,	3472.84*12,	{{SE2}}		\    /// 3
-	3472.84*12 +.01,	3537.87*12,	{{SE3}}		\    /// 4
-	3537.87*12 +.01,	4446.15*12,	{{SE4}}		\    /// 5
-	4446.15*12 +.01,	4717.18*12,	{{SE5}}		\    /// 6
-	4717.18*12 +.01,	5335.42*12,	{{SE6}}		\    /// 7
-	5335.42*12 +.01,	6224.67*12,	{{SE7}}		\    /// 8
-	6224.67*12 +.01,	7113.90*12,	{{SE8}}		\    /// 9
-	7113.90*12 +.01,	7382.33*12,	{{SE9}}		\    /// 10
-	7382.33*12 +.01,  	1E+12,	{{SE10}})	 /// 11
+matrix SE[1,3]   = {{SE0}}
+matrix SE[2,3]   = {{SE1}}
+matrix SE[3,3]   = {{SE2}}
+matrix SE[4,3]   = {{SE3}}
+matrix SE[5,3]   = {{SE4}}
+matrix SE[6,3]   = {{SE5}}
+matrix SE[7,3]   = {{SE6}}
+matrix SE[8,3]   = {{SE7}}
+matrix SE[9,3]   = {{SE8}}
+matrix SE[10,3]  = {{SE9}}
+matrix SE[11,3]  = {{SE10}}
 
 * Artículo 151, último párrafo (LISR) *
 *            Ex. SS.MM.	Ex. 	% ing. gravable		% Informalidad PF	% Informalidad Salarios
