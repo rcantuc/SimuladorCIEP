@@ -7915,8 +7915,8 @@
    "archivos": [
     {
      "ruta": "01_modulos/Households.do",
-     "sha256": "90c44b4ad768",
-     "lineas": 3445
+     "sha256": "24062ab4049a",
+     "lineas": 3464
     }
    ],
    "orden_en_SIM": 5,
@@ -8076,13 +8076,22 @@
        ],
        "filas": [
         [
+         "master/PIBDeflactor.dta",
+         "producto del motor",
+         "2026-12-29",
+         "",
+         "",
+         "",
+         "01_modulos/Households.do l. 321"
+        ],
+        [
          "master/itan-isr-rangos.dta",
          "producto del motor",
          "2026-12-29",
          "",
          "",
          "",
-         "01_modulos/Households.do l. 506"
+         "01_modulos/Households.do l. 525"
         ],
         [
          "master/`anioenigh'/deducciones.dta",
@@ -8091,7 +8100,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 1617"
+         "01_modulos/Households.do l. 1636"
         ],
         [
          "master/`anioenigh'/expenditures.dta",
@@ -8100,7 +8109,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3209"
+         "01_modulos/Households.do l. 3228"
         ],
         [
          "master/`anioenigh'/consumption_categ_iva.dta",
@@ -8109,7 +8118,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3210"
+         "01_modulos/Households.do l. 3229"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps.dta",
@@ -8118,7 +8127,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3211"
+         "01_modulos/Households.do l. 3230"
         ],
         [
          "master/`anioenigh'/consumption_categ_ieps_pc.dta",
@@ -8127,7 +8136,7 @@
          "",
          "",
          "",
-         "01_modulos/Households.do l. 3215"
+         "01_modulos/Households.do l. 3234"
         ]
        ],
        "fuente": "05_scripts/manifest.json; 01_modulos/Households.do"
@@ -8308,6 +8317,18 @@
       "en el ISSSTE.",
       "Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.",
       "Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.",
+      "Días del año (§6.1, decisión de Ricardo Cantú, 28-dic-2026): toda cuota que la ley fija en porcentaje de la base se cobra por 360 días.",
+      "La de riesgos de trabajo del ISSSTE (artículo 75 de su ley, 0.75 % del sueldo básico) no se multiplicaba por los días.",
+      "Cuota social del ISSSTE (artículos 42 y 102 de su ley): pesos diarios por trabajador, por 360 días. Es un porcentaje del salario mínimo",
+      "del Distrito Federal del 1 de julio de 1997: 26.45 pesos, área geográfica A (CONASAMI). El código llevaba 24.30 y multiplicaba por 52.",
+      "Es una por seguro: 13.9 % en salud y 5.5 % en retiro, cesantía y vejez; CSS_ISSSTE repetía cada una en dos renglones. Solo la recibe",
+      "quien cotiza. Se actualiza con el INPC de master/PIBDeflactor.dta: promedio de los cuatro cierres de trimestre que rigen el año de la",
+      "encuesta, de diciembre anterior a septiembre, sobre junio de 1997. Antes se dividía entre el deflactor del año de la encuesta, que vale 1.",
+      "Supuesto: la ley dice «por cada trabajador»; el informe actuarial del ISSSTE la cuenta también por pensionado. Aquí, por trabajador.",
+      "Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado, por 360 días. El 6.55 de CSS_IMSS",
+      "es un porcentaje de la UMA y aplica hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en promedio en",
+      "diciembre de 2021). El código lo aplicaba a la base de cotización y multiplicaba por 52.",
+      "Límite: desde 2023 la ley fija una tabla de 6.25 a 10.75 pesos diarios, solo hasta 4 UMA. Aquí sigue el promedio de 2021.",
       "Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen resultados de la corrida (§11.1–§11.3: N formales, cut-off de PF y PM) siguen en el log):",
       "§2.2: Los ingresos por trabajo subordinado se reportan netos de las retenciones de ISR a asalariados",
       "§2.3: Los demás ingresos se reportan de manera bruta",
@@ -10095,42 +10116,42 @@
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 291"
+         "01_modulos/Households.do l. 303"
         ],
         [
          "master/`anioenigh'/formal_salarios",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 2668"
+         "01_modulos/Households.do l. 2687"
         ],
         [
          "master/`anioenigh'/formal_fisicas",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 2687"
+         "01_modulos/Households.do l. 2706"
         ],
         [
          "master/`anioenigh'/formal_morales",
          "",
          "",
          "sin protección automática — gate humano",
-         "01_modulos/Households.do l. 2704"
+         "01_modulos/Households.do l. 2723"
         ],
         [
          "master/`anioenigh'/cuadratura.do",
          "",
          "01_modulos/ISR_Mod.do; 01_modulos/output.do",
          "perfilar-web.py; prueba-web-batch.sh; publicar-vps.sh",
-         "01_modulos/Households.do l. 3186"
+         "01_modulos/Households.do l. 3205"
         ],
         [
          "master/`anioenigh'/households.dta",
          "",
          "00_comandos/GastoPC.ado; 00_comandos/Precache.ado; 01_modulos/Expenditure.do; 01_modulos/ISR_Mod.do; 01_modulos/NTA.do; 01_modulos/PerfilesSim.do; 01_modulos/TasasEfectivasEntidad.do; 01_modulos/visualizations/CicloEntidad.do; 01_modulos/visualizations/SankeySF.do",
          "compuertas-entidad.do; correr-sim.sh; prueba-deciles.do; prueba-deciles.sh; prueba-salud-reparto.do; publicar-vps.sh; vintage-aportaciones.do",
-         "01_modulos/Households.do l. 3422"
+         "01_modulos/Households.do l. 3441"
         ]
        ],
        "fuente": "01_modulos/Households.do; 05_scripts/datos/manifiesto-default.py --tsv; grep en 05_scripts/"
@@ -10610,7 +10631,7 @@
          "La ENIGH trae seguridad social; probit (§10.2-10.4) mas corte por ranking contra la recaudacion LIF (§11)"
         ]
        ],
-       "fuente": "01_modulos/Households.do l. 138–150"
+       "fuente": "01_modulos/Households.do l. 150–162"
       },
       {
        "titulo": "CUAD-0",
@@ -10808,13 +10829,13 @@
     {
      "seccion": 4,
      "archivo": "01_modulos/Households.do",
-     "lineas": "l. 11–137",
+     "lineas": "l. 11–149",
      "nota": "header; Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen"
     },
     {
      "seccion": 9,
      "archivo": "01_modulos/Households.do",
-     "lineas": "l. 138–150",
+     "lineas": "l. 150–162",
      "nota": "header"
     },
     {
@@ -10946,7 +10967,7 @@
     {
      "seccion": 3,
      "archivo": "01_modulos/Households.do",
-     "lineas": "secciones «** N.N … **» del cuerpo (l. 151–3445)",
+     "lineas": "secciones «** N.N … **» del cuerpo (l. 163–3464)",
      "nota": "qué hace = título de la sección; líneas = su extensión"
     },
     {
@@ -11061,6 +11082,15 @@
      "tabla": "CUAD-3"
     },
     {
+     "base": "master/PIBDeflactor.dta",
+     "fuente": "producto del motor",
+     "vintage": "2026-12-29",
+     "variables": "",
+     "llave": "",
+     "sello": "",
+     "tabla": "Derivado del código: assets del manifest (ensure_asset) y productos de otros módulos (use master/)"
+    },
+    {
      "base": "master/itan-isr-rangos.dta",
      "fuente": "producto del motor",
      "vintage": "2026-12-29",
@@ -11129,7 +11159,7 @@
      "n": "0.0",
      "hace": "Parametros de Cuadratura (v8.15b; CUAD-0 §4 + §4.0, la firma). Default = valor FIRMADO; ver FLAGs del header.",
      "conserva": "",
-     "lineas": "l. 234–285",
+     "lineas": "l. 246–297",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11137,7 +11167,7 @@
      "n": "0.1",
      "hace": "Log-file",
      "conserva": "",
-     "lineas": "l. 286–294",
+     "lineas": "l. 298–306",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11145,7 +11175,7 @@
      "n": "0.2",
      "hace": "Bienvenida",
      "conserva": "",
-     "lineas": "l. 295–300",
+     "lineas": "l. 307–312",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11153,7 +11183,7 @@
      "n": "1",
      "hace": "VALORES MACROS",
      "conserva": "",
-     "lineas": "l. 301–304",
+     "lineas": "l. 313–316",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11161,7 +11191,7 @@
      "n": "1.1",
      "hace": "Producto Interno Bruto",
      "conserva": "",
-     "lineas": "l. 305–387",
+     "lineas": "l. 317–406",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11169,7 +11199,7 @@
      "n": "1.2",
      "hace": "Ajustes Rentas y Servicios Profesionales",
      "conserva": "",
-     "lineas": "l. 388–405",
+     "lineas": "l. 407–424",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11177,7 +11207,7 @@
      "n": "1.3",
      "hace": "Macros: PEF",
      "conserva": "",
-     "lineas": "l. 406–461",
+     "lineas": "l. 425–480",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11185,7 +11215,7 @@
      "n": "1.4",
      "hace": "Macros: LIF",
      "conserva": "",
-     "lineas": "l. 462–548",
+     "lineas": "l. 481–567",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11193,7 +11223,7 @@
      "n": "1.5",
      "hace": "Macros: ISR",
      "conserva": "",
-     "lineas": "l. 549–673",
+     "lineas": "l. 568–692",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11201,7 +11231,7 @@
      "n": "1.6",
      "hace": "Micro 1. ENIGH. Gastos",
      "conserva": "",
-     "lineas": "l. 674–682",
+     "lineas": "l. 693–701",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11209,7 +11239,7 @@
      "n": "2",
      "hace": "IDENTIFICAR INGRESOS CONFORME A LA LEY",
      "conserva": "",
-     "lineas": "l. 683–685",
+     "lineas": "l. 702–704",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11217,7 +11247,7 @@
      "n": "2.1",
      "hace": "Capitulo VIII. \tREGIMEN DE ACTIVIDADES AGRICOLAS, GANADERAS, SILVICOLAS Y PESQUERAS",
      "conserva": "",
-     "lineas": "l. 686–687",
+     "lineas": "l. 705–706",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11225,7 +11255,7 @@
      "n": "2.2",
      "hace": "Capitulo I. \tDE LOS INGRESOS POR SALARIOS Y EN GENERAL POR LA PRESTACION DE UN SERVICIO PERSONAL SUBORDINADO",
      "conserva": "",
-     "lineas": "l. 688",
+     "lineas": "l. 707",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11233,7 +11263,7 @@
      "n": "2.3",
      "hace": "Capitulo II. \tDE LOS INGRESOS POR ACTIVIDADES EMPRESARIALES Y PROFESIONALES",
      "conserva": "",
-     "lineas": "l. 689",
+     "lineas": "l. 708",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11241,7 +11271,7 @@
      "n": "2.4",
      "hace": "Capitulo III.\tDE LOS INGRESOS POR ARRENDAMIENTO Y EN GENERAL POR OTORGAR EL USO O GOCE TEMPORAL DE BIENES INMUEBLES",
      "conserva": "",
-     "lineas": "l. 690",
+     "lineas": "l. 709",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11249,7 +11279,7 @@
      "n": "2.5",
      "hace": "Capitulo IV. \tDE LOS INGRESOS POR ENAJENACION DE BIENES",
      "conserva": "",
-     "lineas": "l. 691",
+     "lineas": "l. 710",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11257,7 +11287,7 @@
      "n": "2.6",
      "hace": "Capitulo V. \tDE LOS INGRESOS POR ADQUISICION DE BIENES",
      "conserva": "",
-     "lineas": "l. 692",
+     "lineas": "l. 711",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11265,7 +11295,7 @@
      "n": "2.7",
      "hace": "Capitulo VI. \tDE LOS INGRESOS POR INTERESES",
      "conserva": "",
-     "lineas": "l. 693",
+     "lineas": "l. 712",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11273,7 +11303,7 @@
      "n": "2.8",
      "hace": "Capitulo VII.\tDE LOS INGRESOS POR LA OBTENCION DE PREMIOS",
      "conserva": "",
-     "lineas": "l. 694",
+     "lineas": "l. 713",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11281,7 +11311,7 @@
      "n": "2.9",
      "hace": "Capitulo VIII.\tDE LOS INGRESOS POR DIVIDENDOS Y EN GENERAL POR LAS GANANCIAS DISTRIBUIDAS POR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 695",
+     "lineas": "l. 714",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11289,7 +11319,7 @@
      "n": "2.10",
      "hace": "Capitulo IX. \tDE LOS DEMAS INGRESOS QUE OBTENGAN LAS PERSONAS FISICAS",
      "conserva": "",
-     "lineas": "l. 696–720",
+     "lineas": "l. 715–739",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11297,7 +11327,7 @@
      "n": "2.1",
      "hace": "Titulo II. De las Personas Morales",
      "conserva": "",
-     "lineas": "l. 721–746",
+     "lineas": "l. 740–765",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11305,7 +11335,7 @@
      "n": "2.2",
      "hace": "Titulo IV De las Personas Fisicas",
      "conserva": "",
-     "lineas": "l. 747–801",
+     "lineas": "l. 766–820",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11313,7 +11343,7 @@
      "n": "2.3",
      "hace": "Capitulo II. DE LOS INGRESOS POR ACTIVIDADES EMPRESARIALES Y PROFESIONALES",
      "conserva": "",
-     "lineas": "l. 802–812",
+     "lineas": "l. 821–831",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11321,7 +11351,7 @@
      "n": "2.4",
      "hace": "Capitulo III. DE LOS INGRESOS POR ARRENDAMIENTO Y EN GENERAL POR OTORGAR EL USO O GOCE TEMPORAL DE BIENES INMUEBLES",
      "conserva": "",
-     "lineas": "l. 813–820",
+     "lineas": "l. 832–839",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11329,7 +11359,7 @@
      "n": "2.5",
      "hace": "Capitulo IV. DE LOS INGRESOS POR ENAJENACION DE BIENES",
      "conserva": "",
-     "lineas": "l. 821–834",
+     "lineas": "l. 840–853",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11337,7 +11367,7 @@
      "n": "2.6",
      "hace": "Capitulo V. DE LOS INGRESOS POR ADQUISICION DE BIENES",
      "conserva": "",
-     "lineas": "l. 835–842",
+     "lineas": "l. 854–861",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11345,7 +11375,7 @@
      "n": "2.7",
      "hace": "Capitulo VI. DE LOS INGRESOS POR INTERESES",
      "conserva": "",
-     "lineas": "l. 843–850",
+     "lineas": "l. 862–869",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11353,7 +11383,7 @@
      "n": "2.8",
      "hace": "Capitulo VII. DE LOS INGRESOS POR LA OBTENCION DE PREMIOS",
      "conserva": "",
-     "lineas": "l. 851–858",
+     "lineas": "l. 870–877",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11361,7 +11391,7 @@
      "n": "2.9",
      "hace": "Capitulo VIII. DE LOS INGRESOS POR DIVIDENDOS Y EN GENERAL POR LAS GANANCIAS DISBRIBUIDAS POR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 859–866",
+     "lineas": "l. 878–885",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11369,7 +11399,7 @@
      "n": "2.10",
      "hace": "Capitulo IX. DE LOS DEMAS INGRESOS QUE OBTENGAN LAS PERSONAS FISICIAS",
      "conserva": "",
-     "lineas": "l. 867–905",
+     "lineas": "l. 886–924",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11377,7 +11407,7 @@
      "n": "3",
      "hace": "IDENTIFY EXEMPTIONS",
      "conserva": "",
-     "lineas": "l. 906–919",
+     "lineas": "l. 925–938",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11385,7 +11415,7 @@
      "n": "3.1",
      "hace": "Titulo II. De las Personas Morales",
      "conserva": "",
-     "lineas": "l. 920–974",
+     "lineas": "l. 939–993",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11393,7 +11423,7 @@
      "n": "3.2",
      "hace": "Titulo IV De las Personas Fisicas",
      "conserva": "",
-     "lineas": "l. 975–1111",
+     "lineas": "l. 994–1130",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11401,7 +11431,7 @@
      "n": "3.3",
      "hace": "Capitulo II. DE LOS INGRESOS POR ACTIVIDADES EMPRESARIALES Y PROFESIONALES",
      "conserva": "",
-     "lineas": "l. 1112–1128",
+     "lineas": "l. 1131–1147",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11409,7 +11439,7 @@
      "n": "3.4",
      "hace": "Capitulo III. DE LOS INGRESOS POR ARRENDAMIENTO Y EN GENERAL POR OTORGAR EL USO O GOCE TEMPORAL DE BIENES INMUEBLES",
      "conserva": "",
-     "lineas": "l. 1129–1147",
+     "lineas": "l. 1148–1166",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11417,7 +11447,7 @@
      "n": "3.5",
      "hace": "Capitulo IV. DE LOS INGRESOS POR ENAJENACION DE BIENES",
      "conserva": "",
-     "lineas": "l. 1148–1202",
+     "lineas": "l. 1167–1221",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11425,7 +11455,7 @@
      "n": "3.6",
      "hace": "Capitulo V. DE LOS INGRESOS POR ADQUISICION DE BIENES",
      "conserva": "",
-     "lineas": "l. 1203–1219",
+     "lineas": "l. 1222–1238",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11433,7 +11463,7 @@
      "n": "3.7",
      "hace": "Capitulo VI. DE LOS INGRESOS POR INTERESES",
      "conserva": "",
-     "lineas": "l. 1220–1272",
+     "lineas": "l. 1239–1291",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11441,7 +11471,7 @@
      "n": "3.8",
      "hace": "Capitulo VII. DE LOS INGRESOS POR LA OBTENCION DE PREMIOS",
      "conserva": "",
-     "lineas": "l. 1273–1300",
+     "lineas": "l. 1292–1319",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11449,7 +11479,7 @@
      "n": "3.9",
      "hace": "Capitulo VIII. DE LOS INGRESOS POR DIVIDENDOS Y EN GENERAL POR LAS GANANCIAS DISTRIBUIDAS POR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 1301–1311",
+     "lineas": "l. 1320–1330",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11457,7 +11487,7 @@
      "n": "3.10",
      "hace": "Capitulo IX. DE LOS DEMAS INGRESOS QUE OBTENGAN LAS PERSONAS FISICIAS",
      "conserva": "",
-     "lineas": "l. 1312–1381",
+     "lineas": "l. 1331–1400",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11465,7 +11495,7 @@
      "n": "4",
      "hace": "SUMAR LOS TOTALES DE LAS VARIABLES",
      "conserva": "",
-     "lineas": "l. 1382–1384",
+     "lineas": "l. 1401–1403",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11473,7 +11503,7 @@
      "n": "4.1",
      "hace": "Sueldos",
      "conserva": "",
-     "lineas": "l. 1385–1390",
+     "lineas": "l. 1404–1409",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11481,7 +11511,7 @@
      "n": "4.2",
      "hace": "Mixto",
      "conserva": "",
-     "lineas": "l. 1391–1428",
+     "lineas": "l. 1410–1447",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11489,7 +11519,7 @@
      "n": "4.3",
      "hace": "Laboral",
      "conserva": "",
-     "lineas": "l. 1429–1434",
+     "lineas": "l. 1448–1453",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11497,7 +11527,7 @@
      "n": "4.4",
      "hace": "Capital",
      "conserva": "",
-     "lineas": "l. 1435–1451",
+     "lineas": "l. 1454–1470",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11505,7 +11535,7 @@
      "n": "4.5",
      "hace": "Total",
      "conserva": "",
-     "lineas": "l. 1452–1459",
+     "lineas": "l. 1471–1478",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11513,7 +11543,7 @@
      "n": "4.6",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 1460–1472",
+     "lineas": "l. 1479–1491",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11521,7 +11551,7 @@
      "n": "4.7",
      "hace": "ENIGH As Is",
      "conserva": "",
-     "lineas": "l. 1473–1600",
+     "lineas": "l. 1492–1619",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11529,7 +11559,7 @@
      "n": "5",
      "hace": "IDENTIFICAR LA FORMALIDAD",
      "conserva": "",
-     "lineas": "l. 1601–1731",
+     "lineas": "l. 1620–1750",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11537,7 +11567,7 @@
      "n": "6",
      "hace": "RECUPERAR LOS INGRESOS BRUTOS DE LOS INGRESOS POR TRABAJO SUBORDINADO",
      "conserva": "",
-     "lineas": "l. 1732–1760",
+     "lineas": "l. 1751–1779",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11545,7 +11575,7 @@
      "n": "6.1",
      "hace": "CUOTAS A LA SSEmpleadores",
      "conserva": "",
-     "lineas": "l. 1761–1978",
+     "lineas": "l. 1780–1997",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11553,7 +11583,7 @@
      "n": "6.2",
      "hace": "Ingresos brutos trabajo subordinado",
      "conserva": "",
-     "lineas": "l. 1979–2030",
+     "lineas": "l. 1998–2049",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11561,7 +11591,7 @@
      "n": "6.3",
      "hace": "ISR salarios",
      "conserva": "",
-     "lineas": "l. 2031–2045",
+     "lineas": "l. 2050–2064",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11569,7 +11599,7 @@
      "n": "6.4",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 2046–2093",
+     "lineas": "l. 2065–2112",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11577,7 +11607,7 @@
      "n": "7",
      "hace": "COLA DERECHA",
      "conserva": "",
-     "lineas": "l. 2094–2186",
+     "lineas": "l. 2113–2205",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11585,7 +11615,7 @@
      "n": "8",
      "hace": "FINALIZAR BASE",
      "conserva": "",
-     "lineas": "l. 2187–2231",
+     "lineas": "l. 2206–2250",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11593,7 +11623,7 @@
      "n": "8.1",
      "hace": "Imputar resultados a la Cola Derecha",
      "conserva": "",
-     "lineas": "l. 2232–2303",
+     "lineas": "l. 2251–2322",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11601,7 +11631,7 @@
      "n": "8.3",
      "hace": "Escolaridad",
      "conserva": "",
-     "lineas": "l. 2304–2358",
+     "lineas": "l. 2323–2377",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11609,7 +11639,7 @@
      "n": "9",
      "hace": "Altimirs",
      "conserva": "",
-     "lineas": "l. 2359–2566",
+     "lineas": "l. 2378–2585",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11617,7 +11647,7 @@
      "n": "10",
      "hace": "Re-calculo de ISR",
      "conserva": "",
-     "lineas": "l. 2567–2592",
+     "lineas": "l. 2586–2611",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11625,7 +11655,7 @@
      "n": "10.1",
      "hace": "CALCULO DE ISR FINAL",
      "conserva": "",
-     "lineas": "l. 2593–2627",
+     "lineas": "l. 2612–2646",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11633,7 +11663,7 @@
      "n": "11",
      "hace": "PROBITS",
      "conserva": "",
-     "lineas": "l. 2628–2662",
+     "lineas": "l. 2647–2681",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11641,7 +11671,7 @@
      "n": "10.2",
      "hace": "Probit formalidad (salarios)",
      "conserva": "",
-     "lineas": "l. 2663–2679",
+     "lineas": "l. 2682–2698",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11649,7 +11679,7 @@
      "n": "10.3",
      "hace": "Probit formalidad (fisicas)",
      "conserva": "",
-     "lineas": "l. 2680–2698",
+     "lineas": "l. 2699–2717",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11657,7 +11687,7 @@
      "n": "10.4",
      "hace": "Probit formalidad (morales)",
      "conserva": "",
-     "lineas": "l. 2699–2715",
+     "lineas": "l. 2718–2734",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11665,7 +11695,7 @@
      "n": "11.1",
      "hace": "ISR SALARIOS",
      "conserva": "",
-     "lineas": "l. 2716–2830",
+     "lineas": "l. 2735–2849",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11673,7 +11703,7 @@
      "n": "11.2",
      "hace": "ISR PERSONAS FISICAS",
      "conserva": "",
-     "lineas": "l. 2831–2910",
+     "lineas": "l. 2850–2929",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11681,7 +11711,7 @@
      "n": "11.3",
      "hace": "ISR PERSONAS MORALES",
      "conserva": "",
-     "lineas": "l. 2911–2948",
+     "lineas": "l. 2930–2967",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11689,7 +11719,7 @@
      "n": "11.4",
      "hace": "ISR TOTAL",
      "conserva": "",
-     "lineas": "l. 2949–2964",
+     "lineas": "l. 2968–2983",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11697,7 +11727,7 @@
      "n": "11.5",
      "hace": "Results",
      "conserva": "",
-     "lineas": "l. 2965–3206",
+     "lineas": "l. 2984–3225",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     },
@@ -11705,7 +11735,7 @@
      "n": "12",
      "hace": "Variables descriptivas",
      "conserva": "",
-     "lineas": "l. 3207–3445",
+     "lineas": "l. 3226–3464",
      "programa": "",
      "archivo": "01_modulos/Households.do"
     }
@@ -12995,7 +13025,7 @@
     }
    ],
    "conteos": {
-    "entradas": 17,
+    "entradas": 18,
     "anclas": 61,
     "decisiones": 20,
     "salidas": 16,
@@ -18967,7 +18997,7 @@
    "archivos": [
     {
      "ruta": "01_modulos/ISR_Mod.do",
-     "sha256": "8701e153cd85",
+     "sha256": "965f242b1706",
      "lineas": 473
     }
    ],

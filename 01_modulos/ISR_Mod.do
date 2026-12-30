@@ -228,9 +228,9 @@ g pensjubP = sbc*CSS_ISSSTE[2,1]/100*360 if (formal2 == 2 | formal2 == 5)
 g pensjubT = sbc*CSS_ISSSTE[2,2]/100*360 if (formal2 == 2 | formal2 == 5)
 g pensjubF = sbc*CSS_ISSSTE[2,3]/100*360 if (formal2 == 2 | formal2 == 5)
 
-g segriesgP = sbc*CSS_ISSSTE[3,1]/100 if (formal2 == 2 | formal2 == 5)
-g segriesgT = sbc*CSS_ISSSTE[3,2]/100 if (formal2 == 2 | formal2 == 5)
-g segriesgF = sbc*CSS_ISSSTE[3,3]/100 if (formal2 == 2 | formal2 == 5)
+g segriesgP = sbc*CSS_ISSSTE[3,1]/100*360 if (formal2 == 2 | formal2 == 5)
+g segriesgT = sbc*CSS_ISSSTE[3,2]/100*360 if (formal2 == 2 | formal2 == 5)
+g segriesgF = sbc*CSS_ISSSTE[3,3]/100*360 if (formal2 == 2 | formal2 == 5)
 
 g presperP = sbc*CSS_ISSSTE[4,1]/100*360 if (formal2 == 2 | formal2 == 5)
 g presperT = sbc*CSS_ISSSTE[4,2]/100*360 if (formal2 == 2 | formal2 == 5)
