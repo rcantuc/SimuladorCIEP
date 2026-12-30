@@ -1,12 +1,12 @@
 # Decisiones del Simulador Fiscal CIEP
 
-Aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con sus decisiones del 27 de diciembre.
+Aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con sus decisiones del 30 de diciembre.
 
 Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más antigua dentro de cada tema.
 
 - **Quién decide:** Ricardo Cantú.
 - **Cómo se agrega una:** en el mismo PR que la aplica. Si cambia una decisión anterior, la fila vieja se queda y dice cuál la reemplazó.
-- **Qué no va aquí:** el detalle del cálculo está en `1_metodologia/`, y lo que cambió en cada versión, en `../CHANGELOG.md`.
+- **Qué no va aquí:** el detalle del cálculo está en las guías de esta carpeta, y lo que cambió en cada versión, en [`CHANGELOG.md`](../../CHANGELOG.md).
 - **Clave:** el nombre del parámetro en `SIM.do` §0.8. Así se encuentra en el código.
 
 ## Cinco reglas que explican las demás
@@ -21,6 +21,7 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
+| 29-dic-2026 ^1 | Llevar al año el ingreso trimestral de la ENIGH multiplicándolo por 4 | La encuesta ya lo entrega en pesos por trimestre. El 4.3333 anterior es el número de semanas de un mes | 4.3333, como hasta la v8.21 | — |
 | 27-dic-2026 | Mantener el tope y no reconstruir los ingresos altos con Pareto | Un solo registro pasaría de explicar 30.3 % del ahorro a 33.9 %. Con otra curva pesa menos, pero el resultado se aleja de Hacienda | Pareto con el valor que sale de Hacienda, 1.40; con 1.50 y 1.60. Sigue como investigación | `altimir_tope` |
 | 26-dic-2026 | Ordenar también los quintiles estatales con pensiones | Un decil nacional y un quintil estatal deben usar el mismo ingreso | Dejarlo para la 9.0 | `ingconpension` |
 | 25-dic-2026 | Mantener la progresividad en 1.45 con el tope puesto | Con 1.75 el ISR se parece más al de Hacienda, pero lo que falta arriba es lo que recortó el tope | 1.75 | `altimir_elasticidad` |
@@ -40,6 +41,11 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
+| 30-dic-2026 ^1 | Calcular las aportaciones al ISSSTE dentro del gasto: gasto bruto, sin las transferencias al IMSS y al ISSSTE, menos el gasto neto que publica Hacienda | No hay una serie oficial directa. La resta cuadra al decimal con lo que Hacienda descuenta | Una tabla escrita a mano, como hasta la v8.21 | — |
+| 28-dic-2026 ^1 | Aplicar las leyes del ISR, del IVA, del IEPS y de seguridad social como están escritas, y corregir cada error de lectura | El cálculo de ley es la base para medir quién paga | Compensar los errores con un factor | — |
+| 28-dic-2026 ^1 | Medir en UMA las exenciones y los topes que la ley fija en UMA, y con salario mínimo solo lo que la ley fija así | En la encuesta de 2024 se usaba el salario mínimo, 248.93 pesos, en lugar de la UMA, 108.57 | — | — |
+| 28-dic-2026 ^1 | Usar dos leyes: la del año de la encuesta para recuperar el ingreso antes de impuestos, y la del año del Paquete para simular | El ingreso que reporta la encuesta ya pagó el impuesto de su año | Una sola ley para los dos pasos | — |
+| 28-dic-2026 ^1 | Que el sitio, sin mover nada, dé la cifra de Hacienda, con una regla de tres automática | Quien simula parte de la cifra oficial y ve solo el efecto de su cambio | Cocientes escritos a mano | — |
 | 7-nov-2026 | Ajustar el consumo al de los hogares residentes | Las instituciones sin fines de lucro no son hogares | El consumo privado total | `consumo_ancla` |
 | 7-nov-2026 | Contar los regalos en quien los recibe | Las cuentas nacionales cuentan el consumo una sola vez | Contarlos en quien los da | — |
 | 7-nov-2026 | Sacar los pagos de tarjeta del consumo | Son un movimiento financiero, como un préstamo | Contarlos como gasto | — |
@@ -61,6 +67,14 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
+| 30-dic-2026 ^1 | Dejar en este repositorio solo lo que sirve para usar el Simulador o adaptarlo a otro país | Es software abierto; lo demás distrae a quien llega de fuera | Guardar aquí también páginas antiguas, programas sin uso y operación interna | — |
+| 30-dic-2026 ^1 | Juntar los comandos `Simulador` y `Perfiles` en `PerfilDeVida` | Hacían lo mismo, y «Simulador» es el nombre de todo el proyecto | Dejar los dos; `PerfilFiscal` | — |
+| 30-dic-2026 | Leer las cuentas generacionales en los recién nacidos y en quienes nacerán después | No hay datos de lo que una persona de 60 años pagó o recibió antes: su cuenta es solo lo que le resta | Comparar todas las edades como si fueran vidas completas | — |
+| 29-dic-2026 ^1 | Tomar de los Criterios Generales de Política Económica los supuestos económicos y de deuda, en un solo archivo con su fuente | Estaban copiados en varios programas y no siempre coincidían | Escribirlos en cada programa | — |
+| 29-dic-2026 ^1 | Sumar los derechos al balance fiscal de Pemex, y calcularlo solo en los años ya observados | Son lo que Pemex paga por extraer; sin ellos el balance se subestima | Suponer los derechos de 2026 y 2027 | — |
+| 29-dic-2026 ^1 | Contar como apoyo a Pemex los 160,731 millones de pesos de 2016 | Así los reportó Hacienda. La mayor parte fue para pensiones | Excluirlos | — |
+| 28-dic-2026 | Publicar el ahorro por sexo, con su advertencia | Depende más del ajuste que de los datos, y conviene decirlo | Retirarlo | — |
+| 28-dic-2026 | Repartir la salud pública entre quienes usaron cada institución, desde la v8.21.0 | El gasto de bolsillo no dice quién recibe atención pública | El gasto de bolsillo, como hasta la v8.20; la afiliación | `salud_reparto` |
 | 25-dic-2026 | Leer las encuestas de 2014, 2018, 2020 y 2022 con el catálogo de 2016 | Tiene las mismas claves y cruza 100 % de los registros de gasto | El catálogo de 2024 | FLAG 47 |
 | 25-dic-2026 | Ordenar governance en cuatro preguntas: método, decisiones, operación e historia | Los nombres decían en qué sesión nació cada documento, no de qué trata | Mover y archivar sin cambiar la estructura | — |
 | 8-nov-2026 | `SIM.do` es el único panel de control | Un segundo archivo de configuración dividía los parámetros | `config-local.do` | — |
@@ -72,15 +86,18 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 Decidido, pero aún no está en la versión publicada, o todavía abierto.
 
-- **Orden de versiones** (27-dic-2026). Primero la v8.20.0; después una versión con el nuevo reparto de salud; después la 9.0, entidades. Así los números estatales nacen con el método ya cerrado. El 25-dic-2026 la segunda llevaba también Pareto.
-- **Salud pública** (25 y 27-dic-2026). Se reparte entre quienes usaron cada institución, con un peso por edad y sexo de los registros administrativos. Descartamos el gasto de bolsillo, que es lo de hoy, y la afiliación, que casi reproduce la población. Los detalles:
+- **Orden de versiones** (30-dic-2026). La v8.21.0, con el reparto de salud, ya está publicada. Sigue la última de la serie 8, en febrero de 2027: leyes corregidas, Paquete aprobado y documentación para quien llega de fuera. Después, la 9.0: entidades federativas, empezando por Nuevo León.
+- **Lo marcado con ^1** en las tablas ya está decidido y entra en la versión de febrero.
+- **Salud pública: publicada en la v8.21.0.** Se reparte entre quienes usaron cada institución, con un peso por edad y sexo de los registros administrativos. Descartamos el gasto de bolsillo y la afiliación, que casi reproduce la población. Los detalles:
   - La proyección usa el mismo reparto.
   - El INSABI de 2020 y 2022 se suma a Secretaría de Salud e IMSS-Bienestar.
   - Para el ISSSTE se usa la proporción de consultas del IMSS.
   - «Sin seguridad social» excluye a los afiliados a IMSS, ISSSTE, ISSSTE estatal, Pemex, Defensa, Marina y «otros».
 - **Nombres de ramo en `GastoPC.ado`** (27-dic-2026). Se corrigen antes de publicar la v8.20.0. Hoy dejan vacías, sin avisar, las series por institución de salud, pensiones y energía.
 - **Tipo `double`** (27-dic-2026). Ninguna corrida debe depender de `profile.do`. Con `float`, algunas cifras cambian hasta en 5 por cada 10,000.
-- **Ahorro por sexo: abierto.** La participación de las mujeres va de 4.9 % a −10.4 % según ε, y de −9.0 % a 10.2 % con Pareto: depende del ajuste, no de los datos. Retirarlo obliga a quitar el corte por sexo del panel de `/NTA`. Mientras se decide, no se retira nada. Opciones: quitar el corte y la frase del libro; quitar solo la frase; publicarlo con advertencia.
+- **Cuentas generacionales, después de febrero.** Falta decidir la tasa de descuento y cómo calcular a quienes todavía no nacen.
+- **Base del IEPS.** Falta decidir sobre qué parte del precio se calcula la tasa.
+- **Cuotas contra lo observado.** La cifra observada del IMSS no incluye retiro y la del modelo sí; falta decidir contra qué se comparan.
 
 ## Parámetros firmados que no aparecen arriba
 
