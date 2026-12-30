@@ -1,0 +1,27 @@
+# cou-margenes-2018.csv — del precio básico al precio que paga el comprador, por rama SCIAN, México 2018. Millones de pesos de 2018. Archivo congelado; separador «;».
+# Para qué: quitar el margen de comercio y de transporte antes de aplicar la tasa del IEPS. Lo leerá Expenditure.do §6.
+# Fuente: INEGI, Cuadros de Oferta y Utilización 2018, https://www.inegi.org.mx/contenidos/programas/cou/2018/tabulados/ori/tabulados_cou.zip, consulta 2026-12-30.
+# Cuadros, origen doméstico e importado: COU_16 comprador, COU_60 comercio, COU_82 transporte, COU_126 impuestos, COU_148 subsidios, COU_170 básicos.
+# uso: CP = consumo privado; TOTAL = utilización total. Identidad comprobada en cada renglón: comprador = basico + comercio + transporte + impuestos - subsidios.
+# Límites: 3121 junta refrescos, agua, cerveza y destilados. impuestos junta IVA e IEPS. comercio junta mayoreo y menudeo.
+rama;nombre;uso;comprador;comercio;transporte;impuestos;subsidios;basico
+3113;Elaboración de azúcares, chocolates, dulces y similares;CP;205209.023;71369.014;9641.174;17688.968;0;106509.867
+3113;Elaboración de azúcares, chocolates, dulces y similares;TOTAL;307792.849;83162.5;11177.074;19126.478;0;194326.797
+3118;Elaboración de productos de panadería y tortillas;CP;762733.268;232565.278;46318.502;3668.236;0;480181.252
+3118;Elaboración de productos de panadería y tortillas;TOTAL;810402.985;240069.797;46673.555;4048.213;0;519611.42
+3119;Otras industrias alimentarias;CP;300100.571;91924.416;14701.378;26037.861;0;167436.916
+3119;Otras industrias alimentarias;TOTAL;426737.683;108047.727;16787.188;27485.483;0;274417.285
+3121;Industria de las bebidas;CP;629499.325;212732.176;31185.836;105313.294;0;280268.019
+3121;Industria de las bebidas;TOTAL;868193.002;265798.008;35097.389;121646.524;0;445651.081
+3122;Industria del tabaco;CP;127959.036;39672.05;8858.54;49917.343;0;29511.103
+3122;Industria del tabaco;TOTAL;138164.513;40855.49;9035.257;51325.7;0;36948.066
+5151;Transmisión de programas de radio y televisión;CP;64661.58;0;0;7738.749;0;56922.831
+5151;Transmisión de programas de radio y televisión;TOTAL;97064.289;0;0;8077.972;0;88986.317
+5173;Operadores de telecomunicaciones alámbricas e inalámbricas;CP;347806.888;0;0;35729.488;127.994;312205.394
+5173;Operadores de telecomunicaciones alámbricas e inalámbricas;TOTAL;484784.538;0;0;40071.004;175.39;444888.924
+5174;Operadores de telecomunicaciones vía satélite;CP;658.084;0;0;70.538;0;587.546
+5174;Operadores de telecomunicaciones vía satélite;TOTAL;1851.069;0;0;94.838;0;1756.231
+5179;Otros servicios de telecomunicaciones;CP;16611.907;0;0;619;0;15992.907
+5179;Otros servicios de telecomunicaciones;TOTAL;32386.243;0;0;1292.418;0;31093.825
+7132;Casinos, loterías y otros juegos de azar;CP;60959.023;0;0;11294.586;0;49664.437
+7132;Casinos, loterías y otros juegos de azar;TOTAL;60959.733;0;0;11294.586;0;49665.147
