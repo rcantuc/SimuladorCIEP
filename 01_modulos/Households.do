@@ -722,7 +722,65 @@ replace numren = "01" if numren == ""
 foreach k of varlist ing_*  {
 	replace `k' = 0 if `k' == .
 }
-g ing_anual = ing_tri*4.3333
+
+* Comprobación: el ingreso trimestral de la encuesta contra el que publica el INEGI *
+*   Qué hace: suma ing_tri por concepto, ponderado, lo divide entre los hogares y lo compara con el promedio trimestral publicado, que
+*     viene redondeado a pesos. Si un concepto difiere, el módulo se detiene. No cambia ninguna variable ni el orden de la base.
+*   Qué significan los valores: pesos por trimestre y por hogar, del año de la encuesta. Las cifras del INEGI, las claves de cada concepto y
+*     su fuente están en 05_scripts/enigh-ingreso-publicado.csv. Solo van los conceptos que salen completos de ing_tri: quedan
+*     fuera el trabajo subordinado y las transferencias en especie, y el alquiler imputado. Un año sin cifras no se comprueba.
+*   Por qué: confirma que ing_tri viene en pesos por trimestre, que es lo que justifica el 4 de abajo.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; la pidió Ricardo Cantú el 29-dic-2026.
+*   Dónde se usa: solo aquí; el resultado queda en el log. *
+local npub = 0
+capture confirm file "${SIMROOT}/05_scripts/enigh-ingreso-publicado.csv"
+if _rc == 0 {
+	mata: _hhP = cat("${SIMROOT}/05_scripts/enigh-ingreso-publicado.csv")
+	mata: _hhP = select(_hhP, substr(_hhP, 1, 5) :== "`anioenigh';")
+	mata: st_local("npub", strofreal(rows(_hhP)))
+}
+if `npub' == 0 {
+	noisily _log aviso, tipo(Nota) texto("Households: sin cifras del INEGI de `anioenigh'; no se comprueba ing_tri") ref("Households §2")
+}
+else {
+	tempname fhog
+	frame create `fhog'
+	frame `fhog' {
+		use factor using "`dir_enigh'/concentrado.dta", clear
+		summarize factor, meanonly
+		local hogares = r(sum)
+	}
+	frame drop `fhog'
+	noisily _log cuadro clear
+	noisily _log cuadro col, titulo("Concepto") flex
+	noisily _log cuadro col, titulo("ENIGH, ing_tri") fmt(%12.2fc)
+	noisily _log cuadro col, titulo("INEGI, publicado") fmt(%12.0fc)
+	noisily _log cuadro col, titulo("Diferencia") fmt(%9.2f)
+	local pub_mal ""
+	forvalues p = 1/`npub' {
+		mata: st_local("pub_c", tokens(_hhP[`p'], ";")[3])
+		mata: st_local("pub_k", tokens(_hhP[`p'], ";")[5])
+		mata: st_local("pub_v", tokens(_hhP[`p'], ";")[7])
+		summarize ing_tri [aw=factor] if strpos("`pub_k'", clave) > 0, meanonly
+		local pub_m = r(sum)/`hogares'
+		noisily _log cuadro fila "`pub_c'" "`pub_m'" "`pub_v'" "`=`pub_m' - `pub_v''"
+		if !(abs(`pub_m' - `pub_v') <= 0.51) local pub_mal "`pub_mal' `pub_c';"
+	}
+	mata: mata drop _hhP
+	noisily _log cuadro print, titulo("Ingreso trimestral por hogar, ENIGH `anioenigh', contra el publicado") unidad("MXN `anioenigh' por trimestre") ref("Households §2")
+	if "`pub_mal'" != "" {
+		noisily _log aviso, tipo(GATE) texto("Households: ing_tri no da el promedio trimestral que publica el INEGI:`pub_mal'") rojo
+		exit 459
+	}
+}
+
+* Del trimestre al año *
+*   Qué hace: lleva cada ingreso de la encuesta al año. ing_tri viene en pesos por trimestre y un año son cuatro trimestres.
+*   Por qué: antes multiplicaba por 4.3333, que es el número de semanas de un mes, y el ingreso anual salía 8.3 % arriba. El gasto ya se
+*     llevaba al año por 4 (Expenditure.do §2.2 y NTA.do §2.2).
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú del 29-dic-2026.
+*   Dónde se usa: en todas las ing_* de §2. NTA.do §2.1 y PensionNTA.ado §2 hacen la misma cuenta con los programas que aquí no se leen. *
+g ing_anual = ing_tri*4
 egen double ing_unico = rsum(ing_1 ing_2 ing_3 ing_4 ing_5 ing_6)
 
 * Alquiler imputado: dividir entre miembros del hogar para evitar duplicación
