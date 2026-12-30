@@ -116,6 +116,18 @@
 ****   en el ISSSTE.
 ****   Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.
 ****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
+****   Días del año (§6.1, decisión de Ricardo Cantú, 28-dic-2026): toda cuota que la ley fija en porcentaje de la base se cobra por 360 días.
+****   La de riesgos de trabajo del ISSSTE (artículo 75 de su ley, 0.75 % del sueldo básico) no se multiplicaba por los días.
+****   Cuota social del ISSSTE (artículos 42 y 102 de su ley): pesos diarios por trabajador, por 360 días. Es un porcentaje del salario mínimo
+****   del Distrito Federal del 1 de julio de 1997: 26.45 pesos, área geográfica A (CONASAMI). El código llevaba 24.30 y multiplicaba por 52.
+****   Es una por seguro: 13.9 % en salud y 5.5 % en retiro, cesantía y vejez; CSS_ISSSTE repetía cada una en dos renglones. Solo la recibe
+****   quien cotiza. Se actualiza con el INPC de master/PIBDeflactor.dta: promedio de los cuatro cierres de trimestre que rigen el año de la
+****   encuesta, de diciembre anterior a septiembre, sobre junio de 1997. Antes se dividía entre el deflactor del año de la encuesta, que vale 1.
+****   Supuesto: la ley dice «por cada trabajador»; el informe actuarial del ISSSTE la cuenta también por pensionado. Aquí, por trabajador.
+****   Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado, por 360 días. El 6.55 de CSS_IMSS
+****   es un porcentaje de la UMA y aplica hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en promedio en
+****   diciembre de 2021). El código lo aplicaba a la base de cotización y multiplicaba por 52.
+****   Límite: desde 2023 la ley fija una tabla de 6.25 a 10.75 pesos diarios, solo hasta 4 UMA. Aquí sigue el promedio de 2021.
 ****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
@@ -304,10 +316,17 @@ noisily _log modulo "Households  ·  ingresos de los hogares, `enigh' `anioenigh
 
 ** 1.1 Producto Interno Bruto
 PIBDeflactor, aniovp(`anioenigh') nog
-forvalues k=1(1)`=_N' {
-	if anio[`k'] == `anioenigh' {
-		local deflatorpp = deflatorpp[`k']
-	}
+
+* INPC de la cuota social del ISSSTE (§6.1): junio de 1997 y el promedio de los cuatro cierres de trimestre que rigen el año de la encuesta *
+use anio trimestre inpc using "${SIMROOT}/master/PIBDeflactor.dta", clear
+summarize inpc if anio == 1997 & trimestre == 2, meanonly
+local inpc1997 = r(mean)
+local inpc1997_n = r(N)
+summarize inpc if (anio == `anioenigh' - 1 & trimestre == 4) | (anio == `anioenigh' & trimestre <= 3), meanonly
+local inpcsocial = r(mean)
+if `inpc1997_n' != 1 | r(N) != 4 {
+	noisily _log aviso, tipo(GATE) texto("Households: master/PIBDeflactor.dta no trae el INPC de junio de 1997 o el de `anioenigh'; sin él no hay cuota social del ISSSTE") rojo
+	exit 459
 }
 
 SCN, anio(`anioenigh') nographs
@@ -1741,18 +1760,18 @@ matrix CSS_IMSS = ///
 	1.83,		0.00,		0.00	\				/// Riesgos de trabajo 
 	1.00,		0.00,		0.00	\				/// Guarderias y prestaciones sociales 
 	5.15,		1.12,		1.49	\				/// Retiro, cesantia en edad avanzada y vejez
-	0.00,		0.00,		6.55)					//  Cuota social -- hasta 25 UMA --
+	0.00,		0.00,		6.55)					//  Cuota social -- % de la UMA, hasta 15 UMA --
 
 * Informe Financiero Actuarial ISSSTE 2021 *
 matrix CSS_ISSSTE = ///
 ///	PATRONES	TRABAJADORES	GOBIERNO FEDERAL
 	(7.375,		2.750,		13.90	\				/// Seguro de salud, trabajadores en activo y familiares
-	0.720,		0.625,		13.90	\				/// Seguro de salud, pensionados y familiares
+	0.720,		0.625,		0.000	\				/// Seguro de salud, pensionados y familiares
 	0.750,		0.000,		0.000	\				/// Riesgo de trabajo
 	0.625,		0.625,		0.000	\				/// Invalidez y vida
 	0.500,		0.500,		0.000	\				/// Servicios sociales y culturales
 	6.125,		2.000,		5.500	\				/// Retiro
-	6.125,		3.175,		5.500	\				/// Cesantia en edad avanzada y vejez
+	6.125,		3.175,		0.000	\				/// Cesantia en edad avanzada y vejez
 	0.000,		5.000,		0.000)					//  Vivienda
 
 * INFONAVIT *
@@ -1797,9 +1816,9 @@ g cestyP = sbc*CSS_IMSS[6,1]/100*360 if (formal == 1 | formal == 3 | formal == 4
 g cestyT = sbc*CSS_IMSS[6,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
 g cestyF = sbc*CSS_IMSS[6,3]/100*360 if (formal == 1 | formal == 3)
 
-g cuotaP = sbc*CSS_IMSS[7,1]/100*52 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cuotaT = sbc*CSS_IMSS[7,2]/100*52 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cuotaF = sbc*CSS_IMSS[7,3]/100*52 if (formal == 1 | formal == 3)
+g cuotaP = CSS_IMSS[7,1]/100*`smdf'*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaT = CSS_IMSS[7,2]/100*`smdf'*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaF = CSS_IMSS[7,3]/100*`smdf'*360 if (formal == 1 | formal == 3) & sbc > 0 & sbc <= 15*`smdf'
 
 * INFONAVIT *
 g infonavit = sbc*`Tinfonavit'/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
@@ -1808,35 +1827,35 @@ replace infonavit = 0 if infonavit == .
 * ISSSTE *
 g fondoP = sbc*CSS_ISSSTE[1,1]/100*360 if (formal == 2 | formal == 5)
 g fondoT = sbc*CSS_ISSSTE[1,2]/100*360 if (formal == 2 | formal == 5)
-g fondoF = CSS_ISSSTE[1,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g fondoF = CSS_ISSSTE[1,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 g pensjP = sbc*CSS_ISSSTE[2,1]/100*360 if (formal == 2 | formal == 5)
 g pensjT = sbc*CSS_ISSSTE[2,2]/100*360 if (formal == 2 | formal == 5)
-g pensjF = CSS_ISSSTE[2,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g pensjF = CSS_ISSSTE[2,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
-g segriP = sbc*CSS_ISSSTE[3,1]/100 if (formal == 2 | formal == 5)
-g segriT = sbc*CSS_ISSSTE[3,2]/100 if (formal == 2 | formal == 5)
-g segriF = CSS_ISSSTE[3,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g segriP = sbc*CSS_ISSSTE[3,1]/100*360 if (formal == 2 | formal == 5)
+g segriT = sbc*CSS_ISSSTE[3,2]/100*360 if (formal == 2 | formal == 5)
+g segriF = CSS_ISSSTE[3,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 g prespP = sbc*CSS_ISSSTE[4,1]/100*360 if (formal == 2 | formal == 5)
 g prespT = sbc*CSS_ISSSTE[4,2]/100*360 if (formal == 2 | formal == 5)
-g prespF = CSS_ISSSTE[4,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g prespF = CSS_ISSSTE[4,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 g servsP = sbc*CSS_ISSSTE[5,1]/100*360 if (formal == 2 | formal == 5)
 g servsT = sbc*CSS_ISSSTE[5,2]/100*360 if (formal == 2 | formal == 5)
-g servsF = CSS_ISSSTE[5,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g servsF = CSS_ISSSTE[5,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 g adminP = sbc*CSS_ISSSTE[6,1]/100*360 if (formal == 2 | formal == 5)
 g adminT = sbc*CSS_ISSSTE[6,2]/100*360 if (formal == 2 | formal == 5)
-g adminF = CSS_ISSSTE[6,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g adminF = CSS_ISSSTE[6,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 g cestaP = sbc*CSS_ISSSTE[7,1]/100*360 if (formal == 2 | formal == 5)
 g cestaT = sbc*CSS_ISSSTE[7,2]/100*360 if (formal == 2 | formal == 5)
-g cestaF = CSS_ISSSTE[7,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g cestaF = CSS_ISSSTE[7,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 g fovivP = sbc*CSS_ISSSTE[8,1]/100*360 if (formal == 2 | formal == 5)
 g fovivT = sbc*CSS_ISSSTE[8,2]/100*360 if (formal == 2 | formal == 5)
-g fovivF = CSS_ISSSTE[8,3]/100*24.30/`deflatorpp'*52 if (formal == 2)
+g fovivF = CSS_ISSSTE[8,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
 
 * TOTALES *
 egen double cuotasT = rsum(*T)
