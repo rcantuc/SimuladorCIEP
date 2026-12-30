@@ -50,7 +50,7 @@ use "${SIMROOT}/master/`=anioenigh'/categ_iva.dta", clear
 ** Cantú, 28-dic-2026). Antes la lista iba en orden alfabético, con el transporte foráneo antes que el local, y el formulario los trae al
 ** revés: quien cambiaba el transporte local movía el foráneo. Sin ley(): el tratamiento de cada categoría es el que la persona escribió.
 * El deflactor va sobre el gasto, que es lo que lee IVACategorias v1.1 (30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026); iba sobre el
-* precio, que queda vacío donde la encuesta no trae cantidad. El resultado es el mismo. *
+* precio, que queda vacío donde la encuesta no trae cantidad. *
 replace gas_pc_ = gas_pc_/`deflator'
 noisily IVACategorias, generate(IVA) unidad("miles de millones de pesos de `=anioPE'") ref("IVA_Mod.do")
 collapse (sum) IVA_Sim=IVA (max) factor, by(folioviv foliohog numren)

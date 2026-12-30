@@ -75,7 +75,8 @@
 ****                               Cigarros: la encuesta los da en kilos y se convierten con 1.25 gramos por cigarro. Gas LP: la encuesta no
 ****                               trae cantidad en ningún registro; los litros son el gasto entre el precio al público de la CRE.
 ****                               Dónde se usa: IEPS (§6), que es el relativo del IEPS no petrolero en PerfilesSim.do §6 y NTA.do §4. El IVA
-****                               y la parte de tasa del IEPS se calculan con el gasto y no dependen de la cantidad.
+****                               y la parte de tasa del IEPS se calculan con el gasto y no dependen de la cantidad. Antes se perdían en los
+****                               registros con frecuencia y sin cantidad: su precio era gasto entre cero (0.005 % del IVA en la ENIGH 2024).
 ****                               POR CONFIRMAR: los concentrados y polvos para preparar bebidas (A219) vienen en kilos y la ley grava los
 ****                               litros que rinden, según el fabricante; se cuenta un litro por kilo, que subestima. La mezcla del gas LP.
 ****                               Límite: antes de 2024 no hay precio declarado del gas LP; su cantidad queda vacía y su cuota, en cero.
@@ -1509,12 +1510,18 @@ if `ieps_difiere' > 0 {
 noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS comparadas con la ley, `ieps_difiere' distintas"
 
 ** 6.2c. Cuadro: litros y cigarros que implica la cuota, y el IEPS contra lo recaudado por producto **
-** Qué hace: por categoría con cuota, la cantidad ya en cuentas nacionales, la parte de cuota, la de tasa y lo que Hacienda recaudó (LIF, §1.2).
+** Qué hace: por categoría con cuota, la cantidad ya en cuentas nacionales, la parte de cuota, la de tasa y lo que Hacienda recaudó en el año.
 ** Por qué: la cantidad se comprueba contra lo recaudado; con cantidad = 1 los refrescos daban 0.2 miles de millones. No detiene el módulo.
+** Lo recaudado sale de Datos Abiertos por la clave de la serie: XNA0125 tabacos labrados, XNA0223 bebidas saborizadas y XNA0226 combustibles
+** fósiles, que incluye gasolinas y diésel y no solo gas LP. No se usan los escalares de LIF.ado: los asigna por posición y están cruzados.
 ** Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Dónde se usa: solo se imprime.
-local obs_BebidasSabor "IepsBebidasSabor"
-local obs_Combustibles "IepsCombustibles"
-local obs_Tabaco "IepsTabaco"
+preserve
+use anio clave_de_concepto monto if anio == `anioenigh' using "${SIMROOT}/master/DatosAbiertos.dta", clear
+foreach par in "Tabaco XNA0125" "BebidasSabor XNA0223" "Combustibles XNA0226" {
+	quietly summarize monto if clave_de_concepto == "`: word 2 of `par''", meanonly
+	local obs_`: word 1 of `par'' = cond(r(N) > 0, r(sum)/1e9, .)
+}
+restore
 noisily _log cuadro clear
 noisily _log cuadro col, titulo("Categoría") flex
 noisily _log cuadro col, titulo("Unidad") ancho(8)
@@ -1531,9 +1538,9 @@ foreach k of local categs {
 	quietly summarize cant_pc_ [aw=factor] if categs == "`k'", meanonly
 	local c_can = r(sum)/1e9
 	local c_cuo = `c_can'*IEPST[`j',2]
-	local c_tas = IEPS`k'[1,1]/1e9 - `c_cuo'
+	local c_tas = cond(IEPST[`j',1] == 0, 0, IEPS`k'[1,1]/1e9 - `c_cuo')
 	local uni = cond("`k'" == "Tabaco", "cigarros", "litros")
-	noisily _log cuadro fila "`k'" "`uni'" "`c_can'" "IEPST[`j',2]" "`c_cuo'" "`c_tas'" "IEPS`k'[1,1]/1e9" "``obs_`k'''/1e9"
+	noisily _log cuadro fila "`k'" "`uni'" "`c_can'" "IEPST[`j',2]" "`c_cuo'" "`c_tas'" "IEPS`k'[1,1]/1e9" "`obs_`k''"
 }
 noisily _log cuadro print, titulo("D1. IEPS por cantidad: litros y cigarros, en cuentas nacionales") unidad("miles de millones de unidades y de pesos de `anioenigh'; cuota en pesos por unidad") ref("LIEPS, artículo 2")
 

@@ -21,8 +21,8 @@
 *   miles de millones. Devuelve r(difiere), el número de categorías con un tratamiento distinto del de la ley.
 * Usuarios: Expenditure.do §5.2, con ley(), e IVA_Mod.do, sin ella. Invocar con noisily.
 * Cuándo cambió y quién lo ordenó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley».
-* v1.1 (30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026): usa el gasto, gas_pc_, en lugar de precio × cant_pc_, que es lo mismo. Desde
-*   entonces la cantidad queda vacía si la encuesta no la trae, y ahí no hay precio. Sin gasto, el IVA queda vacío, como antes: Gini promedia
+* v1.1 (30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026): usa el gasto, gas_pc_, en lugar de precio × cant_pc_, que es lo mismo si hay
+*   cantidad. Desde entonces la cantidad queda vacía si la encuesta no la trae, y ahí no hay precio. Sin gasto, el IVA queda vacío, como antes: Gini promedia
 *   por hogar sin esas filas.
 program define IVACategorias, rclass
 	syntax [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
