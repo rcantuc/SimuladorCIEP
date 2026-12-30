@@ -50,6 +50,17 @@
 ****                               del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614.
 ****   IEPS micro incompleto       gasolinas fuera de Expenditure.do (§6.2 salta Gasolinas): el IEPS micro cubre una fraccion del IEPSNP macro
 ****                               (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).
+****   IVA e IEPS según la ley     orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»; cambió el 29-dic-2026.
+****                               IEPS por nombre (§6): cada categoría busca su tasa y su cuota en IEPST por el nombre del renglón. Antes las
+****                               categorías se recorrían en orden alfabético y la matriz en el suyo, y cada una tomaba lo de otra: la cerveza,
+****                               la cuota de las bebidas saborizadas; el tabaco, 3 %; telecomunicaciones, nada. Una categoría sin tasa
+****                               declarada detiene el módulo. La cuota de Combustibles va en pesos por litro: 0.198607, los 19.8607 centavos
+****                               del diésel (DOF 22-dic-2023). §6.2b imprime lo que tomó cada categoría, lo compara con la ley y se detiene
+****                               si difiere.
+****                               Límites declarados, sin cambiar: las cuotas de IEPST son las de 2024 en todas las encuestas; cant_pc_ no
+****                               viene en litros ni en cigarros, porque §2.16 deja cantidad = 1 en los registros sin frecuencia, que son casi
+****                               todos, y la parte de cuota del IEPS queda casi en cero; la base del IEPS sigue siendo prop, el valor
+****                               agregado del último eslabón.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -1251,10 +1262,13 @@ if `anioenigh' >= 2014 {
 		8.0		,		0 			\ /// Alto contenido calórico
 		25.0	,		0 			\ /// Bebidas energéticas
 		0		,		1.5737		\ /// Bebidas saborizadas
-		0		,		19.8607		\ /// Combustibles (diesel)
+		0		,		0.198607	\ /// Combustibles (diesel): 19.8607 centavos por litro, en pesos (DOF 22-dic-2023)
 		30.0	,		0 			\ /// Juegos y sorteos
 		160.0	,		0.6166		\ /// Tabaco y cigarros
 		3.0		,		0 			) //  Telecomunicaciones
+	* Cada renglón lleva el nombre de su categoría en la base (strtoname de la etiqueta de categ_ieps, §2.13): §6.2 busca por nombre *
+	matrix rownames IEPST = Cervezas Alcohol_20 Alcohol_20_ AltoContCal BebidasEner BebidasSabor Combustibles Juegos Tabaco Telecom
+	matrix colnames IEPST = tasa cuota
 }
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", clear
@@ -1273,27 +1287,29 @@ g precio = gas_pc_/cant_pc_*scalar(ConsAncla)/MTot
 ** NOTA: El precio en ENIGH incluye IEPS e IVA. IEPS se aplica antes de IVA.
 ** Estructura: Precio_final = (Precio_base + IEPS) * (1 + IVA)
 ** Para extraer IEPS: primero quitar IVA, luego calcular IEPS sobre la base
+** Cada categoría busca su tasa y su cuota en IEPST por el nombre del renglón, nunca por posición (orden de Ricardo Cantú, 28-dic-2026):
+** levelsof recorre las categorías en orden alfabético y la matriz va en el suyo. Gasolinas y Sin_IEPS se saltan a propósito; cualquier
+** otra categoría sin renglón detiene el módulo. tasa_ieps y cuota_ieps guardan lo que tomó cada fila, para la prueba de §6.2b.
 capture drop IEPS
 g IEPS = 0
+capture drop tasa_ieps cuota_ieps
+g double tasa_ieps = .
+g double cuota_ieps = .
 levelsof categs, local(categs)
-local j = 0
 foreach k of local categs {
-	local ++j
 	if "`k'" == "Gasolinas" | "`k'" == "Sin_IEPS" {
 		continue
 	}
-	else if "`k'" == "Alcohol" {
-		* Tasa promedio de alcohol, quitando IVA (16%) del precio
-		local tasa_ieps = (IEPST[`j',1]+IEPST[`j'+1,1]+IEPST[`j'+2,1])/3/100
-		replace IEPS = IEPS + (precio*cant_pc_*prop/(1+0.16))*`tasa_ieps'/(1+`tasa_ieps') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
-		local j = `j' + 2
-		continue
+	local j = rownumb(IEPST, "`k'")
+	if `j' >= . {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2: la categoría `k' no tiene tasa declarada en IEPST; el módulo se detiene") ref("LIEPS, artículo 2") rojo
+		exit 459
 	}
-	else {
-		* IEPS ad valorem + cuota específica, quitando IVA del precio
-		local tasa_ieps = IEPST[`j',1]/100
-		replace IEPS = IEPS + (precio*cant_pc_*prop/(1+0.16))*`tasa_ieps'/(1+`tasa_ieps') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
-	}
+	* IEPS ad valorem + cuota específica, quitando IVA del precio
+	replace tasa_ieps = IEPST[`j',1] if categs == "`k'"
+	replace cuota_ieps = IEPST[`j',2] if categs == "`k'"
+	local tasa_ieps = IEPST[`j',1]/100
+	replace IEPS = IEPS + (precio*cant_pc_*prop/(1+0.16))*`tasa_ieps'/(1+`tasa_ieps') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
 }
 
 tabstat IEPS [aw=factor], stat(sum) f(%20.0fc) save by(categs)
@@ -1310,6 +1326,58 @@ foreach k of local categs {
 	matrix IEPS`k' = r(Stat`j')
 	local name`k' = "`=r(name`j')'"
 }
+
+** 6.2b. Prueba: la tasa y la cuota que tomó cada categoría, contra las de la ley **
+** La ley se declara aquí por nombre, aparte de IEPST: si alguien mueve un renglón de la matriz o la vuelve a recorrer por posición, lo
+** que tomó una categoría deja de coincidir y el módulo se detiene antes de guardar. Tasa en por ciento; cuota en pesos por unidad
+** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST.
+local ley_Cervezas "26.5 0"
+local ley_Alcohol_20 "30 0"
+local ley_Alcohol_20_ "53 0"
+local ley_AltoContCal "8 0"
+local ley_BebidasEner "25 0"
+local ley_BebidasSabor "0 1.5737"
+local ley_Combustibles "0 0.198607"
+local ley_Juegos "30 0"
+local ley_Tabaco "160 0.6166"
+local ley_Telecom "3 0"
+local ieps_difiere = 0
+local ieps_probadas = 0
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Categoría") flex
+noisily _log cuadro col, titulo("Tasa %") fmt(%7.2f)
+noisily _log cuadro col, titulo("Ley %") fmt(%7.2f)
+noisily _log cuadro col, titulo("Cuota") fmt(%9.6f)
+noisily _log cuadro col, titulo("Ley") fmt(%9.6f)
+noisily _log cuadro col, titulo("IEPS") fmt(%9.3f)
+noisily _log cuadro col, titulo("Resultado") ancho(9)
+foreach k of local categs {
+	if "`k'" == "Gasolinas" | "`k'" == "Sin_IEPS" {
+		continue
+	}
+	local ++ieps_probadas
+	quietly summarize tasa_ieps if categs == "`k'"
+	local tomo_t = cond(r(N) > 0 & r(min) == r(max), r(min), .)
+	quietly summarize cuota_ieps if categs == "`k'"
+	local tomo_c = cond(r(N) > 0 & r(min) == r(max), r(min), .)
+	local ley_t : word 1 of `ley_`k''
+	local ley_c : word 2 of `ley_`k''
+	if "`ley_t'" == "" local ley_t = .
+	if "`ley_c'" == "" local ley_c = .
+	local res "igual"
+	if `tomo_t' >= . | `tomo_c' >= . | `ley_t' >= . | `ley_c' >= . | reldif(`tomo_t', `ley_t') > 1e-12 | reldif(`tomo_c', `ley_c') > 1e-12 {
+		local res "DISTINTA"
+		local ++ieps_difiere
+	}
+	noisily _log cuadro fila "`k'" "`tomo_t'" "`ley_t'" "`tomo_c'" "`ley_c'" "IEPS`k'[1,1]/1e9" "`res'"
+}
+noisily _log cuadro print, titulo("D0. IEPS: tasa y cuota que tomó cada categoría, contra la ley") unidad("%; pesos por unidad; IEPS en miles de millones de pesos de `anioenigh'") ref("LIEPS, artículo 2")
+if `ieps_difiere' > 0 {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2b: `ieps_difiere' de `ieps_probadas' categorías tomaron una tasa o cuota distinta de la de ley; el módulo se detiene") ref("LIEPS, artículo 2") rojo
+	exit 459
+}
+noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS comparadas con la ley, `ieps_difiere' distintas"
+
 foreach k of local categs {
 	Gini IEPS if categs == "`k'", hogar(folioviv foliohog) factor(factor)
 	local gini_ieps`k' = r(gini_IEPS)
