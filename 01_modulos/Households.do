@@ -128,6 +128,10 @@
 ****   es un porcentaje de la UMA y aplica hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en promedio en
 ****   diciembre de 2021). El código lo aplicaba a la base de cotización y multiplicaba por 52.
 ****   Límite: desde 2023 la ley fija una tabla de 6.25 a 10.75 pesos diarios, solo hasta 4 UMA. Aquí sigue el promedio de 2021.
+****   Retiro, cesantía y vejez, y vivienda del ISSSTE (§6, CSS_ISSSTE; orden de Ricardo Cantú, 28-dic-2026): el artículo 102 de su ley da al
+****   trabajador 6.125 % del sueldo básico, una sola vez, y a la dependencia, 2 % de retiro y 3.175 % de cesantía en edad avanzada y vejez;
+****   el 194, 5 % de vivienda a la dependencia. La matriz llevaba el 6.125 % dos veces, en la columna del patrón, y lo demás en la del
+****   trabajador: la suma de trabajador y patrón baja de 36.895 a 30.770 % de la base. El trabajador paga 10.625 %; la dependencia, 20.145 %.
 ****
 **** Supuestos de la clasificación LISR (sesión 8.18: hasta v8.17.2 eran avisos SUPUESTO en el log, uno por sección; viven aquí y los lee el
 **** generador de /metodo. Texto de los avisos tal cual; procedencia: Households.do §2.2–§3.11 y §10.1. Los avisos SUPUESTO que imprimen
@@ -1763,6 +1767,18 @@ matrix CSS_IMSS = ///
 	0.00,		0.00,		6.55)					//  Cuota social -- % de la UMA, hasta 15 UMA --
 
 * Informe Financiero Actuarial ISSSTE 2021 *
+* Retiro, cesantía en edad avanzada y vejez, y vivienda del ISSSTE: cada cuota en la columna de quien la paga.
+*   Qué hace: el renglón de retiro lleva la aportación de la dependencia y la cuota social del seguro; el de cesantía y vejez, la aportación
+*     de la dependencia y la cuota del trabajador; el de vivienda, la aportación de la dependencia.
+*   Qué significan los valores: porcentajes del sueldo básico, salvo la columna del Gobierno Federal, que es un porcentaje del salario
+*     mínimo del Distrito Federal de 1997 (cuota social). Artículo 102 de la Ley del ISSSTE: el trabajador paga 6.125 %, una sola vez,
+*     por el seguro completo; la dependencia, 2 % de retiro y 3.175 % de cesantía en edad avanzada y vejez. Artículos 167, 168 y 194: la
+*     dependencia aporta 5 % al Fondo de la Vivienda. Con los demás seguros, el trabajador paga 10.625 % y la dependencia, 20.145 %.
+*   Por qué: la matriz llevaba el 6.125 % en los dos renglones y en la columna del patrón, el 2 % y el 3.175 % en la del trabajador, y el
+*     5 % de vivienda en la del trabajador. La suma de trabajador y patrón era 36.895 % de la base; con la ley es 30.770 %.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+*   Dónde se usa: las cuotas del ISSSTE de §6.1 (cuotasT, cuotasP, cuotasRCV y cuotasViv), que NTA.do reparte por sector receptor. La
+*     matriz de SIM.do §4.4, la que lee ISR_Mod.do, es otra: tiene estas columnas cruzadas, pero sus sumas son las de la ley.
 matrix CSS_ISSSTE = ///
 ///	PATRONES	TRABAJADORES	GOBIERNO FEDERAL
 	(7.375,		2.750,		13.90	\				/// Seguro de salud, trabajadores en activo y familiares
@@ -1770,9 +1786,9 @@ matrix CSS_ISSSTE = ///
 	0.750,		0.000,		0.000	\				/// Riesgo de trabajo
 	0.625,		0.625,		0.000	\				/// Invalidez y vida
 	0.500,		0.500,		0.000	\				/// Servicios sociales y culturales
-	6.125,		2.000,		5.500	\				/// Retiro
-	6.125,		3.175,		0.000	\				/// Cesantia en edad avanzada y vejez
-	0.000,		5.000,		0.000)					//  Vivienda
+	2.000,		0.000,		5.500	\				/// Retiro
+	3.175,		6.125,		0.000	\				/// Cesantia en edad avanzada y vejez
+	5.000,		0.000,		0.000)					//  Vivienda
 
 * INFONAVIT *
 local Tinfonavit = 5								// Infonavit
