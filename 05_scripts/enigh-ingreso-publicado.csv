@@ -1,0 +1,15 @@
+# enigh-ingreso-publicado.csv — ingreso corriente promedio trimestral por hogar que publica el INEGI, por concepto. Archivo congelado; separador «;». Lo lee Households.do §2.
+# pesos = pesos por trimestre y por hogar, del año de la encuesta. claves = claves de ingresos.dta que suma el INEGI en cada concepto (Descripción de la base de datos de la ENIGH, tabla CONCENTRADOHOGAR).
+# Solo van los conceptos que salen completos de ing_tri. No son comparables: trabajo subordinado y transferencias en especie, que traen especie de las tablas de gasto, y alquiler imputado, que no está en ingresos.dta.
+# Un año sin filas no se comprueba: no se estima ni se toma otro año. Las cifras de 2016 a 2022 del mismo cuadro están en pesos de 2024 y no se comparan con ing_tri.
+anio;concepto;claves;pesos;fuente;liga;consulta;nota
+2024;Trabajo independiente;P068 P069 P070 P071 P072 P073 P074 P075 P076 P077 P078 P079 P080 P081;6057;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador. Las claves se comprobaron contra la variable negocio de concentrado.dta
+2024;Otros trabajos;P021 P022;1378;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Cooperativas y sociedades;P012 P019;3060;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Arrendamiento de activos;P023 P024 P025 P026 P027 P028 P029 P030 P031;774;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Jubilaciones y pensiones;P032 P033;6244;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Becas;P037 P038;136;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Donativos en dinero;P039 P040;1546;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Ingresos de otros países;P041;598;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Programas gubernamentales;P043 P045 P048 P101 P102 P103 P104 P105 P106 P107 P108;2500;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador
+2024;Otros ingresos corrientes;P049;65;ENIGH 2024, Presentación de resultados;https://inegi.org.mx/contenidos/programas/enigh/nc/2024/doc/enigh2024_ns_presentacion_resultados.pdf;2026-12-30;leído en el buscador

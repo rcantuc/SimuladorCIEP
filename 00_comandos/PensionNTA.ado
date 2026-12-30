@@ -9,7 +9,7 @@
 * Regla (NTA.do header §3, «τ⁺ público»; nta_tauCash, nta_anclaTau):
 *   TpubPens = Pensiones del PEF del año (r(Pensiones), PEF by(divCIEP)) ∝ ing_jubila de los jubilados (jubilado == 1),
 *   TpubPAM  = Pensión del Bienestar del PEF (r(Pension_AM)) ∝ ing_PAM;   con taucash(ENIGH): ing_jubila e ing_PAM observados,
-*   TpubProg = ing_benef + programas P101-P103/P106-P108 de raw/ENIGH/<anio>/ingresos.dta (× 4.3333, como NTA.do §2.1). Las ENIGH 2014, 2016
+*   TpubProg = ing_benef + programas P101-P103/P106-P108 de raw/ENIGH/<anio>/ingresos.dta (× 4, como NTA.do §2.1). Las ENIGH 2014, 2016
 *              y 2018 no traen esas claves (valen 0): sus programas van en P042-P048, dentro de ing_benef. En ellas ing_PAM sale de P044-P045,
 *              que ing_benef también incluye, y se resta para no contar dos veces la pensión de adultos mayores: max(ing_benef − ing_PAM, 0),
 *   y con anclatau(on) los tres × UN factor global fTau = (D.62 + D.759 de S.14, escalar TauPubS14 de SCN) / Σ (TpubPens + TpubPAM + TpubProg).
@@ -70,7 +70,11 @@ program define PensionNTA, rclass
 		if `anio' < 2020 replace `benef' = max(`benef' - `pam', 0)
 		if "`prog'" != "" g double `prog0' = cond(`prog' < ., `prog', 0)
 		else {
-			* 2.1 Programas no leídos por Households.do (P101-P103, P106-P108), misma anualización que ing_* (×4.3333), NTA.do §2.1 *
+			* 2.1 Programas no leídos por Households.do (P101-P103, P106-P108), del trimestre al año, como NTA.do §2.1 *
+			*   Qué hace: ing_tri viene en pesos por trimestre; por 4 da el año, como las ing_* de Households.do §2.
+			*   Por qué: antes multiplicaba por 4.3333, que es el número de semanas de un mes.
+			*   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú del 29-dic-2026.
+			*   Dónde se usa: en TpubProg, cuando quien llama no pasa prog(): Households.do §12 y DecilPrevio.do. *
 			tempfile tprog
 			preserve
 			use folioviv foliohog numren clave ing_tri using "${SIMROOT}/raw/ENIGH/`anio'/ingresos.dta", clear
@@ -78,7 +82,7 @@ program define PensionNTA, rclass
 			local nprog = _N
 			if `nprog' > 0 {
 				replace numren = "01" if numren == ""
-				g double `prog0' = ing_tri*4.3333
+				g double `prog0' = ing_tri*4
 				collapse (sum) `prog0', by(folioviv foliohog numren)
 				save `tprog'
 			}

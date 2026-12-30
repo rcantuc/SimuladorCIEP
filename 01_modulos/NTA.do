@@ -406,13 +406,17 @@ if "$cuotas_por_sector" == "on" & (`CuotasGobR' == . | `ContribSocHog' == .) {
 **********************************
 local dir_enigh "${SIMROOT}/raw/ENIGH/`anio'"
 
-* 2.1 Programas no leídos por Households.do (P101-P103, P106-P108), misma anualización que ing_* (×4.3333) *
+* 2.1 Programas no leídos por Households.do (P101-P103, P106-P108), del trimestre al año *
+*   Qué hace: ing_tri viene en pesos por trimestre; por 4 da el año, como las ing_* de Households.do §2.
+*   Por qué: antes multiplicaba por 4.3333, que es el número de semanas de un mes. Las transferencias otorgadas de §2.2 ya iban por 4.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú del 29-dic-2026.
+*   Dónde se usa: nta_prog_raw, que entra a los programas públicos en efectivo de §4.7 (PensionNTA.ado). *
 tempfile prog otor paren
 quietly {
 	use folioviv foliohog numren clave ing_tri using "`dir_enigh'/ingresos.dta", clear
 	keep if inlist(clave, "P101", "P102", "P103", "P106", "P107", "P108")
 	replace numren = "01" if numren == ""
-	g double nta_prog_raw = ing_tri*4.3333
+	g double nta_prog_raw = ing_tri*4
 	collapse (sum) nta_prog_raw, by(folioviv foliohog numren)
 	save `prog'
 
