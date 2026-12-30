@@ -1137,6 +1137,7 @@ MOTOR_LECTURAS_VPS=(
     "00_comandos/Precache.ado" "00_comandos/_precache_usa.ado" "00_comandos/_precache_bytes.ado" "00_comandos/_precache_manifest.ado"
     "00_comandos/FiscalGap.ado" "00_comandos/GastoPC.ado" "00_comandos/PEF.ado" "00_comandos/TasasEfectivas.ado" "00_comandos/Simulador.ado" "00_comandos/PIBDeflactor.ado"
     "00_comandos/scheme-ciep.scheme"
+    "00_comandos/IVACategorias.ado"                  # IVA_Mod.do: el IVA de cada categoría, con su renglón de IVAT por nombre (29-dic-2026)
     "master/PEF.dta"                                 # PEF.ado §1 (use in 1) + insumo del sello
     "master/${WEB_PERFIL}"                           # insumo del sello (GastoPC_base)
     "master/${WEB_MASTER_YEAR}/households.dta"       # insumo del sello

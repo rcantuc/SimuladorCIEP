@@ -57,6 +57,11 @@
 ****                               declarada detiene el módulo. La cuota de Combustibles va en pesos por litro: 0.198607, los 19.8607 centavos
 ****                               del diésel (DOF 22-dic-2023). §6.2b imprime lo que tomó cada categoría, lo compara con la ley y se detiene
 ****                               si difiere.
+****                               IVA por nombre (§5): cada categoría busca su renglón de IVAT por nombre, con IVACategorias.ado, la misma
+****                               rutina de IVA_Mod.do. El orden de IVAT no cambia: es el contrato del formulario del sitio y de output.txt.
+****                               El transporte local queda exento (LIVA, artículo 15, fracción V) y el foráneo, gravado; estaban cruzados.
+****                               Las toallas sanitarias van a tasa cero desde la ENIGH 2022 y gravadas en las anteriores. La rutina compara
+****                               el tratamiento que tomó cada categoría con el de la ley y se detiene si difiere.
 ****                               Límites declarados, sin cambiar: las cuotas de IEPST son las de 2024 en todas las encuestas; cant_pc_ no
 ****                               viene en litros ni en cigarros, porque §2.16 deja cantidad = 1 en los registros sin frecuencia, que son casi
 ****                               todos, y la parte de cuota del IEPS queda casi en cero; la base del IEPS sigue siendo prop, el valor
@@ -1182,12 +1187,16 @@ if `anioenigh' >= 2014 {
 		3  \     ///  6  Consumo fuera del hogar, idem
 		3  \     ///  7  Mascotas, idem
 		1  \     ///  8  Medicinas, idem
-		1  \     ///  9  Toallas sanitarias, idem
+		`=cond(`anioenigh' >= 2022, 1, 3)'  \     ///  9  Toallas sanitarias: tasa cero desde 2022 (LIVA, artículo 2-A, fracción I, inciso j); antes, gravadas
 		3  \     /// 10  Otros, idem
 		2  \     /// 11  Transporte local, idem
 		3  \     /// 12  Transporte foraneo, idem
 		7.77)   //  13  Evasion e informalidad IVA, input[0-100]
 }
+* Lo que dice la ley, por nombre de la categoría en la base y aparte de la matriz: 1 tasa cero, 2 exento, 3 gravado. IVACategorias.ado compara
+* con esto lo que tomó cada categoría y detiene el módulo si difiere. El transporte terrestre urbano, suburbano y metropolitano está exento
+* (LIVA, artículo 15, fracción V); el foráneo, gravado. *
+local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_iva_pc.dta", clear
 merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor) keep(master match)
@@ -1207,19 +1216,9 @@ tabstat precio gas_pc_ cant_pc_ [aw=factor], f(%20.0fc) by(categs)
 
 
 ** 5.2. Cálculo del IVA **
-capture drop IVA
-g IVA = 0
-levelsof categs, local(categs)
-local j = 2
-foreach k of local categs {
-	if IVAT[`j',1] == 2 {
-		replace IVA = IVA + precio*cant_pc_*prop*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
-	}
-	if IVAT[`j',1] == 3 {
-		replace IVA = IVA + precio*cant_pc_*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
-	}
-	local ++j
-}
+** Cada categoría busca su renglón de IVAT por nombre, con la misma rutina que IVA_Mod.do (IVACategorias.ado; orden de Ricardo Cantú,
+** 28-dic-2026). Antes se recorrían en orden alfabético, con el transporte foráneo antes que el local, y la matriz los trae al revés.
+noisily IVACategorias, generate(IVA) ley("`iva_ley'") unidad("miles de millones de pesos de `anioenigh'") ref("LIVA, artículos 2-A y 15")
 tabstat IVA [aw=factor], stat(sum) f(%20.0fc) save
 di in g "IVA Observado: " in y %20.0fc `IVA'
 
