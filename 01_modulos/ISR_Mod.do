@@ -186,70 +186,78 @@ if "`modo'" != "calibrar" {
 **********************************/
 ** 6.1 cuotasTPF A LA SSEmpleadores **
 * Salario Base de Cotizacion: IMSS *
+* Días cotizados (dias_cot).
+*   Qué hace: cada cuota que la ley fija en porcentaje de la base se cobra por los días cotizados de la persona, no por 360.
+*   Qué significan los valores: sbc es la base por día cotizado, ya con piso y techo; dias_cot = 360 × meses con sueldo / 6, y vale 0
+*     para quien no cotiza. Los dos los calcula Households.do §6.1 y llegan en master/perfiles<año>.dta (PerfilesSim.do).
+*   Por qué: la ley cobra por día cotizado. Con 360 días fijos, a quien tuvo sueldo solo parte del año se le cobraba el año entero.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+*   Dónde se usa: todas las cuotas de este bloque. Si los perfiles son de una corrida anterior y no traen dias_cot, el módulo se
+*     detiene en la primera cuota: hay que correr SIM.do completo.
 
 * IMSS *
-g gmasgP = sbc*CSS_IMSS[1,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmasgT = sbc*CSS_IMSS[1,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmasgF = sbc*CSS_IMSS[1,3]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g gmasgP = sbc*CSS_IMSS[1,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g gmasgT = sbc*CSS_IMSS[1,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g gmasgF = sbc*CSS_IMSS[1,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g gmpenP = sbc*CSS_IMSS[2,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmpenT = sbc*CSS_IMSS[2,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmpenF = sbc*CSS_IMSS[2,3]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g gmpenP = sbc*CSS_IMSS[2,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g gmpenT = sbc*CSS_IMSS[2,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g gmpenF = sbc*CSS_IMSS[2,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g invyvidaP = sbc*CSS_IMSS[3,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g invyvidaT = sbc*CSS_IMSS[3,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g invyvidaF = sbc*CSS_IMSS[3,3]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g invyvidaP = sbc*CSS_IMSS[3,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g invyvidaT = sbc*CSS_IMSS[3,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g invyvidaF = sbc*CSS_IMSS[3,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g riesgoP = sbc*CSS_IMSS[4,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g riesgoT = sbc*CSS_IMSS[4,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g riesgoF = sbc*CSS_IMSS[4,3]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g riesgoP = sbc*CSS_IMSS[4,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g riesgoT = sbc*CSS_IMSS[4,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g riesgoF = sbc*CSS_IMSS[4,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g guardP = sbc*CSS_IMSS[5,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g guardT = sbc*CSS_IMSS[5,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g guardF = sbc*CSS_IMSS[5,3]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g guardP = sbc*CSS_IMSS[5,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g guardT = sbc*CSS_IMSS[5,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g guardF = sbc*CSS_IMSS[5,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g cestyvejP = sbc*CSS_IMSS[6,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g cestyvejT = sbc*CSS_IMSS[6,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g cestyvejF = sbc*CSS_IMSS[6,3]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g cestyvejP = sbc*CSS_IMSS[6,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g cestyvejT = sbc*CSS_IMSS[6,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+g cestyvejF = sbc*CSS_IMSS[6,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
 
-g cuotasocimssP = CSS_IMSS[7,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
-replace cuotasocimssP = 15*CSS_IMSS[7,1]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
-g cuotasocimssT = CSS_IMSS[7,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
-replace cuotasocimssT = 15*CSS_IMSS[7,2]/100*360 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
+g cuotasocimssP = CSS_IMSS[7,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
+replace cuotasocimssP = 15*CSS_IMSS[7,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
+g cuotasocimssT = CSS_IMSS[7,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
+replace cuotasocimssT = 15*CSS_IMSS[7,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
 g cuotasocimssF = sbc/`smdf'*CSS_IMSS[7,3]*52 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' <= 15
 replace cuotasocimssF = 15*CSS_IMSS[7,3]*52 if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc/`smdf' > 15
 
 * ISSSTE *
-g fondomedP = sbc*CSS_ISSSTE[1,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g fondomedT = sbc*CSS_ISSSTE[1,2]/100*360 if (formal2 == 2 | formal2 == 5)
+g fondomedP = sbc*CSS_ISSSTE[1,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g fondomedT = sbc*CSS_ISSSTE[1,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g fondomedF = CSS_ISSSTE[1,3]*52 if (formal2 == 2 | formal2 == 5)
 
-g pensjubP = sbc*CSS_ISSSTE[2,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g pensjubT = sbc*CSS_ISSSTE[2,2]/100*360 if (formal2 == 2 | formal2 == 5)
-g pensjubF = sbc*CSS_ISSSTE[2,3]/100*360 if (formal2 == 2 | formal2 == 5)
+g pensjubP = sbc*CSS_ISSSTE[2,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g pensjubT = sbc*CSS_ISSSTE[2,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g pensjubF = sbc*CSS_ISSSTE[2,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 
-g segriesgP = sbc*CSS_ISSSTE[3,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g segriesgT = sbc*CSS_ISSSTE[3,2]/100*360 if (formal2 == 2 | formal2 == 5)
-g segriesgF = sbc*CSS_ISSSTE[3,3]/100*360 if (formal2 == 2 | formal2 == 5)
+g segriesgP = sbc*CSS_ISSSTE[3,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g segriesgT = sbc*CSS_ISSSTE[3,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g segriesgF = sbc*CSS_ISSSTE[3,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 
-g presperP = sbc*CSS_ISSSTE[4,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g presperT = sbc*CSS_ISSSTE[4,2]/100*360 if (formal2 == 2 | formal2 == 5)
-g presperF = sbc*CSS_ISSSTE[4,3]/100*360 if (formal2 == 2 | formal2 == 5)
+g presperP = sbc*CSS_ISSSTE[4,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g presperT = sbc*CSS_ISSSTE[4,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g presperF = sbc*CSS_ISSSTE[4,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 
-g servsocculP = sbc*CSS_ISSSTE[5,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g servsocculT = sbc*CSS_ISSSTE[5,2]/100*360 if (formal2 == 2 | formal2 == 5)
-g servsocculF = sbc*CSS_ISSSTE[5,3]/100*360 if (formal2 == 2 | formal2 == 5)
+g servsocculP = sbc*CSS_ISSSTE[5,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g servsocculT = sbc*CSS_ISSSTE[5,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g servsocculF = sbc*CSS_ISSSTE[5,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 
-g admingenP = sbc*CSS_ISSSTE[6,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g admingenT = sbc*CSS_ISSSTE[6,2]/100*360 if (formal2 == 2 | formal2 == 5)
-g admingenF = sbc*CSS_ISSSTE[6,3]/100*360 if (formal2 == 2 | formal2 == 5)
+g admingenP = sbc*CSS_ISSSTE[6,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g admingenT = sbc*CSS_ISSSTE[6,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g admingenF = sbc*CSS_ISSSTE[6,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 
-g fvivP = sbc*CSS_ISSSTE[7,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g fvivT = sbc*CSS_ISSSTE[7,2]/100*360 if (formal2 == 2 | formal2 == 5)
-g fvivF = sbc*CSS_ISSSTE[7,3]/100*360 if (formal2 == 2 | formal2 == 5)
+g fvivP = sbc*CSS_ISSSTE[7,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g fvivT = sbc*CSS_ISSSTE[7,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g fvivF = sbc*CSS_ISSSTE[7,3]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 
-g cuotasocisssteP = CSS_ISSSTE[8,1]/100*360 if (formal2 == 2 | formal2 == 5)
-g cuotasocisssteT = CSS_ISSSTE[8,2]/100*360 if (formal2 == 2 | formal2 == 5)
+g cuotasocisssteP = CSS_ISSSTE[8,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
+g cuotasocisssteT = CSS_ISSSTE[8,2]/100*dias_cot if (formal2 == 2 | formal2 == 5)
 g cuotasocisssteF = CSS_ISSSTE[8,3]*52 if (formal2 == 2 | formal2 == 5)
 
 * Agregación *

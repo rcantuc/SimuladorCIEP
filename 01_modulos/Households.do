@@ -112,19 +112,23 @@
 **** Parámetros de ley del año de la encuesta (decisión de Ricardo Cantú, 28-dic-2026). §0 fija dos por encuesta: smdf, la UMA diaria, y smg,
 **** el salario mínimo general diario. Las exenciones y los topes se miden en UMA; smg decide quién gana el salario mínimo (§3.2, tsm) y es el
 **** piso de la base de cotización (§6.1). Antes de esta corrección la encuesta de 2024 llevaba el salario mínimo, 248.93, en smdf.
-****   Base de cotización (§6.1): pesos diarios, ing_ss/360, sin redondear; piso de un salario mínimo; techo de 25 UMA en el IMSS y de 10 UMA
-****   en el ISSSTE.
+****   Base de cotización (§6.1): pesos por día cotizado, ing_ss/dias_cot, sin redondear; piso de un salario mínimo; techo de 25 UMA en el
+****   IMSS y de 10 UMA en el ISSSTE.
 ****   Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.
 ****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
-****   Días del año (§6.1, decisión de Ricardo Cantú, 28-dic-2026): toda cuota que la ley fija en porcentaje de la base se cobra por 360 días.
-****   La de riesgos de trabajo del ISSSTE (artículo 75 de su ley, 0.75 % del sueldo básico) no se multiplicaba por los días.
-****   Cuota social del ISSSTE (artículos 42 y 102 de su ley): pesos diarios por trabajador, por 360 días. Es un porcentaje del salario mínimo
-****   del Distrito Federal del 1 de julio de 1997: 26.45 pesos, área geográfica A (CONASAMI). El código llevaba 24.30 y multiplicaba por 52.
+****   Días cotizados (§6.1, dias_cot; orden de Ricardo Cantú, 28-dic-2026): 360 × meses con sueldo / 6. La encuesta pregunta el sueldo de seis
+****   meses; los que lo traen son los que la persona cotizó. Toda cuota se cobra por esos días, y el piso y el techo son por día cotizado.
+****   Antes la base era ing_ss/360 y todo se cobraba por 360 días: quien tuvo sueldo solo parte del año pagaba el piso por el año entero.
+****   Límite: un mes con sueldo cuenta completo; la encuesta no dice cuántos días de ese mes se trabajaron.
+****   La cuota de riesgos de trabajo del ISSSTE (artículo 75 de su ley, 0.75 % del sueldo básico) no se multiplicaba por los días.
+****   Cuota social del ISSSTE (artículos 42 y 102 de su ley): pesos diarios por trabajador, por los días cotizados. Es un porcentaje del
+****   salario mínimo del Distrito Federal del 1 de julio de 1997: 26.45 pesos, área geográfica A (CONASAMI). El código llevaba 24.30 y
+****   multiplicaba por 52.
 ****   Es una por seguro: 13.9 % en salud y 5.5 % en retiro, cesantía y vejez; CSS_ISSSTE repetía cada una en dos renglones. Solo la recibe
 ****   quien cotiza. Se actualiza con el INPC de master/PIBDeflactor.dta: promedio de los cuatro cierres de trimestre que rigen el año de la
 ****   encuesta, de diciembre anterior a septiembre, sobre junio de 1997. Antes se dividía entre el deflactor del año de la encuesta, que vale 1.
 ****   Supuesto: la ley dice «por cada trabajador»; el informe actuarial del ISSSTE la cuenta también por pensionado. Aquí, por trabajador.
-****   Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado, por 360 días. El 6.55 de CSS_IMSS
+****   Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado. El 6.55 de CSS_IMSS
 ****   es un porcentaje de la UMA y aplica hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en promedio en
 ****   diciembre de 2021). El código lo aplicaba a la base de cotización y multiplicaba por 52.
 ****   Límite: desde 2023 la ley fija una tabla de 6.25 a 10.75 pesos diarios, solo hasta 4 UMA. Aquí sigue el promedio de 2021.
@@ -1794,84 +1798,121 @@ matrix CSS_ISSSTE = ///
 local Tinfonavit = 5								// Infonavit
 
 * 6.1 CUOTAS A LA SSEmpleadores
+* Días cotizados en el año (dias_cot).
+*   Qué hace: cuenta, de los seis meses que la encuesta pregunta, los que traen sueldo en las claves de ing_ss (P001, P006, P011, P014 y
+*     P018) y los lleva al año de 360 días. La base de cotización es el sueldo del año entre esos días; el piso y el techo se aplican a
+*     esa base diaria, y cada cuota se cobra por esos días.
+*   Qué significan los valores: dias_cot = 360 × meses con sueldo / 6. Va de 60 a 360 y vale 0 para quien no cotiza. Quien tiene sueldo y
+*     ningún mes con ingreso en esas claves cotiza 360 días, con aviso en el log.
+*   Por qué: la ley fija el piso y el techo por día de salario (artículo 28 de la Ley del Seguro Social; artículos 12 y 17 de la Ley del
+*     ISSSTE) y cobra por día cotizado. Antes la base era ing_ss/360 y todo se cobraba por 360 días: a quien tuvo sueldo solo parte del
+*     año se le cobraba el piso de un salario mínimo por el año entero.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+*   Dónde se usa: todas las cuotas de §6.1, la cuota social federal e Infonavit. Viaja en households.dta y, por PerfilesSim.do, en
+*     master/perfiles<año>.dta, donde lo lee ISR_Mod.do.
+*   Límite: un mes con sueldo cuenta completo; la encuesta no dice cuántos días de ese mes se trabajaron.
+local orden_previo : sortedby
+tempvar orden_cot
+tempfile meses_ss
+g long `orden_cot' = _n
+preserve
+use folioviv foliohog numren clave ing_1 ing_2 ing_3 ing_4 ing_5 ing_6 using "`dir_enigh'/ingresos.dta", clear
+keep if clave == "P001" | clave == "P011" | clave == "P006" | clave == "P014" | clave == "P018"
+replace numren = "01" if numren == ""
+collapse (sum) ing_1 ing_2 ing_3 ing_4 ing_5 ing_6, by(folioviv foliohog numren)
+g byte meses_ss = (ing_1 > 0) + (ing_2 > 0) + (ing_3 > 0) + (ing_4 > 0) + (ing_5 > 0) + (ing_6 > 0)
+keep folioviv foliohog numren meses_ss
+save `meses_ss'
+restore
+merge 1:1 (folioviv foliohog numren) using `meses_ss', nogen keep(master match)
+sort `orden_cot'
+if "`orden_previo'" != "" sort `orden_previo', stable
+quietly count if ing_ss > 0 & ing_ss != . & !(meses_ss >= 1 & meses_ss <= 6)
+if r(N) > 0 noisily _log aviso, tipo(Nota) texto("Households: `r(N)' registros con sueldo y ningún mes con ingreso; cotizan 360 días") ref("Households §6.1")
+g double dias_cot = 360*cond(meses_ss >= 1 & meses_ss <= 6, meses_ss, 6)/6 if ing_ss > 0 & ing_ss != .
+replace dias_cot = 0 if dias_cot == .
+label var dias_cot "Días cotizados en el año (360 × meses con sueldo / 6; 0 si no cotiza)"
+drop meses_ss
+
 * Salario Base de Cotizacion: IMSS *
-g sbc = ing_ss/360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
+g sbc = ing_ss/dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
 replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 1 | formal == 3 | formal == 4 | formal == 6)
 replace sbc = 25*`smdf' if sbc > 25*`smdf' & (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
 
 * Sueldo Basico: ISSSTE
-replace sbc = ing_ss/360 if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
+replace sbc = ing_ss/dias_cot if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
 replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 2 | formal == 5)
 replace sbc = 10*`smdf' if sbc > 10*`smdf' & (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
 
 * Ajustes
 replace sbc = 0 if formal == 0 | sbc == .
+replace dias_cot = 0 if sbc == 0
 
 * IMSS
-g gmasgP = sbc*CSS_IMSS[1,1]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmasgT = sbc*CSS_IMSS[1,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmasgF = sbc*CSS_IMSS[1,3]/100*360 if (formal == 1 | formal == 3)
+g gmasgP = sbc*CSS_IMSS[1,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g gmasgT = sbc*CSS_IMSS[1,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g gmasgF = sbc*CSS_IMSS[1,3]/100*dias_cot if (formal == 1 | formal == 3)
 
-g gmpenP = sbc*CSS_IMSS[2,1]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmpenT = sbc*CSS_IMSS[2,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmpenF = sbc*CSS_IMSS[2,3]/100*360 if (formal == 1 | formal == 3)
+g gmpenP = sbc*CSS_IMSS[2,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g gmpenT = sbc*CSS_IMSS[2,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g gmpenF = sbc*CSS_IMSS[2,3]/100*dias_cot if (formal == 1 | formal == 3)
 
-g invyvP = sbc*CSS_IMSS[3,1]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g invyvT = sbc*CSS_IMSS[3,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g invyvF = sbc*CSS_IMSS[3,3]/100*360 if (formal == 1 | formal == 3)
+g invyvP = sbc*CSS_IMSS[3,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g invyvT = sbc*CSS_IMSS[3,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g invyvF = sbc*CSS_IMSS[3,3]/100*dias_cot if (formal == 1 | formal == 3)
 
-g riesgP = sbc*CSS_IMSS[4,1]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g riesgT = sbc*CSS_IMSS[4,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g riesgF = sbc*CSS_IMSS[4,3]/100*360 if (formal == 1 | formal == 3)
+g riesgP = sbc*CSS_IMSS[4,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g riesgT = sbc*CSS_IMSS[4,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g riesgF = sbc*CSS_IMSS[4,3]/100*dias_cot if (formal == 1 | formal == 3)
 
-g guardP = sbc*CSS_IMSS[5,1]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g guardT = sbc*CSS_IMSS[5,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g guardF = sbc*CSS_IMSS[5,3]/100*360 if (formal == 1 | formal == 3)
+g guardP = sbc*CSS_IMSS[5,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g guardT = sbc*CSS_IMSS[5,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g guardF = sbc*CSS_IMSS[5,3]/100*dias_cot if (formal == 1 | formal == 3)
 
-g cestyP = sbc*CSS_IMSS[6,1]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cestyT = sbc*CSS_IMSS[6,2]/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cestyF = sbc*CSS_IMSS[6,3]/100*360 if (formal == 1 | formal == 3)
+g cestyP = sbc*CSS_IMSS[6,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g cestyT = sbc*CSS_IMSS[6,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g cestyF = sbc*CSS_IMSS[6,3]/100*dias_cot if (formal == 1 | formal == 3)
 
-g cuotaP = CSS_IMSS[7,1]/100*`smdf'*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
-g cuotaT = CSS_IMSS[7,2]/100*`smdf'*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
-g cuotaF = CSS_IMSS[7,3]/100*`smdf'*360 if (formal == 1 | formal == 3) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaP = CSS_IMSS[7,1]/100*`smdf'*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaT = CSS_IMSS[7,2]/100*`smdf'*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
+g cuotaF = CSS_IMSS[7,3]/100*`smdf'*dias_cot if (formal == 1 | formal == 3) & sbc > 0 & sbc <= 15*`smdf'
 
 * INFONAVIT *
-g infonavit = sbc*`Tinfonavit'/100*360 if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
+g infonavit = sbc*`Tinfonavit'/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
 replace infonavit = 0 if infonavit == .
 
 * ISSSTE *
-g fondoP = sbc*CSS_ISSSTE[1,1]/100*360 if (formal == 2 | formal == 5)
-g fondoT = sbc*CSS_ISSSTE[1,2]/100*360 if (formal == 2 | formal == 5)
-g fondoF = CSS_ISSSTE[1,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g fondoP = sbc*CSS_ISSSTE[1,1]/100*dias_cot if (formal == 2 | formal == 5)
+g fondoT = sbc*CSS_ISSSTE[1,2]/100*dias_cot if (formal == 2 | formal == 5)
+g fondoF = CSS_ISSSTE[1,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g pensjP = sbc*CSS_ISSSTE[2,1]/100*360 if (formal == 2 | formal == 5)
-g pensjT = sbc*CSS_ISSSTE[2,2]/100*360 if (formal == 2 | formal == 5)
-g pensjF = CSS_ISSSTE[2,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g pensjP = sbc*CSS_ISSSTE[2,1]/100*dias_cot if (formal == 2 | formal == 5)
+g pensjT = sbc*CSS_ISSSTE[2,2]/100*dias_cot if (formal == 2 | formal == 5)
+g pensjF = CSS_ISSSTE[2,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g segriP = sbc*CSS_ISSSTE[3,1]/100*360 if (formal == 2 | formal == 5)
-g segriT = sbc*CSS_ISSSTE[3,2]/100*360 if (formal == 2 | formal == 5)
-g segriF = CSS_ISSSTE[3,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g segriP = sbc*CSS_ISSSTE[3,1]/100*dias_cot if (formal == 2 | formal == 5)
+g segriT = sbc*CSS_ISSSTE[3,2]/100*dias_cot if (formal == 2 | formal == 5)
+g segriF = CSS_ISSSTE[3,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g prespP = sbc*CSS_ISSSTE[4,1]/100*360 if (formal == 2 | formal == 5)
-g prespT = sbc*CSS_ISSSTE[4,2]/100*360 if (formal == 2 | formal == 5)
-g prespF = CSS_ISSSTE[4,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g prespP = sbc*CSS_ISSSTE[4,1]/100*dias_cot if (formal == 2 | formal == 5)
+g prespT = sbc*CSS_ISSSTE[4,2]/100*dias_cot if (formal == 2 | formal == 5)
+g prespF = CSS_ISSSTE[4,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g servsP = sbc*CSS_ISSSTE[5,1]/100*360 if (formal == 2 | formal == 5)
-g servsT = sbc*CSS_ISSSTE[5,2]/100*360 if (formal == 2 | formal == 5)
-g servsF = CSS_ISSSTE[5,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g servsP = sbc*CSS_ISSSTE[5,1]/100*dias_cot if (formal == 2 | formal == 5)
+g servsT = sbc*CSS_ISSSTE[5,2]/100*dias_cot if (formal == 2 | formal == 5)
+g servsF = CSS_ISSSTE[5,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g adminP = sbc*CSS_ISSSTE[6,1]/100*360 if (formal == 2 | formal == 5)
-g adminT = sbc*CSS_ISSSTE[6,2]/100*360 if (formal == 2 | formal == 5)
-g adminF = CSS_ISSSTE[6,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g adminP = sbc*CSS_ISSSTE[6,1]/100*dias_cot if (formal == 2 | formal == 5)
+g adminT = sbc*CSS_ISSSTE[6,2]/100*dias_cot if (formal == 2 | formal == 5)
+g adminF = CSS_ISSSTE[6,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g cestaP = sbc*CSS_ISSSTE[7,1]/100*360 if (formal == 2 | formal == 5)
-g cestaT = sbc*CSS_ISSSTE[7,2]/100*360 if (formal == 2 | formal == 5)
-g cestaF = CSS_ISSSTE[7,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g cestaP = sbc*CSS_ISSSTE[7,1]/100*dias_cot if (formal == 2 | formal == 5)
+g cestaT = sbc*CSS_ISSSTE[7,2]/100*dias_cot if (formal == 2 | formal == 5)
+g cestaF = CSS_ISSSTE[7,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
-g fovivP = sbc*CSS_ISSSTE[8,1]/100*360 if (formal == 2 | formal == 5)
-g fovivT = sbc*CSS_ISSSTE[8,2]/100*360 if (formal == 2 | formal == 5)
-g fovivF = CSS_ISSSTE[8,3]/100*26.45*`inpcsocial'/`inpc1997'*360 if (formal == 2) & sbc > 0
+g fovivP = sbc*CSS_ISSSTE[8,1]/100*dias_cot if (formal == 2 | formal == 5)
+g fovivT = sbc*CSS_ISSSTE[8,2]/100*dias_cot if (formal == 2 | formal == 5)
+g fovivF = CSS_ISSSTE[8,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
 * TOTALES *
 egen double cuotasT = rsum(*T)
@@ -2229,7 +2270,7 @@ egen `formalidadmax' = max(formalmax), by(folioviv foliohog numren)
 replace formalmax = `formalidadmax'
 
 collapse (mean) ing_* exen_* cuotas* infonavit htrab isrE renta deduc_isr SE ///
-	(max) factor* sbc tot_integ scian formal* tipo_contribuyente sinco hablaind jubilado emp_clasif emp_tam ///
+	(max) factor* sbc dias_cot tot_integ scian formal* tipo_contribuyente sinco hablaind jubilado emp_clasif emp_tam ///
 	(min) subor, by(folioviv foliohog numren)
 merge 1:1 (folioviv foliohog numren) using "`dir_enigh'/poblacion.dta", nogen ///
 	keepusing(sexo edad nivelaprob gradoaprob asis_esc tipoesc nivel grado inst_* disc*)
