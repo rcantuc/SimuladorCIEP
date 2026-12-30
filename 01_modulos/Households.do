@@ -791,11 +791,20 @@ else {
 g ing_anual = ing_tri*4
 egen double ing_unico = rsum(ing_1 ing_2 ing_3 ing_4 ing_5 ing_6)
 
-* Alquiler imputado: dividir entre miembros del hogar para evitar duplicación
+* Alquiler imputado: del trimestre al año, y dividir entre miembros del hogar para evitar duplicación *
+*   Qué hace: lleva al año el alquiler que el hogar pagaría por la vivienda que no renta (estim_alqu de concentrado.dta) y lo divide entre
+*     las filas del hogar. estim_alqu viene en pesos por trimestre, como ing_tri, y un año son cuatro trimestres.
+*   Por qué: entraba por trimestre y se sumaba con ingresos ya anuales en dos lugares: ing_d4_rel (§4.4), que reparte la renta de la
+*     propiedad y el ISR de personas morales, y el ancla del excedente de operación (§9), que comparte con las rentas cobradas (ing_t4_cap3).
+*     Pesaba la cuarta parte. Que es trimestral se comprueba en concentrado.dta: es sumando de ing_cor, cuyo promedio por hogar es el
+*     ingreso corriente trimestral que publica el INEGI.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú del 29-dic-2026: lo trimestral de la ENIGH va al año por 4.
+*   Dónde se usa: ing_estim_alqu entra a ing_d4_rel (§4.4), al cuadro 3.2.0 (§4.7), al ancla de B.2n (§9) y a Yk (§12). NTA.do y
+*     TasasEfectivasMicro.ado la leen de households.dta, ya anclada. *
 tempvar miembros_hogar
 bysort folioviv foliohog: g `miembros_hogar' = _N
 rename estim_alqu ing_estim_alqu
-replace ing_estim_alqu = ing_estim_alqu/`miembros_hogar'
+replace ing_estim_alqu = ing_estim_alqu*4/`miembros_hogar'
 
 * Tipo de trabajo *
 g id_trabajo = "1" if clave >= "P001" & clave <= "P013"				// Ingresos del trabajo principal
@@ -997,9 +1006,20 @@ sort folioviv foliohog numren id_trabajo clave
 collapse (sum) ing_* p0* (max) jubilado=jubilacion factor, by(folioviv foliohog numren id_trabajo)
 sort folioviv foliohog numren id_trabajo
 
-* Ingreso total *
-egen ing_exclusivo = rsum(ing_agri - ing_autor)
-replace ing_exclusivo = ing_exclusivo - ing_benef - ing_dona // Exclusiones
+* Ingreso con el que se decide quién se dedica solo al campo *
+*   Qué hace: suma, concepto por concepto, el ingreso contra el que se compara el agrícola. Si el agrícola pasa de 90 % de esta suma, la
+*     persona cuenta como exclusivamente agrícola (agri, §3.1) y su exención llega a 423 UMA anuales; si no, a 40.
+*   Por qué: se armaba con el rango ing_agri - ing_autor, que en el orden de la base incluye también los nueve subtotales (ing_t2_cap8 e
+*     ing_t4_cap1 a ing_t4_cap8). Todo entraba dos veces, y a quien solo tenía ingreso agrícola le salía 50 %. Además restaba ing_benef, que
+*     está fuera del rango: los únicos que pasaban de 90 % eran quienes recibían esos beneficios.
+*   Qué queda fuera: los donativos (ing_dona) y los beneficios sociales (ing_benef), que ya se querían excluir, y lo que el rango no cubría:
+*     los negocios no agrícolas (ing_empre) y los demás ingresos del capítulo IX. Límite declarado: la base está aquí por persona y tipo de
+*     trabajo (id_trabajo), y el ingreso agrícola va en un renglón aparte del salario; el salario de la misma persona no entra en la cuenta.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; revisión pedida y aprobada por Ricardo Cantú.
+*   Dónde se usa: solo en agri (§3.1), que decide el tope de exen_agri. *
+egen double ing_exclusivo = rsum(ing_agri ing_ss ing_desta ing_prop ing_horas ing_grati ing_prima ing_util ing_agui ///
+	ing_indemn ing_indemn2 ing_indemn3 ing_jubila ing_honor ing_rent ing_enaje ing_enajecasa ing_enajem ing_intereses ///
+	ing_loter ing_acc ing_autor)
 
 
 ** 3.1 Titulo II. De las Personas Morales
