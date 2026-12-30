@@ -1,8 +1,8 @@
-*! IVACategorias v1.0 — IVA por categoría de gasto: cada categoría busca por nombre su renglón de la matriz IVAT
+*! IVACategorias v1.1 — IVA por categoría de gasto: cada categoría busca por nombre su renglón de la matriz IVAT
 *
 * Sintaxis:  IVACategorias [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
 *
-* Qué hace: con la base larga de consumo en memoria (una fila por persona y categoría del IVA: categs, precio, cant_pc_, prop y factor)
+* Qué hace: con la base larga de consumo en memoria (una fila por persona y categoría del IVA: categs, gas_pc_, prop y factor)
 *   y la matriz IVAT, calcula el IVA de cada fila en generate() (IVA si no se da). Cada categoría busca su renglón de IVAT por nombre,
 *   nunca por posición: hasta el 28-dic-2026 Expenditure.do e IVA_Mod.do recorrían las categorías en orden alfabético y la matriz en el
 *   suyo, y el transporte foráneo tomaba el renglón del local y el local, el del foráneo. Una categoría sin renglón declarado, o con un
@@ -11,8 +11,8 @@
 *   Renglón 1: tasa general, en por ciento. Renglones 2 a 12, con el nombre de la categoría en la base: 2 Alimentos, 3 Alquiler,
 *   4 CanastaBas, 5 Educación, 6 FueraHog, 7 Mascotas, 8 Medicinas, 9 Mujer (toallas sanitarias), 10 Otros, 11 TransporteLoc y
 *   12 TransporteFor. Renglón 13: evasión e informalidad, en por ciento; aquí no se usa.
-* Tratamiento, renglones 2 a 12: 1 tasa cero, sin IVA; 2 exento, el IVA que queda en el precio es (1 − prop) × precio × t / (1 + t);
-*   3 gravado, precio × t / (1 + t). prop es el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
+* Tratamiento, renglones 2 a 12: 1 tasa cero, sin IVA; 2 exento, el IVA que queda en el precio es (1 − prop) × gasto × t / (1 + t);
+*   3 gravado, gasto × t / (1 + t). prop es el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
 *   En un bien exento el último eslabón no causa IVA: lo que queda en el precio es el IVA de sus insumos, la parte (1 − prop). Hasta el
 *   28-dic-2026 se usaba prop, la parte que justo no lo causa.
 * ley(): lista «nombre tratamiento nombre tratamiento …» con lo que dice la ley para cada categoría. Si una categoría tomó otro
@@ -21,6 +21,9 @@
 *   miles de millones. Devuelve r(difiere), el número de categorías con un tratamiento distinto del de la ley.
 * Usuarios: Expenditure.do §5.2, con ley(), e IVA_Mod.do, sin ella. Invocar con noisily.
 * Cuándo cambió y quién lo ordenó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley».
+* v1.1 (30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026): usa el gasto, gas_pc_, en lugar de precio × cant_pc_, que es lo mismo. Desde
+*   entonces la cantidad queda vacía si la encuesta no la trae, y ahí no hay precio. Sin gasto, el IVA queda vacío, como antes: Gini promedia
+*   por hogar sin esas filas.
 program define IVACategorias, rclass
 	syntax [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
 	if "`generate'" == "" local generate "IVA"
@@ -42,6 +45,8 @@ program define IVACategorias, rclass
 	quietly {
 		capture drop `generate'
 		g double `generate' = 0
+		tempvar gasto
+		g double `gasto' = gas_pc_ if gas_pc_ != 0
 		levelsof categs, local(categs)
 	}
 
@@ -72,10 +77,10 @@ program define IVACategorias, rclass
 		}
 		quietly {
 			if `t' == 2 {
-				replace `generate' = `generate' + precio*cant_pc_*(1-prop)*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
+				replace `generate' = `generate' + `gasto'*(1-prop)*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
 			}
 			if `t' == 3 {
-				replace `generate' = `generate' + precio*cant_pc_*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
+				replace `generate' = `generate' + `gasto'*IVAT[1,1]/100/(1+IVAT[1,1]/100) if categs == "`k'"
 			}
 			summarize `generate' [aw=factor] if categs == "`k'", meanonly
 		}
