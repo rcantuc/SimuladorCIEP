@@ -13,7 +13,10 @@
 #   3 sim             correr-sim.sh → 01-ritual (~33 min): «end of do-file», 0 `r(#);`, commit.txt = hash
 #                     sin cambios locales, gate-numeros VERDE (ROJO solo con --baseline-nuevo, que exige
 #                     manifest.baseline = <v> y que la entrada [<v>] del CHANGELOG lo declare).
-#   4 web             prueba-web-batch.sh → 02-test-web-batch: N/N llaves, N = llaves de output.txt (no se fija).
+#   4 web             prueba-web-batch.sh → 02-test-web-batch: N/N llaves, N = llaves de output.txt (no se fija). Después, siempre,
+#                     prueba-web-batch.sh --regla-de-tres → 02b-regla-de-tres: con el submódulo ISR encendido y sin cambios, el
+#                     sitio da la cifra de Hacienda; con la última tasa en 36, sube el ISR de personas; y los tres controles
+#                     negativos se detienen. Si falla, no hay versión (29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026).
 #   5 c32             contrato-32.sh --evidencia c32 --refs 01-ritual (~42 min): PASÓ y 32 meta.json.
 #   6 precache        si users/<id>/cache/sello.txt ≠ manifest (data_updated, baseline): Precache suelto → 04-precache.
 #   7 sidecar         publicar.sh <v> --empaquetar-datos; manifest-datos.json lleva el commit del hash.
@@ -201,7 +204,17 @@ PY
     linea="$(grep -E '^OK +[0-9]+/[0-9]+ llaves' "$OUT" | tail -n 1)"
     [[ "$linea" =~ ([0-9]+)/([0-9]+) ]] || { falla "test-web-batch no imprimió «OK N/N llaves»"; return 1; }
     [[ "${BASH_REMATCH[1]}" == "${BASH_REMATCH[2]}" && "${BASH_REMATCH[2]}" == "$n" ]] || { falla "test-web-batch: ${BASH_REMATCH[1]}/${BASH_REMATCH[2]} llaves, pero output.txt tiene $n"; return 1; }
-    RESUMEN="$n/$n llaves web = batch"
+    # Regla de tres del submódulo ISR (29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026). Qué hace: corre «Calcular» con
+    # el submódulo ISR encendido y exige que, sin cambios, dé la cifra de Hacienda con los cocientes de master/isr-cocientes.do que
+    # dejó el paso sim. Qué significan los números: casos que corrieron y casos que pasaron, de los seis de la prueba; un control
+    # negativo que truena por otra causa no cuenta como corrido. Por qué va siempre: los cocientes caducan con cada corrida de
+    # SIM.do y con cada cambio de los parámetros por omisión; si esta prueba falla, no hay versión.
+    local rt
+    corre bash "$ROOT/05_scripts/pruebas/prueba-web-batch.sh" --root "$ROOT" --regla-de-tres --evidencia "$EVID/02b-regla-de-tres" || { falla "regla de tres ROJO (ver $EVID/02b-regla-de-tres/regla-de-tres.md)"; return 1; }
+    rt="$(grep -E '^OK +regla de tres: [0-9]+/[0-9]+ casos corrieron, [0-9]+/[0-9]+ pasaron' "$OUT" | tail -n 1)"
+    [[ "$rt" =~ ([0-9]+)/([0-9]+)\ casos\ corrieron,\ ([0-9]+)/([0-9]+)\ pasaron ]] || { falla "la prueba de la regla de tres no imprimió «OK regla de tres: N/N casos corrieron, N/N pasaron»"; return 1; }
+    [[ "${BASH_REMATCH[1]}" == "${BASH_REMATCH[2]}" && "${BASH_REMATCH[3]}" == "${BASH_REMATCH[4]}" ]] || { falla "regla de tres: ${BASH_REMATCH[1]}/${BASH_REMATCH[2]} casos corrieron y ${BASH_REMATCH[3]}/${BASH_REMATCH[4]} pasaron"; return 1; }
+    RESUMEN="$n/$n llaves web = batch; regla de tres: ${BASH_REMATCH[1]}/${BASH_REMATCH[2]} casos corrieron, ${BASH_REMATCH[3]}/${BASH_REMATCH[4]} pasaron"
 }
 
 paso_c32() {

@@ -281,35 +281,12 @@ escalar pctpib IMPORTPIB =   0.590 					// Importaciones
 
 
 ** 4.2 Submódulo ISR (web) **
-* Anexo 8 de la Resolución Miscelánea Fiscal para 2025 *
-* Tarifa para el cálculo del impuesto correspondiente al ejericio 2025 
-* a que se refieren los artículos 97 y 152 de la Ley del ISR
-* Tabla del subsidio para el empleo aplicable a la tarifa del numeral 5 del rubro B (página 773) *
-*             INFERIOR		SUPERIOR	CF		TASA
-matrix ISR =  (0.01,		8952.49,	0.0,		1.92	\	/// 1
-		8952.49+.01,	75984.55,	171.88,		6.40	\	/// 2
-		75984.55+.01,	133536.07,	4461.94,	10.88	\	/// 3
-		133536.07+.01,	155229.80,	10723.55,	16.00	\	/// 4
-		155229.80+.01,	185852.57,	14194.54,	17.92	\	/// 5
-		185852.57+.01,	374837.88,	19682.13,	21.36	\	/// 6
-		374837.88+.01,	590795.99,	60049.40,	23.52	\	/// 7
-		590795.99+.01,	1127926.84,	110842.74,	30.00	\	/// 8
-		1127926.84+.01,	1503902.46,	271981.99,	32.00	\	/// 9
-		1503902.46+.01,	4511707.37,	392294.17,	34.00	\	/// 10
-		4511707.37+.01,	1E+12,		1414947.85,	35.00)		//  11
-
-*             INFERIOR		SUPERIOR	SUBSIDIO
-matrix	SE =  (0.01,		1768.96*12,	407.02*12	\	/// 1
-		1768.96*12+.01,	2653.38*12,	406.83*12	\	/// 2
-		2653.38*12+.01,	3472.84*12,	406.62*12	\	/// 3
-		3472.84*12+.01,	3537.87*12,	392.77*12	\	/// 4
-		3537.87*12+.01,	4446.15*12,	382.46*12	\	/// 5
-		4446.15*12+.01,	4717.18*12,	354.23*12	\	/// 6
-		4717.18*12+.01,	5335.42*12,	324.87*12	\	/// 7
-		5335.42*12+.01,	6224.67*12,	294.63*12	\	/// 8
-		6224.67*12+.01,	7113.90*12,	253.54*12	\	/// 9
-		7113.90*12+.01,	7382.33*12,	217.61*12	\	/// 10
-		7382.33*12+.01,	1E+12,		0)			//  11
+* Tarifa del ISR (matriz ISR) y tabla del subsidio para el empleo (matriz SE), por omisión.
+*   Qué hace: las define 01_modulos/ISR_Tarifa.do, el único lugar donde se escriben; ahí están sus valores, su fuente y su fecha.
+*   Por qué: estaban escritas aquí y otra vez en Web.Stata.do §3.1.2, y las dos copias podían separarse.
+*   Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026.
+*   Dónde se usa: §4.4b (cocientes de la regla de tres), output.do (llaves ISRTASA, ISRCUFI e ISRSUBS) y Web.Stata.do §3.1.2.
+run "${SIMROOT}/01_modulos/ISR_Tarifa.do"
 
 		* Artículo 151, último párrafo (LISR) *
 *            Ex. SS.MM.	Ex. 	% ing. gravable		% Informalidad PF	% Informalidad Salarios
@@ -344,6 +321,21 @@ matrix CSS_ISSSTE = ///
 	6.125,		2+3.175,		5.500	\		/// Retiro, cesantia en edad avanzada y vejez
 	0.000,		5.000,			0.000	\		/// Vivienda
 	0.000,		0.000,			13.9)			//  Cuota social
+
+** 4.4b Cocientes del submódulo ISR (regla de tres) **
+* Qué hace: corre ISR_Mod.do con los parámetros por omisión de §4.2 a §4.4 y escribe master/isr-cocientes.do. No cambia ninguna cifra
+*   de esta corrida: no toca los escalares de §4.1, ni las matrices, ni users/$id.
+* Qué significan los valores: para ISR de salarios, de personas físicas y de personas morales, y cuotas del IMSS,
+*   cociente = cifra de Hacienda de §4.1 / resultado del módulo con los parámetros por omisión. El archivo guarda los tres, el año
+*   del Paquete y la fecha, con precisión completa.
+* Por qué: cuando alguien cambia el ISR en el sitio, ISR_Mod.do calcula con la tarifa y multiplica por ese cociente; así, sin
+*   cambios, el sitio da la cifra de Hacienda. Antes los cuatro cocientes estaban escritos a mano en ISR_Mod.do y caducaron.
+* Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026 («Va la regla de tres»).
+* Dónde se usa: ISR_Mod.do, desde Web.Stata.do §3.1.6 y desde el bloque de abajo. Solo en la corrida nacional: el sitio no calcula
+*   por entidad, y una corrida con entidad no debe reescribir el archivo. Con la palanca cambioisrpf encendida tampoco se
+*   escribe: entonces §4.2 a §4.4 traen un cambio por probar, no los parámetros por omisión, y el bloque de abajo usa los
+*   cocientes de la última corrida sin esa palanca.
+if "$entidad" == "" & "`cambioisrpf'" != "1" noisily run "${SIMROOT}/01_modulos/ISR_Mod.do" calibrar
 
 if "`cambioisrpf'" == "1" {
 	noisily run "${SIMROOT}/01_modulos/ISR_Mod.do"

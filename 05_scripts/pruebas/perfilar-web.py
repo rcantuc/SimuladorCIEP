@@ -143,6 +143,34 @@ def leer_output(path):
     return datos
 
 
+def hex_stata(s):
+    """Número en el formato %21x de Stata ('+1.ed70a3d70a3d7X+001': mantisa y exponente de 2 en hexadecimal) -> el double exacto."""
+    m = re.match(r'^([+-]?)([0-9a-fA-F])\.([0-9a-fA-F]+)[xX]([+-])([0-9a-fA-F]+)$', s.strip())
+    if not m:
+        raise ValueError('no es un %21x de Stata: ' + s)
+    signo, entero, fraccion, signo_exp, exp = m.groups()
+    return float.fromhex('%s0x%s.%sp%s%d' % ('-' if signo == '-' else '', entero, fraccion, signo_exp, int(exp, 16)))
+
+
+def leer_escalares_do(path):
+    """Un producto .do de master/ (cuadratura.do, isr-cocientes.do: líneas `scalar NOMBRE = valor   // comentario`)
+    -> {NOMBRE: float o cadena}. Lo usa prueba-web-batch.sh --regla-de-tres."""
+    d = {}
+    for ln in open(path, encoding='utf-8', errors='replace'):
+        m = re.match(r'^scalar\s+(\w+)\s*=\s*("[^"]*"|\S+)', ln)
+        if not m:
+            continue
+        v = m.group(2)
+        if v.startswith('"'):
+            d[m.group(1)] = v[1:-1]
+        else:
+            try:
+                d[m.group(1)] = hex_stata(v)
+            except ValueError:
+                d[m.group(1)] = float(v)
+    return d
+
+
 def cmd_escenario(root):
     """root = raíz del repo (lee users/ricardo/output.txt) o, desde v8.12.1, un ARCHIVO: un output.txt
     o el JSON que devuelve cargaDefault.php ({NOMBRE: [valores]}) — así humo-calcular.sh arma el
