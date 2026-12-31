@@ -112,8 +112,9 @@
 **** Parámetros de ley del año de la encuesta (decisión de Ricardo Cantú, 28-dic-2026). §0 fija dos por encuesta: smdf, la UMA diaria, y smg,
 **** el salario mínimo general diario. Las exenciones y los topes se miden en UMA; smg decide quién gana el salario mínimo (§3.2, tsm) y es el
 **** piso de la base de cotización (§6.1). Antes de esta corrección la encuesta de 2024 llevaba el salario mínimo, 248.93, en smdf.
-****   Base de cotización (§6.1): pesos por día cotizado, ing_ss/dias_cot, sin redondear; piso de un salario mínimo; techo de 25 UMA en el
-****   IMSS y de 10 UMA en el ISSSTE.
+****   Base de cotización (§6.1): pesos por día cotizado, sin redondear; piso de un salario mínimo; techo de 25 UMA en el IMSS y de 10 UMA en
+****   el ISSSTE. En el IMSS, el sueldo bruto con aguinaldo, primas, comisiones, destajo y premios (§6.0; decisión de Ricardo Cantú,
+****   30-dic-2026). En el ISSSTE, ing_ss/dias_cot, el sueldo que la persona recibe: falta el sueldo básico.
 ****   Supuesto: el artículo 17 de la Ley del ISSSTE fija el piso y el techo del sueldo básico en «salario mínimo»; aquí el techo se lee en UMA.
 ****   Límite: la Zona Libre de la Frontera Norte tiene otro salario mínimo desde 2019. No se distingue: toda persona lleva el general.
 ****   Días cotizados (§6.1, dias_cot; orden de Ricardo Cantú, 28-dic-2026): 360 × meses con sueldo / 6. La encuesta pregunta el sueldo de seis
@@ -1882,11 +1883,155 @@ matrix CSS_ISSSTE = ///
 * INFONAVIT *
 local Tinfonavit = 5								// Infonavit
 
+* 6.0 Dos rutinas: del sueldo que se recibe al sueldo bruto, y la base de cotización del IMSS.
+* _hh_bruto: el ingreso bruto que, con la tarifa y el subsidio al empleo, deja a la persona lo que declaró en la encuesta.
+*   Qué hace: args cuotas (las que §6.2 suma a la persona, en pesos al año) e ingse (ingreso con que se busca el renglón del subsidio). Deja
+*     ing_subor (bruto con las cuotas), categ (renglón de la tarifa y del subsidio; vacío si no hay) y SE (subsidio al empleo).
+*   Por qué: es el ciclo de §6.2, sin cambios. Ahora lo usan dos partes, y así las dos hacen la misma cuenta.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026, la base del IMSS va sobre el sueldo bruto.
+*   Dónde se usa: _hh_base_imss, abajo, y §6.2.
+capture program drop _hh_bruto
+program define _hh_bruto
+	args cuotas ingse
+	foreach v in ing_subor categ SE {
+		capture drop `v'
+	}
+	tempvar ing_grav_subor htrab_factor tiene_ingreso
+	g double `ing_grav_subor' = .
+	g double `htrab_factor' = cond(htrab < 40, htrab/40, 1)
+	g byte `tiene_ingreso' = (ing_t4_cap1 != 0 & ing_t4_cap1 != .)
+
+	g double ing_subor = .
+	g categ = ""
+	g double SE = 0
+
+	* Ciclo optimizado: solo procesa observaciones con ingreso
+	forvalues j=`=rowsof(ISR)'(-1)1 {
+		local cf = ISR[`j',3]
+		local tasa = ISR[`j',4]/100
+		local lim_inf = ISR[`j',1]
+		local lim_sup = ISR[`j',2]
+		local denom = 1 - `tasa'
+
+		forvalues k=`=rowsof(SE)'(-1)1 {
+			local se_cf = SE[`k',3]
+			local se_inf = SE[`k',1]
+			local se_sup = SE[`k',2]
+
+			* Calcular ing_subor solo para observaciones sin categoría
+			quietly replace ing_subor = (ing_t4_cap1 + `cf' - `se_cf'*`htrab_factor' + `cuotas' ///
+				- `tasa'*(`lim_inf' + exen_t4_cap1 + `cuotas')) / `denom' ///
+				if `tiene_ingreso' & categ == ""
+
+			* Calcular variable auxiliar para verificación
+			quietly replace `ing_grav_subor' = ing_subor - exen_t4_cap1 - `cuotas' if categ == ""
+
+			* Asignar categoría si cumple condiciones
+			quietly replace categ = "i`j's`k'" ///
+				if `ing_grav_subor' >= `lim_inf' & `ing_grav_subor' <= `lim_sup' ///
+				& `ingse' >= `se_inf' & `ingse' <= `se_sup' ///
+				& categ == ""
+
+			* Asignar subsidio al empleo
+			quietly replace SE = `se_cf'*`htrab_factor' if categ == "i`j's`k'" & tipo_contribuyente == 1
+		}
+	}
+
+	* Ingreso bruto informales *
+	replace ing_subor = ing_t4_cap1 if categ == ""
+end
+
+* _hh_base_imss: la base diaria de cotización del IMSS, sobre el sueldo bruto.
+*   Qué hace: base = (lo que integra el salario + la parte del ISR que le toca + la cuota del trabajador) / días cotizados, con piso de un
+*     salario mínimo y tope de 25 UMA. Args: smg, uma y tasa de vivienda, en %.
+*   Qué integra (artículo 27 de la Ley del Seguro Social: cuota diaria, gratificaciones, percepciones, primas, comisiones y cualquier otra
+*     cantidad que se entregue por el trabajo), por clave de la encuesta:
+*     dentro  sueldos y bonos (ing_ss: P001, P006, P011, P014, P018), destajo (P002), comisiones y propinas (P003), incentivos,
+*             gratificaciones y premios (P005), primas vacacionales y otras prestaciones en dinero (P007) y aguinaldo (P009, P016).
+*     fuera   reparto de utilidades (P008, P015), que el artículo excluye, y horas extra (P004), que excluye dentro del límite de la Ley
+*             Federal del Trabajo. Cada clave está en una sola variable: nada se suma dos veces.
+*   POR CONFIRMAR, porque la encuesta no los separa: los premios de puntualidad y asistencia solo integran lo que pasa de 10 % de la base;
+*     las despensas, lo que pasa de 40 % de la UMA; las propinas que el patrón no controla podrían no integrar; las horas extra arriba del
+*     límite de la ley sí integran. Aquí los tres primeros entran completos y las horas extra quedan completas fuera.
+*   El ISR: es el de todo el ingreso por trabajo. A la base entra la parte de lo que integra, según lo gravado de cada concepto. Es neto del
+*     subsidio al empleo: lo que la persona recibió por subsidio no es salario.
+*   La cuota del trabajador se suma solo a quien §6.2 se la suma: los inscritos en el IMSS por su trabajo. Los demás regímenes que usan las
+*     tasas del IMSS (Pemex, otra institución, independientes e IMSS sin inscripción) llevan la misma base, sin esa cuota.
+*   El círculo: la cuota depende de la base y la base, de la cuota. Con el ISR dado se despeja: base = (integra + ISR)/(días × (1 − tasa del
+*     trabajador)). El ISR solo depende de las cuotas por el renglón del subsidio al empleo; se repite hasta que el de nadie cambia más de una
+*     millonésima de peso.
+*   Quien alterna: junto a un límite de la tabla del subsidio, con subsidio la persona pasa el límite y sin él no llega. No hay renglón que
+*     cumpla. Después de diez vueltas se queda en el de menos subsidio (imss_alterna = 1). Su base también cierra con el ISR de ese renglón.
+*   Límite: el artículo 36 hace pagar al patrón la cuota del trabajador de salario mínimo; aquí se le suma. Su base es el piso: no cambia.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026. Antes la base era ing_ss, lo que la persona
+*     recibe, ya sin ISR ni cuotas.
+*   Dónde se usa: sbc, §6.1. Deja imss_*, que §6.2 y la comprobación de §6.3 leen y borran.
+capture program drop _hh_base_imss
+program define _hh_base_imss, rclass
+	args smg uma tviv
+	tempvar aplica exento isr cuotas nueva isrn dif fila liga
+	tempname tT tC marco
+	quietly {
+		g byte `aplica' = inlist(formal, 1, 3, 4, 6) & ing_ss > 0 & ing_ss != .
+		g byte imss_descuenta = `aplica' & formal == 1 & formal2 == 1
+		egen double imss_integra = rsum(ing_ss ing_desta ing_prop ing_grati ing_prima ing_agui)
+		egen double `exento' = rsum(exen_ss exen_desta exen_prop exen_grati exen_prima exen_agui)
+		g double imss_parte = (imss_integra - `exento')/(ing_t4_cap1 - exen_t4_cap1)
+		replace imss_parte = cond(imss_parte == ., 0, min(max(imss_parte, 0), 1))
+
+		* Tasas por peso de base: la del trabajador, y todas las que §6.2 suma al ingreso bruto
+		scalar `tT' = 0
+		scalar `tC' = `tviv'/100
+		forvalues j = 1/6 {
+			scalar `tT' = `tT' + CSS_IMSS[`j',2]/100
+			scalar `tC' = `tC' + (CSS_IMSS[`j',1] + CSS_IMSS[`j',2])/100
+			if "$cuotas_por_sector" != "on" scalar `tC' = `tC' + CSS_IMSS[`j',3]/100
+		}
+
+		* Las vueltas van en un marco aparte, solo con quien cotiza y las variables que usan: sobre la encuesta completa tardan diez minutos
+		g long `fila' = _n
+		frame put `fila' htrab tipo_contribuyente ing_t4_cap1 exen_t4_cap1 dias_cot imss_descuenta imss_integra imss_parte if `aplica', into(`marco')
+		local vueltas = 0
+		local cambio = 1
+		frame `marco' {
+			g double imss_base = .
+			g double imss_ingse = .
+			g byte imss_alterna = 0
+			g double `isr' = 0
+			g double `cuotas' = 0
+			while `cambio' > 1e-6 & `vueltas' < 40 {
+				local ++vueltas
+				replace imss_base = min(max((imss_integra + `isr'*imss_parte)/(dias_cot*(1 - `tT'*imss_descuenta)), `smg'), 25*`uma')
+				replace `cuotas' = imss_base*dias_cot*`tC' if imss_descuenta
+				if "$cuotas_por_sector" != "on" replace `cuotas' = `cuotas' + CSS_IMSS[7,3]/100*`uma'*dias_cot if imss_descuenta & imss_base <= 15*`uma'
+				g double `nueva' = ing_t4_cap1 - exen_t4_cap1 - `cuotas'
+				if `vueltas' > 10 {
+					replace imss_alterna = 1 if imss_descuenta & `nueva' < imss_ingse - 1e-6
+					replace `nueva' = max(`nueva', imss_ingse) if imss_alterna == 1
+				}
+				replace imss_ingse = `nueva'
+				_hh_bruto `cuotas' imss_ingse
+				g double `isrn' = cond(categ == "", 0, ing_subor - ing_t4_cap1 - `cuotas')
+				g double `dif' = abs(`isrn' - `isr')
+				summarize `dif', meanonly
+				local cambio = cond(r(N) == 0, 0, r(max))
+				replace `isr' = `isrn'
+				drop `nueva' `isrn' `dif' ing_subor categ SE
+			}
+		}
+		frlink 1:1 `fila', frame(`marco') generate(`liga')
+		frget imss_base imss_ingse imss_alterna, from(`liga')
+		replace imss_alterna = 0 if imss_alterna == .
+	}
+	return scalar vueltas = `vueltas'
+	return scalar cambio = `cambio'
+end
+
 * 6.1 CUOTAS A LA SSEmpleadores
 * Días cotizados en el año (dias_cot).
 *   Qué hace: cuenta, de los seis meses que la encuesta pregunta, los que traen sueldo en las claves de ing_ss (P001, P006, P011, P014 y
-*     P018) y los lleva al año de 360 días. La base de cotización es el sueldo del año entre esos días; el piso y el techo se aplican a
-*     esa base diaria, y cada cuota se cobra por esos días.
+*     P018) y los lleva al año de 360 días. La base de cotización es el sueldo del año entre esos días (el bruto, con lo que integra, en el
+*     IMSS; ing_ss en el ISSSTE); el piso y el techo se aplican a esa base diaria, y cada cuota se cobra por esos días.
 *   Qué significan los valores: dias_cot = 360 × meses con sueldo / 6. Va de 60 a 360 y vale 0 para quien no cotiza. Quien tiene sueldo y
 *     ningún mes con ingreso en esas claves cotiza 360 días, con aviso en el log.
 *   Por qué: la ley fija el piso y el techo por día de salario (artículo 28 de la Ley del Seguro Social; artículos 12 y 17 de la Ley del
@@ -1919,12 +2064,12 @@ replace dias_cot = 0 if dias_cot == .
 label var dias_cot "Días cotizados en el año (360 × meses con sueldo / 6; 0 si no cotiza)"
 drop meses_ss
 
-* Salario Base de Cotizacion: IMSS *
-g sbc = ing_ss/dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
-replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-replace sbc = 25*`smdf' if sbc > 25*`smdf' & (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
+* Salario Base de Cotizacion: IMSS, sobre el sueldo bruto (qué integra, cómo cierra y límites: §6.0, _hh_base_imss) *
+_hh_base_imss `smg' `smdf' `Tinfonavit'
+local imss_vueltas = r(vueltas)
+g sbc = imss_base if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
 
-* Sueldo Basico: ISSSTE
+* Sueldo Basico: ISSSTE. Sigue sobre ing_ss, lo que la persona recibe: la encuesta no trae el sueldo básico (Ricardo Cantú, 30-dic-2026)
 replace sbc = ing_ss/dias_cot if (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
 replace sbc = `smg' if sbc > 0 & sbc < `smg' & (formal == 2 | formal == 5)
 replace sbc = 10*`smdf' if sbc > 10*`smdf' & (formal == 2 | formal == 5) & ing_ss > 0 & ing_ss != .
@@ -2000,13 +2145,24 @@ g fovivT = sbc*CSS_ISSSTE[8,2]/100*dias_cot if (formal == 2 | formal == 5)
 g fovivF = CSS_ISSSTE[8,3]/100*26.45*`inpcsocial'/`inpc1997'*dias_cot if (formal == 2) & sbc > 0
 
 * TOTALES *
-egen double cuotasT = rsum(*T)
+* Qué hace: suma los ramos por su nombre (siete del IMSS y ocho del ISSSTE), los mismos y en el mismo orden que antes.
+* Por qué: antes sumaba con comodín (*T, *P, *F), y ahí entraba cualquier variable temporal de Stata cuyo nombre terminara en esa letra.
+*   En una prueba de la base nueva entró el número de renglón: las cuotas dieron 65.9 % del PIB.
+* Cuándo cambió: 31-dic-2026, con la base del IMSS sobre el sueldo bruto. Dónde se usa: todo lo que sigue de cuotas.
+local ramos "gmasg gmpen invyv riesg guard cesty cuota fondo pensj segri presp servs admin cesta foviv"
+foreach q in T P F {
+	local ramos`q' ""
+	foreach k of local ramos {
+		local ramos`q' "`ramos`q'' `k'`q'"
+	}
+}
+egen double cuotasT = rsum(`ramosT')
 label var cuotasT "Seguridad social (trabajadores)"
 
-egen double cuotasP = rsum(*P)
+egen double cuotasP = rsum(`ramosP')
 label var cuotasP "Seguridad social (patrón)"
 
-egen double cuotasF = rsum(*F)
+egen double cuotasF = rsum(`ramosF')
 label var cuotasF "Seguridad social (federación)"
 
 egen double cuotasTP = rsum(cuotasP cuotasT)
@@ -2173,51 +2329,14 @@ noisily _log cuadro print, titulo("Contribuciones a la seguridad social por inst
 * Calculo de ISR retenciones por salarios *
 
 * Pre-calcular variables intermedias (optimización)
-tempvar cuotas_netas ing_grav_base ing_grav_subor htrab_factor tiene_ingreso
+* La base del IMSS (§6.1) ya se calculó con este ISR y estas cuotas, pero no los suma al ingreso: se suman aquí, una sola vez.
+tempvar cuotas_netas ing_grav_base
 g double `cuotas_netas' = cuotasTPF - cuotasIMP - cuotasOTR
 g double `ing_grav_base' = ing_t4_cap1 - exen_t4_cap1 - `cuotas_netas'
-g double `ing_grav_subor' = .
-g double `htrab_factor' = cond(htrab < 40, htrab/40, 1)
-g byte `tiene_ingreso' = (ing_t4_cap1 != 0 & ing_t4_cap1 != .)
-
-g ing_subor = .
-g categ = ""
-g SE = 0
-
-* Ciclo optimizado: solo procesa observaciones con ingreso
-forvalues j=`=rowsof(ISR)'(-1)1 {
-	local cf = ISR[`j',3]
-	local tasa = ISR[`j',4]/100
-	local lim_inf = ISR[`j',1]
-	local lim_sup = ISR[`j',2]
-	local denom = 1 - `tasa'
-	
-	forvalues k=`=rowsof(SE)'(-1)1 {
-		local se_cf = SE[`k',3]
-		local se_inf = SE[`k',1]
-		local se_sup = SE[`k',2]
-		
-		* Calcular ing_subor solo para observaciones sin categoría
-		quietly replace ing_subor = (ing_t4_cap1 + `cf' - `se_cf'*`htrab_factor' + `cuotas_netas' ///
-			- `tasa'*(`lim_inf' + exen_t4_cap1 + `cuotas_netas')) / `denom' ///
-			if `tiene_ingreso' & categ == ""
-		
-		* Calcular variable auxiliar para verificación
-		quietly replace `ing_grav_subor' = ing_subor - exen_t4_cap1 - `cuotas_netas' if categ == ""
-		
-		* Asignar categoría si cumple condiciones
-		quietly replace categ = "i`j's`k'" ///
-			if `ing_grav_subor' >= `lim_inf' & `ing_grav_subor' <= `lim_sup' ///
-			& `ing_grav_base' >= `se_inf' & `ing_grav_base' <= `se_sup' ///
-			& categ == ""
-		
-		* Asignar subsidio al empleo
-		quietly replace SE = `se_cf'*`htrab_factor' if categ == "i`j's`k'" & tipo_contribuyente == 1
-	}
-}
-
-* Ingreso bruto informales *
-replace ing_subor = ing_t4_cap1 if categ == ""
+quietly summarize factor if imss_alterna == 1, meanonly
+local imss_palt = r(sum)
+replace `ing_grav_base' = imss_ingse if imss_alterna == 1		// quien alterna entre dos renglones del subsidio: el mismo de §6.1
+_hh_bruto `cuotas_netas' `ing_grav_base'
 
 
 **********************
@@ -2225,6 +2344,26 @@ replace ing_subor = ing_t4_cap1 if categ == ""
 g isrE = ing_subor - ing_t4_cap1 - (cuotasTPF - cuotasIMP - cuotasOTR) if formal != 0
 replace isrE = 0 if isrE == .
 label var isrE "ISR retenciones a asalariados"
+
+* Comprobación: el círculo de la base del IMSS cierra, persona por persona.
+*   Qué hace: vuelve a armar la base con el ISR de aquí y la cuota del trabajador ya cobrada (cuotasT), y la compara con sbc. Si la de alguien
+*     difiere más de 1e-9, en proporción, el módulo se detiene. Quien no tiene renglón de tarifa o de subsidio (categ vacío) va con ISR cero.
+*   Por qué: la base se despeja en §6.1 antes de cobrar las cuotas y de calcular este ISR; aquí se confirma que son los mismos.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026.
+*   Dónde se usa: solo aquí. No cambia ninguna cifra; borra las variables de paso de _hh_base_imss.
+tempvar imss_error
+g double `imss_error' = abs(min(max((imss_integra + cond(categ == "", 0, isrE)*imss_parte + cuotasT*imss_descuenta)/dias_cot, `smg'), 25*`smdf')/sbc - 1) ///
+	if inlist(formal, 1, 3, 4, 6) & ing_ss > 0 & ing_ss != .
+quietly count if `imss_error' > 1e-9 & inlist(formal, 1, 3, 4, 6) & ing_ss > 0 & ing_ss != .
+local imss_abiertos = r(N)
+quietly summarize `imss_error', meanonly
+local imss_emax = r(max)
+if `imss_abiertos' > 0 {
+	noisily _log aviso, tipo(GATE) texto("Households: la base del IMSS no cierra con el ISR y las cuotas en `imss_abiertos' registros") ref("Households §6.3") rojo
+	exit 459
+}
+noisily _log aviso, tipo(Nota) texto("Base del IMSS: `imss_vueltas' vueltas, error máximo `=strtrim(string(`imss_emax', "%8.1e"))'; alternan `=strtrim(string(`imss_palt', "%12.0fc"))' personas") ref("Households §6.0")
+drop imss_*
 
 tabstat ing_subor cuotasTPF [aw=factor], stats(sum) f(%25.0fc) by(formal) save
 tempname GROSS
