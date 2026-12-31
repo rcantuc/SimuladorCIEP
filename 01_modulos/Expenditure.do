@@ -266,7 +266,7 @@ local pobtotNacional = r(StatTotal)[1,1]
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama, internet en paquete y sin compra de celular, 31-dic-2026"
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete y sin compra de celular, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -666,16 +666,18 @@ if !`pre_vigente' {
 
 	* Paquetes con internet y alimentos por rama.
 	*   Qué hace: separa de Telecom los paquetes con internet, que pagan solo por la parte gravada, y parte los alimentos de alto contenido
-	*     calórico en tres categorías, una por rama de los Cuadros de Oferta y Utilización, porque cada rama tiene su margen (§6.0).
+	*     calórico en cuatro categorías, una por rama de los Cuadros de Oferta y Utilización, porque cada rama tiene su margen (§6.0).
 	*     3113, dulces: chocolates (A180 a A182), cajetas (A206), ates, jaleas y crema de cacahuate (A207) y golosinas (A209).
+	*     3115, lácteos: helados, nieves y paletas de hielo (A208). Desde el 31-dic-2026.
 	*     3118, panadería: otros productos de repostería (clave 011893, solo desde la ENIGH 2024).
-	*     3119, otras alimentarias: papas (A106), flanes y gelatinas (A205) y helados (A208). Los helados son de la rama 3115, que el archivo
-	*     no trae: van aquí por ser la rama de lo no clasificado. Supuesto declarado.
+	*     3119, otras alimentarias: papas (A106) y flanes y gelatinas (A205).
 	*   Internet solo (R008; 083301 en la ENIGH 2024) y cibercafé (F006): sin IEPS, como ya estaban (LIEPS, artículo 8).
-	*   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú. Dónde se usa: §6. El IVA usa categ_iva y no cambia. *
+	*   Cuándo cambió y quién lo aprobó: 30-dic-2026, y los helados el 31-dic-2026; decisiones de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.
+	*   El IVA usa categ_iva y no cambia. *
 	replace categ_ieps = 13 if categ_ieps == 6 & paq_internet
 	replace categ_ieps = 14 if categ_ieps == 9 & reposteria
-	replace categ_ieps = 15 if (letra == "A" & (num == 106 | num == 205 | num == 208))
+	replace categ_ieps = 15 if (letra == "A" & (num == 106 | num == 205))
+	replace categ_ieps = 16 if (letra == "A" & num == 208)
 	replace categ_ieps = 12 if categ_ieps == .
 	drop paq_internet reposteria
 
@@ -693,7 +695,8 @@ if !`pre_vigente' {
 		12 "Sin IEPS" ///
 		13 "TelecomPaq" ///
 		14 "AltoCal3118" ///
-		15 "AltoCal3119"
+		15 "AltoCal3119" ///
+		16 "AltoCal3115"
 	label values categ_ieps categ_ieps
 
 
@@ -798,7 +801,7 @@ noisily _log linea "Prueba de §2.17: `cant_probados' productos con cuota de IEP
 *   categorías del IVA, el módulo se detiene: no habría un solo tratamiento que aplicarle.
 * Por qué: §6.0 quita el IVA solo a lo que el módulo grava, con la misma clasificación con la que §5.2 lo cobra.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.0. *
-foreach k in 9 14 15 {
+foreach k in 9 14 15 16 {
 	quietly levelsof categ_iva if categ_ieps == `k' & gasto_anual > 0 & gasto_anual < ., local(ivas)
 	local n_ivas : word count `ivas'
 	if `n_ivas' == 0 continue
@@ -1057,6 +1060,9 @@ foreach categ in categ categ_iva categ_ieps {
 				}
 				if "`k'" == "AltoCal3113" {
 					local label = "Alto contenido calórico: dulces"
+				}
+				if "`k'" == "AltoCal3115" {
+					local label = "Alto contenido calórico: helados"
 				}
 				if "`k'" == "AltoCal3118" {
 					local label = "Alto contenido calórico: panadería"
@@ -1470,6 +1476,7 @@ if `anioenigh' >= 2014 {
 		30.0	,		0 			\ /// Alcohol 14+ a 20
 		53.0	,		0 			\ /// Alcohol 20+
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3113
+		8.0		,		0 			\ /// Alto contenido calórico, rama 3115
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3118
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3119
 		25.0	,		0 			\ /// Bebidas energéticas
@@ -1480,8 +1487,8 @@ if `anioenigh' >= 2014 {
 		3.0		,		0 			\ /// Telecomunicaciones
 		3.0		,		0 			) //  Paquetes con internet: la misma tasa, sobre la parte gravada
 	* Cada renglón lleva el nombre de su categoría en la base (strtoname de la etiqueta de categ_ieps, §2.13): §6.2 busca por nombre *
-	matrix rownames IEPST = Cervezas Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor Combustibles ///
-		Juegos Tabaco Telecom TelecomPaq
+	matrix rownames IEPST = Cervezas Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor ///
+		Combustibles Juegos Tabaco Telecom TelecomPaq
 	matrix colnames IEPST = tasa cuota
 }
 
@@ -1509,6 +1516,7 @@ local rama_Alcohol_20 3121
 local rama_Alcohol_20_ 3121
 local rama_BebidasEner 3121
 local rama_AltoCal3113 3113
+local rama_AltoCal3115 3115
 local rama_AltoCal3118 3118
 local rama_AltoCal3119 3119
 
@@ -1643,6 +1651,7 @@ local ley_Cervezas "26.5 0"
 local ley_Alcohol_20 "30 0"
 local ley_Alcohol_20_ "53 0"
 local ley_AltoCal3113 "8 0"
+local ley_AltoCal3115 "8 0"
 local ley_AltoCal3118 "8 0"
 local ley_AltoCal3119 "8 0"
 local ley_BebidasEner "25 0"
@@ -1742,7 +1751,7 @@ noisily _log cuadro col, titulo("IEPS de ley") fmt(%11.3f)
 noisily _log cuadro col, titulo("Hacienda") fmt(%9.3f)
 noisily _log cuadro col, titulo("Ley / Hacienda %") fmt(%9.1f)
 foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
-	"AltoCal: AltoCal3113 AltoCal3118 AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
+	"AltoCal: AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
 	gettoken g miembros : grupo, parse(":")
 	local miembros : subinstr local miembros ":" ""
 	local g_ieps = 0
