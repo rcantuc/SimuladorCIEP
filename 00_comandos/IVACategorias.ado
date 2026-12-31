@@ -1,4 +1,4 @@
-*! IVACategorias v1.1 — IVA por categoría de gasto: cada categoría busca por nombre su renglón de la matriz IVAT
+*! IVACategorias v1.2 — IVA por categoría de gasto: cada categoría busca por nombre su renglón de la matriz IVAT
 *
 * Sintaxis:  IVACategorias [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
 *
@@ -24,6 +24,8 @@
 * v1.1 (30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026): usa el gasto, gas_pc_, en lugar de precio × cant_pc_, que es lo mismo si hay
 *   cantidad. Desde entonces la cantidad queda vacía si la encuesta no la trae, y ahí no hay precio. Sin gasto, el IVA queda vacío, como antes: Gini promedia
 *   por hogar sin esas filas.
+* v1.2 (31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026): devuelve r(gravadas), los nombres de las categorías que tomaron el tratamiento 3.
+*   Expenditure.do §6.0 la usa para quitar el IVA solo a los alimentos gravados al calcular la base del IEPS. El cálculo del IVA no cambia.
 program define IVACategorias, rclass
 	syntax [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
 	if "`generate'" == "" local generate "IVA"
@@ -85,6 +87,7 @@ program define IVACategorias, rclass
 			summarize `generate' [aw=factor] if categs == "`k'", meanonly
 		}
 		local iva_k = r(sum)
+		if `t' == 3 local gravadas `gravadas' `k'
 
 		local nomley "—"
 		local res "—"
@@ -107,6 +110,7 @@ program define IVACategorias, rclass
 		noisily _log cuadro fila "`k'" "`j'" "`nom`t''" "`nomley'" "`iva_k'/1e9" "`res'"
 	}
 	noisily _log cuadro print, titulo("IVA: renglón de IVAT y tratamiento que tomó cada categoría") unidad("`unidad'") ref("`ref'")
+	return local gravadas "`gravadas'"
 	return scalar difiere = `difiere'
 	if `difiere' > 0 {
 		noisily _log aviso, tipo(IMPORTANTE) texto("IVACategorias: `difiere' categoría(s) tomaron un tratamiento distinto del de la ley; el módulo se detiene") ref("`ref'") rojo
