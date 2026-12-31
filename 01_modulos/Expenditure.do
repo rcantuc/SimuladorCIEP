@@ -266,7 +266,7 @@ local pobtotNacional = r(StatTotal)[1,1]
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete y sin compra de celular, 31-dic-2026"
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular y sin hielo ni bebidas sin alcohol, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -415,6 +415,26 @@ if !`pre_vigente' {
 		replace reposteria = 1 if clave == "011893"
 	}
 	else replace paq_internet = 1 if inlist(clave, "R010", "R011")
+
+	** 2.9a-bis Claves de 2024 cuya clave de 2018 no corresponde al producto **
+	* Qué hace: ieps_2024 guarda la categoría del IEPS (los números de §2.13) de las claves de 2024 que la clave de 2018 clasifica mal. Vacía, manda
+	*   la de 2018. Antes de 2024 queda vacía siempre.
+	* Por qué: el INEGI abrió claves nuevas, y al llevarlas a la de 2018 unas cayeron en un producto distinto. Descripciones: INEGI, ENIGH 2024,
+	*   «Catálogo para gastos del hogar» (2025).
+	* Sin IEPS (12): no son cerveza ni bebida alcohólica, y pagaban como tales.
+	*   011862, hielo: iba a A224, cerveza.
+	*   012400, bebidas a base de cacao y chocolate: iba a A223, coñac y brandy.
+	*   012907, otras bebidas no alcohólicas (soya con jugo, coctel de tomate y jarabes): iba a A225, anís.
+	*   POR CONFIRMAR: 012400 y 012907 causan la cuota de las bebidas saborizadas en lo que lleve azúcares añadidos (LIEPS, artículos 2, fracción I,
+	*   inciso G, y 3, fracción XVIII). La encuesta no dice cuáles los llevan.
+	* 021303, «Cerveza light y sin alcohol», sigue en cerveza: incluye la de bajo contenido alcohólico, que paga 26.5 %, y la ley define la cerveza sin
+	*   pedir un mínimo de alcohol (LIEPS, artículo 3, fracción II). La clave no separa la que no lleva alcohol. POR CONFIRMAR.
+	* Cuándo cambió y quién lo aprobó: 31-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+	* Dónde se usa: §2.13. El IVA usa categ_iva y no cambia. *
+	g byte ieps_2024 = .
+	if `anioenigh' >= 2024 {
+		replace ieps_2024 = 12 if inlist(clave, "011862", "012400", "012907")
+	}
 
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
 
@@ -679,7 +699,8 @@ if !`pre_vigente' {
 	replace categ_ieps = 15 if (letra == "A" & (num == 106 | num == 205))
 	replace categ_ieps = 16 if (letra == "A" & num == 208)
 	replace categ_ieps = 12 if categ_ieps == .
-	drop paq_internet reposteria
+	replace categ_ieps = ieps_2024 if ieps_2024 < .		// claves de 2024 mal cruzadas (§2.9a-bis)
+	drop paq_internet reposteria ieps_2024
 
 	label define categ_ieps 1 "Cervezas" ///
 		2 "Alcohol 20" ///
