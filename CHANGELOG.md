@@ -18,6 +18,7 @@ Formato de cada entrada:
 
 ## [Unreleased]
 
+- **Datos — alquiler imputado del INEGI, 2003 a 2025 (31-dic-2026):** `05_scripts/alquiler-imputado-csvm.csv`, de la Cuenta Satélite de Vivienda, para separar la renta cobrada del alquiler imputado. Ningún programa lo lee todavía: no cambia ninguna cifra.
 - **Correcciones — indicadores y portada vuelven a correr (30-dic-2026; rama `noche/indicadores-ultimo-dato`):**
   - **Indicadores toma el año del último dato observado (decisión de Ricardo Cantú).** Pedía el año de valor presente, 2027, y se detenía porque los datos abiertos llegan a agosto de 2026. Ahora el año sale de la serie `XAB`, y el mes del corte sigue en el `.json`. Siguen las dos paradas: una clave sin ese año y una clave que corta en otro mes. Al corte de agosto de 2026: ingresos 23.9, gasto 28.0, endeudamiento 4.1 y deuda 52.5 % del PIB.
   - **La portada lee los resultados de `LIF` en `r()`.** Buscaba escalares que `LIF` ya no registra.

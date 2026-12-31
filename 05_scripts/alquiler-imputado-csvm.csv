@@ -1,0 +1,30 @@
+# alquiler-imputado-csvm.csv — alquiler imputado de las viviendas de uso propio, México, 2003 a 2025. Millones de pesos corrientes. Archivo congelado; separador «;».
+# Para qué: separar, del excedente bruto de los hogares (B.2b), el alquiler imputado de la renta cobrada. Lo leerá Households.do §9.
+# Fuente: INEGI, Cuenta Satélite de Vivienda de México 2025, año base 2018, cifras preliminares, publicada el 17-nov-2026.
+# https://www.inegi.org.mx/contenidos/programas/viviendasat/2018/tabulados/ori/tabulados_CSVM.zip, cuadro CSVM_5, consulta 2026-12-31. sha256 del zip: 50ce60931edb85f0fbf168365f7038a12551531a2a1a862aca6d60204a3fc1bf
+# Identidades comprobadas cada año: excedente = produccion - consumo_intermedio, y excedente = valor agregado con alquiler imputado (CSVM_3) menos sin él (CSVM_8).
+# Revisión: para 2024, la edición de noviembre de 2025 publicaba 1,886,385. excedente_bruto es bruto: no descuenta la depreciación.
+anio;produccion;consumo_intermedio;excedente_bruto
+2003;645285.916;21210.14;624075.776
+2004;689115.84;22520.276;666595.564
+2005;732972.946;23856.098;709116.848
+2006;791236.394;25635.243;765601.151
+2007;845650.795;27288.809;818361.986
+2008;915484.994;29388.421;886096.573
+2009;968026.233;30917.715;937108.518
+2010;1035140.603;32940.323;1002200.28
+2011;1096738.412;34889.689;1061848.723
+2012;1147337.9;36539.248;1110798.652
+2013;1199502.872;38300.785;1161202.087
+2014;1262596.456;40398.344;1222198.112
+2015;1311763.104;41927.703;1269835.401
+2016;1364296.853;43750.865;1320545.988
+2017;1411119.823;45416.903;1365702.92
+2018;1463354.187;47360.225;1415993.962
+2019;1539727.232;49831.351;1489895.881
+2020;1611147.718;52142.322;1559005.396
+2021;1687282.974;54605.098;1632677.876
+2022;1784198.985;57740.208;1726458.777
+2023;1854646.653;60020.018;1794626.635
+2024;1991341.512;64443.16;1926898.352
+2025;2078901.744;67278.853;2011622.891
