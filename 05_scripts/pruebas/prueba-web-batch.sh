@@ -35,6 +35,8 @@
 #   parámetros por omisión). Seis casos: uno estático y cinco corridas de Stata; escribe <evidencia>/regla-de-tres.md.
 #     0  estático, sin Stata: las tasas por omisión del formulario (value= de ISRTASA0..10 en index.php e index-en.php)
 #        son las que usa esta prueba (ISRTASA_HTML de perfilar-web.py). Si alguien cambia una y no la otra, falla aquí.
+#        Desde el 30-dic-2026 también los límites y las cuotas fijas que pinta el formulario, contra 01_modulos/ISR_Tarifa.do:
+#        la página traía los límites de una tarifa anterior y nada lo acusaba.
 #     1  sin cambios: ISR de salarios, de personas físicas y de personas morales, y cuotas del IMSS, dan la cifra de
 #        Hacienda a 1e-9 antes de redondear (línea ISRMOD del log) e iguales a tres decimales (INGRESOS de output.txt).
 #     3  con un cambio: la última tasa de la tarifa pasa a 36. El ISR de salarios y el de personas físicas suben; las
@@ -278,15 +280,33 @@ def tasas_html(path):
     t = open(path, encoding='utf-8', errors='replace').read()
     d = {int(i): v for i, v in re.findall(r'<input[^>]*\bid="ISRTASA(\d+)"[^>]*\bvalue="([^"]*)"', t)}
     return [d.get(i) for i in range(11)]
+def tarifa_html(path):
+    """Límite inferior, límite superior y cuota fija de los once renglones que pinta el formulario; el último no tiene límite superior."""
+    t = open(path, encoding='utf-8', errors='replace').read()
+    n = lambda s: float(s.replace(',', '')) if re.match(r'^[\d,.]+$', s) else None
+    return [tuple(n(x) for x in f) for f in re.findall(r'<td>([\d,.]+)</td>\s*<td>([^<]+)</td>\s*<td class="ISRCUFI">([\d,.]+)</td>', t)]
+def tarifa_do(path):
+    """Lo mismo, de la matriz ISR de 01_modulos/ISR_Tarifa.do (los límites inferiores van escritos como «superior+.01»)."""
+    t = open(path, encoding='utf-8').read()
+    t = t[t.index('matrix ISR ='):]
+    n = lambda s: sum(float(x) for x in re.split(r'(?<!E)\+', s))
+    num = r'([\d.]+(?:E\+\d+|\+[\d.]+)?)'
+    r = [tuple(n(x) for x in f) for f in re.findall(num + r',\s*' + num + r',\s*' + num + r',\s*[\d.]+\s*(?:\\|\))', t)][:11]
+    return [(a, b if b < 1e12 else None, c) for a, b, c in r]
+def misma_tarifa(a, b):
+    igual = lambda x, y: x is y if None in (x, y) else abs(x - y) < 0.005
+    return len(a) == len(b) == 11 and all(igual(x, y) for f, g in zip(a, b) for x, y in zip(f, g))
 L += ['# Regla de tres del submódulo ISR', '', 'Cifras en % del PIB. Tolerancia: 1e-9.', '',
-      '## Caso 0. Las tasas por omisión del formulario son las de la prueba', '']
+      '## Caso 0. La tarifa del formulario es la del módulo', '']
 paginas = [os.path.join(sitio, f) for f in ('index.php', 'index-en.php')]
 if all(os.path.isfile(p) for p in paginas):
-    dif = [os.path.basename(p) for p in paginas if tasas_html(p) != list(pw.ISRTASA_HTML)]
-    casos.append(('0 tasas del formulario', True, not dif, 'iguales en index.php e index-en.php' if not dif else 'difieren en ' + ', '.join(dif)))
-    L += ['Tasas de la prueba: ' + ', '.join(pw.ISRTASA_HTML) + '.', '', 'Resultado: ' + casos[-1][3] + '.', '']
+    tarifa = tarifa_do(os.path.join(os.path.dirname(sitio), '01_modulos', 'ISR_Tarifa.do'))
+    dif = [os.path.basename(p) + ' (tasas)' for p in paginas if tasas_html(p) != list(pw.ISRTASA_HTML)]
+    dif += [os.path.basename(p) + ' (límites o cuotas fijas)' for p in paginas if not misma_tarifa(tarifa_html(p), tarifa)]
+    casos.append(('0 tarifa del formulario', True, not dif, 'tasas, límites y cuotas fijas, iguales en index.php e index-en.php' if not dif else 'difieren en ' + ', '.join(dif)))
+    L += ['Tasas de la prueba: ' + ', '.join(pw.ISRTASA_HTML) + '. Límites y cuotas fijas: `01_modulos/ISR_Tarifa.do`.', '', 'Resultado: ' + casos[-1][3] + '.', '']
 else:
-    casos.append(('0 tasas del formulario', False, False, 'no encuentro index.php o index-en.php en ' + sitio))
+    casos.append(('0 tarifa del formulario', False, False, 'no encuentro index.php o index-en.php en ' + sitio))
     L += ['No corrió: ' + casos[-1][3] + '.', '']
 
 # Caso 1: sin cambios

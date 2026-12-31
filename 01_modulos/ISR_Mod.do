@@ -16,7 +16,8 @@
 **   |                                 |                                                             | corte actual cierra la LIF (ancla_formales = ninguna, CUAD-1 §4)        |
 **   | Declaraciones anuales por rango | Base gravable e ISR causado por rango de ingreso del anio   | La SHCP publica la RECAUDACION por rango de ingreso declarado (ITAN     |
 **   | (SHCP, ITAN)                    |                                                             | 4T, 2019-1+): Households.do §11.2 ancla la obligacion de PF por rango   |
-**   |                                 |                                                             | (obligacion_isrpf_ancla = itan_rangos, 8.16b); el web sigue con factores|
+**   |                                 |                                                             | (obligacion_isrpf_ancla = itan_rangos, 8.16b); el web parte de ella     |
+**   |                                 |                                                             | desde el 30-dic-2026                                                    |
 **   | Factores de empalme             | Cociente LIF / micro por impuesto, leido de la corrida       | Regla de tres (29-dic-2026): cociente = cifra de Hacienda / modulo con  |
 **   |                                 |                                                             | los parametros por omision; master/isr-cocientes.do (CUAD-1 FLAG 29)    |
 **
@@ -30,7 +31,30 @@
 **   | Base | Fuente / institución | Vintage usado | Variables clave | Llave única | Sello |
 **   | master/<anioenigh>/households.dta (base armonizada de Households.do) y escalares de PIBDeflactor | motor | corrida vigente | ing_bruto_tax, exenciones, deducciones, cuotas, formalidad | folioviv foliohog numren | según Households §2 |
 **   | Matrices ISR, SE, DED, PM, CSS_IMSS, CSS_ISSSTE del formulario | ISR_Tarifa.do y SIM.do §4.2–§4.4 (LISR art. 96/152, Anexo 8 RMF; IMSS Informe 2021-2022 Anexo A.4; IFA ISSSTE 2021) | cableadas | tarifa, subsidio al empleo, deducciones, tasa PM, cuotas por ramo | — | amarillo (vintage 2021 para 2024, CUAD-1 §2) |
-**   | master/isr-cocientes.do (cocientes de la regla de tres) | motor: SIM.do §4.4b, este archivo con el argumento calibrar | corrida completa vigente; año del Paquete y fecha dentro del archivo | ISRCoc<concepto>, ISRCocHacienda<concepto>, ISRCocModulo<concepto>, ISRCocAnio, ISRCocFecha | — | sin el archivo o con otro año, el módulo se detiene |
+**   | master/isr-cocientes.do (cocientes de la regla de tres y parámetros vigentes) | motor: SIM.do §4.4b, este archivo con el argumento calibrar | corrida completa vigente; año del Paquete y fecha dentro del archivo | ISRCoc<concepto>, ISRCocHacienda<concepto>, ISRCocModulo<concepto>, ISRCocAnio, ISRCocFecha; matrices ISRVig<matriz> | — | sin el archivo o con otro año, el módulo se detiene |
+**
+** Método, por impuesto.
+**   Qué hace: parte de lo que cada persona paga en el modelo y lo mueve según lo que cambia la ley que pide la persona usuaria.
+**     Salarios          impuesto de ley de los asalariados formales, con la tarifa pedida. Es el cálculo de siempre.
+**     Personas físicas  obligación del modelo (ISRPF: Hacienda fija cuánto se recauda por rango de ingreso, Households.do §11.2) ×
+**                       impuesto de ley con los parámetros pedidos / impuesto de ley con los vigentes, persona por persona.
+**     Personas morales  reparto del modelo entre los dueños, según la propiedad (ISRPM, Households.do §11.3) × tasa pedida / tasa
+**                       vigente, menos lo que cambie el subsidio al empleo.
+**     Informalidad      en salarios, quién entra al corte. En personas físicas y morales, la recaudación completa se mueve como la
+**                       obligación de los formales: la que cabe en el corte pedido / la que cabe en el vigente.
+**   Por qué: hasta el 30-dic-2026 personas físicas y morales salían de aplicar la tarifa y la tasa a la encuesta, el método anterior a
+**     noviembre de 2026; por eso sus cocientes eran 0.17 y 1.57. Ahora quedan cerca de 1: el módulo ya parte de la cifra de Hacienda.
+**   Cuándo cambió y quién lo aprobó: 30-dic-2026. Método: Ricardo Cantú, 7-nov-2026 (decisiones.md, obligacion_isrpf_ancla e
+**     isrpm_incidencia). Cómo entra la informalidad de personas físicas y morales: POR CONFIRMAR, porque el modelo no la mide.
+**   Dónde se usa: ISRPF_Sim e ISRPM_Sim, abajo.
+**
+** Pesos del mismo año.
+**   Qué hace: lleva al año del Paquete lo que llega en pesos del año de la encuesta: salario base, exenciones, deducciones, cuotas,
+**     ingreso de personas físicas y la UMA con que se miden los topes. Factor = inflación (INPC) × productividad por persona en edad laboral
+**     (lambda), los dos de PIBDeflactor.
+**   Por qué: el ingreso ya llega en pesos del Paquete (PerfilesSim.do §5.6). Restarle exenciones de 2024 inflaba la base del impuesto.
+**   Cuándo cambió y quién lo aprobó: 30-dic-2026; criterio de Ricardo Cantú del 28-dic-2026.
+**   Dónde se usa: todo este archivo. La tarifa no se toca: es la vigente (ISR_Tarifa.do).
 **
 ** Regla de tres (FLAG 29 de CUAD-1, cerrado).
 **   Qué hace: para ISR de salarios, ISR de personas físicas, ISR de personas morales y cuotas del IMSS,
@@ -65,7 +89,13 @@ else noisily di _newline(2) in g "  MODULO: " in y "ISR " aniovp
 * de master/isr-cocientes.do antes de calcular nada, para detenerse pronto si falta.
 local fcoc "${SIMROOT}/master/isr-cocientes.do"
 local conceptos "ISRAS ISRPF ISRPM CUOTAS"
+* Parámetros vigentes: ISRVig<matriz>, copia de las seis matrices de SIM.do §4.2 a §4.4. Al calibrar se copian de la memoria, abajo; al
+* estimar vienen en el mismo archivo de cocientes, porque en el sitio la memoria trae los parámetros que pidió la persona.
+local matrices "ISR SE DED PM CSS_IMSS CSS_ISSSTE"
 tempname cISRAS cISRPF cISRPM cCUOTAS rISRAS rISRPF rISRPM rCUOTAS
+foreach m of local matrices {
+	capture matrix drop ISRVig`m'
+}
 if "`modo'" == "calibrar" {
 	foreach k of local conceptos {
 		scalar `c`k'' = 1
@@ -111,6 +141,16 @@ else {
 		}
 		scalar `c`k'' = scalar(ISRCoc`k')
 	}
+	foreach m of local matrices {
+		capture confirm matrix ISRVig`m'
+		if _rc != 0 {
+			di as err "ISR_Mod: archivo de cocientes incompleto."
+			di as err "  Falta la matriz ISRVig`m', los parámetros vigentes."
+			di as err `"  Archivo: `fcoc'."'
+			di as err "  Lo escribe SIM.do §4.4b en la corrida completa que prepara la versión."
+			exit 459
+		}
+	}
 }
 
 
@@ -138,16 +178,20 @@ forvalues k=2(1)`=rowsof(SE)' {
 		matrix SE[`k',2] = SE[`k',1]+.01
 	}
 }
+if "`modo'" == "calibrar" {		// los vigentes son los de esta corrida, con los límites y las cuotas fijas ya calculados
+	foreach m of local matrices {
+		matrix ISRVig`m' = `m'
+	}
+}
 * smdf: la UMA diaria, en pesos.
 *   Qué hace: mide en UMA el salario base de cotización (sbc) para el tope de la cuota social del IMSS, y fija el tope de las
 *     deducciones personales en UMA anuales (smdf × 360, la convención de Households.do).
-*   Qué significa el valor: 108.57 es la UMA diaria de 2024, la misma que Households.do §0 usa con la ENIGH 2024.
-*   Por qué se eligió: sbc y deduc_isr llegan en pesos del año de la encuesta. Households.do los calcula con la ENIGH 2024 y
-*     PerfilesSim.do los guarda en master/perfiles<año>.dta sin actualizarlos; solo ing_bruto_tax, ing_subor e ing_bruto_tpm se
-*     llevan al año del Paquete (PerfilesSim.do §5.6). La UMA tiene que ser del mismo año que lo que mide. Cuando esas variables
-*     se actualicen al año del Paquete, la UMA debe ser la de ese año: decisión pendiente de Ricardo Cantú.
+*   Qué significa el valor: 108.57 es la UMA diaria de 2024, la misma que Households.do §0 usa con la ENIGH 2024. Se lleva al año del
+*     Paquete con el mismo factor que el salario base y las deducciones («Pesos del mismo año», abajo).
+*   Por qué: la UMA tiene que estar en los mismos pesos que lo que mide.
 *   Cuándo cambió y quién lo aprobó: 29-dic-2026. Antes valía 248.93, que es el salario mínimo de 2024 y no la UMA, y el tope de
-*     deducciones se comparaba contra 5 UMA de un día. Método aprobado por Ricardo Cantú el 28-dic-2026.
+*     deducciones se comparaba contra 5 UMA de un día. Método aprobado por Ricardo Cantú el 28-dic-2026. El paso al año del Paquete, el
+*     30-dic-2026, con el criterio de Ricardo Cantú del 28-dic-2026.
 *   Dónde se usa: cuota social del IMSS y «Limitar deducciones», en este archivo. Si la encuesta deja de ser la de 2024, el
 *     módulo se detiene aquí: el valor ya no correspondería.
 local smdf = 108.57
@@ -176,6 +220,22 @@ if `inpc1997_n' != 1 | r(N) != 4 {
 	exit 459
 }
 
+* Pesos del mismo año (qué hace, por qué, cuándo y quién: encabezado).
+*   fpesos: cuántos pesos del Paquete equivalen a un peso de la encuesta. deflatorpp es el INPC con base 1 en el año del Paquete; lambda, la
+*     productividad con base 1 en ese mismo año. Los dos usan los supuestos de SIM.do §2.1 a §2.3, o los que la persona escribió en el sitio.
+tempname fpesos
+PIBDeflactor, nographs nooutput
+summarize deflatorpp if anio == scalar(anioenigh), meanonly
+scalar `fpesos' = 1/r(mean)
+summarize lambda if anio == scalar(anioenigh), meanonly
+scalar `fpesos' = scalar(`fpesos')/r(mean)
+if !(scalar(`fpesos') > 0 & scalar(`fpesos') < .) {
+	di as err "ISR_Mod: sin INPC o productividad de " scalar(anioenigh) " para llevar los pesos de la encuesta al año del Paquete."
+	exit 459
+}
+local smdf = `smdf'*scalar(`fpesos')
+local inpcsocial = `inpcsocial'*scalar(`fpesos')		// la cuota social del ISSSTE, en los mismos pesos
+
 
 *********************
 ** INFORMACIÓN PIB **
@@ -192,7 +252,18 @@ capture use "${SIMROOT}/master/perfiles`=anioPE'.dta", clear
 if _rc != 0 {
 	noisily run "${SIMROOT}/PerfilesSim.do" `=anioPE'
 }
-drop CUOTAS ISRAS ISRPF
+drop CUOTAS ISRAS
+foreach v in ISRPF ISRPM base_isr_pf ing_subor_isr {
+	capture confirm variable `v'
+	if _rc != 0 {
+		di as err "ISR_Mod: master/perfiles" scalar(anioPE) ".dta es de una corrida anterior: no trae `v'."
+		di as err "  Lo escribe PerfilesSim.do: corre SIM.do completo."
+		exit 459
+	}
+}
+foreach v in sbc exen_tot exen_tpm deduc_isr infonavit base_isr_pf ing_subor_isr {
+	replace `v' = `v'*scalar(`fpesos')		// pesos del año del Paquete
+}
 
 if "`modo'" != "calibrar" {
 	noisily tabstat ing_bruto_tax [fw=factor], stat(sum) f(%20.0fc) save
@@ -321,34 +392,60 @@ else replace cuotasTPF = cuotasF + CUOTAS + infonavit	// FLAG-5 (v8.14): como Ho
 *************************/
 ** CALCULO DE ISR FINAL **
 **************************
-g ISR = 0
-label var ISR "ISR (f{c i'}sicas y asalariados)"
-
-g SE = 0
-label var SE "Subsidio al empleo (SIM)"
-
-* Limitar deducciones *
-* Tope de las deducciones personales: lo menor entre DED[1,1] UMA anuales y DED[1,2] por ciento del ingreso (artículo 151, último párrafo,
-* de la Ley del ISR). El año son 360 días, la convención de Households.do. Hasta el 29-dic-2026 faltaba el 360 (ver smdf, arriba).
-replace deduc_isr = `=DED[1,1]'*`smdf'*360 if `=DED[1,1]'*`smdf'*360 <= `=DED[1,2]'/100*ing_bruto_tax & deduc_isr >= `=DED[1,1]'*`smdf'*360
-replace deduc_isr = `=DED[1,2]'/100*ing_bruto_tax if `=DED[1,1]'*`smdf'*360 >= `=DED[1,2]'/100*ing_bruto_tax & deduc_isr >= `=DED[1,2]'/100*ing_bruto_tax
-
-g categF = ""
-forvalues j=`=rowsof(ISR)'(-1)1 {
-	forvalues k=`=rowsof(SE)'(-1)1 {
-		if ISR[`j',1] > SE[`k',2] {
-				continue
-		}
-		replace categF = "J`j'K`k'" ///
-			if (ing_bruto_tax - exen_tot - deduc_isr - CUOTAS) >= ISR[`j',1] ///
-			 & (ing_bruto_tax - exen_tot - deduc_isr - CUOTAS) <= ISR[`j',2] ///
-			 & (ing_bruto_tax - exen_tot - deduc_isr - CUOTAS) >= SE[`k',1] ///
-			 & (ing_bruto_tax - exen_tot - deduc_isr - CUOTAS) <= SE[`k',2]
-
-		replace ISR = ISR[`j',3] + (ISR[`j',4]/100)*(ing_bruto_tax - exen_tot - deduc_isr - CUOTAS - ISR[`j',1]) if categF == "J`j'K`k'"
-		replace SE = SE[`k',3] if categF == "J`j'K`k'"
+* Tres rutinas, para calcular el impuesto de ley dos veces con el mismo código: con los parámetros vigentes y con los que pidió la persona.
+*   _isrmod_cuotas  cuotas de cada persona, trabajador y patrón, en pesos al año: la misma suma que CUOTAS, arriba, a partir de las tasas.
+*   _isrmod_base    base del impuesto: ingreso menos exenciones, deducciones personales y cuotas. Tope de las deducciones: lo menor entre
+*                   DED[1,1] UMA anuales, de 360 días, y DED[1,2] por ciento del ingreso (artículo 151, último párrafo, de la Ley del ISR).
+*   _isrmod_tramos  renglón de la tarifa o de la tabla del subsidio que toca a cada base. Tarifa: cuota fija + tasa × excedente del límite
+*                   inferior. Tabla del subsidio: el monto del renglón.
+*   Por qué: el impuesto de personas físicas y el subsidio se mueven con la razón o la diferencia entre los dos cálculos. Sustituyen al
+*     doble ciclo por renglones de la tarifa y del subsidio, que dejaba sin impuesto a una base caída en el centavo entre dos renglones.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; encargo aprobado por Ricardo Cantú.
+*   Dónde se usa: solo en este bloque.
+capture program drop _isrmod_cuotas
+program define _isrmod_cuotas
+	args nuevo imss issste uma
+	tempname tI tU tE
+	scalar `tI' = 0
+	scalar `tE' = 0
+	forvalues j = 1/6 {
+		scalar `tI' = scalar(`tI') + `imss'[`j',1] + `imss'[`j',2]
 	}
-}
+	forvalues j = 1/7 {
+		scalar `tE' = scalar(`tE') + `issste'[`j',1] + `issste'[`j',2]
+	}
+	scalar `tU' = `imss'[7,1] + `imss'[7,2]
+	g double `nuevo' = sbc*dias_cot*scalar(`tI')/100 if inlist(formal2, 1, 3, 4, 6)
+	replace `nuevo' = `nuevo' + scalar(`tU')/100*`uma'*dias_cot if inlist(formal2, 1, 3, 4, 6) & sbc > 0 & sbc <= 15*`uma'
+	replace `nuevo' = sbc*dias_cot*scalar(`tE')/100 if inlist(formal2, 2, 5)
+	replace `nuevo' = 0 if `nuevo' == .
+end
+capture program drop _isrmod_base
+program define _isrmod_base
+	args nuevo ingreso exentas cuotas ded uma
+	g double `nuevo' = `ingreso' - `exentas' - min(deduc_isr, `ded'[1,1]*`uma'*360, `ded'[1,2]/100*`ingreso') - `cuotas'
+end
+capture program drop _isrmod_tramos
+program define _isrmod_tramos
+	args nuevo base tabla
+	g double `nuevo' = 0
+	forvalues j = 1/`=rowsof(`tabla')' {
+		if colsof(`tabla') == 4 replace `nuevo' = `tabla'[`j',3] + `tabla'[`j',4]/100*(`base' - `tabla'[`j',1]) if `base' >= `tabla'[`j',1] & `base' < .
+		else replace `nuevo' = `tabla'[`j',3] if `base' >= `tabla'[`j',1] & `base' < .
+	}
+end
+
+* Asalariados: impuesto (ISR) y subsidio (SE) con los parámetros pedidos, y subsidio con los vigentes (SEvig).
+tempvar cvig cped bsal bvig SEvig
+_isrmod_cuotas `cvig' ISRVigCSS_IMSS ISRVigCSS_ISSSTE `smdf'
+_isrmod_cuotas `cped' CSS_IMSS CSS_ISSSTE `smdf'
+_isrmod_base `bsal' ing_bruto_tax exen_tot `cped' DED `smdf'
+_isrmod_base `bvig' ing_bruto_tax exen_tot `cvig' ISRVigDED `smdf'
+_isrmod_tramos ISR `bsal' ISR
+label var ISR "ISR (f{c i'}sicas y asalariados)"
+_isrmod_tramos SE `bsal' SE
+label var SE "Subsidio al empleo (SIM)"
+_isrmod_tramos `SEvig' `bvig' ISRVigSE
 
 /*g ing_EITC = (ing_bruto_tax - CUOTAS)/12
 gen EITC = 0
@@ -363,7 +460,15 @@ replace ISR = ISR - EITC*12 if categF != ""*/
 
 ************************
 ** Subsidio al empleo **
+* Factor .1492/.098, POR CONFIRMAR.
+*   Qué hace: multiplica por 1.52 el subsidio que da la tabla.
+*   Qué significan los valores: .1492 es el subsidio para el empleo de 2022 en % del PIB, según el Documento de Renuncias Recaudatorias
+*     2022 de Hacienda (01_modulos/libro/renuncias_recaudatorias_SHCP.csv). .098 no trae fuente en ningún commit: está desde la primera
+*     versión del módulo. Coincide con los 32,841 millones de 2024 (Households.do §0) entre el PIB de 2024, 0.098 %; si es eso, el
+*     factor lleva el subsidio de 2024 al tamaño que tuvo en 2022.
+*   Dónde pesa desde el 30-dic-2026: solo cuando alguien cambia el subsidio, los salarios formales o su base; sin cambios no mueve nada.
 replace SE = SE*.1492/.098
+replace `SEvig' = `SEvig'*.1492/.098
 
 
 ******************
@@ -376,46 +481,95 @@ replace ISRAS_Sim = ISRAS_Sim*scalar(`cISRAS')		// cociente de la regla de tres 
 
 **************************
 ** ISR PERSONAS FISICAS **
-replace formal_fisicas = prop_formal <= (1-DED[1,3]/100) & prop_formal != .
+* Impuesto de ley de personas físicas, con los parámetros vigentes (leyvig) y con los pedidos (leyped).
+*   Qué hace: el cálculo de Households.do §10.1 y §11.2. La base suma los negocios propios (base_isr_pf); el impuesto que no es de
+*     personas físicas es la parte del salario, ing_subor_isr / (base − cuotas), acotada entre 0 y 1.
+*   Por qué: es el impuesto sobre el que el modelo reparte lo que recauda Hacienda.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; método de Ricardo Cantú, 7-nov-2026 (decisiones.md, obligacion_isrpf_ancla).
+tempvar expf leyvig leyped
+g double `expf' = exen_tot + exen_tpm
+foreach p in vig ped {
+	local V = cond("`p'" == "vig", "ISRVig", "")
+	tempvar b`p' t`p' s`p'
+	_isrmod_base `b`p'' base_isr_pf `expf' `c`p'' `V'DED `smdf'
+	_isrmod_tramos `t`p'' `b`p'' `V'ISR
+	g double `s`p'' = ing_subor_isr/(base_isr_pf - `c`p'' - infonavit) if prop_salarios != .
+	replace `s`p'' = cond(`s`p'' == ., 0, min(max(`s`p'', 0), 1))
+	g double `ley`p'' = cond(prop_formal != ., `t`p''*(1 - `s`p''), 0)
+}
+* Obligación con los parámetros pedidos (oblped): la del modelo por leyped / leyvig, persona por persona.
+*   Quien no debe nada con la ley vigente no tiene razón propia. Si el modelo le asigna obligación (la tarifa de 2024 sí le cobraba), se mueve
+*   con la razón de los demás (pfraz). Si con la ley pedida empieza a deber, suma lo que debe por lo que Hacienda recauda, en promedio, de
+*   cada peso del impuesto de ley.
+tempvar oblped
+tempname pfobl pfley pfraz pfvig pfped
+summarize ISRPF [fw=factor], meanonly
+scalar `pfobl' = r(sum)
+summarize `leyvig' [fw=factor], meanonly
+scalar `pfley' = r(sum)
+summarize `leyped' [fw=factor] if `leyvig' > 0, meanonly
+scalar `pfraz' = r(sum)/scalar(`pfley')
+g double `oblped' = cond(`leyvig' > 0, ISRPF*`leyped'/`leyvig', ISRPF*scalar(`pfraz') + `leyped'*scalar(`pfobl')/scalar(`pfley'))
+* Informalidad: la recaudación completa se mueve como el impuesto de ley de quienes caben en el corte, el pedido entre el vigente. El corte es
+* por persona, de mayor a menor probabilidad de ser formal (prop_formal). POR CONFIRMAR: el modelo no mide esta informalidad (SIM.do §4.2).
+summarize `leyvig' [fw=factor] if prop_formal <= (1-ISRVigDED[1,3]/100), meanonly
+scalar `pfvig' = r(sum)
+summarize `leyvig' [fw=factor] if prop_formal <= (1-DED[1,3]/100), meanonly
+scalar `pfped' = r(sum)
 
-g ISRPF_Sim = ISR*(1-(ing_subor+cuotasTPF)/(ing_bruto_tax))
-replace ISRPF_Sim = 0 if formal_fisicas == 0
+g double ISRPF_Sim = `oblped'*scalar(`pfped')/scalar(`pfvig')
+replace ISRPF_Sim = 0 if ISRPF_Sim == .
 replace ISRPF_Sim = ISRPF_Sim*scalar(`cISRPF')		// cociente de la regla de tres (1 al calibrar)
 
 
 **************************
 ** ISR PERSONAS MORALES **
-replace formal_morales = prop_moral <= (1-PM[1,2]/100) & prop_moral != .
+* Reparto del modelo entre los dueños (ISRPM), por la tasa pedida entre la vigente.
+*   Informalidad: igual que en personas físicas, con la utilidad gravable de los negocios propios (ing_bruto_tpm − exen_tpm) y el corte de
+*     prop_moral. Es la respuesta que ya tenía el módulo. POR CONFIRMAR: el modelo no mide la informalidad de las sociedades (SIM.do §4.2).
+*   Subsidio al empleo: se resta solo lo que cambia frente al vigente, en proporción a lo que paga cada dueño. La recaudación de la que se
+*     parte ya es la observada, con el subsidio vigente descontado. Antes se restaba completo y luego se multiplicaba por 1.57.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; método de Ricardo Cantú, 7-nov-2026 (decisiones.md, isrpm_incidencia).
+tempname SE SEtotvig pmobl pmvig pmped
+summarize SE [fw=factor] if formal_asalariados == 1, meanonly
+matrix `SE' = r(sum)
+summarize `SEvig' [fw=factor] if prop_salarios <= (1-ISRVigDED[1,4]/100), meanonly
+scalar `SEtotvig' = r(sum)
+summarize ISRPM [fw=factor], meanonly
+scalar `pmobl' = r(sum)
+tempvar utilidad
+g double `utilidad' = ing_bruto_tpm - exen_tpm
+summarize `utilidad' [fw=factor] if prop_moral <= (1-ISRVigPM[1,2]/100), meanonly
+scalar `pmvig' = r(sum)
+summarize `utilidad' [fw=factor] if prop_moral <= (1-PM[1,2]/100), meanonly
+scalar `pmped' = r(sum)
 
-tabstat SE [fw=factor] if formal_asalariados == 1, stat(sum) f(%20.0fc) save
-tempname SE
-matrix `SE' = r(StatTotal)
-capture drop SE_empresas
-Distribucion SE_empresas, relativo(ing_bruto_tpm) macro(`=`SE'[1,1]')
-
-g ISRPM_Sim = (ing_bruto_tpm-exen_tpm)*PM[1,1]/100 - SE_empresas if formal_morales == 1
+g double ISRPM_Sim = ISRPM*(PM[1,1]/ISRVigPM[1,1]*scalar(`pmped')/scalar(`pmvig') - (`SE'[1,1] - scalar(`SEtotvig'))/scalar(`pmobl'))
 replace ISRPM_Sim = 0 if ISRPM_Sim == .
 replace ISRPM_Sim = ISRPM_Sim*scalar(`cISRPM')		// cociente de la regla de tres (1 al calibrar)
 
 
 *****************
 ** CUOTAS IMSS **
-g CUOTAS_Sim = CUOTASIMSS*scalar(`cCUOTAS') if formal2 == 1	// sin retiro, como la Ley de Ingresos; cociente de la regla de tres (1 al calibrar)
+* Entre fpesos: la recaudación de cuotas sigue en pesos del año de la encuesta y su cociente no cambia; se mide aparte (encargo aprobado por
+* Ricardo Cantú, 30-dic-2026). No altera ningún resultado del sitio: el factor es el mismo para todos y el cociente lo absorbería.
+g CUOTAS_Sim = CUOTASIMSS/scalar(`fpesos')*scalar(`cCUOTAS') if formal2 == 1	// sin retiro, como la Ley de Ingresos; cociente de la regla de tres (1 al calibrar)
 
 
 ***************
 ** ISR TOTAL **
 
 * Results *
-tabstat ISRAS_Sim [fw=factor] if formal_asalariados == 1, stat(sum) f(%25.2fc) save
+* Sin condición de formalidad: ISRAS_Sim ya vale cero para los informales, y con 100 % de informalidad no quedaría a quién sumar (r(2000)).
+tabstat ISRAS_Sim [fw=factor], stat(sum) f(%25.2fc) save
 tempname SIMTAXS
 matrix `SIMTAXS' = r(StatTotal)
 
-tabstat ISRPF_Sim [fw=factor] if formal_fisicas == 1, stat(sum) f(%25.2fc) save
+tabstat ISRPF_Sim [fw=factor], stat(sum) f(%25.2fc) save
 tempname SIMTAX
 matrix `SIMTAX' = r(StatTotal)
 
-tabstat ISRPM_Sim [fw=factor] if formal_morales == 1, stat(sum) f(%25.2fc) save
+tabstat ISRPM_Sim [fw=factor], stat(sum) f(%25.2fc) save
 tempname SIMTAXM
 matrix `SIMTAXM' = r(StatTotal)
 
@@ -471,9 +625,24 @@ if "`modo'" == "calibrar" {
 		file write `fh' "scalar ISRCocModulo`k' = " %21x (scalar(`r`k'')) "   // " %12.6f (scalar(`r`k'')) " % del PIB" _n
 		file write `fh' "scalar ISRCoc`k' = " %21x (scalar(`c`k'')) "   // " %12.9f (scalar(`c`k'')) _n
 	}
+	* Parámetros vigentes: las seis matrices de SIM.do §4.2 a §4.4, un renglón por línea y en hexadecimal. En el sitio la memoria trae los que
+	* pidió la persona; sin estas copias no habría contra qué medir su cambio. 30-dic-2026; encargo aprobado por Ricardo Cantú.
+	file write `fh' "* Parámetros vigentes (SIM.do §4.2 a §4.4): ISR_Mod.do mide contra ellos el cambio que pide la persona." _n
+	foreach m of local matrices {
+		forvalues i = 1/`=rowsof(ISRVig`m')' {
+			file write `fh' "matrix ISRVig`m' = " (cond(`i' == 1, "", "ISRVig`m' \ ")) "("
+			forvalues j = 1/`=colsof(ISRVig`m')' {
+				file write `fh' (cond(`j' == 1, "", ", ")) %21x (ISRVig`m'[`i',`j'])
+			}
+			file write `fh' ")" _n
+		}
+	}
 	file close `fh'
 	matrix ISR = `ISRllego'
 	matrix SE = `SEllego'
+	foreach m of local matrices {
+		matrix drop ISRVig`m'
+	}
 
 	noisily _log cuadro clear
 	noisily _log cuadro col, titulo("Concepto") flex

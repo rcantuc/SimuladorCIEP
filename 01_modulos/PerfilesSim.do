@@ -248,6 +248,14 @@ noisily _perfil_grupo gastoanualTOT, anio(`1')
 
 
 ** 5.6 (*) Ingresos para el módulo ISR **
+* ing_subor_isr: la remuneración de asalariados tal como sale de Households.do, en pesos del año de la encuesta, antes de llevarla al total del
+*   Paquete en las líneas de abajo.
+*   Por qué: ISR_Mod.do calcula el impuesto de ley de personas físicas como Households.do §11.2, sobre base_isr_pf, que está en esos pesos.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; encargo aprobado por Ricardo Cantú, con el método de personas físicas del 7-nov-2026.
+*   Dónde se usa: solo ISR_Mod.do. Viaja con base_isr_pf en master/perfiles<año>.dta.
+g double ing_subor_isr = ing_subor
+label var ing_subor_isr "Remuneración de asalariados, pesos del año de la encuesta (ISR_Mod.do)"
+
 Distribucion ing_bruto_tax, relativo(ing_bruto_tax) macro(`=`Yl'+`MixK'')
 label var ing_bruto_tax "Ingresos laborales"
 noisily _perfil_grupo ing_bruto_tax, anio(`1')
@@ -629,7 +637,7 @@ keep ISRAS ISRPF CUOTAS ISRPM OTROSK FMP PEMEX CFE IMSS ISSSTE IVA IEPSNP IEPSP 
 	Pension* Educacion Salud IngBasico Pension_AM Otros_gastos Otras_inversiones Federalizado Energia infra_entidad /// Gastos
 	folio* numren edad sexo factor decil escol formal* ingbrutotot rural grupoedad /// Perfiles.ado
 	disc* gas_pc_Salu asis_esc tipoesc nivel inst_* ing_jubila jubilado /// GastoPC.ado
-	sbc dias_cot cuotasTPF infonavit deduc_isr ing_bruto_tax *_tpm exen_tot prop* ing_subor // ISR_Mod.do (infonavit: FLAG-5 v8.14, cuotasTPF del web = batch; dias_cot: días cotizados, Households.do §6.1, 29-dic-2026)
+	sbc dias_cot cuotasTPF infonavit deduc_isr ing_bruto_tax *_tpm exen_tot prop* ing_subor base_isr_pf ing_subor_isr // ISR_Mod.do (infonavit: FLAG-5 v8.14, cuotasTPF del web = batch; dias_cot: días cotizados, Households.do §6.1, 29-dic-2026; base_isr_pf e ing_subor_isr: ISR de personas físicas, 30-dic-2026)
 save "${SIMROOT}/master/perfiles`1'.dta", replace
 
 

@@ -12,7 +12,7 @@
 **   | Parámetro | Default | Alternativas | FLAG | Memo | Qué cambia si se mueve |
 **   | IVAT[1] tasa general | 16 | la que fije el formulario | — | SIM.do §4.5 | base × tasa |
 **   | IVAT[2..12] tratamiento por rubro (1 tasa cero, 2 exento, 3 gravado) | alimentos 1, alquiler 2, canasta básica 1, educación 2, consumo fuera del hogar 3, mascotas 3, medicinas 1, toallas sanitarias 1, otros 3, transporte local 2, transporte foráneo 3 | 1 / 2 / 3 por rubro | — | SIM.do §4.5 | qué rubros gravan |
-**   | IVAT[13] evasión e informalidad (%) | 23.1 | input [0–100] | se recalibra y documenta cada vez que cambie lo que mueve el cierre (perfiles, PIB del SCN, recaudación); nunca se hereda a ciegas | runbook §9.6; Expenditure.do §5 «Informalidad %» (recalibrado 2026-10-06: 22.96 → 23.14 por la revisión del PIB 2024) | IVA potencial × (1 − informalidad) |
+**   | IVAT[13] evasión e informalidad (%) | la que mide Expenditure.do §5.3, a un decimal | input [0–100] | desde el 30-dic-2026 SIM.do §4.2 la lee de cada corrida completa; antes se copiaba a mano | runbook §9.6; Expenditure.do §5 «Informalidad %» | IVA potencial × (1 − informalidad) |
 **   IVA por nombre (29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»): cada categoría busca su renglón de IVAT por
 **   nombre, con IVACategorias.ado, la misma rutina de Expenditure.do §5.2. El orden de IVAT no cambia: es el contrato del formulario y de output.txt.
 **   Antes el renglón 11, transporte local, se aplicaba al transporte foráneo, y el 12 al local.

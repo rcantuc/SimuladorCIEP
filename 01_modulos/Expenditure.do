@@ -16,7 +16,7 @@
 ****   | Recaudacion por impuesto (LIF)   | Recaudacion observada por impuesto del anio de la encuesta  | LIF por divCIEP/divSIM; §1.2 lee IEPS no petrolero de divCIEP (24.075)|
 ****   |                                  |                                                              | y TasasEfectivas de divSIM (224.780): CUAD-1 iepsnp_macro             |
 ****   | Valor agregado del ultimo        | Proporcion del precio final que es valor agregado del        | Censo Economico (VACB/PBT por clase SCIAN, §2.7): base del IVA        |
-****   | eslabon (Censo Economico)        | vendedor, para la base del IVA micro                         | micro; la «informalidad» 23.1 % (IVAT[13]) es el cociente micro/LIF   |
+****   | eslabon (Censo Economico)        | vendedor, para la base del IVA micro                         | micro; la «informalidad» de §5.3 (IVAT[13]) es el cociente micro/LIF  |
 ****
 **** §4 Decisiones (sesión log-legible, 2026-11-09): los parámetros firmados del consumo y del IEPS se describen aquí; SIM.do §0.8b solo los
 **** declara en una línea y §0.9 imprime el cuadro con FLAG si el valor no es el firmado. La primera alternativa es la firmada.
@@ -1357,6 +1357,9 @@ noisily _log cuadro print, titulo("C. IVA: base micro ENIGH vs recaudación LIF;
 
 save "${SIMROOT}/master/`anioenigh'/categ_iva.dta", replace
 collapse (sum) IVA, by(folioviv foliohog numren)
+* Evasión e informalidad del IVA: la fila «Informalidad %» de §5.3, por ciento del IVA que da la ley que no se recauda. La lee SIM.do §4.5
+* (IVAT[13,1]) y de ahí el formulario del sitio; antes se copiaba a mano. 30-dic-2026; encargo aprobado por Ricardo Cantú. *
+char _dta[InformalidadIVA] "`=string(scalar(DifIVA), "%21.16g")'"
 save "${SIMROOT}/master/`anioenigh'/consumption_categ_iva.dta", replace
 
 
