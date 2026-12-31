@@ -288,9 +288,37 @@ escalar pctpib IMPORTPIB =   0.590 					// Importaciones
 *   Dónde se usa: §4.4b (cocientes de la regla de tres), output.do (llaves ISRTASA, ISRCUFI e ISRSUBS) y Web.Stata.do §3.1.2.
 run "${SIMROOT}/01_modulos/ISR_Tarifa.do"
 
+* Informalidad que mide el modelo: la de asalariados (DED[1,4], aquí) y la evasión e informalidad del IVA (IVAT[13,1], §4.5).
+*   Qué hace: las lee de los productos de §3 y las redondea: a dos decimales la de asalariados y a uno la del IVA (runbook §9.6). Son los
+*     valores por omisión del formulario del sitio, que los devuelve tal como los muestra.
+*   Qué significan los valores: infsal, por ciento de los asalariados que no cotiza en el IMSS ni en el ISSSTE (Households.do §11.1;
+*     característica InformalidadSalarios de master/perfiles<año>.dta). infiva, por ciento del IVA que da la ley que no se recauda
+*     (Expenditure.do §5.3; característica InformalidadIVA de consumption_categ_iva.dta).
+*   Por qué: estaban escritas a mano, 21.06 y 23.1, y caducaban con cada cambio de la encuesta o del método.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; encargo aprobado por Ricardo Cantú.
+*   Dónde se usa: ISR_Mod.do, IVA_Mod.do y output.do (llaves ISRDEDU e IVA). Sin esos valores, SIM.do se detiene: hay que correr §3.
+* POR CONFIRMAR, siguen a mano porque el modelo no mide lo que pide el formulario:
+*   76.84, personas físicas: el modelo solo sabe qué parte de la base de personas físicas no paga ISR (asisFORMALFisicas), y ahí cuenta
+*     también a quien no debe nada.
+*   66.53, personas morales (§4.3): el impuesto es de las sociedades y se reparte entre sus dueños; el modelo no mide su informalidad.
+tempname fcar
+frame create `fcar'
+frame `fcar' {
+	use folioviv in 1 using "${SIMROOT}/master/perfiles`=anioPE'.dta", clear
+	local infsal = strtrim(string(real("`: char _dta[InformalidadSalarios]'"), "%9.2f"))
+	use folioviv in 1 using "${SIMROOT}/master/`=anioenigh'/consumption_categ_iva.dta", clear
+	local infiva = strtrim(string(real("`: char _dta[InformalidadIVA]'"), "%9.1f"))
+}
+frame drop `fcar'
+if real("`infsal'") >= . | real("`infiva'") >= . {
+	di as err "SIM.do §4.2: falta la informalidad que mide el modelo (asalariados: `infsal'; IVA: `infiva')."
+	di as err "  La escriben Households.do y Expenditure.do: corre §3 completo."
+	exit 459
+}
+
 		* Artículo 151, último párrafo (LISR) *
-*            Ex. SS.MM.	Ex. 	% ing. gravable		% Informalidad PF	% Informalidad Salarios
-matrix DED = (5,		15,			76.84, 			21.06)
+*            Ex. UMA	Ex. 	% ing. gravable		% Informalidad PF	% Informalidad Salarios
+matrix DED = (5,		15,			76.84, 			`infsal')
 
 
 ** 4.3 Artículo 9, primer párrafo (LISR) **
@@ -336,7 +364,8 @@ matrix CSS_ISSSTE = ///
 *   de esta corrida: no toca los escalares de §4.1, ni las matrices, ni users/$id.
 * Qué significan los valores: para ISR de salarios, de personas físicas y de personas morales, y cuotas del IMSS,
 *   cociente = cifra de Hacienda de §4.1 / resultado del módulo con los parámetros por omisión. El archivo guarda los tres, el año
-*   del Paquete y la fecha, con precisión completa.
+*   del Paquete y la fecha, con precisión completa. Desde el 30-dic-2026 guarda también las matrices de §4.2 a §4.4: son los
+*   parámetros vigentes contra los que ISR_Mod.do mide el cambio que pide la persona en el sitio.
 * Por qué: cuando alguien cambia el ISR en el sitio, ISR_Mod.do calcula con la tarifa y multiplica por ese cociente; así, sin
 *   cambios, el sitio da la cifra de Hacienda. Antes los cuatro cocientes estaban escritos a mano en ISR_Mod.do y caducaron.
 * Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026 («Va la regla de tres»).
@@ -372,7 +401,7 @@ matrix IVAT = (16 \     ///  1  Tasa general
 	3  \     							/// 10  Otros, idem
 	2  \     							/// 11  Transporte local, idem
 	3  \     							/// 12  Transporte foraneo, idem
-	23.1)   							//  13  Evasion e informalidad IVA, input[0-100]: recalibrado 2026-10-06 (Expenditure.do §5 "Informalidad %"; runbook-deploys-ciep.md §9.6)
+	`infiva')   							//  13  Evasion e informalidad IVA, input[0-100]: la mide Expenditure.do §5.3 y se lee en §4.2 (30-dic-2026; runbook §9.6)
 
 
 ** 4.6 Parámetros: IEPS **

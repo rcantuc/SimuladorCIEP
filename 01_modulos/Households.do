@@ -2951,12 +2951,18 @@ local n_base = r(StatTotal)[1,1]
 * 8.16b (informalidad = corte): el corte SE APLICA; hasta v8.15.3 formal_asalariados se calculaba y no tocaba ISR_asalariados *
 replace ISR_asalariados = 0 if formal_asalariados == 0
 
-tabstat prop_salarios if formal_asalariados == 1, stat(max) save
-tempname FORAS
-matrix `FORAS' = r(StatTotal)
+* Informalidad asalariada: por ciento de los asalariados que queda fuera del corte.
+*   Qué hace: 100 × (1 − formales / asalariados de 16 años o más con sueldo en la encuesta). Con ancla_formales = imss, los formales son los
+*     cotizantes del IMSS y del ISSSTE.
+*   Por qué: antes era 1 menos el mayor prop_salarios entre los formales. prop_salarios ordena primero a quien declara seguridad social, y
+*     el corte ordena solo por la probabilidad: no son el mismo orden, y el resultado no era la parte de personas fuera del corte.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; encargo aprobado por Ricardo Cantú: el formulario del sitio lee lo que mide el modelo.
+*   Dónde se usa: este aviso, el escalar asisFORMALSalarios y la característica InformalidadSalarios de households.dta, que por
+*     master/perfiles<año>.dta llega a SIM.do §4.2 (DED[1,4]). No entra a ningún cálculo de este módulo.
+local informalidad_salarios = (1 - `n_formales'/`n_base')*100
 
-noisily _log aviso, tipo(SUPUESTO) texto("Formales: los `=strtrim(string(`n_formales', "%12.0fc"))' de mayor p (ancla `ancla_f', base `=strtrim(string(`n_base', "%12.0fc"))'); informalidad asalariada `=strtrim(string((1-`FORAS'[1,1])*100, "%6.2f"))' %")
-escalar pct asisFORMALSalarios = (1-`FORAS'[1,1])*100
+noisily _log aviso, tipo(SUPUESTO) texto("Formales: los `=strtrim(string(`n_formales', "%12.0fc"))' de mayor p (ancla `ancla_f', base `=strtrim(string(`n_base', "%12.0fc"))'); informalidad asalariada `=strtrim(string(`informalidad_salarios', "%6.2f"))' %")
+escalar pct asisFORMALSalarios = `informalidad_salarios'
 escalar mxn ISRSalarios = `ISRSalarios'
 escalar mxn ISRASObligacion = `oblig_total'
 escalar mxn ISRASObligacionFormales = `oblig_formales'
@@ -3612,6 +3618,7 @@ char _dta[TaltimirSal] "`=string(TaltimirSal, "%21.16g")'"
 char _dta[TaltimirSelf] "`=string(TaltimirSelf, "%21.16g")'"
 char _dta[TaltimirHouse] "`=string(TaltimirHouse, "%21.16g")'"
 char _dta[TaltimirROWTrans] "`=string(TaltimirROWTrans, "%21.16g")'"
+char _dta[InformalidadSalarios] "`=string(`informalidad_salarios', "%21.16g")'"	// §11.1; la lee SIM.do §4.2 (30-dic-2026)
 save "${SIMROOT}/master/`anioenigh'/households.dta", replace
 
 

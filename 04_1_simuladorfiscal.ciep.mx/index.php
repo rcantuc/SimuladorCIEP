@@ -2843,8 +2843,8 @@ if ($deployed_version !== "") {
 							  </tr>
 							  <tr>
 								 <td>0.01</td>
-								 <td>8,952.49</td>
-								 <td class="ISRCUFI">0.0</td>
+								 <td>10,135.11</td>
+								 <td class="ISRCUFI">0.00</td>
 								 <td class="numeros"><span class="destacado">
 								   <div class="macro-control">
 										<button type="button" class="btn-macro btn-down" data-target="ISRTASA0">−</button>
@@ -2854,9 +2854,9 @@ if ($deployed_version !== "") {
 								 </span></td>
 							  </tr>
 							  <tr>
-								 <td>8,952.50</td>
-								 <td>75,984.55</td>
-								 <td class="ISRCUFI">148.51</td>
+								 <td>10,135.12</td>
+								 <td>86,022.11</td>
+								 <td class="ISRCUFI">194.59</td>
 								 <td class="numeros"><span class="destacado">
 								   <div class="macro-control">
 										<button type="button" class="btn-macro btn-down" data-target="ISRTASA1">−</button>
@@ -2866,9 +2866,9 @@ if ($deployed_version !== "") {
 								 </span></td>
 							  </tr>
 								  <tr>
-								 <td>75,984.56</td>
-								 <td>133,536.07</td>
-								 <td class="ISRCUFI">3855.14</td>
+								 <td>86,022.12</td>
+								 <td>151,176.19</td>
+								 <td class="ISRCUFI">5051.37</td>
 								 <td class="numeros"><span class="destacado">
 								   <div class="macro-control">
 										<button type="button" class="btn-macro btn-down" data-target="ISRTASA2">−</button>
@@ -2880,9 +2880,9 @@ if ($deployed_version !== "") {
 
 
 							  <tr>
-								 <td>133,536.08</td>
-								 <td>155,229.80</td>
-								 <td class="ISRCUFI">9265.20</td>
+								 <td>151,176.20</td>
+								 <td>175,735.66</td>
+								 <td class="ISRCUFI">12140.13</td>
 								 <td class="numeros"><span class="destacado">
 								   <div class="macro-control">
 										<button type="button" class="btn-macro btn-down" data-target="ISRTASA3">−</button>
@@ -2892,9 +2892,9 @@ if ($deployed_version !== "") {
 								 </span></td>
 							  </tr>
 							  <tr>
-								 <td>155,229.81</td>
-								 <td>185,852.57</td>
-								 <td class="ISRCUFI">12264.16</td>
+								 <td>175,735.67</td>
+								 <td>210,403.69</td>
+								 <td class="ISRCUFI">16069.64</td>
 								 <td class="numeros"><span class="destacado">
 								   <div class="macro-control">
 										<button type="button" class="btn-macro btn-down" data-target="ISRTASA4">−</button>
@@ -2904,9 +2904,9 @@ if ($deployed_version !== "") {
 								 </span></td>
 							  </tr>
 							  <tr>
-								 <td>185,852.58</td>
-								 <td>374,837.88</td>
-								 <td class="ISRCUFI">17005.47</td>
+								 <td>210,403.70</td>
+								 <td>424,353.97</td>
+								 <td class="ISRCUFI">22282.14</td>
 								 <td class="numeros"><span class="destacado">
 								   <div class="macro-control">
 										<button type="button" class="btn-macro btn-down" data-target="ISRTASA5">−</button>
@@ -2916,9 +2916,9 @@ if ($deployed_version !== "") {
 								 </span></td>
 							  </tr>
 							  <tr>
-							    <td>374,837.89</td>
-							    <td>590,795.99</td>
-							    <td class="ISRCUFI">51883.01</td>
+							    <td>424,353.98</td>
+							    <td>668,840.14</td>
+							    <td class="ISRCUFI">67981.92</td>
 							    <td class="numeros"><span class="destacado">
 							      <div class="macro-control">
 									<button type="button" class="btn-macro btn-down" data-target="ISRTASA6">−</button>
@@ -2928,9 +2928,9 @@ if ($deployed_version !== "") {
 							    </span></td>
 						     </tr>
 							  <tr>
-							    <td>590,796.00</td>
-							    <td>1,127,926.84</td>
-							    <td class="ISRCUFI">95768.74</td>
+							    <td>668,840.15</td>
+							    <td>1,276,925.98</td>
+							    <td class="ISRCUFI">125485.07</td>
 							    <td class="numeros"><span class="destacado">
 							      <div class="macro-control">
 									<button type="button" class="btn-macro btn-down" data-target="ISRTASA7">−</button>
@@ -2940,9 +2940,9 @@ if ($deployed_version !== "") {
 							    </span></td>
 						     </tr>
 							  <tr>
-							    <td>1,127,926.85</td>
-							    <td>1,503,902.46</td>
-							    <td class="ISRCUFI">234993.95</td>
+							    <td>1,276,925.99</td>
+							    <td>1,702,567.97</td>
+							    <td class="ISRCUFI">307910.81</td>
 							    <td class="numeros"><span class="destacado">
 							      <div class="macro-control">
 									<button type="button" class="btn-macro btn-down" data-target="ISRTASA8">−</button>
@@ -2952,9 +2952,9 @@ if ($deployed_version !== "") {
 							    </span></td>
 						     </tr>
 							  <tr>
-							    <td>1,503,902.47</td>
-							    <td>4,511,707.37</td>
-							    <td class="ISRCUFI">338944.34</td>
+							    <td>1,702,567.98</td>
+							    <td>5,107,703.92</td>
+							    <td class="ISRCUFI">444116.23</td>
 							    <td class="numeros"><span class="destacado">
 							      <div class="macro-control">
 									<button type="button" class="btn-macro btn-down" data-target="ISRTASA9">−</button>
@@ -2965,9 +2965,9 @@ if ($deployed_version !== "") {
 						     </tr>
 
 							 <tr>
-							    <td>4,511,707.38</td>
+							    <td>5,107,703.93</td>
 							    <td>En adelante</td>
-							    <td class="ISRCUFI">1222522.76</td>
+							    <td class="ISRCUFI">1601862.46</td>
 							    <td class="numeros"><span class="destacado">
 							      <div class="macro-control">
 									<button type="button" class="btn-macro btn-down" data-target="ISRTASA10">−</button>
@@ -3258,7 +3258,7 @@ if ($deployed_version !== "") {
           </tr>
           <tr>
           <td>
-          <p class="p1"><span>Cuota social -- hasta 25 UMA --</span></p>
+          <p class="p1"><span>Cuota social -- hasta 15 UMA --</span></p>
           </td>
           <td class=" "><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS18">−</button><input type="text" id="CSSIMSS18" name="CSSIMSS18" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS18">+</button></div></td>
           <td class="ISRCUFIb"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS19">−</button><input type="text" id="CSSIMSS19" name="CSSIMSS19" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS19">+</button></div></td>
