@@ -43,7 +43,7 @@
 **     Informalidad      en salarios, quién entra al corte. En personas físicas y morales, la recaudación completa se mueve como la
 **                       obligación de los formales: la que cabe en el corte pedido / la que cabe en el vigente.
 **   Por qué: hasta el 30-dic-2026 personas físicas y morales salían de aplicar la tarifa y la tasa a la encuesta, el método anterior a
-**     noviembre de 2026; por eso sus cocientes eran 0.17 y 1.57. Ahora quedan cerca de 1: el módulo ya parte de la cifra de Hacienda.
+**     noviembre de 2026; por eso sus cocientes eran 0.17 y 1.57. Ahora quedan en 1.02: el módulo ya parte de la cifra de Hacienda.
 **   Cuándo cambió y quién lo aprobó: 30-dic-2026. Método: Ricardo Cantú, 7-nov-2026 (decisiones.md, obligacion_isrpf_ancla e
 **     isrpm_incidencia). Cómo entra la informalidad de personas físicas y morales: POR CONFIRMAR, porque el modelo no la mide.
 **   Dónde se usa: ISRPF_Sim e ISRPM_Sim, abajo.
