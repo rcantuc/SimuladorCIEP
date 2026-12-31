@@ -101,6 +101,10 @@
 ****                               Qué hace: las claves de 2024 que la de 2018 lleva a otro producto toman su categoría de la descripción del
 ****                               INEGI (§2.9a-bis). Por qué: el hielo pagaba como cerveza y los juegos con apuestas no pagaban.
 ****                               Dónde se usa: categ_ieps (§2.13), el precio del gas LP (§2.16) y el IEPS (§6). El IVA no cambia.
+****   Cereales y panadería        decisión de Ricardo Cantú del 31-dic-2026; cambió el 31-dic-2026.
+****                               Qué hace: galletas dulces, pan dulce empaquetado, pasteles empaquetados y cereales para el desayuno pagan 8 %, en
+****                               todas las encuestas (§2.13). Por qué: son alimentos preparados a base de cereales (LIEPS, artículo 2, fracción I,
+****                               inciso J, numeral 8) y no pagaban. Dónde se usa: IEPS (§6). El IVA no cambia: siguen a tasa cero.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -284,8 +288,8 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   categorías del IEPS de §2.13; si no, se rehacen.
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
-* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular y claves de 2024 por su descripción, 31-dic-2026"
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Dónde se usa: aquí y en §3. *
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -721,10 +725,10 @@ if !`pre_vigente' {
 
 	* Paquetes con internet y alimentos por rama.
 	*   Qué hace: separa de Telecom los paquetes con internet, que pagan solo por la parte gravada, y parte los alimentos de alto contenido
-	*     calórico en cuatro categorías, una por rama de los Cuadros de Oferta y Utilización, porque cada rama tiene su margen (§6.0).
+	*     calórico en categorías por rama de los Cuadros de Oferta y Utilización, porque cada rama tiene su margen (§6.0).
 	*     3113, dulces: chocolates (A180 a A182), cajetas (A206), ates, jaleas y crema de cacahuate (A207) y golosinas (A209).
 	*     3115, lácteos: helados, nieves y paletas de hielo (A208). Desde el 31-dic-2026.
-	*     3118, panadería: otros productos de repostería (clave 011893, solo desde la ENIGH 2024).
+	*     3118, panadería: otros productos de repostería (clave 011893, solo desde la ENIGH 2024). Con el pan dulce y los pasteles empaquetados, abajo.
 	*     3119, otras alimentarias: papas (A106) y flanes y gelatinas (A205). En 2024, también las botanas de cereal y de semillas (§2.9a-bis).
 	*   Internet solo (R008; 083301 en la ENIGH 2024) y cibercafé (F006): sin IEPS, como ya estaban (LIEPS, artículo 8).
 	*   Cuándo cambió y quién lo aprobó: 30-dic-2026, y los helados el 31-dic-2026; decisiones de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.
@@ -733,6 +737,24 @@ if !`pre_vigente' {
 	replace categ_ieps = 14 if categ_ieps == 9 & reposteria
 	replace categ_ieps = 15 if (letra == "A" & (num == 106 | num == 205))
 	replace categ_ieps = 16 if (letra == "A" & num == 208)
+
+	* Alimentos preparados a base de cereales.
+	*   Qué hace: pagan 8 % en todas las encuestas. Cada producto toma el margen de su rama (§6.0):
+	*     3118, panadería: pan dulce empaquetado (A014; 011138 en la ENIGH 2024) y pasteles y pastelillos empaquetados (A017; 01113A), con la repostería.
+	*     3118, galletas dulces (A010; 011135): categoría aparte, porque en el IVA son «Canasta básica» (§2.12) y las demás, «Alimentos», y §2.17b pide
+	*       una sola categoría del IVA por cada una del IEPS. Las dos van a tasa cero.
+	*     3112, molienda: cereales para el desayuno (A021; 011140).
+	*   Por qué: la ley grava los de 275 kilocalorías o más por cada 100 gramos (LIEPS, artículo 2, fracción I, inciso J, numeral 8). Sin etiqueta se
+	*     presume que las tienen. No están en la lista de alimentos de consumo básico de la Resolución Miscelánea Fiscal 2024, regla 5.1.4 (5.1.5 en
+	*     las de 2018 a 2021), que exceptúa pan no dulce, galletas saladas, cereales sin azúcares y cereales para niños de corta edad.
+	*   Claves: son el mismo producto en los catálogos de gastos del INEGI de 2016, 2018, 2020 y 2024. Las encuestas de 2014 y 2022 leen el de 2016 (FLAG 47).
+	*   POR CONFIRMAR, siguen sin IEPS: pan dulce a granel (A013; 011137) y pasteles a granel (A016; 011139). Con la ENIGH 2024 darían 5.540 y 0.743
+	*     miles de millones de pesos.
+	*   POR CONFIRMAR: los cereales sin azúcares están exceptuados y la clave A021 no los separa; pagan todos.
+	*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §2.17b y §6. El IVA no cambia. *
+	replace categ_ieps = 14 if (letra == "A" & (num == 14 | num == 17))
+	replace categ_ieps = 18 if (letra == "A" & num == 10)
+	replace categ_ieps = 19 if (letra == "A" & num == 21)
 	replace categ_ieps = 12 if categ_ieps == .
 	replace categ_ieps = ieps_2024 if ieps_2024 < .		// claves de 2024 mal cruzadas (§2.9a-bis)
 	drop paq_internet reposteria ieps_2024
@@ -753,7 +775,9 @@ if !`pre_vigente' {
 		14 "AltoCal3118" ///
 		15 "AltoCal3119" ///
 		16 "AltoCal3115" ///
-		17 "Alcohol 14"
+		17 "Alcohol 14" ///
+		18 "AltoCal3118CB" ///
+		19 "AltoCal3112"
 	label values categ_ieps categ_ieps
 
 
@@ -859,7 +883,7 @@ noisily _log linea "Prueba de §2.17: `cant_probados' productos con cuota de IEP
 *   categorías del IVA, el módulo se detiene: no habría un solo tratamiento que aplicarle.
 * Por qué: §6.0 quita el IVA solo a lo que el módulo grava, con la misma clasificación con la que §5.2 lo cobra.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.0. *
-foreach k in 9 14 15 16 {
+foreach k in 9 14 15 16 18 19 {
 	quietly levelsof categ_iva if categ_ieps == `k' & gasto_anual > 0 & gasto_anual < ., local(ivas)
 	local n_ivas : word count `ivas'
 	if `n_ivas' == 0 continue
@@ -1119,6 +1143,12 @@ foreach categ in categ categ_iva categ_ieps {
 				}
 				if "`k'" == "TelecomPaq" {
 					local label = "Paquetes con internet"
+				}
+				if "`k'" == "AltoCal3112" {
+					local label = "Alto contenido calórico: cereales"
+				}
+				if "`k'" == "AltoCal3118CB" {
+					local label = "Alto contenido calórico: galletas"
 				}
 				if "`k'" == "AltoCal3113" {
 					local label = "Alto contenido calórico: dulces"
@@ -1538,9 +1568,11 @@ if `anioenigh' >= 2014 {
 		26.5	,		0 			\ /// Alcohol hasta 14: vino, sidra, pulque y preparadas; categoría aparte de la cerveza solo desde la ENIGH 2024
 		30.0	,		0 			\ /// Alcohol 14+ a 20
 		53.0	,		0 			\ /// Alcohol 20+
+		8.0		,		0 			\ /// Alto contenido calórico, rama 3112: cereales para el desayuno
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3113
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3115
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3118
+		8.0		,		0 			\ /// Alto contenido calórico, rama 3118: galletas dulces, canasta básica en el IVA
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3119
 		25.0	,		0 			\ /// Bebidas energéticas
 		0		,		1.5737		\ /// Bebidas saborizadas
@@ -1550,8 +1582,8 @@ if `anioenigh' >= 2014 {
 		3.0		,		0 			\ /// Telecomunicaciones
 		3.0		,		0 			) //  Paquetes con internet: la misma tasa, sobre la parte gravada
 	* Cada renglón lleva el nombre de su categoría en la base (strtoname de la etiqueta de categ_ieps, §2.13): §6.2 busca por nombre *
-	matrix rownames IEPST = Cervezas Alcohol_14 Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor ///
-		Combustibles Juegos Tabaco Telecom TelecomPaq
+	matrix rownames IEPST = Cervezas Alcohol_14 Alcohol_20 Alcohol_20_ AltoCal3112 AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3118CB AltoCal3119 ///
+		BebidasEner BebidasSabor Combustibles Juegos Tabaco Telecom TelecomPaq
 	matrix colnames IEPST = tasa cuota
 }
 
@@ -1579,9 +1611,11 @@ local rama_Alcohol_14 3121
 local rama_Alcohol_20 3121
 local rama_Alcohol_20_ 3121
 local rama_BebidasEner 3121
+local rama_AltoCal3112 3112
 local rama_AltoCal3113 3113
 local rama_AltoCal3115 3115
 local rama_AltoCal3118 3118
+local rama_AltoCal3118CB 3118
 local rama_AltoCal3119 3119
 
 local cou "${SIMROOT}/05_scripts/cou-margenes-2018.csv"
@@ -1717,9 +1751,11 @@ local ley_Cervezas "26.5 0"
 local ley_Alcohol_14 "26.5 0"
 local ley_Alcohol_20 "30 0"
 local ley_Alcohol_20_ "53 0"
+local ley_AltoCal3112 "8 0"
 local ley_AltoCal3113 "8 0"
 local ley_AltoCal3115 "8 0"
 local ley_AltoCal3118 "8 0"
+local ley_AltoCal3118CB "8 0"
 local ley_AltoCal3119 "8 0"
 local ley_BebidasEner "25 0"
 local ley_BebidasSabor "0 1.5737"
@@ -1818,7 +1854,7 @@ noisily _log cuadro col, titulo("IEPS de ley") fmt(%11.3f)
 noisily _log cuadro col, titulo("Hacienda") fmt(%9.3f)
 noisily _log cuadro col, titulo("Ley / Hacienda %") fmt(%9.1f)
 foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_14 Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
-	"AltoCal: AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
+	"AltoCal: AltoCal3112 AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3118CB AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
 	gettoken g miembros : grupo, parse(":")
 	local miembros : subinstr local miembros ":" ""
 	local g_ieps = 0
