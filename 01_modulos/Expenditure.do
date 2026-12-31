@@ -266,7 +266,7 @@ local pobtotNacional = r(StatTotal)[1,1]
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular y sin hielo ni bebidas sin alcohol, 31-dic-2026"
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, sin hielo ni bebidas sin alcohol y con juegos de azar de 2024, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -429,11 +429,14 @@ if !`pre_vigente' {
 	*   inciso G, y 3, fracción XVIII). La encuesta no dice cuáles los llevan.
 	* 021303, «Cerveza light y sin alcohol», sigue en cerveza: incluye la de bajo contenido alcohólico, que paga 26.5 %, y la ley define la cerveza sin
 	*   pedir un mínimo de alcohol (LIEPS, artículo 3, fracción II). La clave no separa la que no lleva alcohol. POR CONFIRMAR.
+	* Juegos con apuestas y sorteos (5): 094700, juegos de azar. Iba a E029, centros nocturnos, y §2.13 busca E031: no pagaba. La clave de 2024 mide el
+	*   cargo por el servicio, lo pagado menos los premios, que es la base de la ley (LIEPS, artículo 18).
 	* Cuándo cambió y quién lo aprobó: 31-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
 	* Dónde se usa: §2.13. El IVA usa categ_iva y no cambia. *
 	g byte ieps_2024 = .
 	if `anioenigh' >= 2024 {
 		replace ieps_2024 = 12 if inlist(clave, "011862", "012400", "012907")
+		replace ieps_2024 = 5 if clave == "094700"
 	}
 
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
