@@ -266,7 +266,7 @@ local pobtotNacional = r(StatTotal)[1,1]
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, sin hielo ni bebidas sin alcohol y con juegos de azar de 2024, 31-dic-2026"
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular y claves de 2024 por su descripción, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -431,12 +431,25 @@ if !`pre_vigente' {
 	*   pedir un mínimo de alcohol (LIEPS, artículo 3, fracción II). La clave no separa la que no lleva alcohol. POR CONFIRMAR.
 	* Juegos con apuestas y sorteos (5): 094700, juegos de azar. Iba a E029, centros nocturnos, y §2.13 busca E031: no pagaba. La clave de 2024 mide el
 	*   cargo por el servicio, lo pagado menos los premios, que es la base de la ley (LIEPS, artículo 18).
+	* Resto del cruce, solo lo que contradice la ley o la descripción:
+	*   012603, refrescos de dieta: sin IEPS. En 2024 la cuota solo gravaba azúcares (LIEPS, artículo 3, fracción XVIII); los edulcorantes, desde 2026.
+	*   011795, papas congeladas: sin IEPS. No son botana; iban con las papas fritas en bolsa, A106.
+	*   011191, botanas elaboradas con cereales, y 181167, semillas tostadas, saladas o enchiladas: pagan 8 % como botanas (LIEPS, artículo 2, fracción
+	*     I, inciso J, numeral 1), en la rama 3119 (15). No pagaban: iban a A022 y A146.
+	*   045221, gas LP por tubería: paga la cuota del gas LP (10). Iba a R003, gas natural, que no paga.
+	*   Hasta 14 grados, 26.5 % (17; LIEPS, artículo 2, fracción I, inciso A, numeral 1). Pagaban 30 %: 021211, vino de uva; 021220, sidra; 181148,
+	*     pulque y fermentados de maíz, y 181149, rompope. Pagaban 53 %: 021212, champagne, y 021902, bebidas preparadas con alcohol. Grados:
+	*     NOM-199-SCFI-2017. El vino de uva puede pasar de 14 grados; la encuesta no lo separa y se toma el de mesa.
+	* Límite: las encuestas anteriores a 2024 traen las mismas tasas de vino, sidra, pulque y rompope, y las botanas de cereal sin IEPS; no se tocaron.
 	* Cuándo cambió y quién lo aprobó: 31-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
-	* Dónde se usa: §2.13. El IVA usa categ_iva y no cambia. *
+	* Dónde se usa: §2.13, y el precio del gas LP de §2.16. El IVA usa categ_iva y no cambia. *
 	g byte ieps_2024 = .
 	if `anioenigh' >= 2024 {
-		replace ieps_2024 = 12 if inlist(clave, "011862", "012400", "012907")
+		replace ieps_2024 = 12 if inlist(clave, "011862", "012400", "012907", "012603", "011795")
 		replace ieps_2024 = 5 if clave == "094700"
+		replace ieps_2024 = 15 if inlist(clave, "011191", "181167")
+		replace ieps_2024 = 10 if clave == "045221"
+		replace ieps_2024 = 17 if inlist(clave, "021211", "021212", "021220", "021902", "181148", "181149")
 	}
 
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
@@ -693,7 +706,7 @@ if !`pre_vigente' {
 	*     3113, dulces: chocolates (A180 a A182), cajetas (A206), ates, jaleas y crema de cacahuate (A207) y golosinas (A209).
 	*     3115, lácteos: helados, nieves y paletas de hielo (A208). Desde el 31-dic-2026.
 	*     3118, panadería: otros productos de repostería (clave 011893, solo desde la ENIGH 2024).
-	*     3119, otras alimentarias: papas (A106) y flanes y gelatinas (A205).
+	*     3119, otras alimentarias: papas (A106) y flanes y gelatinas (A205). En 2024, también las botanas de cereal y de semillas (§2.9a-bis).
 	*   Internet solo (R008; 083301 en la ENIGH 2024) y cibercafé (F006): sin IEPS, como ya estaban (LIEPS, artículo 8).
 	*   Cuándo cambió y quién lo aprobó: 30-dic-2026, y los helados el 31-dic-2026; decisiones de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.
 	*   El IVA usa categ_iva y no cambia. *
@@ -720,7 +733,8 @@ if !`pre_vigente' {
 		13 "TelecomPaq" ///
 		14 "AltoCal3118" ///
 		15 "AltoCal3119" ///
-		16 "AltoCal3115"
+		16 "AltoCal3115" ///
+		17 "Alcohol 14"
 	label values categ_ieps categ_ieps
 
 
@@ -755,7 +769,8 @@ if !`pre_vigente' {
 
 	g double precio_reg = gasto_anual/cantidad if gasto_anual > 0
 	egen double precio_prod = median(precio_reg), by(clave)
-	if `anioenigh' >= 2024 replace precio_prod = `precio_glp' if letra == "G" & num == 9 & precio_prod == .
+	* El gas LP por tubería (045221, clave R003) toma el mismo precio. Es un supuesto: no se tiene uno aparte. 31-dic-2026 *
+	if `anioenigh' >= 2024 replace precio_prod = `precio_glp' if ((letra == "G" & num == 9) | (letra == "R" & num == 3 & categ_ieps == 10)) & precio_prod == .
 	g byte cant_estimada = cantidad == . & precio_prod < . & gasto_anual > 0
 	replace cantidad = gasto_anual/precio_prod if cant_estimada
 
@@ -1057,6 +1072,9 @@ foreach categ in categ categ_iva categ_ieps {
 				* Categorías: IEPS *
 				if "`k'" == "Cervezas" {
 					local label = "Cervezas"
+				}
+				if "`k'" == "Alcohol_14" {
+					local label = "Alcohol hasta 14 grados"
 				}
 				if "`k'" == "Alcohol_20" {
 					local label = "Alcohol 20"
@@ -1497,6 +1515,7 @@ if `anioenigh' >= 2014 {
 	local glp_propano = 0.60
 	local cuota_comb = cond(`anioenigh' >= 2024, `glp_propano'*0.093315 + (1 - `glp_propano')*0.120759, 0.198607)
 	matrix IEPST = (26.5	,		0 			\ /// Cervezas y licores
+		26.5	,		0 			\ /// Alcohol hasta 14: vino, sidra, pulque y preparadas; categoría aparte de la cerveza solo desde la ENIGH 2024
 		30.0	,		0 			\ /// Alcohol 14+ a 20
 		53.0	,		0 			\ /// Alcohol 20+
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3113
@@ -1511,7 +1530,7 @@ if `anioenigh' >= 2014 {
 		3.0		,		0 			\ /// Telecomunicaciones
 		3.0		,		0 			) //  Paquetes con internet: la misma tasa, sobre la parte gravada
 	* Cada renglón lleva el nombre de su categoría en la base (strtoname de la etiqueta de categ_ieps, §2.13): §6.2 busca por nombre *
-	matrix rownames IEPST = Cervezas Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor ///
+	matrix rownames IEPST = Cervezas Alcohol_14 Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor ///
 		Combustibles Juegos Tabaco Telecom TelecomPaq
 	matrix colnames IEPST = tasa cuota
 }
@@ -1536,6 +1555,7 @@ local tasa_iva = 0.16
 local margen_tienda = 0.28
 local exento_internet = 0.30
 local rama_Cervezas 3121
+local rama_Alcohol_14 3121
 local rama_Alcohol_20 3121
 local rama_Alcohol_20_ 3121
 local rama_BebidasEner 3121
@@ -1672,6 +1692,7 @@ foreach k of local categs {
 ** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST. Combustibles: desde la
 ** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel.
 local ley_Cervezas "26.5 0"
+local ley_Alcohol_14 "26.5 0"
 local ley_Alcohol_20 "30 0"
 local ley_Alcohol_20_ "53 0"
 local ley_AltoCal3113 "8 0"
@@ -1774,7 +1795,7 @@ noisily _log cuadro col, titulo("Producto") flex
 noisily _log cuadro col, titulo("IEPS de ley") fmt(%11.3f)
 noisily _log cuadro col, titulo("Hacienda") fmt(%9.3f)
 noisily _log cuadro col, titulo("Ley / Hacienda %") fmt(%9.1f)
-foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
+foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_14 Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
 	"AltoCal: AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
 	gettoken g miembros : grupo, parse(":")
 	local miembros : subinstr local miembros ":" ""
