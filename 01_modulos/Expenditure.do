@@ -178,6 +178,21 @@ if _rc != 0 {
 	unzipfile "${SIMROOT}/raw/ENIGH/`aniocat'.zip", replace
 }
 
+** Nombre completo del ponderador en concentrado.dta **
+* Qué hace: pondera guarda cómo se llama el ponderador en la encuesta: factor, o factor_hog en la de 2016. Cada merge lo pide por ese nombre y
+*   enseguida lo deja como factor, que es el nombre que usa todo el módulo.
+* Por qué: el módulo pedía factor y Stata lo tomaba como abreviatura de factor_hog. §6 crea factor_ieps, la abreviatura quedaba con dos salidas y el
+*   IEPS de la ENIGH 2016 se detenía con r(111).
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; orden de Ricardo Cantú del 28-dic-2026. Dónde se usa: §2.3, §2.9b, §3.3, §4, §5 y §6. *
+local pondera "factor"
+quietly describe using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", varlist
+local vars_concentrado "`r(varlist)'"
+if !`: list pondera in vars_concentrado' local pondera "factor_hog"
+if !`: list pondera in vars_concentrado' {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure: concentrado.dta de la ENIGH `anioenigh' no trae factor ni factor_hog; el módulo se detiene") ref("Expenditure.do §2.3") rojo
+	exit 111
+}
+
 
 ** 0.0 Parametros de Cuadratura II (8.16b): sueltos rige el valor firmado; distinto del firmado = FLAG **
 if "$consumo_ancla" == "" global consumo_ancla "p3_s14"
@@ -287,7 +302,7 @@ if !`pre_vigente' {
 
 		** 2.3. Variables sociodemograficas **
 		merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", ///
-			nogen keepus(factor)
+			nogen keepus(`pondera')
 		merge m:1 (folioviv) using "${SIMROOT}/raw/ENIGH/`anioenigh'/vivienda.dta", ///
 			nogen keepus(ubica_geo tenencia)
 		capture rename factor_hog factor
@@ -467,7 +482,7 @@ if !`pre_vigente' {
 	preserve
 	keep if exp_tarjeta | exp_g2
 	drop factor
-	merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor) keep(master match)
+	merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
 	capture rename factor_hog factor
 	tabstat gasto_anual if exp_tarjeta [aw=factor], stat(sum) save
 	local exp_tarjetas = r(StatTotal)[1,1]
@@ -946,7 +961,8 @@ foreach categ in categ categ_iva categ_ieps {
 		merge 1:m (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/poblacion.dta", ///
 			nogen keepus(numren edad sexo) keep(master match)
 		merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", ///
-			nogen keepus(factor) keep(master match)
+			nogen keepus(`pondera') keep(master match)
+		capture rename factor_hog factor
 		egen tot_integ = count(factor), by(folioviv foliohog)
 		egen long hhid = group(folioviv foliohog)	// id numérico del hogar para perfilpc (se borra antes de guardar)
 
@@ -1277,7 +1293,7 @@ foreach categ in categ categ_iva categ_ieps {
 ***                        ***
 ******************************
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_pc.dta", replace
-merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor)
+merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera')
 capture rename factor_hog factor
 order folioviv foliohog numren
 drop *_hog* *_ind*
@@ -1443,7 +1459,7 @@ if `anioenigh' >= 2014 {
 local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_iva_pc.dta", clear
-merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor) keep(master match)
+merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
 capture rename factor_hog factor
 order folioviv foliohog numren
 drop *_hog* *_ind*
@@ -1610,6 +1626,8 @@ foreach k of local ieps_nombres {
 matrix IEPSB[rownumb(IEPSB, "TelecomPaq"), 2] = 1 - `exento_internet'
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", clear
+capture rename factor_hog factor
+confirm variable factor, exact
 drop gas_hog* cant_hog* gas_ind* cant_ind*
 
 *merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/01_raw/CONEVAL/2022/Base final/pobreza_20.dta", nogen keepus(decil)
