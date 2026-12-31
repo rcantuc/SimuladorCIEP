@@ -59,12 +59,13 @@
 *** 0 PRELIMINARES ***
 local site `"${SIMROOT}"'
 
-capture confirm scalar aniovp
-if _rc {
-	di as err "indicadores: falta scalar aniovp (lo fija profile.do). No se exporta."
-	exit 198
-}
-local anioref = scalar(aniovp)
+* Año de referencia = año del último dato observado de XAB, no el de valor   *
+* presente (aniovp), que puede ir un año adelante de los datos abiertos. El  *
+* mes del corte viaja junto a la cifra. Cambió el 30-dic-2026; lo decidió    *
+* Ricardo Cantú. Se usa en anio_referencia, en el corte de cada flujo y en   *
+* las dos guardas de §1 (año sin dato y cortes mixtos).                      *
+quietly DatosAbiertos XAB, proyeccion nographs
+local anioref = anio[_N]
 local meses "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre"
 
 *** 1 FLUJOS DE DATOS ABIERTOS (proyección anual del motor, corte mensual) ***

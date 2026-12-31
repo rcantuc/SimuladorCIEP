@@ -136,9 +136,11 @@ local gas_etq_10 "Salud"
 local gas_ret_10 "Salud"
 
 *** 3 CORRIDA POR AÑO: capturar las cifras del motor AL VUELO ***
-* Los escalares de LIF se pisan en cada año (last wins) y los r() de PEF
-* mueren con el siguiente comando r-class: TODO se copia a locales por año
-* inmediatamente después de cada llamada. *
+* LIF y PEF devuelven sus cifras en r(), que mueren con el siguiente comando
+* r-class: TODO se copia por año inmediatamente después de cada llamada. LIF
+* se lee de r() desde el 30-dic-2026 (encargo aprobado por Ricardo Cantú):
+* ya no registra escalares. Las cifras van a ecuaciones[] del .json que lee
+* portada.html. *
 * TODO se captura en SCALARS (__prt*), nunca en locals: `local x = exp'
 * guarda el resultado como texto con menos dígitos y el cierre por
 * construcción pierde los centavos (la regla 4 lo cazó: residuos de 1e-4
@@ -156,22 +158,20 @@ forvalues y = `aniomin'/`anioref' {
 	scalar `ingPIB' = 0
 	scalar `ingMXN' = 0
 	forvalues i = 1/`ing_n' {
-		capture confirm scalar `ing_esc_`i''PIB
-		if _rc {
-			di as err "portada: LIF `y' no registró el escalar `ing_esc_`i''PIB. El censo de familias cambió; actualiza el blueprint."
+		if r(`ing_esc_`i''PIB) == . {
+			di as err "portada: LIF `y' no retornó r(`ing_esc_`i''PIB). El censo de familias cambió; actualiza el blueprint."
 			exit 459
 		}
-		scalar __prtI`y'_`i'  = scalar(`ing_esc_`i''PIB)
-		scalar __prtIM`y'_`i' = round(scalar(`ing_esc_`i'')/1e6)
-		scalar `ingPIB' = `ingPIB' + scalar(`ing_esc_`i''PIB)
-		scalar `ingMXN' = `ingMXN' + scalar(`ing_esc_`i'')
+		scalar __prtI`y'_`i'  = r(`ing_esc_`i''PIB)
+		scalar __prtIM`y'_`i' = round(r(`ing_esc_`i'')/1e6)
+		scalar `ingPIB' = `ingPIB' + r(`ing_esc_`i''PIB)
+		scalar `ingMXN' = `ingMXN' + r(`ing_esc_`i'')
 	}
-	capture confirm scalar DeudaPIB
-	if _rc {
-		di as err "portada: LIF `y' no registró DeudaPIB (familia Deuda de divPE)."
+	if r(DeudaPIB) == . {
+		di as err "portada: LIF `y' no retornó r(DeudaPIB) (familia Deuda de divPE)."
 		exit 459
 	}
-	scalar __prtDL`y'  = scalar(DeudaPIB)
+	scalar __prtDL`y'  = r(DeudaPIB)
 	scalar __prtIT`y'  = `ingPIB'
 	scalar __prtITM`y' = round(`ingMXN'/1e6)
 
