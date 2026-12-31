@@ -97,6 +97,10 @@
 ****                               POR CONFIRMAR: los concentrados y polvos para preparar bebidas (A219) vienen en kilos y la ley grava los
 ****                               litros que rinden, según el fabricante; se cuenta un litro por kilo, que subestima. La mezcla del gas LP.
 ****                               Límite: antes de 2024 no hay precio declarado del gas LP; su cantidad queda vacía y su cuota, en cero.
+****   Claves de 2024 en el IEPS   orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley; cambió el 31-dic-2026.
+****                               Qué hace: las claves de 2024 que la de 2018 lleva a otro producto toman su categoría de la descripción del
+****                               INEGI (§2.9a-bis). Por qué: el hielo pagaba como cerveza y los juegos con apuestas no pagaban.
+****                               Dónde se usa: categ_ieps (§2.13), el precio del gas LP (§2.16) y el IEPS (§6). El IVA no cambia.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -176,6 +180,21 @@ capture confirm file "${SIMROOT}/raw/ENIGH/`aniocat'/clave_iva.dta"
 if _rc != 0 {
 	ensure_asset "`aniocat'.zip"
 	unzipfile "${SIMROOT}/raw/ENIGH/`aniocat'.zip", replace
+}
+
+** Nombre completo del ponderador en concentrado.dta **
+* Qué hace: pondera guarda cómo se llama el ponderador en la encuesta: factor, o factor_hog en la de 2016. Cada merge lo pide por ese nombre y
+*   enseguida lo deja como factor, que es el nombre que usa todo el módulo.
+* Por qué: el módulo pedía factor y Stata lo tomaba como abreviatura de factor_hog. §6 crea factor_ieps, la abreviatura quedaba con dos salidas y el
+*   IEPS de la ENIGH 2016 se detenía con r(111).
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; orden de Ricardo Cantú del 28-dic-2026. Dónde se usa: §2.3, §2.9b, §3.3, §4, §5 y §6. *
+local pondera "factor"
+quietly describe using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", varlist
+local vars_concentrado "`r(varlist)'"
+if !`: list pondera in vars_concentrado' local pondera "factor_hog"
+if !`: list pondera in vars_concentrado' {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure: concentrado.dta de la ENIGH `anioenigh' no trae factor ni factor_hog; el módulo se detiene") ref("Expenditure.do §2.3") rojo
+	exit 111
 }
 
 
@@ -266,7 +285,7 @@ local pobtotNacional = r(StatTotal)[1,1]
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete y sin compra de celular, 31-dic-2026"
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular y claves de 2024 por su descripción, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -287,7 +306,7 @@ if !`pre_vigente' {
 
 		** 2.3. Variables sociodemograficas **
 		merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", ///
-			nogen keepus(factor)
+			nogen keepus(`pondera')
 		merge m:1 (folioviv) using "${SIMROOT}/raw/ENIGH/`anioenigh'/vivienda.dta", ///
 			nogen keepus(ubica_geo tenencia)
 		capture rename factor_hog factor
@@ -416,6 +435,42 @@ if !`pre_vigente' {
 	}
 	else replace paq_internet = 1 if inlist(clave, "R010", "R011")
 
+	** 2.9a-bis Claves de 2024 cuya clave de 2018 no corresponde al producto **
+	* Qué hace: ieps_2024 guarda la categoría del IEPS (los números de §2.13) de las claves de 2024 que la clave de 2018 clasifica mal. Vacía, manda
+	*   la de 2018. Antes de 2024 queda vacía siempre.
+	* Por qué: el INEGI abrió claves nuevas, y al llevarlas a la de 2018 unas cayeron en un producto distinto. Descripciones: INEGI, ENIGH 2024,
+	*   «Catálogo para gastos del hogar» (2025).
+	* Sin IEPS (12): no son cerveza ni bebida alcohólica, y pagaban como tales.
+	*   011862, hielo: iba a A224, cerveza.
+	*   012400, bebidas a base de cacao y chocolate: iba a A223, coñac y brandy.
+	*   012907, otras bebidas no alcohólicas (soya con jugo, coctel de tomate y jarabes): iba a A225, anís.
+	*   POR CONFIRMAR: 012400 y 012907 causan la cuota de las bebidas saborizadas en lo que lleve azúcares añadidos (LIEPS, artículos 2, fracción I,
+	*   inciso G, y 3, fracción XVIII). La encuesta no dice cuáles los llevan.
+	* 021303, «Cerveza light y sin alcohol», sigue en cerveza: incluye la de bajo contenido alcohólico, que paga 26.5 %, y la ley define la cerveza sin
+	*   pedir un mínimo de alcohol (LIEPS, artículo 3, fracción II). La clave no separa la que no lleva alcohol. POR CONFIRMAR.
+	* Juegos con apuestas y sorteos (5): 094700, juegos de azar. Iba a E029, centros nocturnos, y §2.13 busca E031: no pagaba. La clave de 2024 mide el
+	*   cargo por el servicio, lo pagado menos los premios, que es la base de la ley (LIEPS, artículo 18).
+	* Resto del cruce, solo lo que contradice la ley o la descripción:
+	*   012603, refrescos de dieta: sin IEPS. En 2024 la cuota solo gravaba azúcares (LIEPS, artículo 3, fracción XVIII); los edulcorantes, desde 2026.
+	*   011795, papas congeladas: sin IEPS. No son botana; iban con las papas fritas en bolsa, A106.
+	*   011191, botanas elaboradas con cereales, y 181167, semillas tostadas, saladas o enchiladas: pagan 8 % como botanas (LIEPS, artículo 2, fracción
+	*     I, inciso J, numeral 1), en la rama 3119 (15). No pagaban: iban a A022 y A146.
+	*   045221, gas LP por tubería: paga la cuota del gas LP (10). Iba a R003, gas natural, que no paga.
+	*   Hasta 14 grados, 26.5 % (17; LIEPS, artículo 2, fracción I, inciso A, numeral 1). Pagaban 30 %: 021211, vino de uva; 021220, sidra; 181148,
+	*     pulque y fermentados de maíz, y 181149, rompope. Pagaban 53 %: 021212, champagne, y 021902, bebidas preparadas con alcohol. Grados:
+	*     NOM-199-SCFI-2017. El vino de uva puede pasar de 14 grados; la encuesta no lo separa y se toma el de mesa.
+	* Límite: las encuestas anteriores a 2024 traen las mismas tasas de vino, sidra, pulque y rompope, y las botanas de cereal sin IEPS; no se tocaron.
+	* Cuándo cambió y quién lo aprobó: 31-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
+	* Dónde se usa: §2.13, y el precio del gas LP de §2.16. El IVA usa categ_iva y no cambia. *
+	g byte ieps_2024 = .
+	if `anioenigh' >= 2024 {
+		replace ieps_2024 = 12 if inlist(clave, "011862", "012400", "012907", "012603", "011795")
+		replace ieps_2024 = 5 if clave == "094700"
+		replace ieps_2024 = 15 if inlist(clave, "011191", "181167")
+		replace ieps_2024 = 10 if clave == "045221"
+		replace ieps_2024 = 17 if inlist(clave, "021211", "021212", "021220", "021902", "181148", "181149")
+	}
+
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
 
 	** 2.9b Lo que la ENIGH registra y el SCN no cuenta como P.3 de los hogares (8.16b; CUAD-1 §8 bis fichas 5 y 6, FLAG 33; firma §B) **
@@ -431,7 +486,7 @@ if !`pre_vigente' {
 	preserve
 	keep if exp_tarjeta | exp_g2
 	drop factor
-	merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor) keep(master match)
+	merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
 	capture rename factor_hog factor
 	tabstat gasto_anual if exp_tarjeta [aw=factor], stat(sum) save
 	local exp_tarjetas = r(StatTotal)[1,1]
@@ -670,7 +725,7 @@ if !`pre_vigente' {
 	*     3113, dulces: chocolates (A180 a A182), cajetas (A206), ates, jaleas y crema de cacahuate (A207) y golosinas (A209).
 	*     3115, lácteos: helados, nieves y paletas de hielo (A208). Desde el 31-dic-2026.
 	*     3118, panadería: otros productos de repostería (clave 011893, solo desde la ENIGH 2024).
-	*     3119, otras alimentarias: papas (A106) y flanes y gelatinas (A205).
+	*     3119, otras alimentarias: papas (A106) y flanes y gelatinas (A205). En 2024, también las botanas de cereal y de semillas (§2.9a-bis).
 	*   Internet solo (R008; 083301 en la ENIGH 2024) y cibercafé (F006): sin IEPS, como ya estaban (LIEPS, artículo 8).
 	*   Cuándo cambió y quién lo aprobó: 30-dic-2026, y los helados el 31-dic-2026; decisiones de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.
 	*   El IVA usa categ_iva y no cambia. *
@@ -679,7 +734,8 @@ if !`pre_vigente' {
 	replace categ_ieps = 15 if (letra == "A" & (num == 106 | num == 205))
 	replace categ_ieps = 16 if (letra == "A" & num == 208)
 	replace categ_ieps = 12 if categ_ieps == .
-	drop paq_internet reposteria
+	replace categ_ieps = ieps_2024 if ieps_2024 < .		// claves de 2024 mal cruzadas (§2.9a-bis)
+	drop paq_internet reposteria ieps_2024
 
 	label define categ_ieps 1 "Cervezas" ///
 		2 "Alcohol 20" ///
@@ -696,7 +752,8 @@ if !`pre_vigente' {
 		13 "TelecomPaq" ///
 		14 "AltoCal3118" ///
 		15 "AltoCal3119" ///
-		16 "AltoCal3115"
+		16 "AltoCal3115" ///
+		17 "Alcohol 14"
 	label values categ_ieps categ_ieps
 
 
@@ -731,7 +788,8 @@ if !`pre_vigente' {
 
 	g double precio_reg = gasto_anual/cantidad if gasto_anual > 0
 	egen double precio_prod = median(precio_reg), by(clave)
-	if `anioenigh' >= 2024 replace precio_prod = `precio_glp' if letra == "G" & num == 9 & precio_prod == .
+	* El gas LP por tubería (045221, clave R003) toma el mismo precio. Es un supuesto: no se tiene uno aparte. 31-dic-2026 *
+	if `anioenigh' >= 2024 replace precio_prod = `precio_glp' if ((letra == "G" & num == 9) | (letra == "R" & num == 3 & categ_ieps == 10)) & precio_prod == .
 	g byte cant_estimada = cantidad == . & precio_prod < . & gasto_anual > 0
 	replace cantidad = gasto_anual/precio_prod if cant_estimada
 
@@ -907,7 +965,8 @@ foreach categ in categ categ_iva categ_ieps {
 		merge 1:m (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/poblacion.dta", ///
 			nogen keepus(numren edad sexo) keep(master match)
 		merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", ///
-			nogen keepus(factor) keep(master match)
+			nogen keepus(`pondera') keep(master match)
+		capture rename factor_hog factor
 		egen tot_integ = count(factor), by(folioviv foliohog)
 		egen long hhid = group(folioviv foliohog)	// id numérico del hogar para perfilpc (se borra antes de guardar)
 
@@ -1033,6 +1092,9 @@ foreach categ in categ categ_iva categ_ieps {
 				* Categorías: IEPS *
 				if "`k'" == "Cervezas" {
 					local label = "Cervezas"
+				}
+				if "`k'" == "Alcohol_14" {
+					local label = "Alcohol hasta 14 grados"
 				}
 				if "`k'" == "Alcohol_20" {
 					local label = "Alcohol 20"
@@ -1235,7 +1297,7 @@ foreach categ in categ categ_iva categ_ieps {
 ***                        ***
 ******************************
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_pc.dta", replace
-merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor)
+merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera')
 capture rename factor_hog factor
 order folioviv foliohog numren
 drop *_hog* *_ind*
@@ -1401,7 +1463,7 @@ if `anioenigh' >= 2014 {
 local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_iva_pc.dta", clear
-merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(factor) keep(master match)
+merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
 capture rename factor_hog factor
 order folioviv foliohog numren
 drop *_hog* *_ind*
@@ -1473,6 +1535,7 @@ if `anioenigh' >= 2014 {
 	local glp_propano = 0.60
 	local cuota_comb = cond(`anioenigh' >= 2024, `glp_propano'*0.093315 + (1 - `glp_propano')*0.120759, 0.198607)
 	matrix IEPST = (26.5	,		0 			\ /// Cervezas y licores
+		26.5	,		0 			\ /// Alcohol hasta 14: vino, sidra, pulque y preparadas; categoría aparte de la cerveza solo desde la ENIGH 2024
 		30.0	,		0 			\ /// Alcohol 14+ a 20
 		53.0	,		0 			\ /// Alcohol 20+
 		8.0		,		0 			\ /// Alto contenido calórico, rama 3113
@@ -1487,7 +1550,7 @@ if `anioenigh' >= 2014 {
 		3.0		,		0 			\ /// Telecomunicaciones
 		3.0		,		0 			) //  Paquetes con internet: la misma tasa, sobre la parte gravada
 	* Cada renglón lleva el nombre de su categoría en la base (strtoname de la etiqueta de categ_ieps, §2.13): §6.2 busca por nombre *
-	matrix rownames IEPST = Cervezas Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor ///
+	matrix rownames IEPST = Cervezas Alcohol_14 Alcohol_20 Alcohol_20_ AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119 BebidasEner BebidasSabor ///
 		Combustibles Juegos Tabaco Telecom TelecomPaq
 	matrix colnames IEPST = tasa cuota
 }
@@ -1512,6 +1575,7 @@ local tasa_iva = 0.16
 local margen_tienda = 0.28
 local exento_internet = 0.30
 local rama_Cervezas 3121
+local rama_Alcohol_14 3121
 local rama_Alcohol_20 3121
 local rama_Alcohol_20_ 3121
 local rama_BebidasEner 3121
@@ -1566,6 +1630,8 @@ foreach k of local ieps_nombres {
 matrix IEPSB[rownumb(IEPSB, "TelecomPaq"), 2] = 1 - `exento_internet'
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", clear
+capture rename factor_hog factor
+confirm variable factor, exact
 drop gas_hog* cant_hog* gas_ind* cant_ind*
 
 *merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/01_raw/CONEVAL/2022/Base final/pobreza_20.dta", nogen keepus(decil)
@@ -1648,6 +1714,7 @@ foreach k of local categs {
 ** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST. Combustibles: desde la
 ** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel.
 local ley_Cervezas "26.5 0"
+local ley_Alcohol_14 "26.5 0"
 local ley_Alcohol_20 "30 0"
 local ley_Alcohol_20_ "53 0"
 local ley_AltoCal3113 "8 0"
@@ -1750,7 +1817,7 @@ noisily _log cuadro col, titulo("Producto") flex
 noisily _log cuadro col, titulo("IEPS de ley") fmt(%11.3f)
 noisily _log cuadro col, titulo("Hacienda") fmt(%9.3f)
 noisily _log cuadro col, titulo("Ley / Hacienda %") fmt(%9.1f)
-foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
+foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_14 Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
 	"AltoCal: AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
 	gettoken g miembros : grupo, parse(":")
 	local miembros : subinstr local miembros ":" ""
