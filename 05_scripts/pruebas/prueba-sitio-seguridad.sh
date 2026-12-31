@@ -126,6 +126,21 @@ aserta 'grep -q "^global id = \"0abcD\"" "$DO"' ".do: global id = \"0abcD\""
 aserta '! grep -q "{{" "$DO"' ".do sin placeholders {{...}} sin sustituir"
 aserta 'grep -q "\"idSession\":\"0abcD\"" "$H/body"' "la respuesta es el JSON de la corrida"
 
+# Página guardada o liga vieja que todavía manda ISRMORA1, la informalidad de personas morales.
+#   Qué hace: la manda por POST y por GET y comprueba que el sitio responde 200, que el .do lleva solo la tasa y que el campo no llega a Stata.
+#   Por qué: el campo salió del formulario; una página abierta desde antes no debe fallar.
+#   Cuándo cambió y quién lo aprobó: 31-dic-2026; lo decidió Ricardo Cantú el 30-dic-2026.
+#   Dónde se usa: esta prueba corre en GitHub Actions, job sitio-seguridad.
+echo "## calculaStata.php — página anterior al 31-dic-2026, con el campo ISRMORA1: se ignora"
+chk 200 "POST con ISRMORA0=30 e ISRMORA1=66.53" -d idSession=0abcE -d ISRMORA0=30 -d ISRMORA1=66.53 -d moduloCambio=1 "$U/calculaStata.php"
+# shellcheck disable=SC2034  # DO se usa dentro de las condiciones de aserta (eval)
+DO="$H/users/0abcE/0abcE.do"
+aserta 'grep -qE "^matrix PM[[:space:]]*= \(30\)$" "$DO"' ".do: matrix PM = (30), solo la tasa"
+aserta '! grep -q "66\.53" "$DO"' ".do sin el valor de ISRMORA1"
+aserta '! grep -q "{{" "$DO"' ".do sin placeholders {{...}} sin sustituir"
+aserta '! grep -q "ISRMORA1" "$H/body"' "la respuesta no trae ISRMORA1"
+chk 200 "GET con ISRMORA1 vacío"                "$U/calculaStata.php?idSession=0abcF&ISRMORA0=30&ISRMORA1="
+
 echo "## checkStataStatus.php"
 chk 200 "idSession=0abcD"                           "$U/checkStataStatus.php?idSession=0abcD"
 chk 400 "idSession=../../etc"                       "$U/checkStataStatus.php?idSession=../../etc"

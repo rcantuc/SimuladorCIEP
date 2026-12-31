@@ -312,9 +312,9 @@ noisily di in w "ISRDEDU: [" ///
 	DED[1,4] /// Informalidad (% de personas) SALARIOS
 "]"
 
+* ISRMORA: solo la tasa. La informalidad de personas morales salió el 31-dic-2026; lo decidió Ricardo Cantú el 30-dic-2026 (SIM.do §4.3).
 noisily di in w "ISRMORA: [" ///
-	PM[1,1] "," ///
-	PM[1,2] ///
+	PM[1,1] /// Tasa del ISR de personas morales (%)
 "]"
 
 noisily di in w "IVA: [" ///

@@ -53,11 +53,18 @@
 # --solo-medir (solo con --regla-de-tres): corre únicamente «Calcular» sin cambios y con el submódulo encendido, imprime
 #   las cuatro cifras contra las de Hacienda y los segundos que tardó, y no decide: exit 0 si llegó al TOUCH-DOWN. No
 #   exige el archivo de cocientes, así que mide también un módulo anterior a la regla de tres.
+# --cambio llave=valor[,llave=valor...] (solo con --solo-medir; se puede repetir): una corrida más por cada --cambio, con esos
+#   campos del formulario cambiados. Ej.: --cambio ISRMORA0=35 --cambio CSSIMSS15=6.15
+#   Qué hace: imprime cada cifra antes de redondear, sin el cambio y con él. La evidencia queda en <evidencia>/m1, m2, ...
+#   Por qué: para comparar el sitio antes y después de tocar el motor hay que correr los mismos cambios las dos veces.
+#   Cuándo cambió y quién lo aprobó: 31-dic-2026, con el retiro de la informalidad de personas morales, que decidió Ricardo Cantú el
+#   30-dic-2026.
+#   Dónde se usa: a mano, en las sesiones que tocan ISR_Mod.do. ritual.sh no la llama.
 # =============================================================================
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$HERE")")"
-ROOT="$REPO_ROOT"; ID="webbatch"; EVID=""; CONSERVAR=false; REGLA=false; MEDIR=false
+ROOT="$REPO_ROOT"; ID="webbatch"; EVID=""; CONSERVAR=false; REGLA=false; MEDIR=false; CAMBIOS=()
 STATA="${STATA:-/Applications/StataNow/StataSE.app/Contents/MacOS/stata-se}"
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -68,10 +75,12 @@ while [[ $# -gt 0 ]]; do
         --conservar) CONSERVAR=true; shift ;;
         --regla-de-tres) REGLA=true; shift ;;
         --solo-medir) MEDIR=true; shift ;;
+        --cambio) CAMBIOS+=("$2"); shift 2 ;;
         *) echo "Argumento desconocido: $1" >&2; exit 2 ;;
     esac
 done
 if $MEDIR && ! $REGLA; then echo "--solo-medir solo vale con --regla-de-tres" >&2; exit 2; fi
+if (( ${#CAMBIOS[@]} )) && ! $MEDIR; then echo "--cambio solo vale con --solo-medir" >&2; exit 2; fi
 ROOT="$(cd "$ROOT" && pwd)"
 PY="$HERE/perfilar-web.py"
 TEMPLATE="$ROOT/01_modulos/Web.Stata.do"
@@ -140,6 +149,14 @@ PYEOF
     cp "$BATCH" "$EVID/output-batch.txt"
     variante "$EVID/escenario-sin-cambios.json" || die "no pude armar el escenario sin cambios"
     correr_web 1-sin-cambios rt1 "$EVID/escenario-sin-cambios.json"
+    if (( ${#CAMBIOS[@]} )); then   # --cambio: una corrida por cada uno, m1, m2, ...
+        for i in "${!CAMBIOS[@]}"; do
+            m="m$((i + 1))"
+            IFS=',' read -r -a KV <<< "${CAMBIOS[$i]}"
+            variante "$EVID/escenario-$m.json" "${KV[@]}" || die "no pude armar el escenario ${CAMBIOS[$i]}"
+            correr_web "$m" "rt$m" "$EVID/escenario-$m.json"
+        done
+    fi
     if ! $MEDIR; then
         cp "$COC" "$EVID/isr-cocientes.do"
         variante "$EVID/escenario-tasa-36.json" ISRTASA10=36.00 || die "no pude armar el escenario con la tasa de 36"
@@ -167,9 +184,10 @@ PYEOF
         correr_web 4c-anio-distinto rt4c "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4c-anio-distinto"
     fi
 
-    python3 - "$PY" "$EVID" "$COC" "$SITIO" "$($MEDIR && echo 1 || echo 0)" <<'PYEOF'
+    python3 - "$PY" "$EVID" "$COC" "$SITIO" "$($MEDIR && echo 1 || echo 0)" ${CAMBIOS[@]+"${CAMBIOS[@]}"} <<'PYEOF'
 import importlib.util, os, re, sys
 py, evid, coc, sitio, medir = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == '1'
+cambios = sys.argv[6:]   # --cambio, en orden: el primero es la corrida m1
 s = importlib.util.spec_from_file_location('pw', py); pw = importlib.util.module_from_spec(s); s.loader.exec_module(pw)
 TOL = 1e-9
 # (escalar del motor, rótulo, posición en la llave INGRESOS de output.txt)
@@ -245,7 +263,18 @@ if medir:
     L += ['Cifras en % del PIB.', ''] + tabla(cab, filas, {1, 2, 3, 4}) + ['',
           '^1 Llave `INGRESOS` del `output.txt` del batch: lo que el sitio muestra antes de «Calcular».',
           '^2 Llave `INGRESOS` del `output.txt` de «Calcular» con `moduloCambio = 1` y ningún parámetro cambiado.', '']
-    L += tiempos([r1])
+    rs = [r1]
+    for n, cambio in enumerate(cambios, 1):
+        r = corrida('m%d' % n)
+        if not r['td'] or any(k not in r['mod'] or k not in r1['mod'] for k, _, _ in CONCEPTOS):
+            print('ROJO   el cambio %s no dejó medición: %s (ver %s/m%d/corrida.log)' % (cambio, por_que_no(r) if not r['td'] else 'faltan líneas ISRMOD', evid, n))
+            sys.exit(1)
+        rs.append(r)
+        L += ['## m%d. Cambio: `%s`' % (n, cambio), '']
+        L += tabla(['Concepto', 'Sin cambios', 'Con el cambio', 'Diferencia', 'Sitio, tres decimales'],
+                   [[rot, '%.12f' % r1['mod'][k][0], '%.12f' % r['mod'][k][0], '%+.6f' % (r['mod'][k][0] - r1['mod'][k][0]),
+                     r['out']['INGRESOS'][i]] for k, rot, i in CONCEPTOS], {1, 2, 3, 4}) + ['']
+    L += tiempos(rs)
     open(os.path.join(evid, 'regla-de-tres-medicion.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L))
     print('RESULTADO: medición hecha, sin veredicto (%s/regla-de-tres-medicion.md)' % evid)

@@ -40,12 +40,14 @@
 **                       impuesto de ley con los parámetros pedidos / impuesto de ley con los vigentes, persona por persona.
 **     Personas morales  reparto del modelo entre los dueños, según la propiedad (ISRPM, Households.do §11.3) × tasa pedida / tasa
 **                       vigente, menos lo que cambie el subsidio al empleo.
-**     Informalidad      en salarios, quién entra al corte. En personas físicas y morales, la recaudación completa se mueve como la
-**                       obligación de los formales: la que cabe en el corte pedido / la que cabe en el vigente.
+**     Informalidad      en salarios, quién entra al corte. En personas físicas, la recaudación completa se mueve como la
+**                       obligación de los formales: la que cabe en el corte pedido / la que cabe en el vigente. Personas morales no
+**                       lleva: el impuesto es de sociedades y el modelo no les asigna informalidad.
 **   Por qué: hasta el 30-dic-2026 personas físicas y morales salían de aplicar la tarifa y la tasa a la encuesta, el método anterior a
 **     noviembre de 2026; por eso sus cocientes eran 0.17 y 1.57. Ahora quedan en 1.02: el módulo ya parte de la cifra de Hacienda.
 **   Cuándo cambió y quién lo aprobó: 30-dic-2026. Método: Ricardo Cantú, 7-nov-2026 (decisiones.md, obligacion_isrpf_ancla e
-**     isrpm_incidencia). Cómo entra la informalidad de personas físicas y morales: POR CONFIRMAR, porque el modelo no la mide.
+**     isrpm_incidencia). La informalidad de personas morales salió el 31-dic-2026; lo decidió Ricardo Cantú el 30-dic-2026. Cómo entra
+**     la de personas físicas: POR CONFIRMAR, porque el modelo no la mide.
 **   Dónde se usa: ISRPF_Sim e ISRPM_Sim, abajo.
 **
 ** Pesos del mismo año.
@@ -525,26 +527,22 @@ replace ISRPF_Sim = ISRPF_Sim*scalar(`cISRPF')		// cociente de la regla de tres 
 **************************
 ** ISR PERSONAS MORALES **
 * Reparto del modelo entre los dueños (ISRPM), por la tasa pedida entre la vigente.
-*   Informalidad: igual que en personas físicas, con la utilidad gravable de los negocios propios (ing_bruto_tpm − exen_tpm) y el corte de
-*     prop_moral. Es la respuesta que ya tenía el módulo. POR CONFIRMAR: el modelo no mide la informalidad de las sociedades (SIM.do §4.2).
+*   Sin informalidad: el impuesto es de sociedades y el modelo no les asigna. Hasta el 30-dic-2026 el formulario pedía una (66.53) y la
+*     recaudación se movía con la utilidad de los negocios propios que cabía en ese corte. Sin tocar ese campo, el resultado es el mismo.
 *   Subsidio al empleo: se resta solo lo que cambia frente al vigente, en proporción a lo que paga cada dueño. La recaudación de la que se
 *     parte ya es la observada, con el subsidio vigente descontado. Antes se restaba completo y luego se multiplicaba por 1.57.
-*   Cuándo cambió y quién lo aprobó: 30-dic-2026; método de Ricardo Cantú, 7-nov-2026 (decisiones.md, isrpm_incidencia).
-tempname SE SEtotvig pmobl pmvig pmped
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026; método de Ricardo Cantú, 7-nov-2026 (decisiones.md, isrpm_incidencia). La informalidad
+*     salió el 31-dic-2026; lo decidió Ricardo Cantú el 30-dic-2026.
+*   Dónde se usa: ISRPM_Sim, la recaudación de personas morales que da el sitio. PM trae solo la tasa, que llega del formulario.
+tempname SE SEtotvig pmobl
 summarize SE [fw=factor] if formal_asalariados == 1, meanonly
 matrix `SE' = r(sum)
 summarize `SEvig' [fw=factor] if prop_salarios <= (1-ISRVigDED[1,4]/100), meanonly
 scalar `SEtotvig' = r(sum)
 summarize ISRPM [fw=factor], meanonly
 scalar `pmobl' = r(sum)
-tempvar utilidad
-g double `utilidad' = ing_bruto_tpm - exen_tpm
-summarize `utilidad' [fw=factor] if prop_moral <= (1-ISRVigPM[1,2]/100), meanonly
-scalar `pmvig' = r(sum)
-summarize `utilidad' [fw=factor] if prop_moral <= (1-PM[1,2]/100), meanonly
-scalar `pmped' = r(sum)
 
-g double ISRPM_Sim = ISRPM*(PM[1,1]/ISRVigPM[1,1]*scalar(`pmped')/scalar(`pmvig') - (`SE'[1,1] - scalar(`SEtotvig'))/scalar(`pmobl'))
+g double ISRPM_Sim = ISRPM*(PM[1,1]/ISRVigPM[1,1] - (`SE'[1,1] - scalar(`SEtotvig'))/scalar(`pmobl'))
 replace ISRPM_Sim = 0 if ISRPM_Sim == .
 replace ISRPM_Sim = ISRPM_Sim*scalar(`cISRPM')		// cociente de la regla de tres (1 al calibrar)
 

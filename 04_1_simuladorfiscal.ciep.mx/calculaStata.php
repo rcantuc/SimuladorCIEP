@@ -29,7 +29,10 @@ $llaves=array(
 	'ISRTASA6','ISRTASA7','ISRTASA8','ISRTASA9','ISRTASA10',
 	'SE0','SE1','SE2','SE3','SE4','SE5','SE6','SE7','SE8','SE9','SE10',
 	'DED0','DED1','DED2','DED3',
-	'ISRMORA0','ISRMORA1',
+	// ISRMORA0: tasa del ISR de personas morales. ISRMORA1, su informalidad, salió del
+	// formulario el 31-dic-2026 (lo decidió Ricardo Cantú el 30-dic-2026). Si una página
+	// guardada o una liga vieja todavía la manda, no está en esta lista: se ignora.
+	'ISRMORA0',
 	
 	'CSSIMSS0','CSSIMSS1','CSSIMSS2','CSSIMSS3','CSSIMSS4','CSSIMSS5',
 	'CSSIMSS6','CSSIMSS7','CSSIMSS8','CSSIMSS9','CSSIMSS10','CSSIMSS11',

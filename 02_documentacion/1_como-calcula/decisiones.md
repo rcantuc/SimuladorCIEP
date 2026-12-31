@@ -41,6 +41,7 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
+| 30-dic-2026 ^1 | Quitar del formulario del sitio la informalidad de personas morales | El impuesto es de sociedades y el modelo no les asigna informalidad | Dejar el campo, con 66.53 escrito a mano | — |
 | 30-dic-2026 ^1 | Calcular la tasa del IEPS sobre el precio del productor | El impuesto se causa antes del margen de la tienda | El valor agregado del fabricante, como hasta la v8.21 | — |
 | 30-dic-2026 ^1 | Comparar las cuotas del IMSS con las obrero-patronales de la Ley de Ingresos, sin retiro ni vivienda, y las del ISSSTE solo con lo que pagan las dependencias, sin el subsidio a las tarifas eléctricas | Cada cuota se compara con la cifra observada que mide lo mismo | — | — |
 | 30-dic-2026 ^1 | Calcular las aportaciones al ISSSTE dentro del gasto: gasto bruto, sin las transferencias al IMSS y al ISSSTE, menos el gasto neto que publica Hacienda | No hay una serie oficial directa. La resta cuadra al decimal con lo que Hacienda descuenta | Una tabla escrita a mano, como hasta la v8.21 | — |

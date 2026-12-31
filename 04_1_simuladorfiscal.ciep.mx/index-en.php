@@ -3232,6 +3232,12 @@ if ($deployed_version !== "") {
           <td class="ISRCUFIb"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS16">−</button><input type="text" id="CSSIMSS16" name="CSSIMSS16" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS16">+</button></div></td>
           <td class="numeros"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS17">−</button><input type="text" id="CSSIMSS17" name="CSSIMSS17" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS17">+</button></div></td>
           </tr>
+          <!-- Aviso de la tasa de retiro: qué mueve y qué no, porque la cuota va a la cuenta de cada persona (ISR_Mod.do, CUOTASIMSS). Desde el 31-dic-2026; texto de Ricardo Cantú, 30-dic-2026. También en index.php. -->
+          <tr>
+          <td colspan="4" class="text-left">
+          <p class="notas">Changing this rate does not change IMSS contribution revenue: retirement savings go to each person's account, not to the government. It does lower income tax slightly, because these contributions are deducted from taxable income.</p>
+          </td>
+          </tr>
           <tr>
           <td>
           <p class="p1"><span>Social contribution -- up to 15 UMA --</span></p>
@@ -3353,11 +3359,6 @@ if ($deployed_version !== "") {
 								 <td>CIT rate (%)</td>
 								 <!--td>47.277</td-->
 								 <td><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="ISRMORA0">−</button><input type="number" class="form-control ISRMORA macro-value" id="ISRMORA0" name="ISRMORA0" value="10.8" step=".001" min="0" max="100" required><button type="button" class="btn-macro btn-up" data-target="ISRMORA0">+</button></div></td>
-							  </tr>
-							  <tr>
-								 <td>Informality (% of people)</td>
-								 <!--td>2.913</td-->
-								 <td><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="ISRMORA1">−</button><input type="number" class="form-control ISRMORA macro-value" id="ISRMORA1" name="ISRMORA1" value="10.8" step=".001" min="0" max="100" required><button type="button" class="btn-macro btn-up" data-target="ISRMORA1">+</button></div></td>
 							  </tr>
 						   </tbody>
 						</table>
