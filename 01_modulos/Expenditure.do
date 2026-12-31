@@ -78,6 +78,7 @@
 ****                               Internet (LIEPS, artículo 8): el internet solo no paga. Del paquete con internet se exenta 30 %, el tope de
 ****                               la ley; es un supuesto, porque la encuesta no separa el recibo. El celular paga completo: la encuesta no
 ****                               separa los datos, y ese es un límite. El IVA de esos gastos no cambia.
+****                               Compra del celular: sin IEPS desde el 31-dic-2026, decisión de Ricardo Cantú del 30-dic-2026 (§2.13).
 ****                               Supuestos: cerveza, vinos, destilados y energéticas llevan el mismo margen, el de la rama 3121, que también junta
 ****                               refrescos y agua; el margen de la tienda en los cigarros es 0.28 de la base (INSP). A los alimentos se les
 ****                               quita 16 % de IVA aunque muchos van a tasa cero: límite declarado, sin cambiar.
@@ -263,8 +264,8 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   categorías del IEPS de §2.13; si no, se rehacen.
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
-* Cuándo cambió y quién lo aprobó: 30-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama e internet en paquete, 30-dic-2026"
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 30-dic-2026. Dónde se usa: aquí y en §3. *
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama, internet en paquete y sin compra de celular, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
@@ -648,7 +649,13 @@ if !`pre_vigente' {
 	replace categ_ieps = 3 if (letra == "A" & (num == 223 | num == 229 | num == 230 | num == 233 | num == 235 | num == 236 | num == 237 | num == 238))
 	replace categ_ieps = 4 if (letra == "A" & (num >= 239 & num <= 241))
 	replace categ_ieps = 5 if (letra == "E" & num == 031)
-	replace categ_ieps = 6 if (letra == "F" & (num >= 1 & num <= 3)) ///
+	* Telecom, sin la compra del teléfono celular.
+	*   Qué hace: F002 queda sin IEPS. Es «Equipo telefónico móvil (teléfono celular)», 081200, en la ENIGH 2024 y «Teléfonos celulares: pago
+	*     inicial y equipo» en las anteriores. Siguen pagando la recarga (F003; 083201) y el plan (R007; 083202).
+	*   Por qué: el impuesto grava los servicios de telecomunicaciones, no los aparatos (LIEPS, artículo 2, fracción II, inciso C).
+	*   Límite: antes de 2024 la clave junta el equipo con el pago inicial del plan, y sale completa.
+	*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6. Su IVA no cambia (§2.12). *
+	replace categ_ieps = 6 if (letra == "F" & (num == 1 | num == 3)) ///
 		| (letra == "K" & num == 3) | (letra == "R" & ((num >= 5 & num <= 7) | (num >= 9 & num <= 11)))
 	replace categ_ieps = 7 if (letra == "A" & num == 221)
 	replace categ_ieps = 8 if (letra == "A" & (num == 219 | num == 220))
