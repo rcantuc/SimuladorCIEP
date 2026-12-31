@@ -298,6 +298,18 @@ egen double CUOTAS = rsum(gmasgT gmpenT invyvidaT riesgoT guardT cestyvejT cuota
 	fondomedT pensjubT segriesgT presperT servsocculT admingenT fvivT ///
 	fondomedP pensjubP segriesgP presperP servsocculP admingenP fvivP)
 
+* Cuotas del IMSS que se comparan con la cifra de Hacienda (CUOTASIMSS).
+*   Qué hace: suma los seguros del IMSS, del patrón y del trabajador, sin retiro, cesantía en edad avanzada y vejez.
+*   Qué significa: es lo que mide el renglón «Cuotas para el seguro social a cargo de patrones y trabajadores» de la Ley de Ingresos;
+*     las de ahorro para el retiro y las aportaciones de vivienda van en otros renglones, en cero.
+*   Por qué: el cociente de la regla de tres dividía la cifra de Hacienda, sin retiro, entre un resultado que sí lo traía.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026, Ricardo Cantú. Mismo criterio que Households.do §6.1 (cuadro 3.2.1).
+*   Dónde se usa: CUOTAS_Sim, abajo, y con ella el cociente de cuotas. CUOTAS, la que se resta de la base del ISR y entra a cuotasTPF,
+*     sigue con todo lo que paga la persona. Si alguien cambia en el sitio la tasa de retiro, cambia la base del ISR y no la
+*     recaudación de cuotas del IMSS.
+egen double CUOTASIMSS = rsum(gmasgT gmpenT invyvidaT riesgoT guardT cuotasocimssT ///
+	gmasgP gmpenP invyvidaP riesgoP guardP cuotasocimssP)
+
 egen double cuotasF = rsum(gmasgF gmpenF invyvidaF riesgoF guardF cestyvejF cuotasocimssF ///
 	fondomedF pensjubF segriesgF presperF servsocculF admingenF fvivF cuotasocisssteF)
 * 8.16b (cuotas_por_sector = on): la cuota social y las aportaciones federales (cuotasF) no son contribucion de las personas, como en Households.do §6 *
@@ -388,7 +400,7 @@ replace ISRPM_Sim = ISRPM_Sim*scalar(`cISRPM')		// cociente de la regla de tres 
 
 *****************
 ** CUOTAS IMSS **
-g CUOTAS_Sim = CUOTAS*scalar(`cCUOTAS') if formal2 == 1	// cociente de la regla de tres (1 al calibrar)
+g CUOTAS_Sim = CUOTASIMSS*scalar(`cCUOTAS') if formal2 == 1	// sin retiro, como la Ley de Ingresos; cociente de la regla de tres (1 al calibrar)
 
 
 ***************
@@ -473,6 +485,7 @@ if "`modo'" == "calibrar" {
 	noisily _log cuadro fila "ISR de personas morales" "scalar(ISRPMPIB)" "scalar(`rISRPM')" "scalar(`cISRPM')"
 	noisily _log cuadro fila "Cuotas del IMSS" "scalar(CUOTASPIB)" "scalar(`rCUOTAS')" "scalar(`cCUOTAS')"
 	noisily _log cuadro nota "Hacienda: cifra de SIM.do §4.1. Módulo: ISR_Mod.do con los parámetros por omisión, sin cociente. Cociente: Hacienda / Módulo."
+	noisily _log cuadro nota "Cuotas del IMSS: sin retiro, cesantía y vejez ni vivienda, como en la Ley de Ingresos."
 	noisily _log cuadro print, titulo("Cocientes de la regla de tres del submódulo ISR") unidad("% del PIB `=anioPE'") ref("CUAD-1 §8")
 	noisily _log aviso, tipo(Salida) texto("master/isr-cocientes.do: cocientes del Paquete `=anioPE' para ISR_Mod.do en el sitio") ref("runbook §12")
 	timer off 94
