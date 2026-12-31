@@ -1541,7 +1541,6 @@ $("#FormGastos").validate({
 			'DED3': $("#DED3").val(),
 
 			'ISRMORA0': $("#ISRMORA0").val(),
-			'ISRMORA1': $("#ISRMORA1").val(),
 
 			'IVAT0': $("#IVAT0").val(),
 			'IVAT1':$('input[name=IVAT1]:checked').val(),

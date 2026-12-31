@@ -297,10 +297,9 @@ run "${SIMROOT}/01_modulos/ISR_Tarifa.do"
 *   Por qué: estaban escritas a mano, 21.06 y 23.1, y caducaban con cada cambio de la encuesta o del método.
 *   Cuándo cambió y quién lo aprobó: 30-dic-2026; encargo aprobado por Ricardo Cantú.
 *   Dónde se usa: ISR_Mod.do, IVA_Mod.do y output.do (llaves ISRDEDU e IVA). Sin esos valores, SIM.do se detiene: hay que correr §3.
-* POR CONFIRMAR, siguen a mano porque el modelo no mide lo que pide el formulario:
+* POR CONFIRMAR, sigue a mano porque el modelo no mide lo que pide el formulario:
 *   76.84, personas físicas: el modelo solo sabe qué parte de la base de personas físicas no paga ISR (asisFORMALFisicas), y ahí cuenta
 *     también a quien no debe nada.
-*   66.53, personas morales (§4.3): el impuesto es de las sociedades y se reparte entre sus dueños; el modelo no mide su informalidad.
 tempname fcar
 frame create `fcar'
 frame `fcar' {
@@ -322,8 +321,12 @@ matrix DED = (5,		15,			76.84, 			`infsal')
 
 
 ** 4.3 Artículo 9, primer párrafo (LISR) **
-*           Tasa ISR PM.	% Informalidad PM
-matrix PM = (30,			66.53)
+* Tasa del ISR de personas morales, en por ciento.
+*   Por qué va sola: el impuesto es de sociedades y el modelo no les asigna informalidad. Antes llevaba una, 66.53, escrita a mano.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; lo decidió Ricardo Cantú el 30-dic-2026.
+*   Dónde se usa: ISR_Mod.do (ISR de personas morales) y output.do (llave ISRMORA, el valor por omisión del formulario del sitio).
+*           Tasa ISR PM.
+matrix PM = (30)
 
 
 ** 4.4 Parámetros: IMSS e ISSSTE **

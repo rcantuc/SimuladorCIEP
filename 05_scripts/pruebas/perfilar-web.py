@@ -45,7 +45,7 @@ LLAVES = (
     + ['ISRTASA%d' % i for i in range(11)]
     + ['SE%d' % i for i in range(11)]
     + ['DED%d' % i for i in range(4)]
-    + ['ISRMORA0', 'ISRMORA1']
+    + ['ISRMORA0']   # sin ISRMORA1, la informalidad de personas morales: salió del formulario el 31-dic-2026 (Ricardo Cantú, 30-dic-2026)
     + ['CSSIMSS%d' % i for i in range(21)]
     + ['CSSISSSTE%d' % i for i in range(24)]
     + ['IVAT%d' % i for i in range(13)]
@@ -206,7 +206,7 @@ def cmd_escenario(root):
         e['SE%d' % i] = d['ISRSUBS'][i]
     for i in range(4):
         e['DED%d' % i] = d['ISRDEDU'][i]
-    e['ISRMORA0'], e['ISRMORA1'] = d['ISRMORA'][0], d['ISRMORA'][1]
+    e['ISRMORA0'] = d['ISRMORA'][0]                           # un output.txt anterior al 31-dic-2026 trae dos valores: el segundo no se usa
     for i in range(21):
         e['CSSIMSS%d' % i] = d['CSSIMSS'][i]
     for i in range(24):

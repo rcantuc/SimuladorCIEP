@@ -165,8 +165,9 @@ matrix SE[11,3]  = {{SE10}}
 matrix	DED	= 	({{DED0}},	{{DED1}}, 	{{DED2}}, 		{{DED3}})
 
 * Artículo 9, primer párrafo (LISR) * 
-*           Tasa ISR PM.	% Informalidad PM
-matrix PM	= ({{ISRMORA0}},	{{ISRMORA1}})
+*   Sin informalidad de personas morales: salió del formulario el 31-dic-2026; lo decidió Ricardo Cantú el 30-dic-2026 (SIM.do §4.3).
+*           Tasa ISR PM.
+matrix PM	= ({{ISRMORA0}})
 
 
 ** 3.1.3 Parámetros: IMSS e ISSSTE **
