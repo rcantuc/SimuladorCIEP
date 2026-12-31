@@ -97,6 +97,10 @@
 ****                               POR CONFIRMAR: los concentrados y polvos para preparar bebidas (A219) vienen en kilos y la ley grava los
 ****                               litros que rinden, según el fabricante; se cuenta un litro por kilo, que subestima. La mezcla del gas LP.
 ****                               Límite: antes de 2024 no hay precio declarado del gas LP; su cantidad queda vacía y su cuota, en cero.
+****   Claves de 2024 en el IEPS   orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley; cambió el 31-dic-2026.
+****                               Qué hace: las claves de 2024 que la de 2018 lleva a otro producto toman su categoría de la descripción del
+****                               INEGI (§2.9a-bis). Por qué: el hielo pagaba como cerveza y los juegos con apuestas no pagaban.
+****                               Dónde se usa: categ_ieps (§2.13), el precio del gas LP (§2.16) y el IEPS (§6). El IVA no cambia.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
