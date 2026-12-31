@@ -48,6 +48,7 @@ Formato de cada entrada:
   - **Reparto.** El IEPS de ley pasa de 74.721 a 73.555, y sin gasolinas cubre 32.7 % del recaudado; cubría 33.2 %. En el IEPS no petrolero, el decil I pasa de 5.45 a 5.49 % del total y el decil X, de 14.92 a 14.75 %. En `output.txt` cambian 10 de 47 llaves, todas de reparto o de proyección.
   - **Archivos guardados.** `preconsumption.dta` y `consumption_*_pc.dta` se rehacen solos la primera vez, que tarda más.
   - **Sin cambiar, pendiente de decisión.** El gasto con que se calculan el IVA y el IEPS se lleva a cuentas nacionales con el factor promedio del consumo, 2.44, y no con el de cada rubro. En el IVA, las comidas en restaurante, las bebidas distintas de la leche, el alcohol y el tabaco van a tasa cero, y la ley los grava. `/metodo` se regenera aparte.
+- **Datos — márgenes de la rama 3112, molienda (31-dic-2026):** se agrega a `05_scripts/cou-margenes-2018.csv`, para los cereales de caja. Misma fuente y misma identidad que las demás ramas. Ningún programa la lee todavía.
 - **Datos — márgenes de la rama 3115, lácteos (30-dic-2026):** se agrega a `05_scripts/cou-margenes-2018.csv`, para los helados. La lee `Expenditure.do` §6.0 (entrada anterior).
 - **Datos — alquiler imputado del INEGI, 2003 a 2025 (31-dic-2026):** `05_scripts/alquiler-imputado-csvm.csv`, de la Cuenta Satélite de Vivienda, para separar la renta cobrada del alquiler imputado. Ningún programa lo lee todavía: no cambia ninguna cifra.
 - **Correcciones — indicadores y portada vuelven a correr (30-dic-2026; rama `noche/indicadores-ultimo-dato`):**

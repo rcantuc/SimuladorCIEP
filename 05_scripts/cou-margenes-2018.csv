@@ -5,6 +5,8 @@
 # uso: CP = consumo privado; TOTAL = utilización total. Identidad comprobada en cada renglón: comprador = basico + comercio + transporte + impuestos - subsidios.
 # Límites: 3121 junta refrescos, agua, cerveza y destilados. impuestos junta IVA e IEPS. comercio junta mayoreo y menudeo.
 rama;nombre;uso;comprador;comercio;transporte;impuestos;subsidios;basico
+3112;Molienda de granos y de semillas y obtención de aceites y grasas;CP;213704.707;78820.104;12605.11;1909.659;0;120369.834
+3112;Molienda de granos y de semillas y obtención de aceites y grasas;TOTAL;445434.876;113606.112;16439.891;3911.451;0;311477.422
 3113;Elaboración de azúcares, chocolates, dulces y similares;CP;205209.023;71369.014;9641.174;17688.968;0;106509.867
 3113;Elaboración de azúcares, chocolates, dulces y similares;TOTAL;307792.849;83162.5;11177.074;19126.478;0;194326.797
 3115;Elaboración de productos lácteos;CP;335389.44;117067.179;18361.169;4895.619;2166.88;197232.353
