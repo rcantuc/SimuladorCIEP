@@ -281,7 +281,9 @@ if "`modo'" != "calibrar" {
 * Días cotizados (dias_cot).
 *   Qué hace: cada cuota que la ley fija en porcentaje de la base se cobra por los días cotizados de la persona, no por 360.
 *   Qué significan los valores: sbc es la base por día cotizado, ya con piso y techo; dias_cot = 360 × meses con sueldo / 6, y vale 0
-*     para quien no cotiza. Los dos los calcula Households.do §6.1 y llegan en master/perfiles<año>.dta (PerfilesSim.do).
+*     para quien no cotiza. Los dos los calcula Households.do §6.1 y llegan en master/perfiles<año>.dta (PerfilesSim.do). Desde el
+*     31-dic-2026 la base del IMSS es el sueldo bruto, con lo que integra el salario (Households.do §6.0; decisión de Ricardo Cantú del
+*     30-dic-2026). No se recalcula si la persona usuaria cambia la tarifa o las cuotas: cambia lo que recibe, no su sueldo bruto.
 *   Por qué: la ley cobra por día cotizado. Con 360 días fijos, a quien tuvo sueldo solo parte del año se le cobraba el año entero.
 *   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
 *   Dónde se usa: todas las cuotas de este bloque. Si los perfiles son de una corrida anterior y no traen dias_cot, el módulo se
