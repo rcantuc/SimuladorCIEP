@@ -468,7 +468,8 @@ el tratamiento lo escribe la persona en el sitio.
 
 **Sintaxis:** `noisily IVACategorias [, generate(name) ley(string) unidad(string) ref(string)]`.
 Requiere en memoria `categs`, `gas_pc_`, `prop` y `factor`, y la matriz `IVAT`. Devuelve
-`r(difiere)`.
+`r(difiere)` y `r(gravadas)`, los nombres de las categorías que pagan la tasa general;
+`Expenditure.do` §6.0 lee la segunda para la base del IEPS de los alimentos.
 
 ## Notas Técnicas Generales
 
