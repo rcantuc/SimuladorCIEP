@@ -151,12 +151,27 @@ quietly {
 	egen double gastoTOT = sum(gasto) if transf_gf == 0, by(anio)
 
 	** 3.2 Cuotas ISSSTE **
-	g cuotasTOT = -gasto if ramo == -1
+	g double cuotasTOT = -gasto if ramo == -1
 	egen double CuoTOT = sum(cuotasTOT), by(anio)
+
+	* Los tres renglones de «Cuotas ISSSTE» (variable neteo, que escribe _PEFaportaciones). *
+	*   Qué hace: una columna por renglón, que se suma en el mismo colapso que el total.    *
+	*   Por qué: el total mezcla aportaciones al ISSSTE con subsidios a las tarifas.        *
+	*   Cuándo cambió y quién lo aprobó: 30-dic-2026, Ricardo Cantú.                        *
+	*   Dónde se usa: conciliación de 5.2, r(Neteo_*) y, con ellos, Households.do §6.1.     *
+	capture confirm variable neteo, exact
+	if _rc != 0 {
+		noisily di as error "PEF: master/PEF.dta es anterior a la separación de «Cuotas ISSSTE» en tres renglones."
+		noisily di as error "  Regenérala con: PEF, update"
+		error 459
+	}
+	forvalues n = 1/3 {
+		g double neteo_`n' = gasto*(neteo == `n')
+	}
 
 	** 3.3 Gasto neto **
 	replace gastoTOT = gastoTOT + CuoTOT
-	capture collapse (sum) gasto (max) gastoTOT CuoTOT `if', by(anio `by' transf_gf) fast
+	capture collapse (sum) gasto neteo_1 neteo_2 neteo_3 (max) gastoTOT CuoTOT `if', by(anio `by' transf_gf) fast
 	if _rc != 0 {
 		noisily _log aviso, tipo(IMPORTANTE) texto(`"PEF: no hay información para `if'"') rojo
 		return local rc = "NoData"
@@ -320,12 +335,28 @@ quietly {
 		return scalar Cuotas_ISSSTE = `Cuotas_ISSSTE'[1,1]
 	}
 	else {
-		matrix `Cuotas_ISSSTE' = J(1,3,0)		
+		matrix `Cuotas_ISSSTE' = J(1,3,0)
+	}
+
+	* Los tres renglones que suman «Cuotas ISSSTE»: r(Neteo_aportaciones), r(Neteo_tarifas) y r(Neteo_sin_identificar), en positivo. *
+	tempname Neteo
+	matrix `Neteo' = J(1,3,0)
+	if `Cuotas_ISSSTE'[1,1] != 0 {
+		tabstat neteo_1 neteo_2 neteo_3 if lower(`by') == "cuotas issste" & anio == `anio', stat(sum) save
+		matrix `Neteo' = r(StatTotal)
+		return scalar Neteo_aportaciones = `Neteo'[1,1]
+		return scalar Neteo_tarifas = `Neteo'[1,2]
+		return scalar Neteo_sin_identificar = `Neteo'[1,3]
 	}
 
 	* Conciliacion bruto -> neto (solo las lineas con monto) *
 	if `Cuotas_ISSSTE'[1,1] != 0 {
 		noisily _log cuadro fila "(-) Cuotas ISSSTE" "`Cuotas_ISSSTE'[1,1]" "`Cuotas_ISSSTE'[1,2]" "`Cuotas_ISSSTE'[1,1]/`mattot'[1,1]*100" "`Cuotas_ISSSTE'[1,3]"
+		local n = 0
+		foreach rot in "aportaciones al ISSSTE" "subsidio a las tarifas eléctricas" "diferencia sin identificar" {
+			local ++n
+			noisily _log cuadro fila "· de esas, `rot'" "`Neteo'[1,`n']" "`Neteo'[1,`n']/`Cuotas_ISSSTE'[1,1]*`Cuotas_ISSSTE'[1,2]" "`Neteo'[1,`n']/`mattot'[1,1]*100" "`Neteo'[1,`n']/`Cuotas_ISSSTE'[1,1]*`Cuotas_ISSSTE'[1,3]"
+		}
 	}
 	if `Aportaciones_Federacion'[1,1] != 0 {
 		noisily _log cuadro fila "(-) Aportaciones a la seguridad social" "`Aportaciones_Federacion'[1,1]" "`Aportaciones_Federacion'[1,2]" "`Aportaciones_Federacion'[1,1]/`mattot'[1,1]*100" "`Aportaciones_Federacion'[1,3]"
@@ -778,7 +809,8 @@ program define UpdatePEF
 		}
 
 		* Un renglon por año para las aportaciones al ISSSTE (ramo -1), sin monto: *
-		* _PEFaportaciones lo calcula en la seccion 5. desc_ramo conserva la      *
+		* _PEFaportaciones lo calcula en la seccion 5 y lo parte en tres renglones *
+		* (variable neteo, 30-dic-2026). desc_ramo conserva la                    *
 		* escritura que ya tenia, porque r() de by(ramo) sale de ella.           *
 		foreach v in proyecto aprobado ejercido {
 			capture confirm variable `v', exact
@@ -1319,21 +1351,41 @@ end
 *   empresas»). Las dependencias las pagan y el ISSSTE las vuelve a gastar: se restan para no contarlas dos veces. En el Simulador
 *   aparecen como «Cuotas ISSSTE» (ramo -1); ese nombre y las llaves no cambian.
 * Cómo se calcula, por año y momento (proyecto, aprobado, ejercido):
-*   aportaciones = gasto bruto del PEF, sin las transferencias del ramo 19 al IMSS y al ISSSTE (transf_gf), − gasto neto total.
+*   resta = gasto bruto del PEF, sin las transferencias del ramo 19 al IMSS y al ISSSTE (transf_gf), − gasto neto total.
 *   El gasto neto total sale de 05_scripts/gasto-neto-total.csv, cada dato con su documento.
 * Por qué así: no hay una serie oficial directa. Lo explicó Ricardo Cantú el 30-dic-2026. Antes se leía CuotasISSSTE.xlsx, una cifra
 *   por año escrita a mano; 2025 ejercido repetía el aprobado.
-* Qué trae la resta además de las aportaciones: desde 2016, el programa U129 «Subsidios a las Tarifas Eléctricas» del ramo 23, que
-*   Hacienda también resta (inciso b; Manual de Programación y Presupuesto 2025, Anexo 9) y transf_gf no marca. En 2024 aprobado,
-*   140,457.7 millones = 58,876.3 de aportaciones (partidas 14101, 14105, 16104, 16107, 83102, 83110, 83113 y 83116, sin el ramo 51)
-*   + 81,581.4 del U129. En lo ejercido queda además un resto sin explicar, de 2,836 a 40,589 millones según el año. Pendiente de
-*   decisión: aquí no se separa.
-* Qué cubren esas partidas: lo que paga la dependencia, no la cuota que se retiene al trabajador. Traen cesantía y vejez; no traen
-*   el 2 % de retiro (14301), ni vivienda (14201), ni ahorro solidario (14302).
-* Dónde se usa: PEF.ado (conciliación de bruto a neto, r(Cuotas_ISSSTE)), Households.do §1.3 y §6.1 (cuadro 3.2.1), PerfilesSim.do
-*   §1.2 y §5, y FiscalGap.ado (gasto por divCIEP).
+* Tres renglones (30-dic-2026, decisión de Ricardo Cantú). La resta trae más que aportaciones, así que cada año lleva tres filas con
+*   ramo -1, que la variable neteo distingue. Suman la resta: el gasto neto total no cambia.
+*   1 Aportaciones al ISSSTE: partidas 14101, 14105, 16104, 16107, 83102, 83110, 83113 y 83116, sin las del propio ISSSTE (ramo 51).
+*     Es lo que paga la dependencia, no la cuota que se retiene al trabajador. Traen cesantía y vejez; no traen el 2 % de retiro
+*     (14301), ni vivienda (14201), ni ahorro solidario (14302).
+*   2 Subsidio a las tarifas eléctricas: ramo 23, programa U129, desde 2016. La CFE lo recibe y lo vuelve a gastar; por eso Hacienda
+*     lo resta (inciso b; Manual de Programación y Presupuesto 2025, Anexo 9). transf_gf no lo marca.
+*   3 Diferencia sin identificar: lo que falta para llegar a la resta. En el proyecto y lo aprobado es cero, salvo 2014 aprobado; en lo
+*     ejercido no: 13,026.7 millones en 2024. No se reparte ni se esconde.
+*   Si los tres no suman la resta, a 1e-9, se detiene.
+* Dónde se usa: PEF.ado (conciliación de bruto a neto; r(Cuotas_ISSSTE), el total; r(Neteo_aportaciones), r(Neteo_tarifas) y
+*   r(Neteo_sin_identificar), los renglones), Households.do §1.3 y §6.1 (cuadro 3.2.1, solo las aportaciones), PerfilesSim.do §1.2 y §5
+*   y FiscalGap.ado (gasto por divCIEP), estos dos con el total: divCIEP, divSIM y divFEDE dicen «Cuotas ISSSTE» en las tres filas.
 * Si falta el gasto neto de un año con gasto bruto, avisa en rojo y deja vacío ese momento; gasto toma entonces el momento siguiente.
 program define _PEFaportaciones
+
+	* De una fila por año a tres. expand agrega las copias al final: el orden de las demás filas no cambia. *
+	capture drop neteo
+	tempvar copia
+	quietly {
+		g byte neteo = 1 if ramo == -1
+		forvalues n = 2/3 {
+			expand 2 if neteo == 1, generate(`copia')
+			replace neteo = `n' if `copia' == 1
+			drop `copia'
+		}
+	}
+	capture label drop neteo
+	label define neteo 1 "Aportaciones al ISSSTE" 2 "Subsidio a las tarifas eléctricas" 3 "Diferencia sin identificar"
+	label values neteo neteo
+	label var neteo "Renglones de «Cuotas ISSSTE» (ramo -1)"
 
 	local csv "${SIMROOT}/05_scripts/gasto-neto-total.csv"
 	capture confirm file "`csv'"
@@ -1349,11 +1401,14 @@ program define _PEFaportaciones
 	noisily _log cuadro clear
 	noisily _log cuadro col, titulo("Año") ancho(6)
 	noisily _log cuadro col, titulo("Momento") flex
-	noisily _log cuadro col, titulo("Gasto bruto") fmt(%16.1fc) escala(1e6)
-	noisily _log cuadro col, titulo("Gasto neto total") fmt(%16.1fc) escala(1e6)
-	noisily _log cuadro col, titulo("Aportaciones") fmt(%16.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Gasto bruto") fmt(%12.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Gasto neto") fmt(%12.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Resta") fmt(%10.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Al ISSSTE") fmt(%10.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Tarifas") fmt(%10.1fc) escala(1e6)
+	noisily _log cuadro col, titulo("Sin identificar") fmt(%10.1fc) escala(1e6)
 
-	tempname bruto neto
+	tempname bruto neto aport tarifas resto
 	quietly levelsof anio if ramo != -1, local(anios)
 	foreach a of local anios {
 		foreach v in proyecto aprobado ejercido {
@@ -1372,12 +1427,23 @@ program define _PEFaportaciones
 				noisily di as error "ALARMA UpdatePEF (`a', `v'): el gasto neto total no es menor que el bruto; revisar gasto-neto-total.csv."
 				error 459
 			}
-			quietly replace `v' = `bruto' - `neto' if ramo == -1 & anio == `a'
-			noisily _log cuadro fila "`a'" "`v'" "`bruto'" "`neto'" "`bruto'-`neto'"
+			quietly summarize `v' if inlist(objeto, 14101, 14105, 16104, 16107, 83102, 83110, 83113, 83116) & ramo != 51 & ramo != -1 & transf_gf == 0 & anio == `a', meanonly
+			scalar `aport' = r(sum)
+			quietly summarize `v' if ramo == 23 & modalidad == "U" & pp == 129 & transf_gf == 0 & anio == `a', meanonly
+			scalar `tarifas' = r(sum)
+			scalar `resto' = `bruto' - `neto' - `aport' - `tarifas'
+			quietly replace `v' = cond(neteo == 1, `aport', cond(neteo == 2, `tarifas', `resto')) if ramo == -1 & anio == `a'
+			quietly summarize `v' if ramo == -1 & anio == `a', meanonly
+			if r(N) != 3 | reldif(r(sum), `bruto' - `neto') > 1e-9 {
+				noisily di as error "ALARMA UpdatePEF (`a', `v'): los tres renglones de «Cuotas ISSSTE» no suman gasto bruto menos gasto neto."
+				error 459
+			}
+			noisily _log cuadro fila "`a'" "`v'" "`bruto'" "`neto'" "`bruto'-`neto'" "`aport'" "`tarifas'" "`resto'"
 		}
 	}
-	noisily _log cuadro nota "Gasto bruto sin las transferencias del ramo 19 al IMSS y al ISSSTE. Desde 2016 la resta incluye también los subsidios a las tarifas eléctricas (ramo 23, U129)."
-	noisily _log cuadro print, titulo("Aportaciones al ISSSTE («Cuotas ISSSTE»): bruto − neto") unidad("millones de pesos") ref("gasto-neto-total.csv")
+	noisily _log cuadro nota "Gasto bruto sin las transferencias del ramo 19 al IMSS y al ISSSTE. Resta: gasto bruto menos gasto neto."
+	noisily _log cuadro nota "Al ISSSTE: lo que pagan las dependencias. Tarifas: subsidio a las tarifas eléctricas, ramo 23, U129. Sin identificar: lo que falta para llegar a la resta."
+	noisily _log cuadro print, titulo("«Cuotas ISSSTE»: la resta de Hacienda en tres renglones") unidad("millones de pesos") ref("gasto-neto-total.csv")
 end
 
 * _pef_gasto_neto: el gasto neto total de un año y momento, en el escalar destino; vacío si no hay renglón o dato. Dos renglones, error.

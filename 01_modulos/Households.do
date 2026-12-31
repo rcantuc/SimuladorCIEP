@@ -431,8 +431,15 @@ local SNAAlojamiento = scalar(AlojT)
 
 
 ** 1.3 Macros: PEF
+* Aportaciones al ISSSTE que pagan las dependencias.
+*   Qué hace: toma de PEF.ado el renglón «Aportaciones al ISSSTE» del año de la encuesta, en pesos.
+*   Por qué: «Cuotas ISSSTE», el total que se leía antes, trae además el subsidio a las tarifas eléctricas, que no es una cuota, y una
+*     diferencia sin identificar.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026, Ricardo Cantú.
+*   Dónde se usa: cuadro 3.2.1 (§6.1), renglones «ISSSTE» y «Otros regímenes».
 PEF, anio(`anioenigh') min(0) nographs
-local Cuotas_ISSSTE = -r(Cuotas_ISSSTE)
+local AportISSSTE = r(Neteo_aportaciones)
+if `AportISSSTE' == . noisily _log aviso, tipo(FLAG) texto("Households: PEF no trae las aportaciones al ISSSTE de `anioenigh'; el cuadro 3.2.1 sale sin esa cifra") ref("PEF.ado") rojo
 
 capture PEF if transf_gf == 1, anio(`anioenigh') by(desc_pp) min(0) nographs
 local SSFederacion = r(cuota_social_seguro_de_salud_iss)+r(seguro_de_enfermedad_y_maternida)+r(seguro_de_invalidez_y_vida)+r(seguro_de_salud_para_la_familia)
@@ -2027,16 +2034,36 @@ label var cuotasSeg "Cuotas de los seguros sociales (salud, invalidez, riesgos, 
 * IMSS *
 g cuotasIMSS = cuotasTP if formal2 == 1
 replace cuotasIMSS = 0 if cuotasIMSS == .
-tabstat cuotasIMSS [aw=factor], stat(sum) f(%20.0fc) save
-tempname SBCIMSS
-matrix `SBCIMSS' = r(StatTotal)
 
 * ISSSTE *
 g cuotasISSSTE = cuotasTP if formal2 == 2
 replace cuotasISSSTE = 0 if cuotasISSSTE == .
-tabstat cuotasISSSTE [aw=factor], stat(sum) f(%20.0fc) save
-tempname SBCISSSTE
-matrix `SBCISSSTE' = r(StatTotal)
+
+* Lo que se compara con la cifra observada, concepto contra concepto.
+*   Qué hace: separa, de lo que da la ley, la parte que mide cada cifra observada, y deja el resto en un renglón aparte.
+*   Qué significan los valores:
+*     cuotasIMSSobs, los seguros del IMSS (cuotasSeg), del patrón y del trabajador, sin retiro, cesantía y vejez ni vivienda. La Ley de
+*       Ingresos (artículo 1, rubro 2) lleva en renglones aparte las aportaciones de vivienda (21), las cuotas para el seguro social (22) y
+*       las de ahorro para el retiro (23). La de 2024 (DOF, 13-nov-2023) pone 535,254.7 millones en la 22 y cero en la 21 y la 23: ese
+*       dinero va al Infonavit y a las Afores.
+*     cuotasISSSTEobs, la parte de la dependencia: salud, riesgos, invalidez y vida, servicios sociales, y cesantía y vejez. Sin el 2 % de
+*       retiro, sin vivienda y sin la cuota del trabajador; el ahorro solidario no está en el modelo. Es lo que traen las partidas del
+*       renglón «Aportaciones al ISSSTE» de PEF.ado.
+*     cuotasRVT, lo demás que pagan esas mismas personas: retiro, cesantía y vejez e Infonavit en el IMSS; 2 % de retiro, vivienda y
+*       cuota del trabajador en el ISSSTE. No tiene cifra observada propia en este cuadro.
+*   Por qué: antes el IMSS se comparaba con retiro, cesantía y vejez dentro, y el ISSSTE, completo, contra una resta con tarifas eléctricas.
+*   Cuándo cambió y quién lo aprobó: 30-dic-2026, Ricardo Cantú.
+*   Dónde se usa: solo en el cuadro 3.2.1; se borran después. Lo que paga cada persona (cuotasTPF, cuotasTP, cuotasRCV, cuotasViv,
+*     cuotasIMSS y cuotasISSSTE) no cambia. ISR_Mod.do §6.1 aplica el mismo criterio a las cuotas del IMSS.
+g double cuotasIMSSobs = cond(formal2 == 1, cuotasSeg, 0)
+egen double cuotasISSSTEobs = rsum(fondoP pensjP segriP prespP servsP cestaP) if formal2 == 2
+replace cuotasISSSTEobs = 0 if cuotasISSSTEobs == .
+g double cuotasRVT = cond(inlist(formal2, 1, 2), cuotasTP + infonavit - cuotasIMSSobs - cuotasISSSTEobs, 0)
+foreach k in IMSSobs ISSSTEobs RVT {
+	tabstat cuotas`k' [aw=factor], stat(sum) f(%20.0fc) save
+	tempname SBC`k'
+	matrix `SBC`k'' = r(StatTotal)
+}
 
 * Federación IMSS *
 g cuotasFED = cuotasF if formal2 == 1
@@ -2073,23 +2100,31 @@ noisily _log cuadro col, titulo("`enigh'") fmt(%7.3f)
 noisily _log cuadro col, titulo("Macro") fmt(%7.3f)
 noisily _log cuadro col, titulo("Dif %") fmt(%7.1f)
 
-* IMSS
-Gini cuotasIMSS, hogar(folioviv foliohog) factor(factor)
-local gini_cuotasIMSS = r(gini_cuotasIMSS)
+* IMSS: los seguros, sin retiro, cesantía y vejez ni vivienda, contra las cuotas obrero-patronales de la Ley de Ingresos
+Gini cuotasIMSSobs, hogar(folioviv foliohog) factor(factor)
+local gini_cuotasIMSS = r(gini_cuotasIMSSobs)
 escalar pctpib IMSSCSSSCNPIB = `CuotasIMSS'/`PIBSCN'*100
-escalar pctpib IMSSCSSHHSPIB = `SBCIMSS'[1,1]/`PIBSCN'*100
+escalar pctpib IMSSCSSHHSPIB = `SBCIMSSobs'[1,1]/`PIBSCN'*100
 escalar pctpib giniIMSSCSS = `gini_cuotasIMSS'
-escalar pct DifIMSSCSS = (`SBCIMSS'[1,1]/`CuotasIMSS'-1)*100
-noisily _log cuadro fila "IMSS" "giniIMSSCSS" "IMSSCSSHHSPIB" "IMSSCSSSCNPIB" "DifIMSSCSS"
+escalar pct DifIMSSCSS = (`SBCIMSSobs'[1,1]/`CuotasIMSS'-1)*100
+noisily _log cuadro fila "IMSS, sin retiro ni vivienda" "giniIMSSCSS" "IMSSCSSHHSPIB" "IMSSCSSSCNPIB" "DifIMSSCSS"
 
-* ISSSTE
-Gini cuotasISSSTE, hogar(folioviv foliohog) factor(factor)
-local gini_cuotasISSSTE = r(gini_cuotasISSSTE)
-escalar pctpib ISSSTECSSSCNPIB = `Cuotas_ISSSTE'/`PIBSCN'*100
-escalar pctpib ISSSTECSSHHSPIB = `SBCISSSTE'[1,1]/`PIBSCN'*100
+* ISSSTE: lo que pagan las dependencias contra el renglón «Aportaciones al ISSSTE» de PEF.ado
+Gini cuotasISSSTEobs, hogar(folioviv foliohog) factor(factor)
+local gini_cuotasISSSTE = r(gini_cuotasISSSTEobs)
+escalar pctpib ISSSTECSSSCNPIB = `AportISSSTE'/`PIBSCN'*100
+escalar pctpib ISSSTECSSHHSPIB = `SBCISSSTEobs'[1,1]/`PIBSCN'*100
 escalar pctpib giniISSSTECSS = `gini_cuotasISSSTE'
-escalar pct DifISSSTECSS = (`SBCISSSTE'[1,1]/`Cuotas_ISSSTE'-1)*100
-noisily _log cuadro fila "ISSSTE" "giniISSSTECSS" "ISSSTECSSHHSPIB" "ISSSTECSSSCNPIB" "DifISSSTECSS"
+escalar pct DifISSSTECSS = (`SBCISSSTEobs'[1,1]/`AportISSSTE'-1)*100
+noisily _log cuadro fila "ISSSTE, solo lo que pagan las dependencias" "giniISSSTECSS" "ISSSTECSSHHSPIB" "ISSSTECSSSCNPIB" "DifISSSTECSS"
+
+* Lo demás que pagan las personas del IMSS y del ISSSTE: no tiene cifra observada propia; en lo macro va dentro de «Otros regímenes», el residuo
+Gini cuotasRVT, hogar(folioviv foliohog) factor(factor)
+local gini_cuotasRVT = r(gini_cuotasRVT)
+escalar pctpib RVTCSSHHSPIB = `SBCRVT'[1,1]/`PIBSCN'*100
+escalar pctpib giniRVTCSS = `gini_cuotasRVT'
+noisily _log cuadro fila "Retiro y vivienda, y cuota del trabajador al ISSSTE" "giniRVTCSS" "RVTCSSHHSPIB" "—" "—"
+drop cuotasIMSSobs cuotasISSSTEobs cuotasRVT
 
 * Federación
 Gini cuotasFED, hogar(folioviv foliohog) factor(factor)
@@ -2103,10 +2138,12 @@ noisily _log cuadro fila "Federación, cuota social y aportaciones" "giniFEDCSS"
 * Otros
 Gini cuotasOTR, hogar(folioviv foliohog) factor(factor)
 local gini_cuotasOTR = r(gini_cuotasOTR)
-escalar pctpib OTROCSSSCNPIB = ((`SSEmpleadores'+`SSImputada')-`SSFederacion'-`SSImputada'-`Cuotas_ISSSTE'-`CuotasIMSS')/`PIBSCN'*100
+* La cifra macro es el residuo: contribuciones de cuentas nacionales menos los demás renglones. Desde el 30-dic-2026 resta solo las
+* aportaciones al ISSSTE: ni el subsidio a las tarifas eléctricas, que no es una contribución, ni la diferencia sin identificar.
+escalar pctpib OTROCSSSCNPIB = ((`SSEmpleadores'+`SSImputada')-`SSFederacion'-`SSImputada'-`AportISSSTE'-`CuotasIMSS')/`PIBSCN'*100
 escalar pctpib OTROCSSHHSPIB = (`SBCOTR'[1,1])/`PIBSCN'*100
 escalar pctpib giniOTROCSS = `gini_cuotasOTR'
-escalar pct DifOTROCSS = ((`SBCOTR'[1,1])/((`SSEmpleadores'+`SSImputada')-`SSFederacion'-`SSImputada'-`Cuotas_ISSSTE'-`CuotasIMSS')-1)*100
+escalar pct DifOTROCSS = ((`SBCOTR'[1,1])/((`SSEmpleadores'+`SSImputada')-`SSFederacion'-`SSImputada'-`AportISSSTE'-`CuotasIMSS')-1)*100
 noisily _log cuadro fila "Otros regímenes" "giniOTROCSS" "OTROCSSHHSPIB" "OTROCSSSCNPIB" "DifOTROCSS"
 
 * Imputada
@@ -2126,6 +2163,8 @@ escalar pctpib CSSEHHSPIB = (`SBCTOTAL'[1,1])/`PIBSCN'*100
 escalar pct DifCSSE = ((`SBCTOTAL'[1,1])/(`SSEmpleadores'+`SSImputada')-1)*100
 escalar pctpib giniCSSE = `gini_cuotasTPF'
 noisily _log cuadro fila "(=) Cuotas a la seguridad social" "giniCSSE" "CSSEHHSPIB" "CSSESCNPIB" "DifCSSE", sep negrita
+noisily _log cuadro nota "IMSS: cuotas obrero-patronales de la Ley de Ingresos, que no traen retiro, cesantía y vejez ni vivienda. ISSSTE: partidas que pagan las dependencias, con cesantía y vejez, sin el 2 % de retiro, vivienda ni ahorro solidario."
+noisily _log cuadro nota "Retiro y vivienda, y cuota del trabajador al ISSSTE: las pagan las mismas personas; su cifra macro va dentro de Otros regímenes, que es el residuo. La cuota social federal no entra al total de la encuesta."
 noisily _log cuadro print, titulo("Contribuciones a la seguridad social por institución, `enigh' vs macro; Dif = ENIGH / macro − 1") unidad("% del PIB `anioenigh'") ref("CUAD-0 §4")
 
 

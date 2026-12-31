@@ -212,8 +212,8 @@ Al ejecutar el comando obtienes dos tablas en pantalla, una gráfica y una base 
 
 {phang2}{bf:Tabla A — Gasto bruto por categoría (año de análisis):} Montos absolutos,
 % del PIB, % del gasto bruto y gasto por persona ({it:currency} PC, población de
-{cmd:PIBDeflactor}). Al pie, la conciliación a gasto neto: (−) cuotas ISSSTE y
-(−) aportaciones a la seguridad social, cuando existen en la muestra.{p_end}
+{cmd:PIBDeflactor}). Al pie, la conciliación a gasto neto: (−) cuotas ISSSTE, con los tres
+renglones que las suman, y (−) aportaciones a la seguridad social, cuando existen en la muestra.{p_end}
 
 {phang2}{bf:Tabla B — Crecimiento (año de comparación a año de análisis):} Por grupo
 resumido (cuotas ISSSTE en negativo; categorías menores a {opt minimum()} agrupadas),
@@ -227,6 +227,8 @@ año de comparación.{p_end}
 comparación); totales {cmd:r(Gasto_bruto)}, {cmd:r(Gasto_brutoPIB)}, {cmd:r(Gasto_brutoPC)},
 {cmd:r(Gasto_neto)}, {cmd:r(Gasto_netoPIB)}, {cmd:r(Gasto_netoPC)}, {cmd:r(Gasto_netoC)},
 {cmd:r(EGasto_neto)}, {cmd:r(Cuotas_ISSSTE)}, {cmd:r(Aportaciones_a_Seguridad_Social)};
+los tres renglones de cuotas ISSSTE, en positivo: {cmd:r(Neteo_aportaciones)}, {cmd:r(Neteo_tarifas)}
+y {cmd:r(Neteo_sin_identificar)};
 listas {cmd:r(}{it:by}{cmd:)} y {cmd:r(divResumido)}.{p_end}
 
 {pstd}{bf:Gráfica:} Composición del gasto público como % del PIB por año.{p_end}
@@ -254,6 +256,8 @@ listas {cmd:r(}{it:by}{cmd:)} y {cmd:r(divResumido)}.{p_end}
 {phang2}{bf:proyecto} — Proyecto de presupuesto (PPEF){p_end}
 {phang2}{bf:transf_gf} — Indicador de transferencia intergubernamental{p_end}
 {phang2}{bf:noprogramable} — Indicador de gasto no programable{p_end}
+{phang2}{bf:neteo} — Renglón de «Cuotas ISSSTE» (ramo −1): 1 aportaciones al ISSSTE, 2 subsidio a las
+tarifas eléctricas, 3 diferencia sin identificar; vacía en lo demás{p_end}
 
 {pstd}{bf:Scalars r() principales:}{p_end}
 
@@ -279,8 +283,11 @@ hace a otros ejecutores (Ramos 28, 33 y parte del 19). Se excluyen del gasto net
 para evitar la doble contabilización. Las marca la variable {cmd:transf_gf}.{p_end}
 {phang2}— {bf:Cuotas ISSSTE}: lo que Hacienda llama «aportaciones al ISSSTE» en la consolidación
 del gasto. {cmd:PEF, update} las calcula por año: gasto bruto, sin las transferencias del ramo 19
-al IMSS y al ISSSTE, menos el gasto neto total de {cmd:05_scripts/gasto-neto-total.csv}. Desde
-2016 esa resta incluye también los subsidios a las tarifas eléctricas (ramo 23, U129).{p_end}
+al IMSS y al ISSSTE, menos el gasto neto total de {cmd:05_scripts/gasto-neto-total.csv}. La resta
+se guarda en tres renglones, que distingue la variable {cmd:neteo}: aportaciones al ISSSTE, lo que
+pagan las dependencias; subsidio a las tarifas eléctricas (ramo 23, U129), desde 2016; y la
+diferencia sin identificar. Una base anterior al 30-dic-2026 no los trae: hay que correr
+{cmd:PEF, update}.{p_end}
 
 {pstd}{bf:Limitaciones conocidas:}{p_end}
 
