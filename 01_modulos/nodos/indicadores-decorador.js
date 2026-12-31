@@ -7,20 +7,24 @@
    Se encola con el mu-plugin ciep-indicadores.php, que se instala UNA vez a
    mano en wp-content/mu-plugins/ (los mu-plugins no se activan: existir es
    estar activo; viaja con el rsync). Su contenido íntegro (antes
-   01_modulos/nodos/indicadores-muplugin.php, retirado en 8.18a-2):
+   01_modulos/nodos/indicadores-muplugin.php, ya retirado):
      <?php
-     /* Plugin Name: CIEP Indicadores (decorador de hashtags)
-        Description: Encola el decorador estático; WordPress no guarda ningún número. */
+     // Plugin Name: CIEP Indicadores (decorador de hashtags)
+     // Description: Encola el decorador estático; WordPress no guarda ningún número.
      add_action( 'wp_enqueue_scripts', function () {
        wp_enqueue_script( 'ciep-indicadores', home_url( '/indicadores/decorador.js' ), array(), null, true );
      } );
+   El encabezado del plugin va con // y no como bloque: un cierre de bloque
+   aquí adentro cortaba este comentario y el archivo no cargaba (fechas y
+   aprobaciones, en CHANGELOG.md).
 
-   Lenguaje visual (ronda de estilo de Ricardo): junto al
-   hashtag va SOLO el número y el signo % — columna angosta, todo en blanco
-   para que sobresalga (con una sombra sutil para no perderse sobre fondos
-   claros). La información general que NO se repite por hashtag (unidad y
-   corte) vive en una sola nota fija en la esquina superior derecha, leída
-   del contrato. El detalle completo por concepto (fuente, clave SHCP, tipo
+   Lenguaje visual (ronda de estilo de Ricardo): junto al hashtag van el
+   número, el signo % y el mes del corte abreviado (el mes, decisión de
+   Ricardo Cantú) — columna angosta: si no cabe, la cifra baja completa al
+   siguiente renglón. Todo en blanco para que sobresalga (con una sombra sutil para no perderse sobre fondos claros).
+   Cada cifra lleva SU corte: el de la deuda puede ser otro mes que el de
+   los flujos. La unidad y el corte de los flujos viven además en una sola
+   nota fija en la esquina superior derecha, leída del contrato. El detalle completo por concepto (fuente, clave SHCP, tipo
    de dato) va en el tooltip de cada cifra.
 
    Cómo funciona: los hashtags del home son anclas a /category/<slug>/.
@@ -43,6 +47,13 @@
     return v.toLocaleString('es-MX', {
       minimumFractionDigits: dec, maximumFractionDigits: dec
     });
+  }
+
+  /* «agosto de AAAA» -> «ago AAAA». Si el corte no viene así, no se escribe
+     mes: el tooltip lo trae completo. Se usa junto a cada cifra. */
+  function corteCorto(corte) {
+    var m = /^([a-záéíóú]{3})[a-záéíóú]* de (\d+)$/i.exec((corte || '').trim());
+    return m ? m[1].toLowerCase() + ' ' + m[2] : '';
   }
 
   function slugDe(href) {
@@ -98,8 +109,8 @@
       a.dataset.ciepInd = slug;
       var s = document.createElement('span');
       s.className = 'ciep-indicador';
-      /* SOLO el número y el % (y el conteo de investigaciones) — blanco,
-         angosto, sin repetir unidad/corte */
+      /* El número, el % y el mes del corte (y el conteo de investigaciones)
+         — blanco, angosto, sin repetir la unidad */
       s.style.color = '#fff';
       s.style.textShadow = '0 1px 2px rgba(0,0,0,.45)';
       s.style.fontSize = 'smaller';
@@ -108,17 +119,21 @@
       var texto = '';
       var tip = [];
       if (ind) {
-        texto += ' ' + fmt(ind.pib, D.presentacion.formato_pib) + '%';
+        var mes = corteCorto(ind.corte);
+        texto += fmt(ind.pib, D.presentacion.formato_pib) + '%'
+          + (mes ? ' · ' + mes : '');
         tip.push(ind.etiqueta + ' · ' + fmt(ind.pib, D.presentacion.formato_pib)
           + ' ' + D.presentacion.unidad_pib + ' · corte ' + ind.corte
           + ' — ' + ind.fuente + ' — tipo de dato: ' + ind.tipo_dato);
       }
       if (n !== undefined) {
-        texto += ' (' + n.toLocaleString('es-MX') + ')';
+        texto += (texto ? ' ' : '') + '(' + n.toLocaleString('es-MX') + ')';
         tip.push(n.toLocaleString('es-MX') + ' investigaciones publicadas en esta categoría');
       }
       s.textContent = texto;
       s.title = tip.join(' · ');
+      /* El espacio va fuera del span, que no se parte: ahí puede bajar de renglón */
+      a.appendChild(document.createTextNode(' '));
       a.appendChild(s);
       algo = true;
     });
