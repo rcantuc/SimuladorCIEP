@@ -266,6 +266,11 @@ foreach v in ISRPF ISRPM base_isr_pf ing_subor_isr {
 foreach v in sbc exen_tot exen_tpm deduc_isr infonavit base_isr_pf ing_subor_isr {
 	replace `v' = `v'*scalar(`fpesos')		// pesos del año del Paquete
 }
+* cuotasvig: las cuotas vigentes de cada persona tal como las calcula el modelo (cuotasTPF de Households.do §6.1, con Infonavit). Se copian aquí
+* porque §6.1 de este archivo vuelve a calcular cuotasTPF con las cuotas pedidas, y solo para quien declara inscripción (formal2); el modelo las
+* calcula para todo el que declara institución (formal). Se usa en la parte del salario, abajo. 31-dic-2026; encargo aprobado por Ricardo Cantú.
+tempvar cuotasvig
+g double `cuotasvig' = cuotasTPF*scalar(`fpesos')
 
 if "`modo'" != "calibrar" {
 	noisily tabstat ing_bruto_tax [fw=factor], stat(sum) f(%20.0fc) save
@@ -477,8 +482,22 @@ replace `SEvig' = `SEvig'*.1492/.098
 
 ******************
 ** ISR SALARIOS **
+* Parte del salario (partsal): qué fracción del impuesto de ley de cada persona viene de su sueldo.
+*   Qué hace: ing_subor_isr / (base_isr_pf − cuotasvig), entre 0 y 1: la cuenta de Households.do §11.1 (isras_share = acotado), con las
+*     mismas variables; da lo mismo persona por persona. Lo demás, 1 − partsal, es de personas físicas. Vale 0 para el asalariado sin base.
+*   Qué cuotas: las vigentes (cuotasvig), también cuando la persona pide otras. El sueldo del numerador ya lleva dentro las vigentes y no se
+*     recalcula; con las pedidas solo se movería el denominador, y subir una cuota pasaría impuesto de personas físicas a salarios sin
+*     que nadie cambiara de ingreso. La cuota pedida sí baja la base del impuesto (_isrmod_base).
+*   Por qué: antes era (ing_subor + cuotasTPF) / ing_bruto_tax. Sumaba las cuotas a un sueldo que ya las trae, no tenía límite y no era
+*     lo que personas físicas restaba, así que las dos partes no sumaban el impuesto.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; lo decidió Ricardo Cantú el mismo día.
+*   Dónde se usa: ISRAS_Sim, aquí, y leyvig y leyped, abajo.
+tempvar partsal
+g double `partsal' = ing_subor_isr/(base_isr_pf - `cuotasvig') if prop_salarios != .
+replace `partsal' = cond(`partsal' == ., 0, min(max(`partsal', 0), 1))
+
 replace formal_asalariados = prop_salarios <= (1-DED[1,4]/100) & prop_salarios != .
-g ISRAS_Sim = ISR*(ing_subor+cuotasTPF)/(ing_bruto_tax)
+g double ISRAS_Sim = ISR*`partsal'
 replace ISRAS_Sim = 0 if formal_asalariados == 0
 replace ISRAS_Sim = ISRAS_Sim*scalar(`cISRAS')		// cociente de la regla de tres (1 al calibrar)
 
@@ -487,19 +506,17 @@ replace ISRAS_Sim = ISRAS_Sim*scalar(`cISRAS')		// cociente de la regla de tres 
 ** ISR PERSONAS FISICAS **
 * Impuesto de ley de personas físicas, con los parámetros vigentes (leyvig) y con los pedidos (leyped).
 *   Qué hace: el cálculo de Households.do §10.1 y §11.2. La base suma los negocios propios (base_isr_pf); el impuesto que no es de
-*     personas físicas es la parte del salario, ing_subor_isr / (base − cuotas), acotada entre 0 y 1.
+*     personas físicas es la parte del salario (partsal, arriba), la misma en los dos cálculos desde el 31-dic-2026.
 *   Por qué: es el impuesto sobre el que el modelo reparte lo que recauda Hacienda.
 *   Cuándo cambió y quién lo aprobó: 30-dic-2026; método de Ricardo Cantú, 7-nov-2026 (decisiones.md, obligacion_isrpf_ancla).
 tempvar expf leyvig leyped
 g double `expf' = exen_tot + exen_tpm
 foreach p in vig ped {
 	local V = cond("`p'" == "vig", "ISRVig", "")
-	tempvar b`p' t`p' s`p'
+	tempvar b`p' t`p'
 	_isrmod_base `b`p'' base_isr_pf `expf' `c`p'' `V'DED `smdf'
 	_isrmod_tramos `t`p'' `b`p'' `V'ISR
-	g double `s`p'' = ing_subor_isr/(base_isr_pf - `c`p'' - infonavit) if prop_salarios != .
-	replace `s`p'' = cond(`s`p'' == ., 0, min(max(`s`p'', 0), 1))
-	g double `ley`p'' = cond(prop_formal != ., `t`p''*(1 - `s`p''), 0)
+	g double `ley`p'' = cond(prop_formal != ., `t`p''*(1 - `partsal'), 0)
 }
 * Obligación con los parámetros pedidos (oblped): la del modelo por leyped / leyvig, persona por persona.
 *   Quien no debe nada con la ley vigente no tiene razón propia. Si el modelo le asigna obligación (la tarifa de 2024 sí le cobraba), se mueve
