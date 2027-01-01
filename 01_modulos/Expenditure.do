@@ -24,7 +24,7 @@
 ****   sector) | conhog (BIE 724600 hogares + ISFLSH, v8.15.3); consumo_precios comprador (C a precios de comprador e impuestos a productos ∝
 ****   gasto como ingreso; único implementado) | basicos (8.17: C − D.21 + D.31 por categoría); iepsnp_macro divsim (IEPSNP de divSIM 224.780 =
 ****   no petrolero + salud) | divciep (24.075, v8.15.3); ieps_relativo producto (IEPSNP: lo recaudado de cada producto ∝ su IEPS de ley, §6.2d;
-****   IEPSP ∝ gas_pc_Gasolinas + gas_pc_Diesel; lo leen PerfilesSim.do §6 y NTA.do §4) | micro (IEPSNP ∝ IEPS micro de todas las
+****   IEPSP ∝ gas_pc_Gasolinas, gasolinas y diésel; lo leen PerfilesSim.do §6 y NTA.do §4) | micro (IEPSNP ∝ IEPS micro de todas las
 ****   categorías, hasta el 31-dic-2026) | proxy (gas_pc_Vehi / gas_pc_BebA, v8.15.3).
 ****
 **** Parametros de Cuadratura II (v8.16.0, 2026-11-08; CUAD-1 §4 firmado en §4.0, firma CUAD-1-2 §B). SIM.do §0.8b los declara; sueltos rige el
@@ -122,7 +122,7 @@
 ****   Combustibles fósiles        decisión de Ricardo Cantú del 1-ene-2027; cambió el 1-ene-2027.
 ****                               Qué hace: el gas LP sale del reparto del IEPS petrolero, que queda según el gasto en gasolinas y diésel. Lo
 ****                               recaudado por la cuota a combustibles fósiles se reparte entre quienes compran gasolinas, diésel y gas LP, según
-****                               los litros de cada uno por su cuota (§2.16, §6 y §6.2d). El diésel va en su propia categoría (§2.13).
+****                               los litros de cada uno por su cuota (§2.16, §6 y §6.2d).
 ****                               Por qué: el gas LP no paga la cuota de gasolinas y diésel (LIEPS, artículo 2, fracción I, inciso D); paga la de
 ****                               combustibles fósiles (inciso H), que Hacienda cuenta en el no petrolero y que también pagan gasolinas y diésel.
 ****                               La ley fija una cuota distinta por litro para cada combustible: por eso van los litros, y no el gasto.
@@ -314,10 +314,17 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * La clasificación del IVA (§2.12) lleva su propia marca, regla_iva, que es regla_cant y algo más. Un cambio del IVA rehace preconsumption.dta y
 *   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
-* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Los litros de gasolinas y el diésel aparte, 1-ene-2027;
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Los litros de gasolinas y diésel, 1-ene-2027;
 *   decisión suya de ese día. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros, con gasolinas y diésel; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción, cereales gravados y diésel aparte, 1-ene-2027"
+local regla_cant "cantidad anual en litros y cigarros, con gasolinas y diésel; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción, cereales gravados y gas LP de vehículos con el gas LP, 1-ene-2027"
 local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, juegos exentos, 31-dic-2026"
+* Cuotas a combustibles fósiles de gasolinas y de diésel, pesos por litro.
+*   Qué hace: 16.3677 centavos las gasolinas y 19.8607 el diésel (LIEPS, artículo 2, fracción I, inciso H; acuerdo de actualización para 2024, artículo
+*     quinto, DOF 22-dic-2023, leído en copias del acuerdo). Solo esa: la cuota propia de gasolinas y diésel (inciso D) es el IEPS petrolero.
+*   Por qué: pagan las dos cuotas, y Hacienda cuenta la de fósiles en el no petrolero. Hasta el 31-dic-2026, el módulo no la calculaba.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 1-ene-2027. Dónde se usa: los litros de §2.16, IEPST (§6) y §6.2d. *
+local cuota_gasolinas = 0.163677
+local cuota_diesel = 0.198607
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 local pre_cant = `pre_vigente'
@@ -809,14 +816,7 @@ if !`pre_vigente' {
 	replace categ_ieps = 8 if (letra == "A" & (num == 219 | num == 220))
 	replace categ_ieps = 9 if (letra == "A" & ((num >= 180 & num <= 182) | num == 206 | num == 207 | num == 209))
 	replace categ_ieps = 10 if (letra == "G" & (num >= 9 & num <= 11))
-	* Gasolinas (11) y diésel (20), en categorías distintas.
-	*   Qué hace: gasolinas magna y premium (F007 y F008) y diésel (F009) van por separado. Hasta el 31-dic-2026 iban juntas.
-	*   Por qué: la cuota a combustibles fósiles es distinta para gasolinas y para diésel (LIEPS, artículo 2, fracción I, inciso H), y cada categoría
-	*     lleva una sola cuota.
-	*   Límite: antes de la ENIGH 2024, F009 es «Diésel y gas» y junta el gas LP para vehículos.
-	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 1-ene-2027. Dónde se usa: §6 y base_iepsp (Households.do §12). *
-	replace categ_ieps = 11 if (letra == "F" & (num == 7 | num == 8))
-	replace categ_ieps = 20 if (letra == "F" & num == 9)
+	replace categ_ieps = 11 if (letra == "F" & (num >= 7 & num <= 9))		// gasolinas y diésel: la base del petrolero (Households.do §12)
 
 	* Paquetes con internet y alimentos por rama.
 	*   Qué hace: separa de Telecom los paquetes con internet, que pagan solo por la parte gravada, y parte los alimentos de alto contenido
@@ -872,8 +872,7 @@ if !`pre_vigente' {
 		16 "AltoCal3115" ///
 		17 "Alcohol 14" ///
 		18 "AltoCal3118CB" ///
-		19 "AltoCal3112" ///
-		20 "Diesel"
+		19 "AltoCal3112"
 	label values categ_ieps categ_ieps
 
 
@@ -922,7 +921,7 @@ if !`pre_vigente' {
 		replace precio_prod = `precio_glp' if categ_ieps == 10 & precio_prod == .
 		replace precio_prod = `precio_magna' if categ_ieps == 11 & num == 7 & precio_prod == .
 		replace precio_prod = `precio_premium' if categ_ieps == 11 & num == 8 & precio_prod == .
-		replace precio_prod = `precio_diesel' if categ_ieps == 20 & precio_prod == .
+		replace precio_prod = `precio_diesel' if categ_ieps == 11 & num == 9 & precio_prod == .
 	}
 	g byte cant_estimada = cantidad == . & precio_prod < . & gasto_anual > 0
 	replace cantidad = gasto_anual/precio_prod if cant_estimada
@@ -941,7 +940,7 @@ if !`pre_vigente' {
 	noisily _log cuadro col, titulo("Vacíos") fmt(%9.0fc)
 	noisily _log cuadro col, titulo("Precio mediano") fmt(%9.2fc)
 	noisily _log cuadro col, titulo("Millones") fmt(%12.1fc)
-	foreach k in 4 8 10 11 20 {
+	foreach k in 4 8 10 11 {
 		levelsof num if categ_ieps == `k' & gasto_anual > 0, local(nums)
 		foreach n of local nums {
 			local cond "categ_ieps == `k' & num == `n' & gasto_anual > 0"
@@ -962,6 +961,15 @@ if !`pre_vigente' {
 	}
 	noisily _log cuadro print, titulo("Cantidad anual de los productos con cuota de IEPS, antes de cuentas nacionales") unidad("pesos de `anioenigh' por unidad; millones de unidades") ref("Expenditure.do §2.16")
 	drop gasto_reg precio_reg precio_prod
+
+	* Diésel en litros de gasolina.
+	*   Qué hace: cada litro de diésel cuenta cuota_diesel/cuota_gasolinas, 1.2134 litros de gasolina. Así, litros por la cuota de las gasolinas da la cuota
+	*     que causa cada uno.
+	*   Por qué: gasolinas y diésel van en una sola categoría, que lleva una sola cuota, y la del diésel es mayor. En una categoría propia, el diésel se
+	*     repartía dentro de cada hogar con el perfil por edad de 589 registros: le tocaba a menores de 5 años y movía 0.9 % del IEPS petrolero.
+	*   El cuadro de arriba trae los litros tal cual. El gasto no cambia.
+	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; encargo aprobado por Ricardo Cantú ese día. Dónde se usa: §6.2, la cuota de Gasolinas. *
+	replace cantidad = cantidad*`cuota_diesel'/`cuota_gasolinas' if categ_ieps == 11 & num == 9
 }
 else use letra num categ_iva categ_ieps cantidad gasto_anual using "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 
@@ -972,7 +980,7 @@ else use letra num categ_iva categ_ieps cantidad gasto_anual using "${SIMROOT}/r
 * Por qué: una cantidad 1 repetida es una compra contada como un litro o un cigarro; así dieron los refrescos 0.2 miles de millones de IEPS.
 * Cuándo cambió y quién lo aprobó: 30-dic-2026; orden de Ricardo Cantú del 28 y 29-dic-2026. Dónde se usa: protege la cuota de §6.2. *
 local cant_probados = 0
-foreach k in 4 8 10 11 20 {
+foreach k in 4 8 10 11 {
 	quietly levelsof num if categ_ieps == `k' & gasto_anual > 0, local(nums)
 	foreach n of local nums {
 		quietly count if categ_ieps == `k' & num == `n' & gasto_anual > 0
@@ -994,7 +1002,7 @@ noisily _log linea "Prueba de §2.17: `cant_probados' productos con cuota de IEP
 * Por qué: §6.0 quita el IVA solo a lo que el módulo grava, con la misma clasificación con la que §5.2 lo cobra.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026, para los alimentos de alto contenido calórico. Ese mismo
 *   día pasó a todas las categorías, por decisión suya del 31-dic-2026. Dónde se usa: §6.0. *
-foreach k of numlist 1/11 13/20 {
+foreach k of numlist 1/11 13/19 {
 	quietly levelsof categ_iva if categ_ieps == `k' & gasto_anual > 0 & gasto_anual < ., local(ivas)
 	local n_ivas : word count `ivas'
 	if `n_ivas' == 0 continue
@@ -1280,9 +1288,6 @@ foreach categ in categ categ_iva categ_ieps {
 				}
 				if "`k'" == "Gasolinas" {
 					local label = "Gasolinas"
-				}
-				if "`k'" == "Diesel" {
-					local label = "Diésel"
 				}
 				if "`k'" == "Sin_IEPS" {
 					local label = "Sin IEPS"
@@ -1680,13 +1685,6 @@ if `anioenigh' >= 2014 {
 	*   Dónde se usa: §6.2, por los litros de §2.16. *
 	local glp_propano = 0.60
 	local cuota_comb = cond(`anioenigh' >= 2024, `glp_propano'*0.093315 + (1 - `glp_propano')*0.120759, 0.198607)
-	* Cuotas de Gasolinas y Diesel, pesos por litro.
-	*   Qué hace: llevan la cuota a combustibles fósiles, 16.3677 centavos las gasolinas y 19.8607 el diésel (LIEPS, artículo 2, fracción I, inciso H; el
-	*     mismo acuerdo de 2024). Solo esa: la cuota propia de gasolinas y diésel (inciso D) es el IEPS petrolero y no entra aquí.
-	*   Por qué: pagan las dos cuotas, y Hacienda cuenta la de fósiles en el no petrolero. Hasta el 31-dic-2026, §6.2 las saltaba.
-	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 1-ene-2027. Dónde se usa: §6.2 y el reparto de §6.2d. *
-	local cuota_gasolinas = 0.163677
-	local cuota_diesel = 0.198607
 	matrix IEPST = (26.5	,		0 			\ /// Cervezas y licores
 		26.5	,		0 			\ /// Alcohol hasta 14: vino, sidra, pulque y preparadas; categoría aparte de la cerveza solo desde la ENIGH 2024
 		30.0	,		0 			\ /// Alcohol 14+ a 20
@@ -1700,15 +1698,14 @@ if `anioenigh' >= 2014 {
 		25.0	,		0 			\ /// Bebidas energéticas
 		0		,		1.5737		\ /// Bebidas saborizadas
 		0		,		`cuota_comb'	\ /// Combustibles: gas LP desde la ENIGH 2024; diésel en las anteriores (DOF 22-dic-2023)
-		0		,		`cuota_diesel'	\ /// Diésel: solo la cuota a combustibles fósiles
-		0		,		`cuota_gasolinas'	\ /// Gasolinas: solo la cuota a combustibles fósiles
+		0		,		`cuota_gasolinas'	\ /// Gasolinas y diésel: solo la cuota a combustibles fósiles (§2.0); el diésel, en litros de gasolina (§2.16)
 		30.0	,		0 			\ /// Juegos y sorteos
 		160.0	,		0.6166		\ /// Tabaco y cigarros
 		3.0		,		0 			\ /// Telecomunicaciones
 		3.0		,		0 			) //  Paquetes con internet: la misma tasa, sobre la parte gravada
 	* Cada renglón lleva el nombre de su categoría en la base (strtoname de la etiqueta de categ_ieps, §2.13): §6.2 busca por nombre *
 	matrix rownames IEPST = Cervezas Alcohol_14 Alcohol_20 Alcohol_20_ AltoCal3112 AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3118CB AltoCal3119 ///
-		BebidasEner BebidasSabor Combustibles Diesel Gasolinas Juegos Tabaco Telecom TelecomPaq
+		BebidasEner BebidasSabor Combustibles Gasolinas Juegos Tabaco Telecom TelecomPaq
 	matrix colnames IEPST = tasa cuota
 }
 
@@ -1825,7 +1822,8 @@ g precio = gas_pc_/cant_pc_
 ** Base del productor: 30-dic-2026, decisión de Ricardo Cantú; el factor, la parte gravada y m están en §6.0. Antes, X × prop.
 ** Cada categoría busca su tasa y su cuota en IEPST por el nombre del renglón, nunca por posición (orden de Ricardo Cantú, 28-dic-2026):
 ** levelsof recorre las categorías en orden alfabético y la matriz va en el suyo. Sin_IEPS se salta a propósito; cualquier
-** otra categoría sin renglón detiene el módulo. Gasolinas y diésel entran desde el 1-ene-2027, solo con la cuota a combustibles fósiles. tasa_ieps, cuota_ieps y factor_ieps guardan lo que tomó cada fila, para §6.2b; factor_ieps
+** otra categoría sin renglón detiene el módulo. Gasolinas, con el diésel, entra desde el 1-ene-2027, solo con la cuota a combustibles fósiles (§2.0).
+** tasa_ieps, cuota_ieps y factor_ieps guardan lo que tomó cada fila, para §6.2b; factor_ieps
 ** queda vacío donde no aplica: en el tabaco, que lleva fórmula propia, y en lo que solo paga cuota.
 capture drop IEPS
 g IEPS = 0
@@ -1879,7 +1877,7 @@ foreach k of local categs {
 ** La ley se declara aquí por nombre, aparte de IEPST: si alguien mueve un renglón de la matriz o la vuelve a recorrer por posición, lo
 ** que tomó una categoría deja de coincidir y el módulo se detiene antes de guardar. Tasa en por ciento; cuota en pesos por unidad
 ** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST. Combustibles: desde la
-** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel. Gasolinas y Diesel: la cuota a
+** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel. Gasolinas: la cuota a
 ** combustibles fósiles, no la del IEPS petrolero (1-ene-2027; decisión de Ricardo Cantú).
 ** El tercer número es el IVA de la ley, en por ciento, que §6.2 quita del precio: 16 en lo gravado; 0 en los alimentos (LIVA, artículo 2-A, fracción I)
 ** y en los juegos, exentos (artículo 9, fracción V). Si §2.12 deja de gravar algo que la ley grava, o al revés, el módulo se detiene (31-dic-2026;
@@ -1897,7 +1895,6 @@ local ley_AltoCal3119 "8 0 0"
 local ley_BebidasEner "25 0 16"
 local ley_BebidasSabor "0 1.5737 16"
 local ley_Combustibles "0 `=cond(`anioenigh' >= 2024, 0.1042926, 0.198607)' 16"
-local ley_Diesel "0 0.198607 16"
 local ley_Gasolinas "0 0.163677 16"
 local ley_Juegos "30 0 0"
 local ley_Tabaco "160 0.6166 16"
@@ -1958,8 +1955,8 @@ noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS compa
 ** Lista única de productos del IEPS: la leen D1, D2 y el reparto por producto (§6.2d). Cada producto lleva la clave de lo recaudado en Datos Abiertos
 ** y, después, sus categorías de §2.13: XNA0125 tabacos labrados, XNA0126 bebidas alcohólicas, XNA0127 cerveza y bebidas refrescantes, XNA0128
 ** telecomunicaciones, XNA0211 juegos y sorteos, XNA0221 energetizantes, XNA0223 bebidas saborizadas, XNA0224 alimentos no básicos y XNA0226
-** combustibles fósiles: gas LP (categoría Combustibles), diésel y gasolinas, juntos. No se usan los escalares de LIF.ado: los asigna por posición y
-** están cruzados. Una categoría nueva de §2.13 se agrega aquí a su producto; si no, §6.2d detiene el módulo.
+** combustibles fósiles: gas LP (categoría Combustibles), y gasolinas y diésel (categoría Gasolinas). No se usan los escalares de LIF.ado: los asigna por
+** posición y están cruzados. Una categoría nueva de §2.13 se agrega aquí a su producto; si no, §6.2d detiene el módulo.
 ** Cuándo cambió y quién lo aprobó: D1, 30-dic-2026, orden de Ricardo Cantú del 28 y 29-dic-2026; D2, 30-dic-2026, decisión de Ricardo Cantú sobre
 ** la base del IEPS; la lista única, 31-dic-2026, decisión de Ricardo Cantú (antes había dos, una de claves y otra de categorías); el producto Fosiles,
 ** 1-ene-2027, decisión suya de ese día (era Combustibles, solo con el gas LP). Dónde se usa: los cuadros solo se imprimen; la lista, en §6.2d.
@@ -1972,7 +1969,7 @@ local iepsprod_BebidasSabor "XNA0223 BebidasSabor"
 local iepsprod_AltoCal "XNA0224 AltoCal3112 AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3118CB AltoCal3119"
 local iepsprod_Telecom "XNA0128 Telecom TelecomPaq"
 local iepsprod_Juegos "XNA0211 Juegos"
-local iepsprod_Fosiles "XNA0226 Combustibles Diesel Gasolinas"
+local iepsprod_Fosiles "XNA0226 Combustibles Gasolinas"
 local ieps_sin_encuesta "Plaguicidas"		// con recaudación y sin categoría en la encuesta: se declaran aquí y §6.2d los reparte entre los demás
 local iepsprod_Plaguicidas "XNA0225"
 preserve
@@ -2005,7 +2002,7 @@ foreach k of local categs {
 	if "`c_obs'" == "" local c_obs "—"			// gas LP, diésel y gasolinas: Hacienda los cuenta juntos, D2
 	noisily _log cuadro fila "`k'" "`uni'" "`c_can'" "IEPST[`j',2]" "`c_cuo'" "`c_tas'" "IEPS`k'[1,1]/1e9" "`c_obs'"
 }
-noisily _log cuadro nota "Combustibles es el gas LP. Hacienda cuenta juntos los combustibles fósiles: gas LP, diésel y gasolinas, renglón Fosiles del cuadro D2. El IEPS petrolero no está aquí."
+noisily _log cuadro nota "Combustibles es el gas LP. Gasolinas junta el diésel, en litros de gasolina con la misma cuota. Hacienda cuenta juntos los combustibles fósiles, renglón Fosiles del cuadro D2. El IEPS petrolero no está aquí."
 noisily _log cuadro print, titulo("D1. IEPS por cantidad: litros y cigarros, en cuentas nacionales") unidad("miles de millones de unidades y de pesos de `anioenigh'; cuota en pesos por unidad") ref("LIEPS, artículo 2")
 
 noisily _log cuadro clear
@@ -2048,8 +2045,8 @@ noisily _log cuadro print, titulo("D2. IEPS de ley con el gasto de la encuesta, 
 **   Por qué: la ley fija una cuota distinta por litro para cada uno (LIEPS, artículo 2, fracción I, inciso H). Por peso gastado, el gas LP causa más que
 **     la gasolina: su cuota es menor, pero su litro cuesta menos de la mitad. El gasto no lo mide.
 **   Gasolinas y diésel reparten también el IEPS petrolero (base_iepsp): pagan dos cuotas. El gas LP, solo esta.
-**   Sin litros, según el gasto: antes de la ENIGH 2024 no hay precios declarados (§2.16). Si falta la cantidad de alguno de los tres, los tres van según
-**     su gasto, para no dejar fuera a quien lo compra, y la corrida lo avisa.
+**   Sin litros, según el gasto: antes de la ENIGH 2024 no hay precios declarados (§2.16). Si una de las dos categorías no trae cantidad, las dos van
+**     según su gasto, para no dejar fuera a quien la compra, y la corrida lo avisa.
 **   Con ieps_relativo = micro, el IEPS de ley incluye desde ahora esta cuota de gasolinas y diésel: ya no reproduce el reparto anterior al 31-dic-2026.
 **   1-ene-2027; decisión de Ricardo Cantú del 1-ene-2027. El 31-dic-2026 el gas LP iba solo en el petrolero, y esto, entre lo que no tiene producto.
 ** El año de los pesos: lo recaudado en el año de la encuesta (`anioenigh'), no lo que la Ley de Ingresos espera para el año del Paquete. Así lo
@@ -2089,7 +2086,7 @@ if "`fosiles_sin_litros'" != "" {
 		quietly summarize gas_pc_ [aw=factor] if categs == "`k'", meanonly
 		if r(N) > 0 local rel_Fosiles = `rel_Fosiles' + r(sum)/1e9
 	}
-	noisily _log aviso, tipo(Nota) texto("combustibles fósiles: la ENIGH `anioenigh' no da litros de`fosiles_sin_litros' ni hay precio declarado; los tres se reparten según el gasto") ref("Expenditure.do §6.2d")
+	noisily _log aviso, tipo(Nota) texto("combustibles fósiles: la ENIGH `anioenigh' no da litros de`fosiles_sin_litros' ni hay precio declarado; se reparten según el gasto") ref("Expenditure.do §6.2d")
 }
 g double ieps_producto = 0
 local con_producto = 0

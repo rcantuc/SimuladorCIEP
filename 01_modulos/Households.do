@@ -3691,10 +3691,10 @@ merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consum
 * Sin gas LP (gas_pc_Combustibles). Por qué: el gas LP no paga la cuota de gasolinas y diésel (LIEPS, artículo 2, fracción I, inciso D); paga la de
 *   combustibles fósiles (inciso H), que Hacienda cuenta en el no petrolero y que reparte Expenditure.do §6.2d. Cuándo cambió y quién lo aprobó:
 *   1-ene-2027; decisión de Ricardo Cantú del 1-ene-2027. Dónde se usa: IEPSP en PerfilesSim.do §6 y nta_IEPSP en NTA.do §4. *
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", nogen keepus(gas_pc_Gasolinas gas_pc_Diesel) keep(master match)
-egen double base_iepsp = rsum(gas_pc_Gasolinas gas_pc_Diesel)
+merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", nogen keepus(gas_pc_Gasolinas) keep(master match)
+egen double base_iepsp = rsum(gas_pc_Gasolinas)		// gasolinas y diésel (Expenditure.do §2.13)
 label var base_iepsp "Relativo del IEPS petrolero: gasto per capita en gasolinas y diesel (categorias IEPS, pre-ancla)"
-drop gas_pc_Gasolinas gas_pc_Diesel
+drop gas_pc_Gasolinas
 
 tempvar tot_integ
 egen `tot_integ' = count(edad), by(folioviv foliohog)
