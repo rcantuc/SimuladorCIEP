@@ -1,4 +1,4 @@
-*! IVACategorias v1.2 — IVA por categoría de gasto: cada categoría busca por nombre su renglón de la matriz IVAT
+*! IVACategorias v1.3 — IVA por categoría de gasto: cada categoría busca por nombre su renglón de la matriz IVAT
 *
 * Sintaxis:  IVACategorias [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
 *
@@ -26,11 +26,16 @@
 *   por hogar sin esas filas.
 * v1.2 (31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026): devuelve r(gravadas), los nombres de las categorías que tomaron el tratamiento 3.
 *   Expenditure.do §6.0 la usa para quitar el IVA solo a los alimentos gravados al calcular la base del IEPS. El cálculo del IVA no cambia.
+* v1.3 (31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026): categorías con tratamiento fijo, que no tienen renglón en IVAT. Hoy solo Juegos
+*   (juegos con apuestas y sorteos), exento (LIVA, artículo 9, fracción V); el cuadro imprime un guion en «Renglón». Por qué: IVAT es el contrato
+*   del formulario y no tiene renglón para ellos; en el sitio nadie puede cambiarlo. ley() también lo compara. Dónde se usa: Expenditure.do §5.2 e
+*   IVA_Mod.do. Una versión anterior de esta rutina se detiene con r(459) si la base trae Juegos: las dos se publican juntas.
 program define IVACategorias, rclass
 	syntax [, GENerate(name) LEY(string) UNIdad(string) REF(string)]
 	if "`generate'" == "" local generate "IVA"
 	if "`unidad'" == "" local unidad "miles de millones de pesos"
 	local contrato "Alimentos 2 Alquiler 3 CanastaBas 4 Educación 5 FueraHog 6 Mascotas 7 Medicinas 8 Mujer 9 Otros 10 TransporteLoc 11 TransporteFor 12"
+	local fijas "Juegos 2"			// nombre y tratamiento de las categorías sin renglón en IVAT (v1.3)
 	local nom1 "tasa cero"
 	local nom2 "exento"
 	local nom3 "gravado"
@@ -68,11 +73,18 @@ program define IVACategorias, rclass
 			gettoken num resto : resto
 			if "`nombre'" == "`k'" local j = `num'
 		}
-		if `j' >= . {
+		local t = .
+		local resto "`fijas'"
+		while "`resto'" != "" {
+			gettoken nombre resto : resto
+			gettoken num resto : resto
+			if "`nombre'" == "`k'" local t = `num'
+		}
+		if `j' >= . & `t' >= . {
 			noisily _log aviso, tipo(IMPORTANTE) texto("IVACategorias: la categoría `k' no tiene renglón declarado en IVAT; el módulo se detiene") ref("`ref'") rojo
 			exit 459
 		}
-		local t = IVAT[`j',1]
+		if `j' < . local t = IVAT[`j',1]
 		if !inlist(`t', 1, 2, 3) {
 			noisily _log aviso, tipo(IMPORTANTE) texto("IVACategorias: `k' toma el renglón `j' de IVAT, que vale `t' y no 1, 2 o 3; el módulo se detiene") ref("`ref'") rojo
 			exit 459

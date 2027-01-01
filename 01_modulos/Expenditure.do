@@ -110,6 +110,7 @@
 ****                               la leche, la cerveza, el alcohol y el tabaco (§2.9a-ter y §2.12). Por qué: la ley los grava y el módulo los
 ****                               dejaba a tasa cero, dentro de «Canasta básica» y «Alimentos». El agua en compras de 10 litros o más y el hielo
 ****                               siguen a tasa cero. Dónde se usa: IVA (§5), la informalidad que lee SIM.do §4.2 y el formulario del sitio.
+****                               Juegos con apuestas y sorteos: exentos (LIVA, artículo 9, fracción V); pagaban la tasa general (§2.12).
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -297,7 +298,7 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Dónde se usa: aquí y en §3. *
 local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026"
-local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, 31-dic-2026"
+local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, juegos exentos, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
 local pre_cant = `pre_vigente'
@@ -493,6 +494,7 @@ if !`pre_vigente' {
 	*   011862, hielo: tasa cero (LIVA, artículo 2-A, fracción I, inciso c). Su clave de 2018 es la de la cerveza.
 	*   011925, otros alimentos para bebé: tasa cero, son alimentos. Comparten clave de 2018 con los jugos para bebé, que pagan.
 	*   012902, agua con sabor: paga, es agua compuesta (mismo inciso). Comparte clave de 2018 con el agua natural.
+	*   094700, juegos de azar: exento (§2.12). Su clave de 2018 es la de los centros nocturnos, que pagan.
 	*   POR CONFIRMAR, siguen a tasa cero, en «Canasta básica»: 011911, alimentos preparados, enlatados, congelados o empacados, listos para
 	*     consumirse, y 011892, gelatina preparada. La ley grava lo preparado para consumirse donde se vende, para llevar o a domicilio, y la
 	*     Resolución Miscelánea Fiscal deja fuera lo envasado al vacío o en atmósfera modificada (reglas 4.3.6 y 4.3.7 en 2016). La clave junta las
@@ -503,6 +505,7 @@ if !`pre_vigente' {
 		replace iva_2024 = 1 if inlist(clave, "011862", "011925")
 		replace iva_2024 = 3 if inlist(clave, "011892", "011911")
 		replace iva_2024 = 11 if clave == "012902"
+		replace iva_2024 = 12 if clave == "094700"
 	}
 
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
@@ -729,6 +732,13 @@ if !`pre_vigente' {
 	replace categ_iva = 10 if letra == "D" & num == 15
 	replace categ_iva = 11 if letra == "A" & (num == 197 | inrange(num, 216, 241))
 	replace categ_iva = cond(cantidad >= `agua_litros' & cantidad < ., 3, 11) if letra == "A" & num == 215
+	* Juegos con apuestas y sorteos (12).
+	*   Qué hace: la lotería y los juegos de azar (E031; 094700 en la ENIGH 2024) quedan exentos, en su propia categoría.
+	*   Por qué: la ley exenta los billetes y comprobantes para participar en loterías, rifas, sorteos y juegos con apuestas (LIVA, artículo 9,
+	*     fracción V). Iban en «Otros», a la tasa general. No tienen renglón en IVAT ni en el formulario del sitio: IVACategorias.ado fija el
+	*     tratamiento, exento, para no cambiar ese contrato.
+	*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §5 y el IEPS (§6.0). *
+	replace categ_iva = 12 if letra == "E" & num == 31
 	replace categ_iva = 11 if categ_iva == . //& tiva != .
 	replace categ_iva = iva_2024 if iva_2024 < .		// claves de 2024 que no siguen a la de 2018 (§2.9a-ter)
 	drop iva_2024
@@ -743,7 +753,8 @@ if !`pre_vigente' {
 		8 "Educación" ///
 		9 "Alquiler" ///
 		10 "Mujer" ///
-		11 "Otros"
+		11 "Otros" ///
+		12 "Juegos"
 	label values categ_iva categ_iva
 
 	label define categ_iva2 1 "Otros alimentos" ///
@@ -756,7 +767,8 @@ if !`pre_vigente' {
 		8 "Educación" ///
 		9 "Alquiler y vivienda" ///
 		10 "Productos femeninos" ///
-		11 "Otros gastos"
+		11 "Otros gastos" ///
+		12 "Juegos y sorteos"
 
 	** 2.13 IEPS categorías **
 	g categ_ieps = 1 if (letra == "A" & (num == 224))
@@ -1546,8 +1558,8 @@ if `anioenigh' >= 2014 {
 }
 * Lo que dice la ley, por nombre de la categoría en la base y aparte de la matriz: 1 tasa cero, 2 exento, 3 gravado. IVACategorias.ado compara
 * con esto lo que tomó cada categoría y detiene el módulo si difiere. El transporte terrestre urbano, suburbano y metropolitano está exento
-* (LIVA, artículo 15, fracción V); el foráneo, gravado. *
-local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
+* (LIVA, artículo 15, fracción V); el foráneo, gravado. Juegos con apuestas y sorteos: exentos (artículo 9, fracción V; 31-dic-2026). *
+local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Juegos 2 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_iva_pc.dta", clear
 merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
