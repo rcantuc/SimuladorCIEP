@@ -24,8 +24,10 @@
 #                un directorio temporal) y en stdout.
 #   --todas      Las 525 series que UpdateSCN descarga (SCN.ado), no solo las del inventario.
 #   --series     Lista explícita de claves BIE (sustituye al inventario).
-#   --csi        Además baja tabulados_CSI.zip (cuentas por sector institucional) a un temporal y compara el sha256 de los
-#                cuadros que lee el motor (CSI_103/106/109/112/115/118) y, celda a celda, las filas del inventario.
+#   --csi        Además baja tabulados_CSI.zip (cuentas por sector institucional) a un temporal, busca por su título los siete
+#                cuadros que lee el motor, comprueba sector, años, lado y el rótulo de cada fila del inventario, y los compara celda a
+#                celda. CSI_103/106/109/112/115/118/121 son claves fijas del repo (S.1, S.11, S.12, S.13, S.14, S.15, S.2): el INEGI
+#                cambia los números entre ediciones. Un título o un rótulo que no coincide es «no comparado» (exit 3).
 #   --salida     Carpeta para refrescar-scn-<fecha>.md y .json (nunca raw/).
 #   --anio       Año de referencia. Default: `scalar anioenigh` de SIM.do (el año ENIGH con el que corrió el motor), sin escalar
 #                nuevo. Se comparan los años ≤ referencia; los posteriores (p. ej. «2025 p1») se listan como «fuera del año de
@@ -363,6 +365,7 @@ def bie(s):
 # ── 4. Comparar ──
 filas, resumen, nocomp = [], [], []
 BVALS = {}
+POST = []     # (serie, variable, año, congelado, BIE, Δ % PIB) de los años posteriores al de referencia
 pib_cong = congelado('724025')[0] or {}
 for s in series:
     if s not in nombre: continue
@@ -397,6 +400,11 @@ for s in series:
     if fuera:
         etiqueta_ult += ' · fuera de referencia: ' + '; '.join(f'{p} {bnotas.get(p, "")}'.strip() for p in fuera if p in bvals)
     BVALS[s] = (bvals, bnotas, bmeta, via)
+    # Años posteriores al de referencia: no son ancla, pero la proyección parte de ellos; se cuentan aparte
+    for p in fuera:
+        if cvals.get(p) != bvals.get(p):
+            a, b, pib = cvals.get(p), bvals.get(p), pib_cong.get(p)
+            POST.append((s, nombre[s], p, a, b, (None if a is None or b is None or not pib else (b - a) / pib * 100)))
     resumen.append({'serie': s, 'nombre': nombre[s], 'etiqueta': etiqueta.get(nombre[s], ''), 'uso': INVENTARIO.get(s, '(solo UpdateSCN)'),
                     'congelado': {'fuente': cfuente, 'sha256': csha, 'fecha_archivo': cfecha, 'n': len(cvals)},
                     'bie': {'via': via, 'sha256_canonico': bsha, 'n': len(bvals), 'lastupdate': (bmeta or {}).get('LASTUPDATE') or (bmeta or {}).get('FECHA_CONSULTA_INEGI'), 'nota_serie': (bmeta or {}).get('NOTE') or (bmeta or {}).get('NOTAS_TITULO'), 'etiqueta_ultimo': etiqueta_ult, 'consulta': fecha},
@@ -407,7 +415,7 @@ for s in series:
 csi_rep = None
 if csi:
     CELDAS = [('CSI_103', 60, 'IngMixto B.3b (U/A)'), ('CSI_103', 41, 'SSImputada D.122 (U/A)'), ('CSI_103', 54, 'SubProductos D.31 (U/A)'),
-              ('CSI_103', 58, 'SubProduccion D.39 (U/A)'), ('CSI_103', 62, 'DepMix P.51c mixto (U/A)'), ('CSI_106', 59, 'ExBOpNoFin B.2b (U/A)'),
+              ('CSI_103', 58, 'SubProduccion D.39 (U/A)'), ('CSI_103', 62, 'DepMix P.51c2 (U/A)'), ('CSI_106', 59, 'ExBOpNoFin B.2b (U/A)'),
               ('CSI_109', 59, 'ExBOpFin B.2b (U/A)'), ('CSI_118', 59, 'ExBOpISFLSH B.2b (U/A)'), ('CSI_115', 59, 'ExBOpHog B.2b (U/A)'),
               ('CSI_112', 59, 'ExBOpGob B.2b (U/A)'), ('CSI_106', 63, 'ExNOpNoFin B.2n (U/A)'), ('CSI_109', 63, 'ExNOpFin B.2n (U/A)'),
               ('CSI_118', 63, 'ExNOpISFLSH B.2n (U/A)'), ('CSI_115', 63, 'ExNOpHog B.2n (U/A)'), ('CSI_112', 63, 'ExNOpGob B.2n (U/A)'),
@@ -418,7 +426,7 @@ if csi:
               ('CSI_115', 151, 'OtrasTransfHog D.759 (R/P)'), ('CSI_115', 69, 'ExNOpHogS14 B.2n (R/P)'), ('CSI_115', 70, 'MixNHogS14 B.3n (R/P)'),
               ('CSI_115', 95, 'RentaPropHog D.4 (R/P y U/A)'), ('CSI_115', 157, 'D.63 (verificación P.4 − P.3)'),
               # v8.15b (E1/E3): anclas firmadas y filas de sector de la identidad del PIB (SCNHogaresS14)
-              ('CSI_115', 71, 'D1HogS14 D.1 (R/P)'), ('CSI_115', 103, 'D442Hog D.442 (R/P)'), ('CSI_115', 150, 'RemesasHogS14 D.752 (R/P)'),
+              ('CSI_115', 71, 'D1HogS14 D.1 (R/P)'), ('CSI_115', 99, 'D422Hog D.422 (R/P)'), ('CSI_115', 103, 'D442Hog D.442 (R/P)'), ('CSI_115', 150, 'RemesasHogS14 D.752 (R/P)'),
               ('CSI_115', 114, 'ImpIngHog D.5 (U/A)'), ('CSI_115', 139, 'OtrasTransfHogR/U D.7 (R/P y U/A)'),
               ('CSI_106', 110, 'B5nNoFin B.5n (U/A)'), ('CSI_109', 110, 'B5nFin B.5n (U/A)'), ('CSI_112', 110, 'B5nGob B.5n (U/A)'), ('CSI_118', 110, 'B5nISFLSH B.5n (U/A)'),
               ('CSI_112', 80, 'ImpProdGobR D.2 (R/P)'), ('CSI_112', 89, 'SubGobR D.3 (R/P)'), ('CSI_112', 95, 'RentaPropGob D.4 (R/P y U/A)'),
@@ -446,6 +454,36 @@ if csi:
               ('CSI_118', 131, 'D62ISFLSHU D.62 (U/A)'), ('CSI_118', 139, 'D7ISFLSHU/R D.7 (U/A y R/P)'), ('CSI_118', 140, 'D71ISFLSHU D.71 (U/A)'), ('CSI_118', 149, 'D751ISFLSHR/U D.751 (R/P y U/A)'),
               ('CSI_118', 153, 'B6nISFLSH B.6n (U/A)'), ('CSI_118', 157, 'D63ISFLSHU D.63 (U/A)'), ('CSI_118', 171, 'B8nISFLSH B.8n (U/A)'), ('CSI_118', 265, 'B9ISFLSH B.9 (U/A)'),
               ('CSI_121', 66, 'B11Row B.11 (R/P)'), ('CSI_121', 139, 'D7RowU/R D.7 (U/A y R/P)'), ('CSI_121', 172, 'B12Row B.12 (U/A)'), ('CSI_121', 265, 'B9Row B.9 (U/A)')]
+    # El INEGI renumera los cuadros entre ediciones (hogares: CSI_115 hasta nov-2026, CSI_119 en dic-2026). Por eso el cuadro se busca por su
+    # TITULO (fila 3) y el sector de la fila 6, nunca por su número. En el repo cada sector conserva una clave fija, la que usan SCN.ado,
+    # scn-celdas.md y /metodo; el número del INEGI de cada edición queda en el manifest (scn_vintage.csi.cuadros.<clave>.cuadro_inegi).
+    SECTORES = {'CSI_103': ('S.1', 'Economía interna'), 'CSI_106': ('S.11', 'Sociedades no financieras'), 'CSI_109': ('S.12', 'Sociedades financieras'),
+                'CSI_112': ('S.13', 'Gobierno general'), 'CSI_115': ('S.14', 'Hogares'),
+                'CSI_118': ('S.15', 'Instituciones sin fines de lucro al servicio de los hogares (ISFLSH)'), 'CSI_121': ('S.2', 'Resto del mundo')}
+    def limpio(x):
+        return re.sub(r'\s+', ' ', str(x)).strip() if x is not None else ''
+    def titulo_de(c):
+        cod, nom = SECTORES[c]
+        pref = '' if cod in ('S.1', 'S.2') else 'Economía interna/ '
+        return f'Serie por sector institucional/ {pref}{nom}/ Precios corrientes en millones de pesos/ 2003-'
+    def hoja(b):
+        return openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).active
+    def leer_cuadro(b, c, origen):
+        # Lee el cuadro completo y comprueba título, sector, años y lado (U/A, R/P) de cada columna. Lo que no coincide detiene la comparación.
+        filas_ = [[x.value for x in r] for r in hoja(b).iter_rows(min_row=1)]
+        t = limpio(filas_[2][0])
+        if not re.fullmatch(re.escape(titulo_de(c)) + r'\d{4}', t): raise RuntimeError(f'{origen}: el título es «{t}» y se esperaba «{titulo_de(c)}AAAA»')
+        ult = int(t[-4:])
+        for k, y in enumerate(range(2003, ult + 1)):
+            i = 1 + 2*k
+            if limpio(filas_[4][i]) != str(y): raise RuntimeError(f'{origen}: la columna {i + 1} es «{limpio(filas_[4][i])}» y se esperaba {y}')
+            if limpio(filas_[5][i]) != ' - '.join(SECTORES[c]): raise RuntimeError(f'{origen}: el sector de {y} es «{limpio(filas_[5][i])}» y se esperaba «{" - ".join(SECTORES[c])}»')
+            if not limpio(filas_[6][i]).startswith('U/A') or not limpio(filas_[6][i + 1]).startswith('R/P'): raise RuntimeError(f'{origen}: las columnas de {y} no son U/A y R/P')
+        if not 2003 <= ANIO_REF <= ult: raise RuntimeError(f'{origen}: no trae el año de referencia {ANIO_REF} (llega a {ult})')
+        return {'titulo': t, 'edicion': limpio(filas_[1][0]), 'ultimo': ult, 'filas': filas_, 'rotulos': [limpio(r[0]) if r else '' for r in filas_]}
+    def celda(r, i):
+        v = r[i] if i < len(r) else None
+        return None if v is None or (isinstance(v, str) and not v.strip()) else v
     csi_rep = {'zip': 'https://www.inegi.org.mx/contenidos/programas/si/2018/tabulados/ori/tabulados_CSI.zip', 'cuadros': {}, 'celdas': []}
     try:
         import openpyxl
@@ -456,26 +494,43 @@ if csi:
         csi_rep['zip_sha256'] = sha_bytes(open(zp, 'rb').read())
         csi_rep['zip_local'] = zp
         z = zipfile.ZipFile(zp)
+        titulos = {}
+        for n in z.namelist():
+            if not re.fullmatch(r'CSI_\d+\.xlsx', n): continue
+            fila3 = next(hoja(z.read(n)).iter_rows(min_row=3, max_row=3, max_col=1, values_only=True), None)
+            titulos.setdefault(limpio(fila3[0]) if fila3 else '', []).append(n[:-5])
         for c in sorted({c for c, _, _ in CELDAS}):
-            nuevo = z.read(f'{c}.xlsx')
+            cand = [n for t, ns in titulos.items() if re.fullmatch(re.escape(titulo_de(c)) + r'\d{4}', t) for n in ns]
+            if len(cand) != 1: raise RuntimeError(f'{c}: {len(cand)} cuadros del zip llevan el título «{titulo_de(c)}AAAA» ({", ".join(cand) or "ninguno"}) y se esperaba uno')
+            inegi = cand[0]
+            nuevo = z.read(f'{inegi}.xlsx')
+            B_ = leer_cuadro(nuevo, c, f'{inegi} del zip')
             viejo_p = os.path.join(root, 'raw', 'temp', 'SCN', f'{c}.xlsx')
             viejo = open(viejo_p, 'rb').read() if os.path.isfile(viejo_p) else None
-            csi_rep['cuadros'][c] = {'sha256_congelado': sha_bytes(viejo) if viejo else None, 'sha256_bie': sha_bytes(nuevo), 'igual': (viejo is not None and sha_bytes(viejo) == sha_bytes(nuevo))}
-            if viejo is None: continue
-            wa = openpyxl.load_workbook(io.BytesIO(viejo), read_only=True, data_only=True).active
-            wb = openpyxl.load_workbook(io.BytesIO(nuevo), read_only=True, data_only=True).active
+            A_ = leer_cuadro(viejo, c, f'raw/temp/SCN/{c}.xlsx') if viejo else None
+            csi_rep['cuadros'][c] = {'cuadro_inegi': inegi, 'sector': SECTORES[c][0], 'titulo': B_['titulo'], 'edicion': B_['edicion'], 'ultimo_anio': B_['ultimo'],
+                                     'sha256_congelado': sha_bytes(viejo) if viejo else None, 'sha256_bie': sha_bytes(nuevo), 'igual': (viejo is not None and sha_bytes(viejo) == sha_bytes(nuevo)),
+                                     'ultimo_congelado': A_['ultimo'] if A_ else None, 'filas': len(B_['filas']),
+                                     'rotulos_distintos': (sum(1 for i in range(max(len(A_['rotulos']), len(B_['rotulos']))) if A_['rotulos'][i:i + 1] != B_['rotulos'][i:i + 1]) if A_ else None)}
+            # columnas: pares (U/A, R/P) desde B = 2003; U/A del año y = 1 + 2*(y−2003), R/P = la siguiente (base 0)
+            cu_ = 1 + 2*(ANIO_REF - 2003)
             for cu, fila, desc in CELDAS:
                 if cu != c: continue
-                ra = [x.value for x in next(wa.iter_rows(min_row=fila, max_row=fila, min_col=1, max_col=45))]
-                rb = [x.value for x in next(wb.iter_rows(min_row=fila, max_row=fila, min_col=1, max_col=45))]
-                difs = [(i, ra[i], rb[i]) for i in range(1, 45) if ra[i] != rb[i]]
-                # columnas del año de referencia: pares (U/A, R/P) desde B = 2003; U/A = 2 + 2*(anio−2003), R/P = la siguiente (1-based)
-                cu_ = 2 + 2*(ANIO_REF - 2003)
-                csi_rep['celdas'].append({'cuadro': c, 'fila': fila, 'descripcion': desc, 'rotulo_congelado': ra[0], 'rotulo_bie': rb[0], 'columnas_distintas': len(difs),
-                                          'anio_referencia': ANIO_REF, 'UA': rb[cu_ - 1] if cu_ - 1 < len(rb) else None, 'RP': rb[cu_] if cu_ < len(rb) else None,
-                                          'detalle': [{'col': i + 1, 'congelado': a, 'bie': b} for i, a, b in difs][:50]})
+                cod = re.search(r'\b[A-Z]\.\d+[a-z]?\d?', desc).group(0)
+                rot = B_['rotulos'][fila - 1]
+                if not rot.startswith(f'{cod} - '): raise RuntimeError(f'{inegi} ({SECTORES[c][0]}): la fila {fila} dice «{rot}» y se esperaba {cod}')
+                if A_ and rot != A_['rotulos'][fila - 1]: raise RuntimeError(f'{inegi} ({SECTORES[c][0]}): la fila {fila} dice «{rot}» y la congelada, «{A_["rotulos"][fila - 1]}»')
+                rb = B_['filas'][fila - 1]; ra = A_['filas'][fila - 1] if A_ else None
+                difs = [(i, celda(ra, i), celda(rb, i)) for i in range(1, cu_ + 2) if celda(ra, i) != celda(rb, i)] if A_ else []
+                csi_rep['celdas'].append({'cuadro': c, 'cuadro_inegi': inegi, 'fila': fila, 'descripcion': desc, 'rotulo_congelado': A_['rotulos'][fila - 1] if A_ else None, 'rotulo_bie': rot,
+                                          'columnas_distintas': len(difs), 'anio_referencia': ANIO_REF, 'UA': celda(rb, cu_), 'RP': celda(rb, cu_ + 1),
+                                          'UA_congelado': celda(ra, cu_) if A_ else None, 'RP_congelado': celda(ra, cu_ + 1) if A_ else None,
+                                          'posteriores': {str(y): {'UA': celda(rb, 1 + 2*(y - 2003)), 'RP': celda(rb, 2 + 2*(y - 2003))} for y in range(ANIO_REF + 1, B_['ultimo'] + 1)},
+                                          'detalle': [{'anio': 2003 + (i - 1)//2, 'lado': 'U/A' if i % 2 else 'R/P', 'congelado': a, 'bie': b} for i, a, b in difs][:50]})
+        ults = {c: v['ultimo_anio'] for c, v in csi_rep['cuadros'].items()}
+        if len(set(ults.values())) != 1 or len({v['edicion'] for v in csi_rep['cuadros'].values()}) != 1: raise RuntimeError(f'los cuadros no son de la misma edición: {ults}')
     except Exception as e:
-        csi_rep['error'] = str(e)
+        csi_rep['error'] = f'{type(e).__name__}: {e}'
 
 # ── 6. Reporte ──
 dif_tot = sum(r['comparacion']['diferencias'] for r in resumen)
@@ -507,16 +562,37 @@ if nocomp:
     md += ['', '## No comparadas', ''] + [f'- {s} `{n}`: {m}' for s, n, m in nocomp]
 if csi_rep is not None:
     md += ['', '## CSI (tabulados por sector institucional)', '', f"zip: {csi_rep['zip']} sha256 `{csi_rep.get('zip_sha256', '')[:12]}`" + (f" · ERROR: {csi_rep['error']}" if 'error' in csi_rep else ''), '']
+    md += ['Cada cuadro se busca por su título, no por su número. «Clave» es el nombre fijo del sector en el repo; «Número INEGI», el que trae hoy el zip.', '',
+           '| Clave | Sector | Número INEGI | Último año, congelado | Último año, descargado | Rótulos distintos | Congelado | Descargado | |', '|---|---|---|---:|---:|---:|---|---|---|']
     for c, v in csi_rep['cuadros'].items():
-        md.append(f"- {c}.xlsx: congelado `{(v['sha256_congelado'] or 'ausente')[:12]}` vs descargado `{v['sha256_bie'][:12]}` → {'igual' if v['igual'] else 'DISTINTO (o sin congelado)'}")
+        md.append(f"| {c} | {v['sector']} | {v['cuadro_inegi']} | {v['ultimo_congelado'] or '—'} | {v['ultimo_anio']} | {'—' if v['rotulos_distintos'] is None else v['rotulos_distintos']} | `{(v['sha256_congelado'] or 'ausente')[:12]}` | `{v['sha256_bie'][:12]}` | {'igual' if v['igual'] else 'DISTINTO (o sin congelado)'} |")
     cd = [x for x in csi_rep['celdas'] if x['columnas_distintas']]
-    md.append(f"- filas del inventario comparadas: {len(csi_rep['celdas'])}; con celdas distintas: {len(cd)}")
-    for x in cd: md.append(f"  - {x['cuadro']} f.{x['fila']} {x['descripcion']}: {x['columnas_distintas']} columna(s) distintas; rótulo `{x['rotulo_congelado']}` → `{x['rotulo_bie']}`")
+    md += ['', f"Filas del inventario comparadas hasta {ANIO_REF}: {len(csi_rep['celdas'])}, todas con su rótulo comprobado; con celdas distintas: {len(cd)}.", '']
+    if cd:
+        md += [f'| Clave | Fila | Variable | Rótulo | Años distintos | {ANIO_REF} U/A congelado | {ANIO_REF} U/A nuevo | {ANIO_REF} R/P congelado | {ANIO_REF} R/P nuevo |', '|---|---:|---|---|---|---:|---:|---:|---:|']
+        num = lambda v: f'{v:,.3f}' if isinstance(v, (int, float)) else ''
+        for x in cd: md.append(f"| {x['cuadro']} | {x['fila']} | {x['descripcion']} | {x['rotulo_bie']} | {' '.join(str(y) for y in sorted({d['anio'] for d in x['detalle']}))} | {num(x['UA_congelado'])} | {num(x['UA'])} | {num(x['RP_congelado'])} | {num(x['RP'])} |")
+# Las diez que más cambian en el año de referencia, en % del PIB congelado de ese año
+pib_ref = pib_cong.get(str(ANIO_REF))
+def diez(pares, titulo):
+    global md
+    pares = sorted(((d / pib_ref * 100, n, a, b) for n, a, b, d in pares if d), key=lambda t: -abs(t[0]))[:10] if pib_ref else []
+    md += ['', f'## {titulo}', '']
+    if not pares: md.append('Ninguna.'); return
+    md += [f'| Serie | Congelado | Nuevo | Δ % PIB {ANIO_REF} |', '|---|---:|---:|---:|'] + [f'| {n} | {a:,.3f} | {b:,.3f} | {p:+.4f} |' for p, n, a, b in pares]
+diez([(f'{s} `{n}`', a, b, d) for s, n, p, a, b, d, _, _, _ in filas if p == str(ANIO_REF) and d is not None], f'Las diez series del BIE que más cambian en {ANIO_REF}')
+if csi_rep is not None:
+    diez([(f"{x['cuadro']} f.{x['fila']} {l} · {x['rotulo_bie']}", x[k + '_congelado'], x[k], x[k] - x[k + '_congelado']) for x in {(y['cuadro'], y['fila']): y for y in csi_rep['celdas']}.values()
+          for k, l in (('UA', 'U/A'), ('RP', 'R/P')) if isinstance(x.get(k), (int, float)) and isinstance(x.get(k + '_congelado'), (int, float))], f'Las diez celdas de los cuadros por sector que más cambian en {ANIO_REF}')
+md += ['', f'## Años posteriores a {ANIO_REF}: no son ancla; la proyección parte del último', '', f'Series del BIE con algún dato posterior distinto: {len({x[0] for x in POST})} de {len(resumen)}.']
+if POST:
+    md += ['', '| Serie | Año | Congelado | Nuevo | Δ % PIB |', '|---|---|---:|---:|---:|']
+    md += [f"| {s} `{n}` | {p} | {'N/E' if a is None else f'{a:,.3f}'} | {'N/E' if b is None else f'{b:,.3f}'} | {'' if d is None else f'{d:+.4f}'} |" for s, n, p, a, b, d in sorted(POST, key=lambda x: -abs(x[5] or 0))[:10]]
 texto = '\n'.join(md) + '\n'
 stamp = hoy.strftime('%Y-%m-%d')
 open(os.path.join(salida, f'refrescar-scn-{stamp}.md'), 'w', encoding='utf-8').write(texto)
 json.dump({'consulta': fecha, 'anio_referencia': ANIO_REF, 'anio_referencia_fuente': anio_fuente, 'series': resumen, 'celdas_distintas': [dict(zip(('serie', 'nombre', 'anio', 'congelado', 'bie', 'delta', 'delta_pct_pib', 'etiqueta', 'fuente_congelada'), f)) for f in filas],
-           'no_comparadas': nocomp, 'csi': csi_rep}, open(os.path.join(salida, f'refrescar-scn-{stamp}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+           'posteriores_distintos': [dict(zip(('serie', 'nombre', 'anio', 'congelado', 'bie', 'delta_pct_pib'), x)) for x in POST], 'no_comparadas': nocomp, 'csi': csi_rep}, open(os.path.join(salida, f'refrescar-scn-{stamp}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(texto)
 print(f'Reporte: {salida}/refrescar-scn-{stamp}.md (+ .json)')
 
@@ -551,20 +627,21 @@ if congelar:
     reg_csi = {'zip': csi_rep['zip'], 'zip_sha256': csi_rep['zip_sha256'], 'consulta': fecha, 'cuadros': {}, 'celdas': []}
     z = zipfile.ZipFile(csi_rep['zip_local'])
     for c in sorted(csi_rep['cuadros']):
-        b = z.read(f'{c}.xlsx')
+        q = csi_rep['cuadros'][c]
+        b = z.read(f"{q['cuadro_inegi']}.xlsx")
         open(os.path.join(dest, f'{c}.xlsx'), 'wb').write(b)
-        reg_csi['cuadros'][c] = {'archivo': f'raw/SCN/{c}.xlsx', 'sha256': sha_bytes(b), 'igual_al_anterior': csi_rep['cuadros'][c]['igual']}
+        reg_csi['cuadros'][c] = {'archivo': f'raw/SCN/{c}.xlsx', 'cuadro_inegi': q['cuadro_inegi'], 'sector': q['sector'], 'titulo': q['titulo'], 'edicion': q['edicion'],
+                                 'ultimo_anio': q['ultimo_anio'], 'sha256': sha_bytes(b), 'igual_al_anterior': q['igual']}
     for x in csi_rep['celdas']:
-        lim = lambda v: (None if v is None or (isinstance(v, str) and not v.strip()) else v)
-        reg_csi['celdas'].append({'cuadro': x['cuadro'], 'fila': x['fila'], 'descripcion': x['descripcion'], 'rotulo': (x['rotulo_bie'] or '').strip(),
-                                  'anio': x['anio_referencia'], 'UA': lim(x['UA']), 'RP': lim(x['RP'])})
+        reg_csi['celdas'].append({'cuadro': x['cuadro'], 'fila': x['fila'], 'descripcion': x['descripcion'], 'rotulo': x['rotulo_bie'],
+                                  'anio': x['anio_referencia'], 'UA': x['UA'], 'RP': x['RP']})
     mp = os.path.join(root, '05_scripts', 'manifest.json')
     man = json.load(open(mp, encoding='utf-8'))
     man_new = {}
     for k, v in man.items():
         if k == 'assets':
             man_new['scn_vintage'] = {
-                'regla': 'Assets congelados del SCN (CUAD-0 §4 bis; v8.15b E4, v8.15.2): raw/SCN/bie/<serie>.csv (periodo,valor; la serie COMPLETA que publica el BIE, con la etiqueta INEGI en el periodo: «2025 p1» = preliminar) y raw/SCN/CSI_1xx.xlsx. UpdateSCN lee SOLO el asset (sello verde; sin asset o sha distinto aborta, salvo global rawwip, que descarga y lo declara: amarillo). Las anclas usan anio_referencia (= anioenigh); el marco 2027 (pastcast de SCN §1.2) parte del ultimo año congelado del asset (scn-celdas.md). Se reescriben SOLO con refrescar-scn.sh --congelar --todas en un PR de datos (CHANGELOG declara el delta). raw/SCN/ no se versiona: viaja con la Release.',
+                'regla': 'Assets congelados del SCN (CUAD-0 §4 bis; v8.15b E4, v8.15.2): raw/SCN/bie/<serie>.csv (periodo,valor; la serie COMPLETA que publica el BIE, con la etiqueta INEGI en el periodo: «2025 p1» = preliminar) y raw/SCN/CSI_1xx.xlsx, un cuadro por sector: CSI_1xx es la clave fija del sector en el repo y csi.cuadros.<clave>.cuadro_inegi, el número del cuadro en el zip del INEGI, que cambia entre ediciones; se busca por su título. UpdateSCN lee SOLO el asset (sello verde; sin asset o sha distinto aborta, salvo global rawwip, que descarga y lo declara: amarillo). Las anclas usan anio_referencia (= anioenigh); el marco 2027 (pastcast de SCN §1.2) parte del ultimo año congelado del asset (scn-celdas.md). Se reescriben SOLO con refrescar-scn.sh --congelar --todas en un PR de datos (CHANGELOG declara el delta). raw/SCN/ no se versiona: viaja con la Release.',
                 'consulta': fecha, 'anio_referencia': ANIO_REF, 'anio_referencia_fuente': anio_fuente,
                 'canal': 'API oficial del BIE con respaldo en la consulta pública de exportación (.aspx); la vía real de cada serie va en bie.<serie>.via',
                 'series_congeladas': len(reg_bie), 'bie': reg_bie, 'csi': reg_csi}
