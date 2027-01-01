@@ -1366,7 +1366,7 @@ end
 *     ejercido no: 13,026.7 millones en 2024. No se reparte ni se esconde.
 *   Si los tres no suman la resta, a 1e-9, se detiene.
 * Dónde se usa: PEF.ado (conciliación de bruto a neto; r(Cuotas_ISSSTE), el total; r(Neteo_aportaciones), r(Neteo_tarifas) y
-*   r(Neteo_sin_identificar), los renglones), Households.do §1.3 y §6.1 (cuadro 3.2.1, solo las aportaciones), PerfilesSim.do §1.2 y §5
+*   r(Neteo_sin_identificar), los renglones), Households.do §1.3 y §6.1 (cuadro 3.2.1, solo una nota), PerfilesSim.do §1.2 y §5
 *   y FiscalGap.ado (gasto por divCIEP), estos dos con el total: divCIEP, divSIM y divFEDE dicen «Cuotas ISSSTE» en las tres filas.
 * Si falta el gasto neto de un año con gasto bruto, avisa en rojo y deja vacío ese momento; gasto toma entonces el momento siguiente.
 program define _PEFaportaciones

@@ -1,6 +1,6 @@
 # Decisiones del Simulador Fiscal CIEP
 
-Aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con sus decisiones del 30 de diciembre.
+Aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con sus decisiones del 1 de enero de 2027.
 
 Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más antigua dentro de cada tema.
 
@@ -42,19 +42,19 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
 | 31-dic-2026 ^1 | Repartir lo que se recauda del IEPS de cada producto entre quienes lo compran | El IEPS sirve aquí para estimar quién lo paga. Cada producto debe pesar lo que recauda, no lo que capta la encuesta | Un solo total, según el IEPS de ley de cada persona, como hasta la v8.21 | `ieps_relativo` |
+| 1-ene-2027 ^1 | Comparar cada cuota con lo que de verdad mide. Federación, en dos renglones: seguros del IMSS y retiro del IMSS. ISSSTE, contra todo lo que recibe de las dependencias y demás patrones. Independientes, sin cifra observada | A la Federación le faltaban los programas de retiro y le sobraban dos que no son del IMSS que calcula el modelo, el ISSSTE también recibe de patrones que no están en el Presupuesto, y las contribuciones imputadas del INEGI no son cuotas de independientes | Comparar el ISSSTE solo con lo que pagan las dependencias, como se decidió el 30 de diciembre | — |
 | 30-dic-2026 ^1 | Quitar del formulario del sitio la informalidad de personas morales | El impuesto es de sociedades y el modelo no les asigna informalidad | Dejar el campo, con 66.53 escrito a mano | — |
 | 30-dic-2026 ^1 | Calcular las cuotas del IMSS sobre el sueldo bruto, con aguinaldo, primas y comisiones. El ISSSTE no cambia: falta el sueldo básico | La ley cobra sobre el salario completo, antes de descontar el ISR y las cuotas | El sueldo que la persona recibe, como hasta la v8.21 | — |
 | 1-ene-2027 ^1 | Llevar el IVA a cuentas nacionales con un factor por rubro: rubros reclasificados, servicios financieros aparte, sin lo que no es consumo y la comida preparada en Alimentos | El consumo ya usa factores por rubro y el IVA debe partir de la misma base | El factor promedio, o la comida preparada en Restaurantes | — |
 | 1-ene-2027 ^1 | En el Sankey de la economía, las otras transferencias de las sociedades van netas de lo que reciben | Sumar solo lo que pagan hacía salir del nodo más de lo que entra | El pago bruto | — |
 | 1-ene-2027 ^1 | En el formulario, «hasta 4 UMA» en la cuota social y «promedio» en las cinco casillas que no son una tasa única | La ley cobra según el salario de cada persona | Dejar las casillas sin aviso | — |
 | 1-ene-2027 ^1 | Sacar el gas LP del reparto del IEPS petrolero. Lo recaudado de combustibles fósiles se reparte según el gasto en gasolinas y gas LP | La ley lo grava como combustible fósil, no como gasolina | Dejarlo solo en el petrolero | — |
-| 1-ene-2027 ^1 | Comparar la cuota social en dos renglones, seguros y retiro; al ISSSTE, con todo lo que recibe; las contribuciones imputadas, sin cifra observada | Cada renglón debe comparar lo mismo | Un renglón para la Federación; el ISSSTE, solo con el PEF | — |
 | 31-dic-2026 ^1 | Cobrar IVA a restaurantes, bebidas distintas de la leche, alcohol y tabaco | La ley los grava y el modelo los tenía a tasa cero | Dejarlos y documentarlo | — |
 | 31-dic-2026 ^1 | Cobrar IEPS a galletas dulces, cereales de caja y panadería empaquetada. A granel, por confirmar | La ley grava los alimentos calóricos a base de cereales | Gravarlo todo, o nada | — |
 | 31-dic-2026 ^1 | Usar el sueldo bruto también en las cuotas de Pemex, otras instituciones e independientes | El modelo los calcula con las tasas del IMSS: la base debe ser la misma | Dejarlos con el sueldo que reciben | — |
 | 31-dic-2026 ^1 | Actualizar todas las cuentas nacionales a la edición de diciembre de 2026 del INEGI | El alquiler imputado y las cuentas por sector deben ser de la misma edición | Seguir con la consulta del 8-nov-2026 | — |
 | 30-dic-2026 ^1 | Calcular la tasa del IEPS sobre el precio del productor | El impuesto se causa antes del margen de la tienda | El valor agregado del fabricante, como hasta la v8.21 | — |
-| 30-dic-2026 ^1 | Comparar las cuotas del IMSS con las obrero-patronales de la Ley de Ingresos, sin retiro ni vivienda, y las del ISSSTE solo con lo que pagan las dependencias, sin el subsidio a las tarifas eléctricas | Cada cuota se compara con la cifra observada que mide lo mismo | — | — |
+| 30-dic-2026 ^1 | Comparar las cuotas del IMSS con las obrero-patronales de la Ley de Ingresos, sin retiro ni vivienda, y las del ISSSTE solo con lo que pagan las dependencias, sin el subsidio a las tarifas eléctricas. Lo del ISSSTE cambió el 1 de enero de 2027 | Cada cuota se compara con la cifra observada que mide lo mismo | — | — |
 | 30-dic-2026 ^1 | Calcular las aportaciones al ISSSTE dentro del gasto: gasto bruto, sin las transferencias al IMSS y al ISSSTE, menos el gasto neto que publica Hacienda | No hay una serie oficial directa. La resta cuadra al decimal con lo que Hacienda descuenta | Una tabla escrita a mano, como hasta la v8.21 | — |
 | 28-dic-2026 ^1 | Aplicar las leyes del ISR, del IVA, del IEPS y de seguridad social como están escritas, y corregir cada error de lectura | El cálculo de ley es la base para medir quién paga | Compensar los errores con un factor | — |
 | 28-dic-2026 ^1 | Medir en UMA las exenciones y los topes que la ley fija en UMA, y con salario mínimo solo lo que la ley fija así | En la encuesta de 2024 se usaba el salario mínimo, 248.93 pesos, en lugar de la UMA, 108.57 | — | — |
