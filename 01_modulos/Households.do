@@ -470,10 +470,6 @@ if _rc == 0 {
 }
 if `AportISSSTE' == . noisily _log aviso, tipo(FLAG) texto("Households: sin las aportaciones que recibe el ISSSTE en `anioenigh'; el cuadro 3.2.1 sale sin esa cifra ni la de Otros regímenes") ref("05_scripts/issste-aportaciones.csv") rojo
 
-* SSFederacion: los cuatro programas de seguros del ramo 19. Solo la usa el residuo, «Otros regímenes» (§6.1).
-capture PEF if transf_gf == 1, anio(`anioenigh') by(desc_pp) min(0) nographs
-local SSFederacion = r(cuota_social_seguro_de_salud_iss)+r(seguro_de_enfermedad_y_maternida)+r(seguro_de_invalidez_y_vida)+r(seguro_de_salud_para_la_familia)
-
 * Cuotas y aportaciones federales del ramo 19, programa por programa.
 *   Qué hace: suma el gasto del año de la encuesta, en pesos, de cada programa. Los busca por nombre y no por clave, porque las claves
 *     cambian: en 2027, J011 y J012 son otra cosa.
@@ -2380,13 +2376,16 @@ drop cuotasFEDSEG cuotasFEDRET
 * Otros
 Gini cuotasOTR, hogar(folioviv foliohog) factor(factor)
 local gini_cuotasOTR = r(gini_cuotasOTR)
-* La cifra macro es el residuo: contribuciones de cuentas nacionales menos lo identificado. Resta el IMSS, el ISSSTE, D.122 y los cuatro
-* programas federales de SSFederacion (§1.3), los mismos que antes. No resta J011 ni J012: esa parte de la fórmula sigue por decidir.
-* Desde el 1-ene-2027 (Ricardo Cantú) el ISSSTE que resta es todo lo que recibe de sus patrones, no solo lo del Presupuesto.
-escalar pctpib OTROCSSSCNPIB = ((`SSEmpleadores'+`SSImputada')-`SSFederacion'-`SSImputada'-`AportISSSTE'-`CuotasIMSS')/`PIBSCN'*100
+* La cifra macro es el residuo.
+*   Qué hace: a las contribuciones de los patrones, D.121, les resta las cuotas del IMSS y lo que recibe el ISSSTE de sus patrones.
+*   Por qué: no resta los programas de seguridad social del ramo 19. Son gasto del gobierno federal, no contribuciones, y no están en D.121:
+*     restarlos dejaba el residuo 0.569 puntos del PIB abajo en 2024.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027, Ricardo Cantú. Ese día también pasó a restar todo lo que recibe el ISSSTE.
+*   Dónde se usa: renglón «Otros regímenes» del cuadro 3.2.1. No entra al reparto entre personas ni al total.
+escalar pctpib OTROCSSSCNPIB = (`SSEmpleadores'-`AportISSSTE'-`CuotasIMSS')/`PIBSCN'*100
 escalar pctpib OTROCSSHHSPIB = (`SBCOTR'[1,1])/`PIBSCN'*100
 escalar pctpib giniOTROCSS = `gini_cuotasOTR'
-escalar pct DifOTROCSS = ((`SBCOTR'[1,1])/((`SSEmpleadores'+`SSImputada')-`SSFederacion'-`SSImputada'-`AportISSSTE'-`CuotasIMSS')-1)*100
+escalar pct DifOTROCSS = ((`SBCOTR'[1,1])/(`SSEmpleadores'-`AportISSSTE'-`CuotasIMSS')-1)*100
 noisily _log cuadro fila "Otros regímenes" "giniOTROCSS" "OTROCSSHHSPIB" "OTROCSSSCNPIB" "DifOTROCSS"
 
 * Independientes y otros sin institución, con tasas del IMSS.
