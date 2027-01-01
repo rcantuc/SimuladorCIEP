@@ -27,7 +27,12 @@
 #      del v3, Σ S (Total) = Σ S (H) + Σ S (M) y, si hay ancla, Σ S (Total) = S_personas de la cuenta (8.17: B.8n S.1). Conteos impresos (35/99 en 2024).
 #   D. Python (sin Stata; 8.17, CUAD-2): el Sankey v4 (sankey-v4-economia.json, la economía completa) conserva en todo nodo intermedio en ambas
 #      unidades, hub = INBD BIE (sectores.IngDisp_INBD de la cuenta), nodos del contrato v4, 5 grupos perceptores y 5 consumidores, sinks
-#      terminales (Por identificar, Futuro, Colectivo) y Σ entradas de cada grupo consumidor = Cpriv + CpubInd. Conteos impresos (57/134 en 2024).
+#      terminales (Por identificar, Futuro, Colectivo) y Σ entradas de cada grupo consumidor = Cpriv + CpubInd. Imprime los conteos.
+#      El nodo «Vintage BIE vs CSI» se exige solo si la diferencia entre el BIE y los cuadros por sector pasa de 1e-9 del hub (TOL_VINTAGE).
+#      1-ene-2027, por encargo de Ricardo Cantú: hasta entonces se exigía siempre.
+#   E. Tres controles de la mitad D sobre copias con un defecto o una diferencia sembrada: el encabezado de la sección los describe.
+#
+#   Dónde se usa: a mano, en las sesiones que tocan NTA.do o las cuentas nacionales (runbook §11).
 #
 # Uso: bash 05_scripts/pruebas/prueba-nta-identidad.sh [--dir <users/<id>>] [--stata <ruta stata-se>] [--sin-stata]
 #      Exit 0 = VERDE; 1 = ROJO; 2 = faltan archivos.
@@ -308,8 +313,8 @@ PYEOF
 
 # --- D. Sankey v4 (8.17, CUAD-2): la economía completa conserva en todo nodo intermedio, en ambas unidades; hub = INBD; sin negativos ni duplicados ---
 JSON4="$DIR/SankeyNTA/sankey-v4-economia.json"
-if [[ -f "$JSON4" ]]; then
-python3 - "$JSON4" "$PANEL" "$CUENTA" <<'PYEOF' || rojo=1
+mitad_d() {   # mitad_d <sankey v4> <panel> <cuenta>: exit 0 = verde. Es función para correr la misma prueba sobre la corrida y sobre las copias de los controles (E)
+python3 - "$1" "$2" "$3" <<'PYEOF'
 import re, sys, json, collections
 p4, pp, pc = sys.argv[1:4]
 rojo = False
@@ -349,9 +354,29 @@ elif sect.get('IngDisp_INBD'):
     dh = abs(I[hub] - sect['IngDisp_INBD']) / sect['IngDisp_INBD']
     if dh > 1e-9: print(f'ROJO   Sankey v4: hub {I[hub]:,.0f} ≠ INBD BIE {sect["IngDisp_INBD"]:,.0f} (reldif {dh:.3e})'); rojo = True
     else: print(f'OK     Sankey v4: hub = INBD BIE {I[hub]/1e9:,.3f} bn = {inn["% PIB"][hub]:.3f} % del PIB (reldif {dh:.1e})')
-contrato = [hub, 'Hogares', 'Gobierno ingreso primario', 'Hogares ingreso disponible', 'Gobierno ingreso disponible', 'Sociedades ingreso disponible', 'ISFLSH ingreso disponible', 'Sociedades', 'ISFLSH', 'Por identificar', 'Futuro', 'Colectivo', 'Vintage BIE vs CSI', 'Intereses de la deuda', 'Transferencias en efectivo', 'Derechos de pensión D8', 'Ing laboral', 'Ing capital', 'Alquiler propio', 'Impuestos a productos', 'Remesas', 'El mundo']
+contrato = [hub, 'Hogares', 'Gobierno ingreso primario', 'Hogares ingreso disponible', 'Gobierno ingreso disponible', 'Sociedades ingreso disponible', 'ISFLSH ingreso disponible', 'Sociedades', 'ISFLSH', 'Por identificar', 'Futuro', 'Colectivo', 'Intereses de la deuda', 'Transferencias en efectivo', 'Derechos de pensión D8', 'Ing laboral', 'Ing capital', 'Alquiler propio', 'Impuestos a productos', 'Remesas', 'El mundo']
 faltan_c = [n for n in contrato if n not in nodes]
 if faltan_c: print(f'ROJO   Sankey v4: faltan nodos del contrato v4: {faltan_c}'); rojo = True
+# «Vintage BIE vs CSI» se exige solo si el BIE y los cuadros por sector difieren. La diferencia es sectores.VintageNNI de la cuenta; hasta TOL_VINTAGE
+# del hub (27,459 pesos en 2024) es redondeo y cuenta como cero, la misma regla con la que NTA.do §7d decide si dibuja el nodo. Desde el 1-ene-2027,
+# por encargo de Ricardo Cantú: con la edición del INEGI de diciembre de 2026 las dos fuentes coinciden y el nodo ya no tiene qué decir.
+TOL_VINTAGE = 1e-9
+vn = 'Vintage BIE vs CSI'
+vint, inbd = sect.get('VintageNNI'), sect.get('IngDisp_INBD')
+if vint is None or not inbd:
+    print('ROJO   Sankey v4: la cuenta no trae VintageNNI o IngDisp_INBD: no se sabe si toca exigir «Vintage BIE vs CSI»'); rojo = True
+else:
+    lim = TOL_VINTAGE*inbd
+    if abs(vint) > lim and vn not in nodes:
+        print(f'ROJO   Sankey v4: falta el nodo «{vn}»: la diferencia entre fuentes es {vint/1e9:,.3f} bn, mayor que la tolerancia de {lim:,.0f} pesos'); rojo = True
+    elif abs(vint) > lim and abs(O[vn] - vint) > lim:
+        print(f'ROJO   Sankey v4: «{vn}» lleva {O[vn]/1e9:,.3f} bn y la diferencia entre fuentes es {vint/1e9:,.3f}'); rojo = True
+    elif abs(vint) <= lim and O[vn] > lim:
+        print(f'ROJO   Sankey v4: «{vn}» lleva {O[vn]/1e9:,.3f} bn y no hay diferencia entre fuentes'); rojo = True
+    elif abs(vint) > lim:
+        print(f'OK     Sankey v4: «{vn}» = diferencia entre fuentes, {vint/1e9:,.3f} bn')
+    else:
+        print(f'OK     Sankey v4: «{vn}» no se exige: la diferencia entre fuentes es {vint:,.4f} pesos, dentro de la tolerancia de {lim:,.0f}')
 fuentes_g = [n for n in nodes if n.startswith('De ') and not I[n]]; sinks_g = [n for n in nodes if n.startswith(' De ') and not O[n]]
 if len(fuentes_g) != 5 or len(sinks_g) != 5:
     print(f'ROJO   Sankey v4: esperaba 5 grupos perceptores y 5 consumidores, hay {len(fuentes_g)}/{len(sinks_g)}'); rojo = True
@@ -366,6 +391,68 @@ print(f'       v4 fuentes ({len([n for n in nodes if not I[n]])}): {", ".join(n 
 print(f'       v4 sinks ({len([n for n in nodes if not O[n]])}): {", ".join(n for n in nodes if not O[n])}')
 sys.exit(1 if rojo else 0)
 PYEOF
+}
+if [[ -f "$JSON4" ]]; then
+mitad_d "$JSON4" "$PANEL" "$CUENTA"; RC_D=$?
+if (( RC_D )); then rojo=1; fi
+
+# --- E. Controles de la mitad D, sobre copias temporales del Sankey v4 y de la cuenta; los archivos de la corrida no se tocan ------------------
+#   1  diferencia entre fuentes de una milésima del hub y Sankey sin el nodo: D tiene que salir en rojo porque falta «Vintage BIE vs CSI».
+#   2  el enlace más grande que sale del hub, una milésima más grande: D tiene que salir en rojo porque un nodo no conserva.
+#   3  la misma diferencia, con el nodo dibujado y todo conservando: D tiene que salir en verde. Solo se puede juzgar si la corrida está en verde.
+#   Por qué: el nodo dejó de exigirse siempre; esto demuestra en cada corrida que la prueba lo sigue exigiendo cuando hace falta. Un control que truena
+#   no cuenta como corrido; si truena o da otro resultado, la prueba queda en rojo. 1-ene-2027, por encargo de Ricardo Cantú.
+CTL="$(mktemp -d)"
+python3 - "$JSON4" "$CUENTA" "$PANEL" "$CTL" <<'PYEOF' || rojo=1
+import json, os, re, sys
+p4, pc, pp, d = sys.argv[1:5]
+t = open(p4, encoding='utf-8').read()
+cu = json.load(open(pc, encoding='utf-8'))
+pib = json.load(open(pp, encoding='utf-8'))['pib']['valor']
+hub, vn, vu = 'Ingreso nacional disponible', 'Vintage BIE vs CSI', 'Vintage BIE vs CSI usos'
+RE = re.compile(r'\{to:"([^"]*)",value:"([^"]*)",from:"([^"]*)",pctpib:"([^"]*)"\},?')
+s = 0.001*cu['sectores']['IngDisp_INBD']
+def escribe(n, txt, cuenta):
+    open(os.path.join(d, n + '-v4.json'), 'w', encoding='utf-8').write(txt)
+    json.dump(cuenta, open(os.path.join(d, n + '-cuenta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+def enlace(f, to, v):
+    return '{to:"%s",value:"%r",from:"%s",pctpib:"%r"},' % (to, v, f, v/pib*100)
+def con(**k):
+    c = json.loads(json.dumps(cu)); c['sectores'].update(k); return c
+# sin: el Sankey sin el nodo de la entrada
+sin = RE.sub(lambda m: '' if m.group(3) == vn else m.group(0), t).replace('{label:"%s"},' % vn, '')
+escribe('1', sin, con(VintageNNI=s))
+mayor = max((m for m in RE.finditer(t) if m.group(3) == hub), key=lambda m: float(m.group(2)))
+escribe('2', t.replace(mayor.group(0), enlace(hub, mayor.group(1), float(mayor.group(2))*1.001), 1), cu)
+if '"%s"' % vn in t:      # la corrida ya trae una diferencia real: el control 3 es la corrida misma
+    escribe('3', t, cu)
+else:
+    nuevo = t.replace('nodes:[', 'nodes:[{label:"%s"},{label:"%s"},' % (vn, vu), 1).replace('links:[', 'links:[' + enlace(vn, hub, s) + enlace(hub, vu, s), 1)
+    escribe('3', nuevo, con(VintageNNI=s, IngDisp_INBD=cu['sectores']['IngDisp_INBD'] + s))
+PYEOF
+corridos=0; pasados=0
+control() {   # control <n> <exit esperado> <texto que debe salir> <descripción>
+    local out rc
+    out="$(mitad_d "$CTL/$1-v4.json" "$PANEL" "$CTL/$1-cuenta.json" 2>&1)"; rc=$?
+    if grep -q "Traceback" <<< "$out" || ! grep -q "Sankey v4" <<< "$out"; then
+        echo "ROJO   control $1, $4: NO CORRIÓ"; rojo=1; return
+    fi
+    corridos=$((corridos + 1))
+    if (( rc == $2 )) && grep -qF "$3" <<< "$out"; then
+        pasados=$((pasados + 1)); echo "OK     control $1, $4: $(grep -F "$3" <<< "$out" | head -1 | sed -E 's/^(OK|ROJO) +//')"
+    else
+        echo "ROJO   control $1, $4: no salió «$3» con exit $2 (exit $rc)"; rojo=1
+    fi
+}
+control 1 1 "falta el nodo «Vintage BIE vs CSI»" "diferencia sembrada y sin nodo"
+control 2 1 "no conserva" "un enlace alterado"
+if (( RC_D == 0 )); then
+    control 3 0 "«Vintage BIE vs CSI» = diferencia entre fuentes" "diferencia sembrada y con nodo"
+else
+    echo "       control 3, diferencia sembrada y con nodo: no corrió, porque el Sankey de la corrida está en rojo"
+fi
+echo "       controles de la mitad D: corrieron $corridos de 3, pasaron $pasados"
+rm -rf "$CTL"
 else
     echo "       sin $JSON4: el Sankey v4 no se emitió (hub = ing_nacional) — se omite la mitad D"
 fi

@@ -111,7 +111,8 @@
 *   isflsh_regla         sector (ISFLSH con nodo propio: B.5n al hub, D.751 de hogares, D.63 a categorías, B.8n a personas per cápita) | hogares |
 *                        d63_perfil (no implementados en 8.17).
 *   circuito_d442        neto (D.442 → Hogares como fila de sector y D.614 fuera de las cuotas a Afores) | bruto (cuotas a S.12 con D.614).
-*   vintage_nodo         si (nodo «Vintage BIE vs CSI» al hub, NNI, y sink tras el hub, Σ B.6n CSI vs INBD BIE) | absorbido (se suma a Hogares).
+*   vintage_nodo         si (nodo «Vintage BIE vs CSI» al hub, NNI, y sink tras el hub, Σ B.6n CSI vs INBD BIE; si la diferencia no pasa de 1e-9 del hub,
+*                        no hay nodo) | absorbido (se suma a Hogares).
 *   bruto_neto           neto (hub neto de CCF; PIN como origen) | bruto (CCF por sector hasta la formación de capital; no implementado en 8.17).
 *   financiamiento       un_nodo_4 (un solo nodo fuente «Financiamiento deuda y venta de activos»: desahorro de hogares, S.11 + S.12 y S.13) |
 *                        por_sector (un nodo por sector) | un_nodo_2 (= un_nodo_4 con FLAG: sin S.11 + S.12 no conserva).
@@ -1991,7 +1992,8 @@ noisily _log linea "Sankey v3 (bn): ajuste S.14 neto `=strtrim(string(`ajuste_ne
 *            hogares va a «Hogares ingreso disponible» (Transferencias en efectivo, Prestaciones privadas, Derechos de pensión D8), el ISR de sociedades a
 *            Gobierno, D.751 a ISFLSH, la especie (D.63) a Educación / Salud / Otros gastos, el consumo colectivo (P.32) a Colectivo y el ahorro a Futuro;
 *            los sectores que desahorran reciben de Financiamiento. Lo que la CSI no dice a quién llega (intereses de la deuda D.41 del gobierno, el
-*            residuo de D.759) va a «Por identificar» (sello rojo). El vintage BIE−CSI de los sectores tras el hub es un sink declarado.
+*            residuo de D.759, si lo hay) va a «Por identificar» (sello rojo). D.759 de las sociedades entra neta: lo que pagan menos lo que
+*            reciben (Ricardo Cantú, 1-ene-2027). El vintage BIE−CSI de los sectores tras el hub es un sink declarado.
 *   usos:    7 categorías → 5 grupos consumidores (privado + especie); Colectivo y Futuro terminales.
 * Hogares ingreso disponible recibe del hub la celda CSI (B.5n − D.5 − D.61 − D.7 pagada + D.752) y de los demás sectores sus transferencias; paga P.3 a
 * las categorías (menos el desahorro de los grupos que desahorran, que financia Financiamiento) y S⁺ a Futuro, con el S micro SIN ancla; la diferencia
@@ -2088,7 +2090,10 @@ quietly {
 	local ISRsoc = `D5NoFin' + `D5Fin'
 	local prest = `D62NoFinU' + `D62FinU' + `D72HogR'
 	local d8 = `D8FinU'
-	local d759soc = `D759NoFinU' + `D759FinU'
+	* D.759 de las sociedades: lo que pagan S.11 y S.12 menos lo que reciben. Hasta el 1-ene-2027 se sumaba completo lo pagado, y del hub salían
+	* de más los 13.364 mil millones de 2024 que las sociedades reciben. Lo aprobó Ricardo Cantú el 1-ene-2027. Se usa en los enlaces
+	* Sociedades → Otras transferencias D759 → Gobierno y en el saldo primario de las sociedades. *
+	local d759soc = (`D759NoFinU' + `D759FinU') - (`D759NoFinR' + `D759FinR')
 	local donaSoc = `D751NoFinU' + `D751FinU'
 	local donaGob = `D751GobU'
 	local transfEf = `D62GobU' + `OtrasTransfHog'
@@ -2107,7 +2112,12 @@ quietly {
 	local d759in = `d759h' + `d759soc'
 	local d759gob = min(`D759GobR', `d759in')
 	local d759pid = `d759in' - `d759gob'
-	if `d759gob' < `D759GobR' local flags `"`flags' "D.759 recibida por el gobierno `=string(`D759GobR'/1e9, "%7.1f")' bn > pagada por S.11 + S.12 + S.14 `=string(`d759in'/1e9, "%7.1f")': el enlace al gobierno se acota a lo pagado""'
+	* Si el gobierno recibe más de lo que le pagan sociedades y hogares, el enlace se acota y la diferencia llega en el saldo primario del gobierno.
+	* Quién más paga D.759, 2024, miles de millones: el resto del mundo, 18.311 (CSI_121 f.151), y el propio gobierno, 7.230 más de lo que reciben los
+	* hogares (CSI_112 y CSI_115 f.151). Las ISFLSH no pagan. En los cuadros los pagos suman 18.745 más que lo recibido:
+	* 18.311 + 7.230 − 18.745 son los 6.797 que faltan, y d759otros los guarda. El aviso da la razón y sale en la corrida y en la nota 9 de nta-identidad.txt desde el 1-ene-2027, por encargo de
+	* Ricardo Cantú; antes se agregaba a los avisos de nta-grupoedad.json cuando ese archivo ya estaba escrito, y no salía. *
+	local d759otros = `D759GobR' - `d759gob'
 	* saldos residuales (conservación exacta de cada sector tras el hub) *
 	local gobOut = `transfEf' + `educ' + `salud' + `otrosGob' + `colect' + `donaGob' + `futGob'
 	local gobSaldo = `gobOut' - (`ISRpers' + `cS13' + `d759gob' + `ISRsoc' + `finGob')
@@ -2124,6 +2134,12 @@ quietly {
 	local vHub = `IngDisp' - `hubIn0'
 	local hubOut0 = `hubHog' + `ISRpers' + `cS13' + `gobSaldo' + `cS12' + `cS11' + `primas' + `socSaldo' + `dona' + `isfSaldo' + `d759h'
 	local vSink = `IngDisp' - `hubOut0'
+	* Una diferencia entre fuentes de hasta 1e-9 del hub (27,459 pesos en 2024) es redondeo: cuenta como cero y no dibuja nodo. El INEGI publica los
+	* cuadros redondeados a miles de pesos. Con su edición de diciembre de 2026 el BIE y los cuadros coinciden, y quedan 0.19 pesos a la entrada y
+	* 1,000 a la salida. Es la misma tolerancia con la que prueba-nta-identidad.sh decide si exige el nodo. 1-ene-2027, por encargo de Ricardo
+	* Cantú. *
+	if abs(`vHub') <= `tol'*`IngDisp' local vHub = 0
+	if abs(`vSink') <= `tol'*`IngDisp' local vSink = 0
 	local absorbido = ("$vintage_nodo" == "absorbido")
 	if `absorbido' local flags `"`flags' "vintage_nodo = absorbido: el vintage BIE−CSI (`=string(`vHub'/1e9, "%6.1f")' al hub, `=string(`vSink'/1e9, "%6.1f")' en usos) se suma a Hogares""'
 	* hogares ingreso disponible: entradas, P.3 y S micro sin ancla; el ajuste S.14 es lo que falta o sobra contra B.8n S.14 *
@@ -2396,6 +2412,13 @@ noisily _log linea "Sankey v4 (bn): Remesas `=strtrim(string(`Rem'/1e9, "%14.3fc
 noisily _log linea "Sankey v4 (bn): Financiamiento `=strtrim(string(`v4fin'/1e9, "%14.3fc"))' (hogares `=strtrim(string(`Sneg4_tot'/1e9, "%14.3fc"))', sociedades `=strtrim(string(`finSoc'/1e9, "%14.3fc"))', gobierno `=strtrim(string(`finGob'/1e9, "%14.3fc"))')"
 noisily _log linea "Sankey v4 (bn): Futuro `=strtrim(string(`v4fut'/1e9, "%14.3fc"))'"
 noisily _log linea "Sankey v4 (bn): Por identificar `=strtrim(string(`v4pid'/1e9, "%14.3fc"))' (intereses de la deuda `=strtrim(string(`D41GobU'/1e9, "%14.3fc"))', D.759 `=strtrim(string(`d759pid'/1e9, "%14.3fc"))')"
+local d759nota ""
+if `d759otros' > 0 {
+	noisily _log linea "Sankey v4 (bn): D.759 que recibe el gobierno `=strtrim(string(`D759GobR'/1e9, "%14.3fc"))'; sociedades, pago neto, `=strtrim(string(`d759soc'/1e9, "%14.3fc"))'; hogares `=strtrim(string(`d759h'/1e9, "%14.3fc"))'"
+	noisily _log linea "Sankey v4 (bn): D.759, enlace al gobierno acotado a `=strtrim(string(`d759gob'/1e9, "%14.3fc"))': sociedades y hogares no le pagan más"
+	noisily _log linea "Sankey v4 (bn): D.759, los otros `=strtrim(string(`d759otros'/1e9, "%14.3fc"))' vienen del mundo o del propio gobierno, en su saldo primario"
+	local d759nota " D.759 al gobierno: recibe `=strtrim(string(`D759GobR'/1e9, "%14.3fc"))'; las sociedades, en neto, y los hogares pagan `=strtrim(string(`d759in'/1e9, "%14.3fc"))', y a eso se acota el enlace. Los otros `=strtrim(string(`d759otros'/1e9, "%14.3fc"))' solo pueden venir del resto del mundo o del propio gobierno, los demás sectores que pagan D.759, y llegan en «Ingreso primario neto del gobierno»."
+}
 noisily _log linea "Sankey v4 (bn): ajuste S.14 `=strtrim(string(`ajuste'/1e9, "%14.3fc"))' (B.8n S.14 − S micro)"
 noisily _log aviso, tipo(GATE) texto("NTA Sankey v4: `v4nodos' nodos, `v4enlaces' enlaces; conservación en nodos intermedios reldif máx `=strtrim(string(`v4maxrel', "%9.2e"))' → `=cond(`v4maxrel' <= `tol' & "$NTA_V4_NEG" == "", "OK", "ROJO")'")
 * cuadro 5 de nta-identidad.txt: nodos, enlaces e identidades por nodo (estándar §D) *
@@ -2413,7 +2436,7 @@ quietly {
 		else file write `fh' %-48s ("`lab'") %13.1fc (entrada[`i']/1e9) %13.1fc (salida[`i']/1e9) %12s (cond(entrada[`i'] == 0, "fuente", "sink")) %7s ("") _n
 	}
 	file write `fh' "`raya'" _n
-	file write `fh' "Nota 9: parámetros CUAD-2: hub = $hub, retenido_a_personas = $retenido_a_personas, deficit_a_personas = $deficit_a_personas, isflsh_regla = $isflsh_regla, circuito_d442 = $circuito_d442, vintage_nodo = $vintage_nodo, bruto_neto = $bruto_neto, financiamiento = $financiamiento, discrepancia_gasto = $discrepancia_gasto, inter_hogar = $inter_hogar. Las fuentes y los sinks son los extremos (personas por edad, el mundo, vintage, financiamiento, por identificar, futuro, colectivo). «Por identificar» recibe los intereses de la deuda pública (D.41 S.13 " %11.1fc (`D41GobU'/1e9) ") y el residuo de D.759 (" %11.1fc (`d759pid'/1e9) "): la CSI no publica la matriz de quién a quién (sello rojo). El ajuste S.14 = B.8n S.14 − Σ S micro sin ancla = " %11.1fc (`ajuste'/1e9) " (sink si > 0)." _n
+	file write `fh' "Nota 9: parámetros CUAD-2: hub = $hub, retenido_a_personas = $retenido_a_personas, deficit_a_personas = $deficit_a_personas, isflsh_regla = $isflsh_regla, circuito_d442 = $circuito_d442, vintage_nodo = $vintage_nodo, bruto_neto = $bruto_neto, financiamiento = $financiamiento, discrepancia_gasto = $discrepancia_gasto, inter_hogar = $inter_hogar. Las fuentes y los sinks son los extremos (personas por edad, el mundo, vintage, financiamiento, por identificar, futuro, colectivo). «Por identificar» recibe los intereses de la deuda pública (D.41 S.13 " %11.1fc (`D41GobU'/1e9) ") y el residuo de D.759 (" %11.1fc (`d759pid'/1e9) "): la CSI no publica la matriz de quién a quién (sello rojo). El ajuste S.14 = B.8n S.14 − Σ S micro sin ancla = " %11.1fc (`ajuste'/1e9) " (sink si > 0).`d759nota'" _n
 	file write `fh' %-62s ("GATE 1e-9  hub = INBD BIE 724037 − CCF (MXN)") %21.2fc (`hubIn0' + `vHub' - `IngDisp') _n
 	file write `fh' %-62s ("GATE 1e-9  hub = B.5n S.1 CSI + ROWTrans BIE + vintage NNI (MXN)") %21.2fc (`hubIn0' + `vHub' - `B5nS1' - `ROWTrans' - `VintageNNI') _n
 	file write `fh' %-62s ("GATE 1e-9  Hogares → hub = B.5n S.14 CSI f.110 (MXN)") %21.2fc (`hogB5n' - `D1HogS14' - `MixNHogS14' - `ExNOpHogS14' - `RentaPropHogNeta') _n
