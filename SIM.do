@@ -411,7 +411,7 @@ if "`cambioisrpf'" == "1" {
 *   6, consumo fuera del hogar: entran desayunos, comidas, cenas y los demás alimentos preparados.
 *   10, otros: entran las bebidas distintas de la leche, la cerveza, el alcohol y el tabaco; salen los juegos.
 *   Juegos con apuestas y sorteos: exentos y sin renglón; no se pueden cambiar desde el sitio (IVACategorias.ado).
-* Dónde se usa: IVA_Mod.do y output.do (llave IVA).
+* Dónde se usa: §4.5b (cociente de la regla de tres), IVA_Mod.do y output.do (llave IVA).
 matrix IVAT = (16 \     ///  1  Tasa general
 	1  \     							///  2  Alimentos, 1: Tasa Cero, 2: Exento, 3: Gravado
 	2  \     							///  3  Alquiler, idem
@@ -425,6 +425,18 @@ matrix IVAT = (16 \     ///  1  Tasa general
 	2  \     							/// 11  Transporte local, idem
 	3  \     							/// 12  Transporte foraneo, idem
 	`infiva')   							//  13  Evasion e informalidad IVA, input[0-100]: la mide Expenditure.do §5.3 y se lee en §4.2 (30-dic-2026; runbook §9.6)
+
+** 4.5b Cociente del submódulo IVA (regla de tres) **
+* Qué hace: corre IVA_Mod.do con los parámetros por omisión de §4.5 y escribe master/iva-cociente.do. No cambia ninguna cifra de esta corrida: no
+*   toca los escalares de §4.1, ni la matriz IVAT, ni users/$id.
+* Qué significan los valores: cociente = cifra de la Ley de Ingresos de §4.1 (IVAPIB) / resultado del módulo con los parámetros por omisión. El
+*   archivo guarda los tres, el año del Paquete y la fecha, con precisión completa.
+* Por qué: cuando alguien cambia el IVA en el sitio, IVA_Mod.do lo calcula con la encuesta y multiplica por ese cociente; así, sin cambios, el
+*   sitio da la cifra de Hacienda. Antes la diferencia se declaraba como residuo.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 28-dic-2026, con el mismo mecanismo que §4.4b.
+* Dónde se usa: IVA_Mod.do, desde Web.Stata.do §3.1.7 y desde el bloque cambioiva de §4.6. Solo en la corrida nacional y con la palanca cambioiva
+*   apagada, por lo mismo que §4.4b.
+if "$entidad" == "" & "`cambioiva'" != "1" noisily run "${SIMROOT}/01_modulos/IVA_Mod.do" calibrar
 
 
 ** 4.6 Parámetros: IEPS **
