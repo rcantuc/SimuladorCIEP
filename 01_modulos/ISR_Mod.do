@@ -183,7 +183,7 @@ forvalues k=2(1)`=rowsof(SE)' {
 	}
 }
 if "`modo'" == "calibrar" {		// los vigentes son los de esta corrida, con los límites y las cuotas fijas ya calculados
-	run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `=scalar(anioenigh)'		// la ley del IMSS y la rutina que la cobra
+	run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `=scalar(anioPE)'		// la ley del IMSS del año del Paquete y la rutina que la cobra
 	foreach m of local matrices {
 		matrix ISRVig`m' = `m'
 	}

@@ -301,7 +301,7 @@ foreach k in IMSSUma IMSSSmg IMSSIsalud IMSSIretiro {
 		exit 459
 	}
 }
-run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `anioenigh'
+run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `1'		// la ley del año del Paquete
 tempvar cotiza masa umas cuotasley
 tempname Tmed tmasa
 g byte `cotiza' = formal2 == 1
