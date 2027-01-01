@@ -1840,6 +1840,7 @@ local iepsprod_Juegos "XNA0211 Juegos"
 local iepsprod_Combustibles "XNA0226 Combustibles"
 local ieps_sin_encuesta "Plaguicidas"		// con recaudación y sin categoría en la encuesta: se declaran aquí y §6.2d los reparte entre los demás
 local iepsprod_Plaguicidas "XNA0225"
+local ieps_en_petrolero "Combustibles"		// su gasto ya reparte el IEPS petrolero (base_iepsp, Households.do §12): §6.2d no lo usa en el no petrolero
 preserve
 use anio clave_de_concepto monto if anio == `anioenigh' using "${SIMROOT}/master/DatosAbiertos.dta", clear
 foreach g in `ieps_productos' `ieps_sin_encuesta' {
@@ -1904,6 +1905,10 @@ noisily _log cuadro print, titulo("D2. IEPS de ley con el gasto de la encuesta, 
 ** Lo que no tiene producto en la encuesta, como los plaguicidas, y cualquier diferencia entre la suma por producto y el total del año: se reparte en
 **   proporción a los demás productos. Nadie lo compra en la encuesta y no hay con qué identificar quién lo paga. El total es el IEPS no petrolero del
 **   año de la encuesta en la Ley de Ingresos, IEPSNP de divSIM, con iepsnp_macro en cualquiera de sus valores. El cuadro D3 dice cuánto es.
+** Combustibles: en la encuesta de 2024 es gas LP, y su gasto entraba dos veces, en el reparto del IEPS petrolero (base_iepsp) y en el del no petrolero.
+**   Entra solo en el petrolero. Lo recaudado por combustibles fósiles, XNA0226, sigue dentro del total no petrolero, como lo cuenta Hacienda, y se
+**   reparte como lo que no tiene producto. El cuadro D2 conserva el renglón. Con ieps_relativo = micro sigue entrando en los dos, para que
+**   reproduzca el reparto anterior. 31-dic-2026; decisión de Ricardo Cantú.
 ** El año de los pesos: lo recaudado en el año de la encuesta (`anioenigh'), no lo que la Ley de Ingresos espera para el año del Paquete. Así lo
 **   recaudado y lo comprado son del mismo año. PerfilesSim.do lleva el total al año del Paquete y conserva estos pesos.
 ** Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. Dónde se usa: consumption_categ_ieps.dta, y de ahí Households.do §12.
@@ -1923,7 +1928,8 @@ if "`sin_producto'`repetidas'" != "" {
 g double ieps_producto = 0
 local con_producto = 0
 local ley_total = 0
-foreach g of local ieps_productos {
+local ieps_reparto : list ieps_productos - ieps_en_petrolero
+foreach g of local ieps_reparto {
 	gettoken clave miembros : iepsprod_`g'
 	if `obs_`g'' >= . | `obs_`g'' < 0 | (`obs_`g'' > 0 & !(`suma_`g'' > 0 & `suma_`g'' < .)) {
 		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2d: `g', `clave': recaudado `obs_`g'', IEPS de ley `suma_`g''; el módulo se detiene") ref("Expenditure.do §6.2c") rojo
@@ -1953,17 +1959,17 @@ noisily _log cuadro col, titulo("% de la ley") fmt(%7.2f)
 noisily _log cuadro col, titulo("Recaudado") fmt(%9.3f)
 noisily _log cuadro col, titulo("% del reparto") fmt(%7.2f)
 noisily _log cuadro col, titulo("Repartido") fmt(%9.3f)
-foreach g of local ieps_productos {
+foreach g of local ieps_reparto {
 	noisily _log cuadro fila "`g'" "`suma_`g''" "100*`suma_`g''/`ley_total'" "`obs_`g''" "100*`obs_`g''/`con_producto'" "`obs_`g''*`ieps_total'/`con_producto'"
 }
 local ieps_otros = `ieps_resto'
-foreach g of local ieps_sin_encuesta {
-	noisily _log cuadro fila "Sin producto en la encuesta: `g'" "—" "—" "`obs_`g''" "—" "—"
+foreach g in `ieps_en_petrolero' `ieps_sin_encuesta' {
+	noisily _log cuadro fila "Sin reparto propio: `g'" "—" "—" "`obs_`g''" "—" "—"
 	local ieps_otros = `ieps_otros' - `obs_`g''
 }
-noisily _log cuadro fila "Sin producto en la encuesta: diferencia con el total" "—" "—" "`ieps_otros'" "—" "—"
+noisily _log cuadro fila "Sin reparto propio: diferencia con el total" "—" "—" "`ieps_otros'" "—" "—"
 noisily _log cuadro fila "(=) IEPS no petrolero" "`ley_total'" "100" "`ieps_total'" "100" "`ieps_total'", sep negrita
-noisily _log cuadro nota "Lo que no tiene producto en la encuesta, `=strtrim(string(100*`ieps_resto'/`ieps_total', "%5.2f"))' % del total, se reparte en proporción a los demás productos."
+noisily _log cuadro nota "Lo que no tiene reparto propio, `=strtrim(string(100*`ieps_resto'/`ieps_total', "%5.2f"))' % del total, va en proporción a los demás productos. Combustibles: el gas LP ya reparte el IEPS petrolero."
 noisily _log cuadro print, titulo("D3. Reparto del IEPS no petrolero por producto") unidad("miles de millones de pesos de `anioenigh'; %") ref("Expenditure.do §6.2d")
 label var ieps_producto "IEPS no petrolero recaudado, repartido por producto (§6.2d)"
 
