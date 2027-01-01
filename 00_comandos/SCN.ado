@@ -1,4 +1,4 @@
-*! version 8.7 CIEP 08nov2026 (v8.17.0, sesion 8.17 / CUAD-2: lector SCNSectores con las celdas CSI por sector institucional del Sankey de la economia completa, escalares y cuadro con gates Σ B.5n/B.6n/B.8n/B.9 por sector = S.1; v8.15.2, PR de datos scn-congelado-2024: UpdateSCN lee SOLO el asset congelado raw/SCN/ (525 series completas tal como las publica INEGI, «2025 p1» etiquetado); anclas en anioenigh, el pastcast de §1.2 parte del ultimo año congelado)
+*! version 8.8 CIEP 01ene2027 (los cuadros CSI se leen solo de lo congelado y cada año por su encabezado; SCN.dta se rehace si el paquete congelado cambia; antes v8.17.0, sesion 8.17 / CUAD-2: lector SCNSectores con las celdas CSI por sector institucional del Sankey de la economia completa, escalares y cuadro con gates Σ B.5n/B.6n/B.8n/B.9 por sector = S.1; v8.15.2, PR de datos scn-congelado-2024: UpdateSCN lee SOLO el asset congelado raw/SCN/ (525 series completas tal como las publica INEGI, «2025 p1» etiquetado); anclas en anioenigh, el pastcast de §1.2 parte del ultimo año congelado)
 *!*******************************************
 *!***                                    ****
 *!***    Sistema de Cuentas Nacionales   ****
@@ -18,7 +18,7 @@
 * §2 Entradas (procedencia: CUAD-0 §2 filas «CSI» y «BIE, series SCN»; manifest.json scn_vintage; 02_documentacion/_para-el-generador/scn-celdas.md):
 *   | Base | Fuente / institución | Vintage usado | Variables clave | Llave única | Sello |
 *   | BIE, 525 series del SCN (raw/SCN/bie/<serie>.csv → master/SCN.dta) | INEGI, vía AccesoBIE; asset scn-congelado-2024.zip | el que registra el manifest por serie (scn_vintage.bie.<serie>: sha256, fecha de consulta, etiqueta INEGI, vía); último congelado «2025 p1» | PIB, RemSalSS, ExNOp*, ROW*, CapFij, ConHog y las de scn-celdas.md tabla A | anio | amarillo (vintage BIE vs CSI declarado) |
-*   | CSI_103/106/109/112/115/118/121 = S.1, S.11, S.12, S.13, S.14, S.15, S.2 (raw/SCN/CSI_1xx.xlsx) | INEGI, base 2018, serie 2003–2024, «2024 revisada»; mismo asset | el manifest manda su sha256 (scn_vintage.csi) | filas de scn-celdas.md tabla B (cuadro + fila + columna) | cuadro + fila + columna (AR U/A, AS R/P) | amarillo |
+*   | CSI_103/106/109/112/115/118/121 = S.1, S.11, S.12, S.13, S.14, S.15, S.2 (raw/SCN/CSI_1xx.xlsx; la clave es fija en el repo y el número del INEGI va en el manifest) | INEGI, base 2018, desde 2003; mismo asset | el manifest manda su sha256, su edición y su último año (scn_vintage.csi) | filas de scn-celdas.md tabla B | cuadro + fila + año + lado (U/A, R/P), leídos del encabezado | amarillo |
 * §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 4):
 *   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 *   | Cuentas nacionales por sector | Cuentas económicas integradas por sector institucional, con hogares separados de ISFLSH si es posible; al menos 5 años consecutivos; vintage identificable | INEGI, cuentas por sector institucional (CSI; canal BIE, congelado en raw/, política §4 bis de CUAD-0): S.11, S.12, S.13, S.14, S.15, S.2; partidas D.1, B.2n, B.3n, D.21/D.31, D.29/D.39, D.4, D.5, D.61, D.62, D.63, D.7, D.8, P.3, P.32, P.51c, B.5n, B.6n, B.8n, B.9 |
@@ -47,7 +47,19 @@ quietly {
 	*** 1. Databases and variable definitions
 	***
 	capture confirm file "${SIMROOT}/master/SCN.dta"
-	if _rc != 0 | "`update'" == "update" {
+	local rehacer = (_rc != 0)
+	* Edición: SCN.dta lleva el sha256 del paquete congelado con que se construyó. Si no es el del manifest, se rehace desde raw/SCN/; sin el paquete
+	* completo en el equipo, se avisa y se usa la que hay. Antes solo se rehacía cuando faltaba: una edición nueva del INEGI no entraba y nadie lo decía.
+	* 1-ene-2027, con la edición de diciembre de 2026. *
+	if "$SCN_CONGELADO_SELLO" == "" noisily SCNCongelado
+	if !`rehacer' & "$SCN_CONGELADO_SHA" != "" {
+		use in 1 using "${SIMROOT}/master/SCN.dta", clear
+		if `"`: char _dta[scn_asset]'"' != "$SCN_CONGELADO_SHA" {
+			if "$SCN_CONGELADO_SELLO" == "verde" local rehacer = 1
+			else noisily _log aviso, tipo(FLAG) texto("master/SCN.dta no es de la edición del manifest y el paquete raw/SCN/ no está completo: se usan las cuentas que hay") ref("runbook §9") rojo
+		}
+	}
+	if `rehacer' | "`update'" == "update" {
 		noisily _log aviso, tipo(UPDATE) texto("SCN.dta se reconstruye desde el asset congelado; puede tardar varios minutos") ref("runbook §9")
 		noisily UpdateSCN `update'
 	}
@@ -1158,8 +1170,6 @@ program define UpdateSCN
 	}
 	global SCN_SOLO_ASSET "1"
 
-	args update
-
 	capture mkdir "${SIMROOT}/raw/temp/"
 	capture mkdir "${SIMROOT}/raw/temp/SCN/"
 
@@ -2056,554 +2066,28 @@ program define UpdateSCN
 	compress
 	save "${SIMROOT}/raw/temp/SecExt.dta", replace
 
-	**/
-	**# 9. Ingreso mixto bruto
 	***
-	* Tabulados CSI: se reutilizan si existen, salvo con update. *
-	capture confirm file "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx"
-	if _rc != 0 | "`update'" == "update" {
-		cd "${SIMROOT}/raw/temp/SCN/"
-		unzipfile "https://www.inegi.org.mx/contenidos/programas/si/2018/tabulados/ori/tabulados_CSI.zip", replace
+	**# 9 a 25. Cuadros por sector institucional
+	***
+	* Qué hace: lee diecisiete filas de los cuadros congelados, cada una por su rótulo, y cada año por el encabezado del cuadro (SCNColumnas y SCNFila).
+	* Por qué: antes esta sección podía bajar el zip vivo del INEGI y leer los cuadros por su número, que cambia entre ediciones, y daba por hecho que
+	*   la última columna era la de 2024. Ahora lee solo lo que SCNCongelado dejó en raw/temp/SCN/ desde raw/SCN/.
+	* Cuándo cambió y quién lo aprobó: 1-ene-2027; orden de Ricardo Cantú del 31-dic-2026. Dónde se usa: master/SCN.dta, §26. *
+	local filasCSI `""CSI_103 60 IngMixto B.3b U" "CSI_103 41 SSImputada D.122 U" "CSI_103 54 SubProductos D.31 U" "CSI_103 58 SubProduccion D.39 U""'
+	local filasCSI `"`filasCSI' "CSI_103 62 DepMix P.51c2 U" "CSI_106 59 ExBOpNoFin B.2b U" "CSI_109 59 ExBOpFin B.2b U" "CSI_118 59 ExBOpISFLSH B.2b U""'
+	local filasCSI `"`filasCSI' "CSI_115 59 ExBOpHog B.2b U" "CSI_112 59 ExBOpGob B.2b U" "CSI_106 63 ExNOpNoFin B.2n U" "CSI_109 63 ExNOpFin B.2n U""'
+	local filasCSI `"`filasCSI' "CSI_118 63 ExNOpISFLSH B.2n U" "CSI_115 63 ExNOpHog B.2n U" "CSI_112 63 ExNOpGob B.2n U" "CSI_103 170 AhorroB B.8b U""'
+	local filasCSI `"`filasCSI' "CSI_103 152 IngDisp B.6b U""'
+	foreach cuadro in CSI_103 CSI_106 CSI_109 CSI_112 CSI_115 CSI_118 {
+		noisily SCNColumnas `cuadro'
+		local cols_`cuadro' "`r(columnas)'"
+		local fin_`cuadro' "`r(fin)'"
 	}
-
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B60:AS60) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' IngMixto_`anio'
-		local ++anio
-		local ++dos
+	foreach spec of local filasCSI {
+		tokenize `spec'
+		noisily SCNFila `1' `2' `3' `4' `5' `fin_`1'' "`cols_`1''"
+		save "${SIMROOT}/raw/temp/`3'.dta", replace
 	}
-
-	g id = _n
-	reshape long IngMixto_, i(id) j(anio) string
-	rename IngMixto_ IngMixto
-
-	replace IngMixto = IngMixto*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-	order anio
-	format IngMixto %20.0fc
-	
-	save "${SIMROOT}/raw/temp/IngMixto.dta", replace
-
-
-	***
-	**# 10. Cuotas a la seguridad social imputada
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B41:AS41) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' SSImputada_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long SSImputada_, i(id) j(anio) string
-	rename SSImputada_ SSImputada
-
-	replace SSImputada = SSImputada*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format SSImputada %20.0fc
-
-	save "${SIMROOT}/raw/temp/SSImputada.dta", replace
-
-
-	***
-	**# 11. Subsidios a los productos, producci{c o'}n e importaciones
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B54:AS54) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' SubProductos_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long SubProductos_, i(id) j(anio) string
-	rename SubProductos_ SubProductos
-
-	replace SubProductos = SubProductos*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format SubProductos %20.0fc
-
-	save "${SIMROOT}/raw/temp/SubProductos.dta", replace
-
-
-	***
-	**# 12. Otros subsidios a la producci{c o'}n
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B58:AS58) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' SubProduccion_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long SubProduccion_, i(id) j(anio) string
-	rename SubProduccion_ SubProduccion
-
-	replace SubProduccion = SubProduccion*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format SubProduccion %20.0fc
-
-	save "${SIMROOT}/raw/temp/SubProduccion.dta", replace
-
-
-	***
-	**# 13. Depreciaci{c o'}n del ingreso mixto
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B62:AS62) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' DepMix_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long DepMix_, i(id) j(anio) string
-	rename DepMix_ DepMix
-
-	replace DepMix = DepMix*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format DepMix %20.0fc
-
-	save "${SIMROOT}/raw/temp/DepMix.dta", replace
-
-
-	***
-	**# 14. Excedente bruto de operaci{c o'}n No Financiero
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_106.xlsx", cellrange(B59:AS59) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExBOpNoFin_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExBOpNoFin_, i(id) j(anio) string
-	rename ExBOpNoFin_ ExBOpNoFin
-
-	replace ExBOpNoFin = ExBOpNoFin*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExBOpNoFin %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExBOpNoFin.dta", replace
-
-
-	***
-	**# 15. Excedente bruto de operaci{c o'}n Financiero
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_109.xlsx", cellrange(B59:AS59) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExBOpFin_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExBOpFin_, i(id) j(anio) string
-	rename ExBOpFin_ ExBOpFin
-
-	replace ExBOpFin = ExBOpFin*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExBOpFin %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExBOpFin.dta", replace
-
-
-	***
-	**# 16. Excedente bruto de operaci{c o'}n ISFLSH
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_118.xlsx", cellrange(B59:AS59) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExBOpISFLSH_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExBOpISFLSH_, i(id) j(anio) string
-	rename ExBOpISFLSH_ ExBOpISFLSH
-
-	replace ExBOpISFLSH = ExBOpISFLSH*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExBOpISFLSH %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExBOpISFLSH.dta", replace
-
-
-	***
-	**# 17. Excedente bruto de operaci{c o'}n Hogares
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_115.xlsx", cellrange(B59:AS59) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExBOpHog_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExBOpHog_, i(id) j(anio) string
-	rename ExBOpHog_ ExBOpHog
-
-	replace ExBOpHog = ExBOpHog*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExBOpHog %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExBOpHog.dta", replace
-
-
-	***
-	**# 18. Excedente bruto de operaci{c o'}n Gobierno
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_112.xlsx", cellrange(B59:AS59) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExBOpGob_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExBOpGob_, i(id) j(anio) string
-	rename ExBOpGob_ ExBOpGob
-
-	replace ExBOpGob = ExBOpGob*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExBOpGob %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExBOpGob.dta", replace
-
-
-	***
-	**# 19. Excedente neto de operaci{c o'}n No Financiero
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_106.xlsx", cellrange(B63:AS63) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExNOpNoFin_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExNOpNoFin_, i(id) j(anio) string
-	rename ExNOpNoFin_ ExNOpNoFin
-
-	replace ExNOpNoFin = ExNOpNoFin*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExNOpNoFin %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExNOpNoFin.dta", replace
-
-
-	***
-	**# 20. Excedente neto de operaci{c o'}n Financiero
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_109.xlsx", cellrange(B63:AS63) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExNOpFin_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExNOpFin_, i(id) j(anio) string
-	rename ExNOpFin_ ExNOpFin
-
-	replace ExNOpFin = ExNOpFin*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExNOpFin %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExNOpFin.dta", replace
-
-
-	***
-	**# 21. Excedente neto de operaci{c o'}n ISFLSH
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_118.xlsx", cellrange(B63:AS63) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExNOpISFLSH_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExNOpISFLSH_, i(id) j(anio) string
-	rename ExNOpISFLSH_ ExNOpISFLSH
-
-	replace ExNOpISFLSH = ExNOpISFLSH*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExNOpISFLSH %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExNOpISFLSH.dta", replace
-
-
-	***
-	**# 22. Excedente neto de operaci{c o'}n Hogares
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_115.xlsx", cellrange(B63:AS63) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExNOpHog_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExNOpHog_, i(id) j(anio) string
-	rename ExNOpHog_ ExNOpHog
-
-	replace ExNOpHog = ExNOpHog*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExNOpHog %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExNOpHog.dta", replace
-
-
-	***
-	**# 23. Excedente neto de operaci{c o'}n Gobierno
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_112.xlsx", cellrange(B63:AS63) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' ExNOpGob_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long ExNOpGob_, i(id) j(anio) string
-	rename ExNOpGob_ ExNOpGob
-
-	replace ExNOpGob = ExNOpGob*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format ExNOpGob %20.0fc
-
-	save "${SIMROOT}/raw/temp/ExNOpGob.dta", replace
-
-
-	***
-	**# 24. Ahorro bruto
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B170:AS170) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' AhorroB_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long AhorroB_, i(id) j(anio) string
-	rename AhorroB_ AhorroB
-
-	replace AhorroB = AhorroB*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format AhorroB %20.0fc
-
-	save "${SIMROOT}/raw/temp/AhorroB.dta", replace
-
-
-	***
-	**# 25. Ingreso disponible bruto
-	***
-	import excel using "${SIMROOT}/raw/temp/SCN/CSI_103.xlsx", cellrange(B152:AS152) clear
-	local anio = 2003
-	local dos = 1
-	foreach k of varlist _all {
-		if `dos' == 2 {
-			drop `k'
-			local dos = 1
-			continue
-		}
-		rename `k' IngDisp_`anio'
-		local ++anio
-		local ++dos
-	}
-
-	g id = _n
-	reshape long IngDisp_, i(id) j(anio) string
-	rename IngDisp_ IngDisp
-
-	replace IngDisp = IngDisp*1000000
-	replace anio = substr(anio,1,4)
-	destring anio, replace
-
-
-	order anio
-	format IngDisp %20.0fc
-
-	save "${SIMROOT}/raw/temp/IngDisp.dta", replace
 
 
 	***
@@ -2667,7 +2151,107 @@ program define UpdateSCN
 	sort anio
 	tsset anio
 	capture mkdir "${SIMROOT}/master/"
+	* Edición con la que se construyó: sha256 del paquete congelado. SCN §1 la compara con la del manifest. *
+	char _dta[scn_asset] "$SCN_CONGELADO_SHA"
 	save "${SIMROOT}/master/SCN.dta", replace
+end
+
+
+program define SCNColumnas, rclass
+* Columnas de un cuadro por sector (raw/temp/SCN/CSI_1xx.xlsx), leídas de su encabezado: fila 5, el año; fila 6, el sector; fila 7, el lado
+* (U/A, usos; R/P, recursos). Deja r(columnas) = «2003U 2003R 2004U …», una por columna desde la B; r(fin), la letra de la última, y r(ultimo), el
+* último año. Se detiene si falta el cuadro, si es de otro sector, si los años no son seguidos desde 2003 con U/A y R/P, o si no llega al año de
+* referencia. 1-ene-2027, orden de Ricardo Cantú del 31-dic-2026: antes la última columna era siempre AS y un año nuevo se ignoraba sin aviso. *
+	args cuadro
+	local f "${SIMROOT}/raw/temp/SCN/`cuadro'.xlsx"
+	local sector ""
+	foreach par in CSI_103:S.1 CSI_106:S.11 CSI_109:S.12 CSI_112:S.13 CSI_115:S.14 CSI_118:S.15 CSI_121:S.2 {
+		if strpos("`par'", "`cuadro':") == 1 local sector = substr("`par'", strpos("`par'", ":") + 1, .)
+	}
+	capture confirm file "`f'"
+	if _rc != 0 | "`sector'" == "" {
+		noisily _log aviso, tipo(FLAG) texto("SCN: no está el cuadro `cuadro' en raw/temp/SCN/; se lee solo lo congelado en raw/SCN/") ref("runbook §9") rojo
+		exit 459
+	}
+	quietly import excel using "`f'", describe
+	local fin = ustrregexra("`r(range_1)'", "^.*:|[0-9]+$", "")
+	quietly import excel using "`f'", cellrange(A5:`fin'7) allstring clear
+	local cols ""
+	local ultimo ""
+	local mal ""
+	local j = 0
+	foreach k of varlist _all {
+		local ++j
+		if `j' == 1 continue
+		local y = trim(`k'[1])
+		local s = trim(`k'[2])
+		local l = substr(trim(`k'[3]), 1, 3)
+		if "`y'`s'`l'" == "" {
+			local cols "`cols' ."
+			continue
+		}
+		if "`y'" != "" {
+			local ultimo "`y'"
+			if strpos("`s'", "`sector' ") != 1 local mal "el sector de `y' es «`s'» y se esperaba `sector'"
+		}
+		local cols "`cols' `ultimo'`=cond("`l'" == "U/A", "U", cond("`l'" == "R/P", "R", "?"))'"
+	}
+	local cols : list retokenize cols
+	capture confirm integer number `ultimo'
+	if _rc != 0 local mal "el último encabezado de año es «`ultimo'»"
+	if "`mal'" == "" {
+		local esperadas ""
+		forvalues y = 2003/`ultimo' {
+			local esperadas "`esperadas' `y'U `y'R"
+		}
+		local esperadas : list retokenize esperadas
+		local leidas = trim(subinstr("`cols'", " .", "", .))
+		if "`leidas'" != "`esperadas'" local mal "los años no van seguidos de 2003 a `ultimo' con U/A y R/P"
+		if "$SCN_CONGELADO_ANIO" != "" {
+			if `ultimo' < $SCN_CONGELADO_ANIO local mal "llega a `ultimo' y el año de referencia es $SCN_CONGELADO_ANIO"
+		}
+	}
+	if "`mal'" != "" {
+		noisily _log aviso, tipo(FLAG) texto("SCN: encabezado de `cuadro': `mal'") ref("runbook §9") rojo
+		exit 459
+	}
+	return local columnas "`cols'"
+	return local fin "`fin'"
+	return local ultimo "`ultimo'"
+end
+
+
+program define SCNFila
+* Una fila de un cuadro por sector, en pesos: deja en memoria anio y la variable. Argumentos: cuadro, fila, variable, código SCN, lado (U = U/A,
+* R = R/P), última columna y lista de columnas (las dos de SCNColumnas). Se detiene si el rótulo de la fila no empieza con el código. *
+	args cuadro fila var cod lado fin columnas
+	quietly import excel using "${SIMROOT}/raw/temp/SCN/`cuadro'.xlsx", cellrange(A`fila':`fin'`fila') clear
+	local rotulo = trim(A[1])
+	if strpos("`rotulo'", "`cod' ") != 1 {
+		noisily _log aviso, tipo(FLAG) texto(`"SCN: la fila `fila' de `cuadro' dice "`rotulo'" y se esperaba `cod'; no se lee"') ref("runbook §9") rojo
+		exit 459
+	}
+	quietly {
+		drop A
+		foreach k of varlist _all {
+			gettoken col columnas : columnas
+			if substr("`col'", 5, 1) != "`lado'" {
+				drop `k'
+				continue
+			}
+			capture confirm string variable `k'
+			if _rc == 0 destring `k', replace force
+			rename `k' `var'_`=substr("`col'", 1, 4)'
+		}
+		g byte id = 1
+		reshape long `var'_, i(id) j(anio)
+		drop id
+		rename `var'_ `var'
+		replace `var' = `var'*1000000
+		order anio
+		sort anio
+		format `var' %20.0fc
+	}
 end
 
 
@@ -2709,92 +2293,40 @@ program define SCNHogaresS14
 	SCNSectores specs
 	local specs `"`specs' `scn_sectores_specs'"'
 	noisily SCNCongelado, copiar
-	local dir "${SIMROOT}/raw/temp/SCN"
+	* El encabezado de cada cuadro dice qué columna es de qué año y de qué lado; los siete deben llegar al mismo año (una sola edición) *
+	local ultimos ""
 	foreach cuadro in CSI_115 CSI_103 CSI_106 CSI_109 CSI_112 CSI_118 CSI_121 {
-		local f "`dir'/`cuadro'.xlsx"
-		capture confirm file "`f'"
-		if _rc != 0 {
-			noisily _log aviso, tipo(FLAG) texto("SCNHogaresS14: no existe `f'") rojo
-			exit 459
-		}
-		* Encabezado de años: la última columna U/A (AR) debe ser el último año de la serie y la fila 7 debe
-		* empezar con U/A (en CSI_100 el orden es R/P, U/A: no se usa aquí) *
-		import excel using "`f'", cellrange(A5:AS5) clear
-		capture confirm string variable AR
-		if _rc == 0 local ultimo = trim(AR[1])
-		else local ultimo = string(AR[1])
-		local esperado = 2003 + (c(k) - 1)/2 - 1
-		if "`ultimo'" != "`esperado'" {
-			noisily _log aviso, tipo(FLAG) texto("SCNHogaresS14: en `cuadro' la última columna de años es `ultimo' y se esperaba `esperado'; no se leen las series S.14") rojo
-			exit 459
-		}
-		import excel using "`f'", cellrange(A7:B7) clear
-		if strpos(trim(B[1]), "U/A") != 1 {
-			noisily _log aviso, tipo(FLAG) texto("SCNHogaresS14: en `cuadro' la primera columna de cada año no es U/A; no se leen las series S.14") rojo
-			exit 459
-		}
+		noisily SCNColumnas `cuadro'
+		local cols_`cuadro' "`r(columnas)'"
+		local fin_`cuadro' "`r(fin)'"
+		local ultimos "`ultimos' `r(ultimo)'"
+	}
+	local ultimos : list uniq ultimos
+	if `: word count `ultimos'' != 1 {
+		noisily _log aviso, tipo(FLAG) texto("SCNHogaresS14: los cuadros llegan a años distintos (`ultimos'): son de ediciones distintas; no se leen") rojo
+		exit 459
 	}
 
+	* D63HogS14 solo sirve para comprobar P.4 − P.3 (abajo) y no se guarda *
+	local specs `"`specs' "CSI_115 157 D63HogS14 D.63 R""'
 	tempfile acc
 	local first = 1
 	foreach spec of local specs {
-		gettoken cuadro spec : spec
-		gettoken fila spec : spec
-		gettoken var spec : spec
-		gettoken cod spec : spec
-		local lado = trim("`spec'")
-		import excel using "`dir'/`cuadro'.xlsx", cellrange(A`fila':AS`fila') clear
-		local rotulo = trim(A[1])
-		if strpos("`rotulo'", "`cod' ") != 1 {
-			noisily _log aviso, tipo(FLAG) texto(`"SCNHogaresS14: la fila `fila' de `cuadro' dice "`rotulo'" y se esperaba `cod'; no se leen las series S.14"') rojo
-			exit 459
-		}
-		drop A
-		local anio = 2003
-		local col = 1
-		foreach k of varlist _all {
-			if ("`lado'" == "U" & `col' == 2) | ("`lado'" == "R" & `col' == 1) {
-				drop `k'
-			}
-			else {
-				capture confirm string variable `k'
-				if _rc == 0 destring `k', replace force
-				rename `k' `var'_`anio'
-			}
-			if `col' == 2 {
-				local ++anio
-				local col = 1
-			}
-			else local col = 2
-		}
-		g id = _n
-		* 8.17.2: sin eco del reshape (lineas «(j = 2003 …)» de 115 columnas rompian prueba-log-ancho.sh en la primera corrida que relee las series) *
-		quietly reshape long `var'_, i(id) j(anio) string
-		rename `var'_ `var'
-		replace `var' = `var'*1000000
-		replace anio = substr(anio,1,4)
-		destring anio, replace
-		drop id
-		order anio
-		format `var' %20.0fc
+		tokenize `spec'
+		noisily SCNFila `1' `2' `3' `4' `5' `fin_`1'' "`cols_`1''"
 		if `first' == 0 {
-			merge 1:1 anio using `acc', nogen
+			quietly merge 1:1 anio using `acc', nogen
 		}
-		save `acc', replace
+		quietly save `acc', replace
 		local first = 0
 	}
-
-	* Verificación: P.4 - P.3 = D.63 (fila 157, columna R/P del último año) *
-	import excel using "`dir'/CSI_115.xlsx", cellrange(A157:AS157) clear
-	local rotulo = trim(A[1])
-	local d63 = .
-	if strpos("`rotulo'", "D.63 ") == 1 {
-		capture confirm string variable AS
-		if _rc == 0 destring AS, replace force
-		local d63 = AS[1]*1000000
-	}
-	use `acc', clear
 	sort anio
+	g double d63dif = reldif(ConEfecHogS14 - ConHogS14, D63HogS14)
+	quietly summarize d63dif
+	local d63max = r(max)
+	quietly count if d63dif > 1e-9
+	local d63n = r(N)
+	drop d63dif D63HogS14
 	label var AhorroHogB "Ahorro bruto de los hogares (S.14 B.8b)"
 	label var AhorroHogN "Ahorro neto de los hogares (S.14 B.8n)"
 	label var ConHogS14 "Gasto de consumo final de los hogares (S.14 P.3)"
@@ -2862,13 +2394,15 @@ program define SCNHogaresS14
 	g double RowPrimNeto = RentaPropRowR - RentaPropRowU - RemRowU
 	format RowPrimNeto %20.0fc
 	label var RowPrimNeto "Renta primaria neta pagada al resto del mundo (S.2: D.4 recibida − D.4 pagada − D.1 pagada; PIB − INB)"
-	summarize anio, meanonly
-	local u = r(max)
-	local p4p3 = ConEfecHogS14[_N] - ConHogS14[_N]
-	if `d63' != . & reldif(`p4p3', `d63') > 1e-9 {
-		noisily _log aviso, tipo(FLAG) texto("SCNHogaresS14: P.4 − P.3 (`u') = `: di %14.3fc `p4p3'/1e9' bn difiere de D.63 = `: di %14.3fc `d63'/1e9' bn") rojo
+	if `d63n' > 0 {
+		noisily _log aviso, tipo(FLAG) texto("SCNHogaresS14: P.4 − P.3 difiere de D.63 en `d63n' año(s); diferencia relativa máxima `: di %9.2e `d63max''") rojo
 	}
-	noisily _log linea "S.14 hogares `u' (miles de millones): B.8n `: di %12.3fc AhorroHogN[_N]/1e9'; B.8b `: di %12.3fc AhorroHogB[_N]/1e9'; P.4 − P.3 `: di %12.3fc `p4p3'/1e9'; D.61 − D.614 `: di %12.3fc CuotasHogS14[_N]/1e9'"
+	* Se imprime el año de referencia, no el último: 2025 es preliminar y solo sirve para proyectar *
+	summarize anio, meanonly
+	local u = cond("$SCN_CONGELADO_ANIO" == "", r(max), real("$SCN_CONGELADO_ANIO"))
+	local i = `u' - r(min) + 1
+	noisily _log linea "S.14 hogares `u' (miles de millones; los cuadros llegan a `=r(max)'): B.8n `: di %9.3fc AhorroHogN[`i']/1e9'; B.8b `: di %9.3fc AhorroHogB[`i']/1e9'"
+	noisily _log linea "S.14 hogares `u': P.4 − P.3 `: di %9.3fc (ConEfecHogS14[`i'] - ConHogS14[`i'])/1e9'; D.61 − D.614 `: di %9.3fc CuotasHogS14[`i']/1e9'"
 	save "${SIMROOT}/raw/temp/HogaresS14.dta", replace
 end
 
@@ -2975,6 +2509,7 @@ def scn_congelado(copiar, rawwip):
         return
     sv = man.get('scn_vintage')
     Macro.setGlobal('SCN_CONGELADO_ANIO', str((sv or {}).get('anio_referencia') or ''))
+    Macro.setGlobal('SCN_CONGELADO_SHA', next((a.get('sha256') or '' for a in man.get('assets', []) if sv and a.get('name') == sv.get('asset')), ''))
     if not sv:
         Macro.setGlobal('SCN_CONGELADO_SELLO', 'amarillo')
         Macro.setGlobal('SCN_CONGELADO_RES', 'manifest sin scn_vintage: nada congelado (refrescar-scn.sh --congelar); el motor lee raw/temp/ (descarga en caliente)')

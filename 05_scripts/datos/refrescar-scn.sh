@@ -4,8 +4,8 @@
 # Política de fuente SCN (CUAD-0 §4 bis, firmada 2026-10-30): canal BIE por API; cada descarga queda congelada en raw/;
 # nunca hay lectura en caliente; un cambio de INEGI entra solo por PR de datos. Este script es el paso 1-5 de esa spec
 # (v8.15b-pre, 2026-10-31): el inventario de celdas vive en 02_documentacion/_para-el-generador/scn-celdas.md y en SCN.ado (UpdateSCN), lo
-# congelado hoy es lo que el motor leyó la última vez (raw/temp/AccesoBIE/<serie>.csv, la copia exacta de la descarga, y
-# master/SCN.dta como respaldo), y el reporte dice celda, valor congelado, valor BIE, Δ, Δ % PIB, etiqueta INEGI y fecha.
+# congelado hoy es lo que el motor leyó la última vez (raw/SCN/, el asset; si falta, su copia en raw/temp/ o
+# master/SCN.dta), y el reporte dice celda, valor congelado, valor BIE, Δ, Δ % PIB, etiqueta INEGI y fecha.
 #
 # Uso:
 #   bash 05_scripts/datos/refrescar-scn.sh --comparar [--series "724014 724025 …"] [--todas] [--csi] [--salida <dir>] [--repo <root>] [--anio AAAA]
@@ -33,8 +33,9 @@
 #                nuevo. Se comparan los años ≤ referencia; los posteriores (p. ej. «2025 p1») se listan como «fuera del año de
 #                referencia»: no son revisión ni cuentan como celdas distintas.
 #
-# Token: global BIE_API_TOKEN de set_token.do (raíz del repo) o variable de entorno BIE_API_TOKEN. Sin token NO se compara:
-# «no comparado» nunca equivale a «sin revisión» (spec, paso 9).
+# Token: la misma cascada que AccesoBIE.ado: variable de entorno BIE_API_TOKEN, global BIE_API_TOKEN de set_token.do (raíz del repo) y
+# token de cortesía del CIEP, que se lee de AccesoBIE.ado al correr. El script dice cuál usó y nunca lo muestra. Sin token NO se
+# compara: «no comparado» nunca equivale a «sin revisión» (spec, paso 9).
 #
 # Exit: 0 = sin revisión INEGI (todas las celdas iguales); 1 = hay diferencias (tabla impresa); 3 = no comparado (sin token,
 # sin red, el BIE no respondió alguna serie, o falta lo congelado); 2 = uso / modo deshabilitado.
@@ -171,15 +172,20 @@ if [[ "$MODO" != "comparar" && "$MODO" != "congelar" ]]; then
     echo "refrescar-scn: indica --comparar o --congelar. Ver --help." >&2
     exit 2
 fi
-# token: set_token.do o entorno; nunca se imprime
-TOKEN="${BIE_API_TOKEN:-}"
+# token: la misma cascada que AccesoBIE.ado. Se dice cuál se usó; el valor nunca se imprime ni se guarda
+TOKEN="${BIE_API_TOKEN:-}"; TOKEN_DE="la variable de entorno BIE_API_TOKEN"
 if [[ -z "$TOKEN" && -f "$REPO_ROOT/set_token.do" ]]; then
-    TOKEN="$(sed -nE 's/^[[:space:]]*global[[:space:]]+BIE_API_TOKEN[[:space:]]+"([^"]*)".*/\1/p' "$REPO_ROOT/set_token.do" | head -n 1)"
+    TOKEN="$(sed -nE 's/^[[:space:]]*global[[:space:]]+BIE_API_TOKEN[[:space:]]+"([^"]*)".*/\1/p' "$REPO_ROOT/set_token.do" | head -n 1)"; TOKEN_DE="set_token.do"
 fi
 if [[ -z "$TOKEN" || "$TOKEN" == "tu-token-aqui" ]]; then
-    echo "refrescar-scn: sin token del BIE (set_token.do o BIE_API_TOKEN): NO COMPARADO (exit 3). Sin token no se sustituye por la consulta pública: la comparación es contra la API." >&2
+    # el de cortesía del CIEP es público por diseño y vive solo en AccesoBIE.ado: se lee de ahí al correr
+    TOKEN="$(sed -nE 's/^[[:space:]]*local[[:space:]]+BIE_TOKEN_CORTESIA[[:space:]]+"([^"]*)".*/\1/p' "$REPO_ROOT/00_comandos/AccesoBIE.ado" | head -n 1)"; TOKEN_DE="el de cortesía del CIEP (AccesoBIE.ado)"
+fi
+if [[ -z "$TOKEN" ]]; then
+    echo "refrescar-scn: sin token del BIE (BIE_API_TOKEN, set_token.do ni el de cortesía en AccesoBIE.ado): NO COMPARADO (exit 3)." >&2
     exit 3
 fi
+echo "refrescar-scn: token del BIE: $TOKEN_DE"
 [[ -n "$SALIDA" ]] || SALIDA="$(mktemp -d -t refrescar-scn-XXXXXX)"
 mkdir -p "$SALIDA"
 BIE_API_TOKEN="$TOKEN" python3 -I - "$REPO_ROOT" "$SALIDA" "$TODAS" "$CSI" "$SERIES" "$ANIO" "$CONGELAR" "$DESDE" <<'PYEOF'
@@ -252,7 +258,7 @@ else: series = sorted(INVENTARIO)
 faltan = [s for s in series if s not in nombre]
 if faltan: print('AVISO  series que SCN.ado no descarga (no son del motor): ' + ' '.join(faltan))
 
-# ── 2. Lo congelado: raw/temp/AccesoBIE/<serie>.csv (copia exacta de la descarga) o master/SCN.dta (×1e6; con pastcast) ──
+# ── 2. Lo congelado: raw/SCN/bie/<serie>.csv, su copia en raw/temp/AccesoBIE/ o master/SCN.dta (×1e6; con pastcast) ──
 def sha_bytes(b): return hashlib.sha256(b).hexdigest()
 def leer_csv(p):
     # AccesoBIE.ado guarda el periodo tal como lo exporta el BIE («2025 p1»); el sufijo lo quita Stata al cargar. Aquí se
@@ -278,10 +284,11 @@ def leer_dta():
             scn = False; print(f'AVISO  master/SCN.dta no legible ({e}); solo se compara con raw/temp/AccesoBIE/*.csv')
     return scn
 def congelado(s):
-    p = os.path.join(root, 'raw', 'temp', 'AccesoBIE', f'{s}.csv')
-    if os.path.isfile(p):
-        b = open(p, 'rb').read()
-        return leer_csv(p), f'raw/temp/AccesoBIE/{s}.csv', sha_bytes(b), datetime.datetime.fromtimestamp(os.path.getmtime(p), datetime.timezone.utc).strftime('%Y-%m-%d')
+    for rel in (f'raw/SCN/bie/{s}.csv', f'raw/temp/AccesoBIE/{s}.csv'):     # el asset congelado manda; raw/temp es la copia que deja el motor
+        p = os.path.join(root, rel)
+        if os.path.isfile(p):
+            b = open(p, 'rb').read()
+            return leer_csv(p), rel, sha_bytes(b), datetime.datetime.fromtimestamp(os.path.getmtime(p), datetime.timezone.utc).strftime('%Y-%m-%d')
     d = leer_dta()
     if d is not False and d is not None and nombre.get(s) in d.columns:
         col = nombre[s]
@@ -298,7 +305,7 @@ EXPORT = 'https://www.inegi.org.mx/app/indicadores/exportacion.aspx'
 import html as _html, urllib.parse
 def bie_api(s):
     err = ''
-    for banco in ('BIE', 'BISE'):
+    for banco in ('BIE-BISE', 'BISE'):     # las fuentes que documenta el INEGI y usa AccesoBIE.ado; 'BIE' a secas responde 400
         url = f'{BASE}/INDICATOR/{s}/es/00/false/{banco}/2.0/{token}?type=json'
         for intento in range(2):
             try:
@@ -309,10 +316,15 @@ def bie_api(s):
                     vals, notas = {}, {}
                     for o in se.get('OBSERVATIONS') or []:
                         per = str(o.get('TIME_PERIOD', '')).strip()
-                        RAWPER.setdefault(s, {})[per] = per
                         v = o.get('OBS_VALUE')
                         vals[per] = (float(v) if v not in (None, '', 'N/E') else None)
-                        et = ' '.join(str(o.get(k)) for k in ('OBS_STATUS', 'OBS_EXCEPTION', 'OBS_NOTE', 'OBS_SOURCE') if o.get(k) not in (None, '', 'null'))
+                        # La API da el estado de la cifra en OBS_STATUS y la exportación, en el periodo. 1 = «p1», preliminar; 3 = definitiva, sin
+                        # etiqueta: así coinciden las 525 series en 2024 y 2025. Otro estado se escribe tal cual, para que se vea.
+                        st = str(o.get('OBS_STATUS') or '').strip()
+                        suf = {'1': 'p1', '3': '', '': ''}.get(st, f'e{st}')
+                        RAWPER.setdefault(s, {})[per] = f'{per} {suf}'.strip()
+                        et = ' '.join(x for x in [suf and f'{suf} (estado {st} de la API: {"preliminar" if st == "1" else "sin equivalencia conocida"})']
+                                      + [str(o.get(k)) for k in ('OBS_EXCEPTION', 'OBS_NOTE', 'OBS_SOURCE') if o.get(k) not in (None, '', 'null')] if x)
                         if et: notas[per] = et
                     meta = {k: se.get(k) for k in ('INDICADOR', 'FREQ', 'UNIT', 'UNIT_MULT', 'LASTUPDATE', 'STATUS', 'NOTE', 'SOURCE') if se.get(k) not in (None, '')}
                     return vals, notas, meta, f'API {banco}', None
@@ -320,7 +332,7 @@ def bie_api(s):
             except urllib.error.HTTPError as e:
                 err = f'{banco}: HTTP {e.code}'; break          # 4xx es definitivo: no se reintenta
             except Exception as e:
-                err = f'{banco}: {e}'; time.sleep(2)
+                err = f'{banco}: {e}'.replace(token, '[token]'); time.sleep(2)
     return None, None, None, None, err
 def bie_export(s):
     params = {'cveser': s, 'bie': 'false', 'aamin': '1980', 'aamax': '9999', 'ordena': 'a', 'ordenaPeriodo': 'ap', 'orientacion': 'v',
@@ -505,9 +517,9 @@ if csi:
             inegi = cand[0]
             nuevo = z.read(f'{inegi}.xlsx')
             B_ = leer_cuadro(nuevo, c, f'{inegi} del zip')
-            viejo_p = os.path.join(root, 'raw', 'temp', 'SCN', f'{c}.xlsx')
-            viejo = open(viejo_p, 'rb').read() if os.path.isfile(viejo_p) else None
-            A_ = leer_cuadro(viejo, c, f'raw/temp/SCN/{c}.xlsx') if viejo else None
+            viejo_r = next((r for r in (f'raw/SCN/{c}.xlsx', f'raw/temp/SCN/{c}.xlsx') if os.path.isfile(os.path.join(root, r))), None)
+            viejo = open(os.path.join(root, viejo_r), 'rb').read() if viejo_r else None
+            A_ = leer_cuadro(viejo, c, viejo_r) if viejo else None
             csi_rep['cuadros'][c] = {'cuadro_inegi': inegi, 'sector': SECTORES[c][0], 'titulo': B_['titulo'], 'edicion': B_['edicion'], 'ultimo_anio': B_['ultimo'],
                                      'sha256_congelado': sha_bytes(viejo) if viejo else None, 'sha256_bie': sha_bytes(nuevo), 'igual': (viejo is not None and sha_bytes(viejo) == sha_bytes(nuevo)),
                                      'ultimo_congelado': A_['ultimo'] if A_ else None, 'filas': len(B_['filas']),
@@ -538,7 +550,7 @@ sellos = sum(1 for r in resumen if r['comparacion']['diferencias'] or r['compara
 con_fuera = sum(1 for r in resumen if r['comparacion']['fuera_referencia'])
 md = [f'# refrescar-scn --comparar — {fecha}', '', f'Repo: `{root}` · series pedidas: {len(series)} · comparadas: {len(resumen)} · no comparadas: {len(nocomp)} · con celdas distintas: {sum(1 for r in resumen if r["comparacion"]["diferencias"])} · con años ≤ referencia solo en un lado: {sum(1 for r in resumen if r["comparacion"]["solo_bie"] or r["comparacion"]["solo_congelado"])} · celdas distintas: {dif_tot}', '',
       f'Año de referencia: **{ANIO_REF}** ({anio_fuente}); se comparan los años ≤ {ANIO_REF}. Series con años posteriores: {con_fuera} (sección «Fuera del año de referencia»; no son revisión).', '',
-      'Tolerancia cero sobre el valor publicado. «Congelado» = lo que el motor leyó la última vez (raw/temp/AccesoBIE/<serie>.csv; si falta, master/SCN.dta). Nada se escribe en raw/ ni en el manifest.', '',
+      'Tolerancia cero sobre el valor publicado. «Congelado» = lo que el motor leyó la última vez (raw/SCN/; si falta, raw/temp/ o master/SCN.dta). ' + ('' if congelar else 'Nada se escribe en raw/ ni en el manifest.'), '',
       '## Resumen por serie', '', '| Serie | Variable | Uso en el motor | Congelado (fuente, fecha, sha256) | BIE (vía; LASTUPDATE o fecha de consulta INEGI; sha256 canónico) | Años comunes (≤ ref) | Distintos | Solo BIE (≤ ref) | Fuera de referencia | Etiqueta INEGI último dato (≤ ref) |', '|---|---|---|---|---|---:|---:|---|---|---|']
 for r in resumen:
     c, b, k = r['congelado'], r['bie'], r['comparacion']
@@ -566,6 +578,12 @@ if csi_rep is not None:
            '| Clave | Sector | Número INEGI | Último año, congelado | Último año, descargado | Rótulos distintos | Congelado | Descargado | |', '|---|---|---|---:|---:|---:|---|---|---|']
     for c, v in csi_rep['cuadros'].items():
         md.append(f"| {c} | {v['sector']} | {v['cuadro_inegi']} | {v['ultimo_congelado'] or '—'} | {v['ultimo_anio']} | {'—' if v['rotulos_distintos'] is None else v['rotulos_distintos']} | `{(v['sha256_congelado'] or 'ausente')[:12]}` | `{v['sha256_bie'][:12]}` | {'igual' if v['igual'] else 'DISTINTO (o sin congelado)'} |")
+    # ¿BIE y cuadros son de la misma edición? PIB = B.1b y consumo de capital fijo = P.51c, en el año de referencia y en los posteriores
+    for s, fila_, rot_ in (('724025', 27, 'PIB del BIE (724025) − B.1b de S.1'), ('724028', 28, 'Consumo de capital fijo del BIE (724028) − P.51c de S.1')):
+        x = next((y for y in csi_rep['celdas'] if y['cuadro'] == 'CSI_103' and y['fila'] == fila_), None)
+        if s in BVALS and x:
+            pares_ = [(ANIO_REF, x['UA'])] + [(int(y), q['UA']) for y, q in sorted(x['posteriores'].items())]
+            md += ['', f'Misma edición: {rot_}, millones de pesos: ' + '; '.join(f'{y}, {BVALS[s][0][str(y)] - q:,.3f}' for y, q in pares_ if isinstance(q, (int, float)) and BVALS[s][0].get(str(y)) is not None) + '.']
     cd = [x for x in csi_rep['celdas'] if x['columnas_distintas']]
     md += ['', f"Filas del inventario comparadas hasta {ANIO_REF}: {len(csi_rep['celdas'])}, todas con su rótulo comprobado; con celdas distintas: {len(cd)}.", '']
     if cd:
@@ -659,7 +677,7 @@ if congelar:
     zb = open(zpath, 'rb').read()
     desde = desde_arg.strip() or man.get('baseline') or man.get('version')
     entrada = {'name': zname, 'local_path': f'raw/SCN/{zname}', 'sha256': sha_bytes(zb), 'size_bytes': len(zb), 'desde': desde,
-               'regla': 'Asset congelado del SCN (refrescar-scn.sh --congelar): bie/<serie>.csv (años <= anio_referencia) y CSI_1xx.xlsx; SCNCongelado lo desempaca en raw/SCN/ cuando faltan los archivos. `desde` = version en que entra a la Release: Gate 8 de publicar.sh no lo exige en Releases anteriores.'}
+               'regla': 'Asset congelado del SCN (refrescar-scn.sh --congelar): bie/<serie>.csv (la serie completa) y CSI_1xx.xlsx; SCNCongelado lo desempaca en raw/SCN/ cuando faltan los archivos. `desde` = version en que entra a la Release: Gate 8 de publicar.sh no lo exige en Releases anteriores.'}
     assets = [a for a in man_new.get('assets', []) if a.get('name') != zname] + [entrada]
     man_new['assets'] = assets
     man_new['scn_vintage']['asset'] = zname
@@ -671,7 +689,7 @@ csi_dist = bool(csi_rep) and ('error' in csi_rep or any(not v['igual'] for v in 
 if nocomp or (csi_rep and 'error' in csi_rep):
     print(f'RESULTADO: NO COMPARADO en {len(nocomp)} serie(s)' + (' y CSI con error' if csi_rep and 'error' in csi_rep else '') + ' (exit 3): «no comparado» no es «sin revisión».'); sys.exit(3)
 if dif_tot or csi_dist:
-    print('RESULTADO: INEGI REVISÓ (exit 1): hay celdas distintas; el refresco entra solo por PR de datos (--congelar sigue deshabilitado).'); sys.exit(1)
+    print('RESULTADO: INEGI REVISÓ (exit 1): hay celdas distintas; el refresco entra solo por PR de datos (--congelar --todas).'); sys.exit(1)
 anios_fuera = sorted({a for r in resumen for a in r['comparacion']['fuera_referencia']})
 extra = f'; {con_fuera} serie(s) con años fuera del año de referencia {ANIO_REF} ({", ".join(anios_fuera)}): no se comparan' if con_fuera else ''
 print(f'RESULTADO: sin revisión INEGI (exit 0): las celdas congeladas coinciden con el BIE hasta {ANIO_REF}' + extra + '.')

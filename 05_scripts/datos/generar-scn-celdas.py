@@ -51,6 +51,19 @@ def v(col):
     except Exception:
         return 'n/a'
 
+# --- Cuadros por sector y diferencia entre ediciones: todo sale de lo congelado (manifest y SCN.dta); ninguna cifra se escribe a mano ---
+CUADROS = sv['csi']['cuadros']
+DESDE = next(x for x in man['assets'] if x['name'] == ASSET).get('desde', '')
+def celda_csi(cuadro, fila, lado='UA'):
+    xs = {x[lado] for x in sv['csi']['celdas'] if x['cuadro'] == cuadro and x['fila'] == fila and x['anio'] == ANCLA}
+    if len(xs) != 1 or None in xs:
+        sys.exit(f'gen-scn-celdas: el manifest no trae una sola cifra de {cuadro} fila {fila} en {ANCLA}')
+    return xs.pop()                                                  # millones de pesos
+B1B, P51C = celda_csi('CSI_103', 27), celda_csi('CSI_103', 28)
+DIF = [(float(r.PIB) / 1e6 - B1B) / 1e3, (float(r.CapFij) / 1e6 - P51C) / 1e3]
+VINTAGE_TXT = (f'PIB {v("PIB")} vs B.1b {B1B/1e3:,.3f}; CCF {v("CapFij")} vs {P51C/1e3:,.3f}: ' +
+               ('coinciden, las dos fuentes son de la misma edición' if max(map(abs, DIF)) < 5e-7 else f'difieren en {DIF[0]:,.3f} y {DIF[1]:,.3f}, son de ediciones distintas'))
+
 # --- Registro histórico de la capa descrita «como estaba en v8.15b-pre» (fechado; no se recalcula) ---
 VINTAGE_V815B_PRE = {
     'scn_dta': ('2026-10-28 20:49', '3bdc3a0215a3'),
@@ -121,7 +134,14 @@ md.append(f'| Base que lee el motor | `master/SCN.dta` | archivo del {sd} (sin e
 md.append(f'| Descargas BIE (API) | `raw/temp/AccesoBIE/<serie>.csv` ×{NSERIES} nacionales | archivos del {c0} al {c1}; `periodo,valor`; sin LASTUPDATE ni OBS_NOTE guardados | por serie (ver `refrescar-scn.sh`) |')
 md.append(f'| Tabulados CSI (zip INEGI, no API) | `raw/temp/SCN/CSI_103/106/109/112/115/118.xlsx` | archivos del {VINTAGE_V815B_PRE["csi_fecha"]}; INEGI «{ANCLA} revisada» (CONC-1) | {VINTAGE_V815B_PRE["csi_sha"]} |')
 md.append('')
-md.append(f'**Estado v8.15b (E4, 2026-10-31):** `refrescar-scn.sh --congelar` escribe los assets en `raw/SCN/` (`bie/<serie>.csv` con los años ≤ `anioenigh`; `CSI_1xx.xlsx`) y los registra en `05_scripts/manifest.json: scn_vintage` (sha256, fecha de consulta, etiqueta INEGI del último dato, vía por serie; por cuadro CSI sha256 y las celdas del inventario con su valor). `SCN.ado` (`SCNCongelado`: `UpdateSCN` y `SCNHogaresS14`) y `AccesoBIE.ado` los verifican y los leen sin tocar la red (sello **verde**); sin asset, descargan y lo declaran (sello **amarillo**); un sha distinto aborta (candado). Las 33 filas CSI (tabla B) se congelan desde los `.xlsx` del zip con cuadro, fila y columna exacta: **canal CSI** (el BIE no las tiene como serie). `raw/SCN/` no se versiona (como todo `raw/`): `--congelar` lo empaqueta en `raw/SCN/{ASSET}`, declarado en `assets` del manifest con `desde: v8.15.0` (`publicar.sh` lo sube al publicar esa versión; su Gate 8 no lo exige en Releases anteriores; `SCNCongelado` lo descarga y desempaca con `ensure_asset` cuando faltan los archivos). El vintage BIE vs CSI sigue (PIB {v("PIB")} vs B.1b 33,582.899; CCF {v("CapFij")} vs 6,458.352) y desde v8.15b se **declara** como fila «Vintage BIE−CSI» de la identidad de sectores (`output.txt: CUADRATURA`).')
+md.append(f'**Estado v8.15b (E4, 2026-10-31):** `refrescar-scn.sh --congelar` escribe los assets en `raw/SCN/` (`bie/<serie>.csv` con los años ≤ `anioenigh`; `CSI_1xx.xlsx`) y los registra en `05_scripts/manifest.json: scn_vintage` (sha256, fecha de consulta, etiqueta INEGI del último dato, vía por serie; por cuadro CSI sha256 y las celdas del inventario con su valor). `SCN.ado` (`SCNCongelado`: `UpdateSCN` y `SCNHogaresS14`) y `AccesoBIE.ado` los verifican y los leen sin tocar la red (sello **verde**); sin asset, descargan y lo declaran (sello **amarillo**); un sha distinto aborta (candado). Las 33 filas CSI (tabla B) se congelan desde los `.xlsx` del zip con cuadro, fila y columna exacta: **canal CSI** (el BIE no las tiene como serie). `raw/SCN/` no se versiona (como todo `raw/`): `--congelar` lo empaqueta en `raw/SCN/{ASSET}`, declarado en `assets` del manifest con `desde: {DESDE}` (`publicar.sh` lo sube al publicar esa versión; su Gate 8 no lo exige en Releases anteriores; `SCNCongelado` lo descarga y desempaca con `ensure_asset` cuando faltan los archivos). El vintage BIE vs CSI ({VINTAGE_TXT}) se **declara** desde v8.15b como fila «Vintage BIE−CSI» de la identidad de sectores (`output.txt: CUADRATURA`).')
+md.append('')
+md.append('**Cuadros por sector congelados hoy.** La clave es fija en el repo; el número es el del INEGI y cambia entre ediciones, por eso `refrescar-scn.sh` busca cada cuadro por su título. `SCN.ado` lee cada año por el encabezado del cuadro; las anclas usan ' + str(ANCLA) + ' y los años posteriores solo sirven para proyectar.')
+md.append('')
+md.append('| Clave | Sector | Número INEGI | Último año | Edición | sha256 |')
+md.append('|---|---|---|---:|---|---|')
+for c, q in CUADROS.items():
+    md.append(f"| {c} | {q['sector']} | {q['cuadro_inegi']} | {q['ultimo_anio']} | {q['edicion']} | `{q['sha256'][:12]}` |")
 md.append('')
 md.append('## A. Series BIE que llegan a un escalar que algún módulo lee')
 md.append('')
@@ -137,7 +157,7 @@ md.append(f'{len(A_SERIES)} series de {NSERIES} descargadas llegan a un escalar 
 md.append('')
 md.append('## B. Celdas de los tabulados CSI (no están en la API del BIE): canal CSI')
 md.append('')
-md.append(f'`UpdateSCN` §9-§25b y `SCNHogaresS14` leen filas de `raw/temp/SCN/CSI_<cuadro>.xlsx` (zip `tabulados_CSI.zip`, INEGI SCNM base 2018; desde v8.15b copiadas del asset congelado `raw/SCN/CSI_<cuadro>.xlsx` cuando existe). Columnas: pares (U/A, R/P) por año desde 2003 en B; {ANCLA} = AR (U/A) y AS (R/P). **El BIE no tiene estas celdas como serie**: se dicen con cuadro, fila y columna, y no se sustituyen. v8.15b añade a `SCNHogaresS14` (sesión v8.15b, E1/E3): CSI_115 f.71 D.1 R/P (`D1HogS14`, ancla de `ing_subor`), f.103 D.442 R/P (`D442Hog`), f.150 D.752 R/P (`RemesasHogS14`), f.114 D.5 U/A (`ImpIngHog`), f.139 D.7 R/P y U/A (`OtrasTransfHogR/U`); CSI_106/109/112/118 f.110 B.5n U/A (`B5nNoFin`, `B5nFin`, `B5nGob`, `B5nISFLSH`); CSI_112 f.80 D.2 R/P, f.89 D.3 R/P, f.95 D.4 R/P y U/A (gobierno); CSI_121 f.71 D.1 U/A y f.95 D.4 U/A y R/P (resto del mundo); CSI_103 f.27 B.1b, f.28 P.51c y f.110 B.5n U/A (economía total). 8.17.2 (CUAD-3 §4.0) añade CSI_115 f.99 D.422 R/P (`D422Hog`, retiros de cuasisociedades: celda de `ing_mixto` con `ing_mixto_ancla = b3n_d422`, fuera de la de D.4).')
+md.append(f'`UpdateSCN` §9-§25b y `SCNHogaresS14` leen filas de `raw/temp/SCN/CSI_<cuadro>.xlsx` (zip `tabulados_CSI.zip`, INEGI SCNM base 2018; desde v8.15b copiadas del asset congelado `raw/SCN/CSI_<cuadro>.xlsx` cuando existe). Columnas: pares (U/A, R/P) por año desde 2003 en B; `SCNColumnas` lee del encabezado qué año y qué lado es cada columna. **El BIE no tiene estas celdas como serie**: se dicen con cuadro, fila y columna, y no se sustituyen. v8.15b añade a `SCNHogaresS14` (sesión v8.15b, E1/E3): CSI_115 f.71 D.1 R/P (`D1HogS14`, ancla de `ing_subor`), f.103 D.442 R/P (`D442Hog`), f.150 D.752 R/P (`RemesasHogS14`), f.114 D.5 U/A (`ImpIngHog`), f.139 D.7 R/P y U/A (`OtrasTransfHogR/U`); CSI_106/109/112/118 f.110 B.5n U/A (`B5nNoFin`, `B5nFin`, `B5nGob`, `B5nISFLSH`); CSI_112 f.80 D.2 R/P, f.89 D.3 R/P, f.95 D.4 R/P y U/A (gobierno); CSI_121 f.71 D.1 U/A y f.95 D.4 U/A y R/P (resto del mundo); CSI_103 f.27 B.1b, f.28 P.51c y f.110 B.5n U/A (economía total). 8.17.2 (CUAD-3 §4.0) añade CSI_115 f.99 D.422 R/P (`D422Hog`, retiros de cuasisociedades: celda de `ing_mixto` con `ing_mixto_ancla = b3n_d422`, fuera de la de D.4).')
 md.append('')
 md.append(f'| Cuadro (sector) | Fila | Columna | Variable | Código SCN | {ANCLA} (bn) | Quién la consume |')
 md.append('|---|---:|---|---|---|---:|---|')
@@ -205,9 +225,9 @@ md.append('- **`escalar pctpib` de LIF/PEF** (ISRASPIB, …) no son SCN: salen d
 md.append('')
 md.append('## E. Cómo se refresca')
 md.append('')
-md.append('1. `bash 05_scripts/datos/refrescar-scn.sh --comparar [--csi]` desde el clon con `set_token.do` (API oficial; si no responde, consulta pública de exportación del BIE, declarada por serie; los sufijos del periodo «p1»/«r1» son la etiqueta preliminar/revisada): compara hasta el año de referencia (`scalar anioenigh` de `SIM.do`; `--anio` lo sobreescribe; los años posteriores se listan como «fuera del año de referencia»), e imprime y guarda (en `--salida`, nunca en `raw/`) celda, valor congelado, valor BIE, Δ, Δ % del PIB, etiqueta INEGI (`OBS_STATUS`/`OBS_NOTE` del último dato, `LASTUPDATE` de la serie) y fecha de consulta; exit 0 sin revisión, 1 con diferencias, 3 no comparado.')
+md.append('1. `bash 05_scripts/datos/refrescar-scn.sh --comparar [--csi]` (token: variable `BIE_API_TOKEN`, `set_token.do` o el de cortesía de `AccesoBIE.ado`; API oficial; si no responde, consulta pública de exportación del BIE, declarada por serie; los sufijos del periodo «p1»/«r1» son la etiqueta preliminar/revisada): compara hasta el año de referencia (`scalar anioenigh` de `SIM.do`; `--anio` lo sobreescribe; los años posteriores se listan como «fuera del año de referencia»), e imprime y guarda (en `--salida`, nunca en `raw/`) celda, valor congelado, valor BIE, Δ, Δ % del PIB, etiqueta INEGI (`OBS_STATUS`/`OBS_NOTE` del último dato, `LASTUPDATE` de la serie) y fecha de consulta; exit 0 sin revisión, 1 con diferencias, 3 no comparado.')
 md.append('2. Con diferencias: PR de datos (runbook-actualizar-assets.md) con el reporte adjunto; `data_updated` y CHANGELOG declaran el Δ. `bash 05_scripts/datos/refrescar-scn.sh --congelar [--todas]` (v8.15b) escribe los assets en `raw/SCN/` y el registro `scn_vintage` del manifest.')
-md.append('3. `SIM.do` y los `.ado` nunca llaman a este script: el motor lee `master/SCN.dta`; cuando falta (o con `global update`), `UpdateSCN` reconstruye desde los assets congelados de `raw/SCN/` (`SCNCongelado` los copia a `raw/temp/`), y solo descarga en caliente las series sin asset, declarándolo (sello amarillo).')
+md.append('3. `SIM.do` y los `.ado` nunca llaman a este script: el motor lee `master/SCN.dta`; cuando falta, cuando se construyó con otro paquete congelado (o con `global update`), `UpdateSCN` reconstruye desde los assets congelados de `raw/SCN/` (`SCNCongelado` los copia a `raw/temp/`), y solo descarga en caliente las series sin asset, declarándolo (sello amarillo).')
 md.append('')
 md.append(f'*Generado con `05_scripts/datos/generar-scn-celdas.py` a partir de `manifest.json: scn_vintage` (anclas en `anio_referencia` = `anioenigh` {ANCLA}; marco del Paquete {ANIOPE} desde `ultimo_congelado` = «{ULTIMO}»), `SCN.ado`, el grep de consumidores y la fila {ANCLA} de `-datos/master/SCN.dta`; `--check` compara con el archivo del repo (0 diferencias = regenerable). Antes (v8.15b-pre) vivía en `diag-v8.15b-pre-2026-10-31/gen-scn-celdas.py` y el archivo se editaba a mano.*')
 texto = '\n'.join(md) + '\n'
