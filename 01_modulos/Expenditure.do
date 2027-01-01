@@ -1923,6 +1923,8 @@ local ieps_gravadas "Gasolinas Sin_IEPS"
 local ieps_gravadas : list categs - ieps_gravadas
 local sin_producto : list ieps_gravadas - asignadas
 local repetidas : list dups asignadas
+local sin_producto : list clean sin_producto			// levelsof las trae entre comillas, y el aviso no las imprimía
+local repetidas : list clean repetidas
 if "`sin_producto'`repetidas'" != "" {
 	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2d: sin producto: `sin_producto'; en dos productos: `repetidas'. El módulo se detiene") ref("Expenditure.do §6.2c") rojo
 	exit 459
@@ -1969,6 +1971,7 @@ foreach g in `ieps_en_petrolero' `ieps_sin_encuesta' {
 	noisily _log cuadro fila "Sin reparto propio: `g'" "—" "—" "`obs_`g''" "—" "—"
 	local ieps_otros = `ieps_otros' - `obs_`g''
 }
+if abs(`ieps_otros') < 1e-9*`ieps_total' local ieps_otros = 0		// redondeo de la resta
 noisily _log cuadro fila "Sin reparto propio: diferencia con el total" "—" "—" "`ieps_otros'" "—" "—"
 noisily _log cuadro fila "(=) IEPS no petrolero" "`ley_total'" "100" "`ieps_total'" "100" "`ieps_total'", sep negrita
 noisily _log cuadro nota "Lo que no tiene reparto propio, `=strtrim(string(100*`ieps_resto'/`ieps_total', "%5.2f"))' % del total, va en proporción a los demás productos. Combustibles: el gas LP ya reparte el IEPS petrolero."
