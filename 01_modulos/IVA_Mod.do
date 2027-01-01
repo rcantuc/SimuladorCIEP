@@ -18,6 +18,8 @@
 **   Antes el renglón 11, transporte local, se aplicaba al transporte foráneo, y el 12 al local.
 **   IVA de los exentos (misma orden): en un bien exento queda en el precio el IVA de los insumos, (1 − prop) × gasto × t / (1 + t); se usaba prop,
 **   el valor agregado del último eslabón entre su producción (Expenditure.do §2.7 y §2.8).
+**   Juegos con apuestas y sorteos (31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026): exentos (LIVA, artículo 9, fracción V). No tienen renglón en
+**   IVAT ni en el formulario; IVACategorias.ado fija el tratamiento y aquí nadie lo cambia. Antes iban en «Otros» y pagaban la tasa general.
 ** §9 Específico de México (procedencia: 02_documentacion/_para-el-generador/metodo/cap0-requerimientos.md fila 8):
 **   | Elemento | Qué requiere genéricamente | Por qué México lo resuelve así |
 **   | Legislación fiscal parametrizable | Tarifas, umbrales, tasas y exenciones en forma de parámetros (tabla por año), no texto | LISR tarifas y subsidio al empleo; LIVA tasas y exenciones por bien; cuotas IMSS/ISSSTE/INFONAVIT por rango salarial |
