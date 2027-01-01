@@ -1819,7 +1819,8 @@ noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS compa
 ** Qué hace: D1, por categoría con cuota, la cantidad ya en cuentas nacionales, la parte de cuota, la de tasa y lo que Hacienda recaudó en el año.
 **   D2, por producto como lo publica Hacienda, el IEPS de ley con el gasto de la encuesta y lo recaudado.
 ** Por qué: la cantidad se comprueba contra lo recaudado; con cantidad = 1 los refrescos daban 0.2 miles de millones. D2 muestra lo que la
-**   encuesta no capta, sobre todo en cerveza y alcohol: no se ajusta. Ninguno detiene el módulo.
+**   encuesta no capta, sobre todo en cerveza y alcohol: no se ajusta. Se queda como dato de cuánto alcanza a calcular el modelo, y su nota lo dice
+**   (31-dic-2026, decisión de Ricardo Cantú). Ninguno detiene el módulo.
 ** Lista única de productos del IEPS: la leen D1, D2 y el reparto por producto (§6.2d). Cada producto lleva la clave de lo recaudado en Datos Abiertos
 ** y, después, sus categorías de §2.13: XNA0125 tabacos labrados, XNA0126 bebidas alcohólicas, XNA0127 cerveza y bebidas refrescantes, XNA0128
 ** telecomunicaciones, XNA0211 juegos y sorteos, XNA0221 energetizantes, XNA0223 bebidas saborizadas, XNA0224 alimentos no básicos y XNA0226
@@ -1890,6 +1891,7 @@ foreach g of local ieps_productos {
 	local suma_`g' = `g_ieps'			// la lee §6.2d
 	noisily _log cuadro fila "`g'" "`g_ieps'" "`obs_`g''" "100*`g_ieps'/`obs_`g''"
 }
+noisily _log cuadro nota "Para qué sirve: dice cuánto del IEPS alcanza a calcular el modelo con la ley y el gasto de la encuesta. No decide el reparto entre personas, que usa lo recaudado de cada producto, cuadro D3."
 noisily _log cuadro nota "Hacienda: Datos Abiertos, lo recaudado de todos, no solo de los hogares. Combustibles de Hacienda incluye gasolinas y diésel. Un guion en IEPS de ley: la encuesta no trae la categoría."
 noisily _log cuadro print, titulo("D2. IEPS de ley con el gasto de la encuesta, contra lo recaudado") unidad("miles de millones de pesos de `anioenigh'") ref("LIEPS, artículo 2")
 
