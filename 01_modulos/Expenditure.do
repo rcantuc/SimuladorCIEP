@@ -118,6 +118,16 @@
 ****                               Por qué: el IEPS sirve aquí para estimar quién lo paga, no para llegar a lo recaudado con la ley. Con un solo
 ****                               total, cada producto pesaba según lo que capta la encuesta.
 ****                               Dónde se usa: ieps_producto, que leen PerfilesSim.do §6 y NTA.do §4 con ieps_relativo = producto.
+****   Rubros y factor del IVA     decisión de Ricardo Cantú del 1-ene-2027; cambió el 1-ene-2027.
+****                               Qué hace: cada clave de la encuesta va al rubro donde cuentas nacionales la cuenta, con el puente de
+****                               05_scripts/enigh-rubros.csv (§2.0a y §2.11); sale de la base lo que no es consumo (§2.9b), y el gasto del IVA llega a
+****                               cuentas nacionales con el factor de su rubro, no con el promedio (§3.0).
+****                               Por qué: las claves de 2024 caían en el rubro de la clave de 2018 con el mismo número, y el IVA cobraba de más
+****                               donde la encuesta capta bien el gasto.
+****                               SUPUESTO: los servicios financieros no pagan IVA. El IVA de ley es un piso; §5.3 imprime el techo.
+****                               Comida preparada (A198-A202): se queda en Alimentos. La encuesta ya registra en restaurantes más gasto que el INEGI.
+****                               Dónde se usa: el consumo por rubro (§4), que leen Households.do y NTA.do; el IVA (§5) y la informalidad que lee
+****                               SIM.do §4.2. El IEPS conserva su método y el factor promedio (§6).
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -258,6 +268,17 @@ noisily _log modulo "Expenditure  ·  gasto de los hogares, ENIGH `anioenigh'" r
 SCN, anio(`anioenigh') nographs
 local PIB = scalar(PIB)
 local ConHog = scalar(ConHog)
+* Servicios financieros, dentro de Bienes y servicios diversos (DiveT). SCN.ado no los deja como escalar y se leen de su base.
+*   Qué significa: consumo de hogares e ISFLSH en servicios financieros (BIE, serie 724656), pesos del año de la encuesta.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: el factor del IVA (§3.0) y su techo (§5.3). *
+preserve
+use anio ServF using "${SIMROOT}/master/SCN.dta" if anio == `anioenigh', clear
+local ServF = cond(_N == 1, ServF[1], .)
+restore
+if !(`ServF' > 0 & `ServF' < scalar(DiveT)) {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §1.1: master/SCN.dta no trae los servicios financieros de `anioenigh'; sin ellos no hay factor del IVA y el módulo se detiene") ref("BIE") rojo
+	exit 459
+}
 
 
 ** 1.2 SHCP: Datos Abiertos **
@@ -1042,7 +1063,7 @@ if !`pre_vigente' {
 	noisily _log cuadro print, titulo("Cantidad anual de los productos con cuota de IEPS, antes de cuentas nacionales") unidad("pesos de `anioenigh' por unidad; millones de unidades") ref("Expenditure.do §2.16")
 	drop gasto_reg precio_reg precio_prod
 }
-else use letra num categ_iva categ_ieps cantidad gasto_anual using "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
+else use letra num categ categ_iva categ_ieps financiero cantidad gasto_anual factor using "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 
 
 ** 2.17. Prueba: la cantidad de los productos con cuota no es un número de compras **
@@ -1086,6 +1107,18 @@ foreach k of numlist 1/10 13/19 {
 	local ivade_`ieps_k' = strtoname("`: label categ_iva `ivas''")
 }
 
+** 2.17c. Gasto de la encuesta por rubro **
+* Qué hace: suma el gasto de la encuesta de cada rubro, en pesos del año, y el de los servicios financieros. Corre sobre la base nueva o la guardada.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §3.0. *
+local i = 0
+foreach k of local rubros {
+	local ++i
+	quietly summarize gasto_anual [aw=factor] if categ == `i', meanonly
+	local gasto_`k' = r(sum)
+}
+quietly summarize gasto_anual [aw=factor] if financiero, meanonly
+local gasto_fin = r(sum)
+
 if !`pre_vigente' {
 
 	** 2.18. Guardar pre-base **
@@ -1116,17 +1149,73 @@ if !`pre_vigente' {
 ***  3. Integración consumo de hogares + individuos  ***
 ***                                                  ***
 ********************************************************
+** 3.0. Factor a cuentas nacionales por rubro, para el IVA **
+* Qué hace: FIVA guarda, por rubro, cuántas veces cabe el gasto de la encuesta en el de cuentas nacionales: serie del BIE × TTp3 / gasto de la
+*   encuesta. Es el mismo factor que §4.1 aplica al consumo. §3.1 y §3.2 lo aplican a cada registro antes de sumar por categoría del IVA, porque una
+*   categoría junta varios rubros.
+* Por qué: el IVA usaba el factor promedio de todo el consumo, 2.44 en 2024, y el consumo, uno por rubro. Con el promedio, a lo que la encuesta capta
+*   bien, como restaurantes y colegiaturas, se le cobraba IVA de más, y a lo que capta poco, como el transporte, de menos.
+* Diversos: su factor sale sin los servicios financieros, ni en cuentas nacionales ni en la encuesta. Son más de la mitad del rubro en cuentas
+*   nacionales y la encuesta casi no los capta; con ellos, el jabón y los seguros cargarían un consumo que no es suyo. En el consumo no cambian: siguen
+*   dentro de Diversos y el consumo cierra igual.
+* SUPUESTO: los servicios financieros no pagan IVA. Están exentos los intereses de créditos y algunas comisiones (LIVA, artículo 15, fracción X), pero
+*   otras comisiones sí pagan, y no hay dato para separarlas. El IVA de ley de §5 es por eso un piso. §5.3 imprime el techo: si todos pagaran la
+*   tasa general.
+* Límite: antes de 2024 los servicios financieros no tienen clave propia en la encuesta; van en «Otros gastos diversos», N010, y se quedan en la base.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Hasta entonces, el factor promedio en §5.1.
+* Dónde se usa: consumption_categ_iva_pc.dta, y de ahí §5, categ_iva.dta y el submódulo IVA del sitio. El IEPS conserva el factor promedio (§6.1).
+* TTp3: razón del consumo del sector hogares entre el de hogares e ISFLSH (consumo_ancla = p3_s14; §4.1). Se calcula aquí desde el 1-ene-2027; antes en §4.1. *
+local ConHogS14 = .
+local ConISFLSH = .
+capture local ConHogS14 = scalar(ConHogS14)
+capture local ConISFLSH = scalar(ConISFLSH)
+local ComprasN = scalar(ComprasN)
+scalar TTp3 = 1
+if "$consumo_ancla" == "p3_s14" {
+	if `ConHogS14' == . {
+		noisily _log aviso, tipo(FLAG) texto("Expenditure: SCN no dejó ConHogS14 (P.3 S.14 de CSI_115); el consumo queda anclado a ConHog BIE (conhog)") ref("CUAD-1 §4.0") rojo
+		global consumo_ancla "conhog"
+	}
+	else scalar TTp3 = (`ConHogS14' - `ComprasN')/`ConHog'
+}
+matrix FIVA = J(19, 1, .)
+matrix rownames FIVA = `rubros'
+local marca_fiva ""
+local i = 0
+foreach k of local rubros {
+	local ++i
+	local ancla_iva = scalar(`k')
+	local base_iva = `gasto_`k''
+	if "`k'" == "DiveT" {
+		local ancla_iva = `ancla_iva' - `ServF'
+		local base_iva = `base_iva' - `gasto_fin'
+	}
+	matrix FIVA[`i', 1] = `ancla_iva'/`base_iva'*scalar(TTp3)
+	if !(FIVA[`i', 1] > 0 & FIVA[`i', 1] < .) {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §3.0: `k' no tiene gasto en la encuesta o serie en cuentas nacionales; no hay factor y el módulo se detiene") ref("Expenditure.do §3.0") rojo
+		exit 459
+	}
+	local marca_fiva "`marca_fiva' `=strtrim(string(FIVA[`i', 1], "%12.8f"))'"		// ocho decimales: el orden de la suma mueve los últimos
+}
+
 foreach categ in categ categ_iva categ_ieps {
 	capture use "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta" in 1, clear
 	local pc_vigente = (_rc == 0) & `pre_cant'
 	local regla_esta "`regla_cant'"
-	if "`categ'" == "categ_iva" local regla_esta "`regla_iva'"		// solo este archivo depende de la clasificación del IVA (§2.0)
+	* Solo este archivo depende de la clasificación del IVA (§2.0) y, desde el 1-ene-2027, de los factores: si cambia cuentas nacionales, se rehace *
+	if "`categ'" == "categ_iva" local regla_esta "`regla_iva'; factor por rubro:`marca_fiva'"
 	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_esta'")
 	if !`pc_vigente' {
 
 		** 3.1 Consumo de los individuos **
 		use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 		drop if gasto_anual == 0 | numren == ""
+		if "`categ'" == "categ_iva" {		// a cuentas nacionales, por rubro y sin servicios financieros (§3.0)
+			drop if financiero
+			recast double gasto_anual cantidad
+			replace gasto_anual = gasto_anual*FIVA[categ, 1]
+			replace cantidad = cantidad*FIVA[categ, 1]
+		}
 		collapse (sum) gas_ind=gasto_anual cant_ind=cantidad (mean) prop=proporcion, by(folioviv foliohog numren `categ')
 
 		decode `categ', gen(categs)
@@ -1158,6 +1247,12 @@ foreach categ in categ categ_iva categ_ieps {
 		** 3.2 Consumo de los hogares **
 		use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 		drop if gasto_anual == 0 | numren != ""
+		if "`categ'" == "categ_iva" {		// igual que en 3.1
+			drop if financiero
+			recast double gasto_anual cantidad
+			replace gasto_anual = gasto_anual*FIVA[categ, 1]
+			replace cantidad = cantidad*FIVA[categ, 1]
+		}
 		collapse (sum) gas_hog=gasto_anual cant_hog=cantidad (mean) prop=proporcion, by(folioviv foliohog `categ')
 
 		decode `categ', gen(categs)
@@ -1587,20 +1682,7 @@ local serie_DiveT 724650
 ** 4.1. Factores de escala **
 * 8.16b (consumo_ancla = p3_s14; CUAD-1 §4 y §7): los 19 TT<k> conservan los relativos del BIE y UN factor TTp3 = (P.3 S.14 − compras netas) / ConHog
 * reancla el total al sector hogares: Σ gas_pc_* + compras netas (ComprasN, BIE 724777, repartidas ∝ gasto en Households §12) = P.3 S.14 al peso.
-* ConHog − P.3 S.14 − P.3 S.15 + compras netas = vintage BIE−CSI del consumo de residentes (fila de sector, CUAD-2). *
-local ConHogS14 = .
-local ConISFLSH = .
-capture local ConHogS14 = scalar(ConHogS14)
-capture local ConISFLSH = scalar(ConISFLSH)
-local ComprasN = scalar(ComprasN)
-scalar TTp3 = 1
-if "$consumo_ancla" == "p3_s14" {
-	if `ConHogS14' == . {
-		noisily _log aviso, tipo(FLAG) texto("Expenditure: SCN no dejó ConHogS14 (P.3 S.14 de CSI_115); el consumo queda anclado a ConHog BIE (conhog)") ref("CUAD-1 §4.0") rojo
-		global consumo_ancla "conhog"
-	}
-	else scalar TTp3 = (`ConHogS14' - `ComprasN')/`ConHog'
-}
+* ConHog − P.3 S.14 − P.3 S.15 + compras netas = vintage BIE−CSI del consumo de residentes (fila de sector, CUAD-2). TTp3 se calcula en §3.0. *
 scalar MMTot = 0
 foreach k in Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT {
 	scalar TT`k' = (M`k'/``k'')^(-1)
@@ -1619,7 +1701,7 @@ escalar pctpib EETotPIB = MMTot/`PIB'*100
 scalar EETotPC = MMTot/`pobtotNacional'
 escalar pct TTConHog = (MTot/`ConHog')^(-1)
 escalar pct TTp3 = scalar(TTp3)
-scalar ConsAncla = MMTot			// Σ gas_pc_* anclado (ConHog × TTp3): la base a la que §5 y §6 reescalan el micro del IVA y del IEPS
+scalar ConsAncla = MMTot			// Σ gas_pc_* anclado (ConHog × TTp3): la base a la que §6 reescala el micro del IEPS, y contra la que §5.1 comprueba la del IVA
 if "$consumo_ancla" == "p3_s14" {
 	escalar mxn ExpCprivS14 = MMTot + `ComprasN'
 	escalar mxn ExpVintageCons = `ConHog' + `ComprasN' - `ConHogS14' - `ConISFLSH'
@@ -1696,9 +1778,38 @@ drop *_hog* *_ind*
 reshape long gas_pc_ cant_pc_ prop, i(folioviv foliohog numren) j(categs) string
 
 
-** 5.1. Cálculo de precios (8.16b: la base micro se reescala al consumo anclado de §4.1, ConsAncla = ConHog × TTp3) **
-replace gas_pc_ = gas_pc_*scalar(ConsAncla)/MTot
-replace cant_pc_ = cant_pc_*scalar(ConsAncla)/MTot
+** 5.1. La base ya viene en cuentas nacionales, con un factor por rubro (§3.0) **
+* Qué hace: comprueba que el gasto de la base del IVA más los servicios financieros sume el consumo anclado de §4.1, y que el factor de cada rubro sea el
+*   del consumo, salvo en Diversos. Si no, el módulo se detiene. Imprime los factores.
+* Por qué: aquí se multiplicaba todo el gasto por un solo factor, el promedio. Ahora los dos caminos, el del consumo y el del IVA, llegan por separado y
+*   tienen que dar lo mismo.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §5.2 y categ_iva.dta. *
+quietly summarize gas_pc_ [aw=factor], meanonly
+local base_iva = r(sum)
+local fin_ancla = `ServF'*scalar(TTp3)
+noisily _log gate, texto("Σ gasto del IVA + servicios financieros = consumo anclado") a(`=`base_iva' + `fin_ancla'') b(`=scalar(ConsAncla)')
+local fiva_difiere = 0
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Rubro") flex
+noisily _log cuadro col, titulo("Encuesta") fmt(%10.3fc)
+noisily _log cuadro col, titulo("Cuentas nacionales") fmt(%10.3fc)
+noisily _log cuadro col, titulo("Factor consumo") fmt(%8.4f)
+noisily _log cuadro col, titulo("Factor IVA") fmt(%8.4f)
+local nombres `""Alimentos" "Bebidas no alcohólicas" "Bebidas alcohólicas" "Tabaco" "Prendas de vestir" "Calzado" "Alquileres y vivienda" "Agua" "Electricidad" "Artículos para el hogar" "Salud" "Adquisición de vehículos" "Transporte personal" "Servicios de transporte" "Comunicaciones" "Recreación y cultura" "Educación" "Restaurantes y hoteles" "Otros diversos""'		// en el orden de rubros (§2.0a)
+foreach k of local rubros {
+	local i : list posof "`k'" in rubros
+	local nombre : word `i' of `nombres'
+	local f_cons = scalar(TT`k')*scalar(TTp3)
+	if "`k'" != "DiveT" & reldif(`f_cons', FIVA[`i', 1]) > 1e-9 local ++fiva_difiere
+	noisily _log cuadro fila "`nombre'" "`gasto_`k''/1e9" "scalar(MM`k')/1e9" "`f_cons'" "FIVA[`i', 1]"
+}
+noisily _log cuadro fila "(=) Consumo" "scalar(MTot)/1e9" "scalar(ConsAncla)/1e9" "scalar(ConsAncla)/scalar(MTot)" "—", sep negrita
+noisily _log cuadro nota "Otros diversos: el factor del IVA sale sin los servicios financieros, `=strtrim(string(`fin_ancla'/1e9, "%12.3fc"))' en cuentas nacionales y `=strtrim(string(`gasto_fin'/1e9, "%12.3fc"))' en la encuesta. Se supone que no pagan IVA."
+noisily _log cuadro print, titulo("Factor a cuentas nacionales por rubro: consumo e IVA") unidad("miles de millones de pesos de `anioenigh'; factor = cuentas nacionales / encuesta") ref("Expenditure.do §3.0")
+if `fiva_difiere' > 0 | reldif(`base_iva' + `fin_ancla', scalar(ConsAncla)) > 1e-9 {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §5.1: la base del IVA no cierra con el consumo, o `fiva_difiere' rubros llevan otro factor; el módulo se detiene") ref("Expenditure.do §3.0") rojo
+	exit 459
+}
 * precio es informativo: queda vacío en las categorías sin cantidad en la ENIGH. IVACategorias.ado calcula el IVA con gas_pc_ (30-dic-2026) *
 g precio = gas_pc_/cant_pc_
 tabstat precio gas_pc_ cant_pc_ [aw=factor], f(%20.0fc) by(categs)
@@ -1729,6 +1840,11 @@ noisily _log cuadro col, titulo("ENIGH") fmt(%7.3f)
 noisily _log cuadro col, titulo("Macro") fmt(%7.3f)
 noisily _log cuadro col, titulo("Informalidad %") fmt(%7.1f)
 noisily _log cuadro fila "IVA micro, Σ por categoría" "giniIVA" "scalar(IVAHHSPIB)" "scalar(IVASCNPIB)" "scalar(DifIVA)"
+* Piso y techo por los servicios financieros (§3.0). El techo supone que todos pagan la tasa general; no entra en ninguna otra cuenta.
+*   1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. *
+local iva_ley_mxn = scalar(IVAHHSPIB)/100*`PIB'
+local iva_fin = `fin_ancla'*IVAT[1,1]/100/(1 + IVAT[1,1]/100)
+noisily _log cuadro nota "Piso: se supone que los servicios financieros no pagan IVA. Con ellos a la tasa general, el IVA de ley subiría `=strtrim(string(`iva_fin'/1e9, "%12.3fc"))' miles de millones de pesos, `=strtrim(string(`iva_fin'/`PIB'*100, "%7.3f"))' % del PIB, y la informalidad sería `=strtrim(string((1 - `IVA'/(`iva_ley_mxn' + `iva_fin'))*100, "%7.1f"))' %: ese es el techo."
 noisily _log cuadro print, titulo("C. IVA: base micro ENIGH vs recaudación LIF; informalidad = (ENIGH − macro) / ENIGH") unidad("% del PIB `anioenigh'") ref("runbook §9.6")
 
 save "${SIMROOT}/master/`anioenigh'/categ_iva.dta", replace
