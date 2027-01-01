@@ -106,6 +106,12 @@
 ****                               Qué hace: galletas dulces, pan dulce empaquetado, pasteles empaquetados y cereales para el desayuno pagan 8 %, en
 ****                               todas las encuestas (§2.13). Por qué: son alimentos preparados a base de cereales (LIEPS, artículo 2, fracción I,
 ****                               inciso J, numeral 8) y no pagaban. Dónde se usa: IEPS (§6). El IVA no cambia: siguen a tasa cero.
+****   Reparto por producto        decisión de Ricardo Cantú del 31-dic-2026; cambió el 31-dic-2026.
+****                               Qué hace: lo que Hacienda recaudó de cada producto en el año de la encuesta se reparte entre quienes lo compran,
+****                               en proporción a su IEPS de ley de ese producto (§6.2d). La suma sigue siendo el mismo total.
+****                               Por qué: el IEPS sirve aquí para estimar quién lo paga, no para llegar a lo recaudado con la ley. Con un solo
+****                               total, cada producto pesaba según lo que capta la encuesta.
+****                               Dónde se usa: ieps_producto, que leen PerfilesSim.do §6 y NTA.do §4 con ieps_relativo = producto.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -1898,6 +1904,8 @@ noisily _log cuadro print, titulo("D2. IEPS de ley con el gasto de la encuesta, 
 ** Lo que no tiene producto en la encuesta, como los plaguicidas, y cualquier diferencia entre la suma por producto y el total del año: se reparte en
 **   proporción a los demás productos. Nadie lo compra en la encuesta y no hay con qué identificar quién lo paga. El total es el IEPS no petrolero del
 **   año de la encuesta en la Ley de Ingresos, IEPSNP de divSIM, con iepsnp_macro en cualquiera de sus valores. El cuadro D3 dice cuánto es.
+** El año de los pesos: lo recaudado en el año de la encuesta (`anioenigh'), no lo que la Ley de Ingresos espera para el año del Paquete. Así lo
+**   recaudado y lo comprado son del mismo año. PerfilesSim.do lleva el total al año del Paquete y conserva estos pesos.
 ** Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. Dónde se usa: consumption_categ_ieps.dta, y de ahí Households.do §12.
 local asignadas ""
 foreach g of local ieps_productos {
