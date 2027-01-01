@@ -326,6 +326,9 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   nacionales, así que el rubro decide con cuál se multiplica el gasto. Las seis de comida preparada no se mueven: se quedan en Alimentos.
 * Qué lo detiene: que falte el archivo, que no traiga el catálogo de la encuesta, una clave repetida o un rubro que no existe. No se usa el
 *   puente de otro catálogo: las claves de 2016 y las de 2024 no son las mismas.
+* Encuestas de 2016 a 2022: usan el puente del catálogo de 2016, que es el suyo. Con la base completa de cada una, toda clave con gasto está en el
+*   catálogo, ningún registro queda sin rubro y el IVA cierra con el consumo. Lo que su catálogo no separa se queda donde estaba: los servicios
+*   financieros van en «Otros gastos diversos», N010. La de 2014 usa el mismo catálogo y no se probó.
 * Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §2.9a-quater y §2.11. *
 local rubros "Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT"		// en el orden de la etiqueta categ de §2.11
 local f_puente "${SIMROOT}/05_scripts/enigh-rubros.csv"
