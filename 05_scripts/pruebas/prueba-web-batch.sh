@@ -29,10 +29,11 @@
 # Exit 0 = 47/47 llaves idénticas (46 + CUADRATURA desde v8.15.0; v8.15.1: Web.Stata.do §7.3 carga master/<anioenigh>/cuadratura.do); 1 = alguna difiere o la corrida no llegó al TOUCH-DOWN; 2 = faltan insumos.
 # Gate de sesión (runbook §11): necesita Stata; no corre en CI.
 #
-# --regla-de-tres — el submódulo ISR del sitio (01_modulos/ISR_Mod.do) con los cocientes de master/isr-cocientes.do
-#   Qué hace: en vez de la paridad de las 47 llaves, corre «Calcular» con el submódulo ISR encendido (moduloCambio = 1) y
-#   comprueba la regla de tres: resultado = módulo con los parámetros de la persona × (cifra de Hacienda / módulo con los
-#   parámetros por omisión). Seis casos: uno estático y cinco corridas de Stata; escribe <evidencia>/regla-de-tres.md.
+# --regla-de-tres — los submódulos del sitio, ISR (01_modulos/ISR_Mod.do) e IVA (01_modulos/IVA_Mod.do), con los cocientes de
+#   master/isr-cocientes.do y master/iva-cociente.do
+#   Qué hace: en vez de la paridad de las 47 llaves, corre «Calcular» con un submódulo encendido (moduloCambio o moduloCambioIva = 1)
+#   y comprueba la regla de tres: resultado = módulo con los parámetros de la persona × (cifra de Hacienda / módulo con los
+#   parámetros por omisión). Trece casos: uno estático y doce corridas de Stata; escribe <evidencia>/regla-de-tres.md.
 #     0  estático, sin Stata: las tasas por omisión del formulario (value= de ISRTASA0..10 en index.php e index-en.php)
 #        son las que usa esta prueba (ISRTASA_HTML de perfilar-web.py). Si alguien cambia una y no la otra, falla aquí.
 #        Desde el 30-dic-2026 también los límites y las cuotas fijas que pinta el formulario, contra 01_modulos/ISR_Tarifa.do:
@@ -44,15 +45,24 @@
 #     4a control negativo: sin el archivo de cocientes, el módulo se detiene con su mensaje.
 #     4b control negativo: con el cociente del ISR de salarios alterado en 1 %, el caso 1 sale en rojo.
 #     4c control negativo: con el año de otro Paquete en el archivo, el módulo se detiene con su mensaje.
+#     5  IVA sin cambios: da la cifra de la Ley de Ingresos a 1e-9 antes de redondear (línea IVAMOD del log), y todas las
+#        llaves de output.txt son las del batch.
+#     6  IVA con la tasa general en 17; 7 con «Consumo fuera del hogar» a tasa cero; 8 con cinco puntos menos de
+#        informalidad. La recaudación se mueve en la proporción que se calcula aparte, sin el módulo, y el ISR y las cuotas no
+#        se mueven. Tolerancia 1e-9; en el 7, 1e-6, porque la parte de esa categoría sale de un cuadro con tres decimales.
+#     9a, 9b y 9c: los controles negativos de 4a, 4b y 4c, sobre iva-cociente.do. El 9b altera el cociente del IVA en 1 %.
 #   Los controles corren sobre una raíz espejo temporal (enlaces simbólicos a <root>, con una copia propia del archivo):
-#   nunca tocan master/isr-cocientes.do. Un control que truena por otra causa no cuenta como corrido, y la prueba es
+#   nunca tocan los cocientes de master/. Un control que truena por otra causa no cuenta como corrido, y la prueba es
 #   roja. No hay caso 2: «sin cambios y con el submódulo apagado» es la paridad de 47 llaves, la prueba sin esta opción.
-#   Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026.
+#   Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026. Los casos del IVA, 1-ene-2027,
+#   con la misma decisión.
 #   Dónde se usa: ritual.sh, paso web, siempre después de la paridad. Si falla, no hay versión.
-#   Exit 0 = los seis casos corrieron y pasaron; 1 = alguno falló o no corrió; 2 = faltan insumos.
-# --solo-medir (solo con --regla-de-tres): corre únicamente «Calcular» sin cambios y con el submódulo encendido, imprime
-#   las cuatro cifras contra las de Hacienda y los segundos que tardó, y no decide: exit 0 si llegó al TOUCH-DOWN. No
-#   exige el archivo de cocientes, así que mide también un módulo anterior a la regla de tres.
+#   Exit 0 = los trece casos corrieron y pasaron; 1 = alguno falló o no corrió; 2 = faltan insumos.
+# --a-la-vez <1 a 3> (solo con --regla-de-tres; default 3): cuántas corridas de Stata van al mismo tiempo. Son independientes: cada
+#   una escribe en su carpeta de users/. Con 1 van en fila, para comparar los segundos entre versiones. 1-ene-2027.
+# --solo-medir (solo con --regla-de-tres): corre únicamente «Calcular» sin cambios y con los dos submódulos encendidos, imprime
+#   las cinco cifras contra las de Hacienda y los segundos que tardó, y no decide: exit 0 si llegó al TOUCH-DOWN. No
+#   exige los archivos de cocientes, así que mide también un módulo anterior a la regla de tres.
 # --cambio llave=valor[,llave=valor...] (solo con --solo-medir; se puede repetir): una corrida más por cada --cambio, con esos
 #   campos del formulario cambiados. Ej.: --cambio ISRMORA0=35 --cambio CSSIMSS15=6.15
 #   Qué hace: imprime cada cifra antes de redondear, sin el cambio y con él. La evidencia queda en <evidencia>/m1, m2, ...
@@ -64,7 +74,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$HERE")")"
-ROOT="$REPO_ROOT"; ID="webbatch"; EVID=""; CONSERVAR=false; REGLA=false; MEDIR=false; CAMBIOS=()
+ROOT="$REPO_ROOT"; ID="webbatch"; EVID=""; CONSERVAR=false; REGLA=false; MEDIR=false; CAMBIOS=(); A_LA_VEZ=3
 STATA="${STATA:-/Applications/StataNow/StataSE.app/Contents/MacOS/stata-se}"
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -76,10 +86,12 @@ while [[ $# -gt 0 ]]; do
         --regla-de-tres) REGLA=true; shift ;;
         --solo-medir) MEDIR=true; shift ;;
         --cambio) CAMBIOS+=("$2"); shift 2 ;;
+        --a-la-vez) A_LA_VEZ="$2"; shift 2 ;;
         *) echo "Argumento desconocido: $1" >&2; exit 2 ;;
     esac
 done
 if $MEDIR && ! $REGLA; then echo "--solo-medir solo vale con --regla-de-tres" >&2; exit 2; fi
+[[ "$A_LA_VEZ" =~ ^[1-3]$ ]] || { echo "--a-la-vez va de 1 a 3 (con más, las corridas de Stata compiten por la memoria)" >&2; exit 2; }
 if (( ${#CAMBIOS[@]} )) && ! $MEDIR; then echo "--cambio solo vale con --solo-medir" >&2; exit 2; fi
 ROOT="$(cd "$ROOT" && pwd)"
 PY="$HERE/perfilar-web.py"
@@ -110,9 +122,11 @@ python3 "$PY" escenario "$BATCH" > "$EVID/escenario.json" || die "no se pudo con
 # =============================================================================
 if $REGLA; then
     COC="$ROOT/master/isr-cocientes.do"
+    COCIVA="$ROOT/master/iva-cociente.do"
     SITIO="$ROOT/04_1_simuladorfiscal.ciep.mx"
     $MEDIR || [[ -s "$COC" ]] || die "falta $COC (cocientes de la regla de tres; los escribe SIM.do §4.4b): corre SIM.do completo primero"
-    variante() {   # variante <salida.json> [llave=valor ...]: el escenario default con el submódulo ISR encendido y los cambios pedidos
+    $MEDIR || [[ -s "$COCIVA" ]] || die "falta $COCIVA (cociente del IVA; lo escribe SIM.do §4.5b): corre SIM.do completo primero"
+    variante() {   # variante <salida.json> [llave=valor ...]: el escenario default con el submódulo ISR encendido y los cambios pedidos; moduloCambio=0 lo apaga y moduloCambioIva=1 enciende el del IVA
         python3 - "$EVID/escenario.json" "$@" <<'PYEOF'
 import json, sys
 e = json.load(open(sys.argv[1], encoding='utf-8'))
@@ -139,66 +153,97 @@ PYEOF
         $CONSERVAR || rm -rf "$dir"
         log "$caso: $(cat "$EVID/$caso/segundos.txt") s de pared"
     }
-    raiz_espejo() {   # raiz_espejo <dir>: enlaces a todo <root> salvo master/, que es una carpeta propia con enlaces a todo salvo el archivo de cocientes
-        local d="$1" e
+    lanzar() {   # lanzar <argumentos de correr_web>: la corrida va aparte; espera si ya hay A_LA_VEZ corriendo. Cada una escribe solo en users/<id>/ y en su carpeta de evidencia
+        while (( $(jobs -rp | wc -l) >= A_LA_VEZ )); do sleep 1; done
+        correr_web "$@" &
+    }
+    raiz_espejo() {   # raiz_espejo <dir> <archivo>: enlaces a todo <root> salvo master/, que es una carpeta propia con enlaces a todo salvo <archivo>, el de cocientes
+        local d="$1" f="$2" e
         mkdir -p "$d/master" || return 1
         for e in "$ROOT"/*; do [[ "$(basename "$e")" == master ]] || ln -s "$e" "$d/" || return 1; done
-        for e in "$ROOT"/master/*; do [[ "$(basename "$e")" == "$(basename "$COC")" ]] || ln -s "$e" "$d/master/" || return 1; done
+        for e in "$ROOT"/master/*; do [[ "$(basename "$e")" == "$f" ]] || ln -s "$e" "$d/master/" || return 1; done
+    }
+    alterar() {   # alterar <archivo> <escalar del cociente> <escalar del año> <copia con el cociente 1 % arriba> <copia con el Paquete del año anterior>
+        python3 - "$PY" "$@" <<'PYEOF'
+import importlib.util, re, sys
+py, src, coc, anio, alterado, otro_anio = sys.argv[1:7]
+s = importlib.util.spec_from_file_location('pw', py); pw = importlib.util.module_from_spec(s); s.loader.exec_module(pw)
+t = open(src, encoding='utf-8').read()
+m = re.search(r'^scalar %s = (\S+)' % coc, t, re.M)
+a = re.search(r'^scalar %s = (\d+)' % anio, t, re.M)
+if not m or not a:
+    sys.exit('%s no trae %s o %s' % (src, coc, anio))
+open(alterado, 'w', encoding='utf-8').write(t[:m.start(1)] + repr(pw.hex_stata(m.group(1)) * 1.01) + t[m.end(1):])
+open(otro_anio, 'w', encoding='utf-8').write(t[:a.start(1)] + str(int(a.group(1)) - 1) + t[a.end(1):])
+PYEOF
     }
 
     cp "$BATCH" "$EVID/output-batch.txt"
-    variante "$EVID/escenario-sin-cambios.json" || die "no pude armar el escenario sin cambios"
-    correr_web 1-sin-cambios rt1 "$EVID/escenario-sin-cambios.json"
+    if $MEDIR; then ENCENDIDO=(moduloCambioIva=1); else ENCENDIDO=(moduloCambioIva=0); fi   # al medir, los dos submódulos; en la prueba, cada uno por su lado
+    variante "$EVID/escenario-sin-cambios.json" "${ENCENDIDO[@]}" || die "no pude armar el escenario sin cambios"
+    lanzar 1-sin-cambios rt1 "$EVID/escenario-sin-cambios.json"
     if (( ${#CAMBIOS[@]} )); then   # --cambio: una corrida por cada uno, m1, m2, ...
         for i in "${!CAMBIOS[@]}"; do
             m="m$((i + 1))"
             IFS=',' read -r -a KV <<< "${CAMBIOS[$i]}"
-            variante "$EVID/escenario-$m.json" "${KV[@]}" || die "no pude armar el escenario ${CAMBIOS[$i]}"
-            correr_web "$m" "rt$m" "$EVID/escenario-$m.json"
+            variante "$EVID/escenario-$m.json" "${ENCENDIDO[@]}" "${KV[@]}" || die "no pude armar el escenario ${CAMBIOS[$i]}"
+            lanzar "$m" "rt$m" "$EVID/escenario-$m.json"
         done
     fi
     if ! $MEDIR; then
-        cp "$COC" "$EVID/isr-cocientes.do"
+        cp "$COC" "$COCIVA" "$EVID/"
         variante "$EVID/escenario-tasa-36.json" ISRTASA10=36.00 || die "no pude armar el escenario con la tasa de 36"
-        correr_web 3-tasa-36 rt3 "$EVID/escenario-tasa-36.json"
-        # Controles negativos: cada uno en su raíz espejo, con su propia copia (o sin copia) del archivo de cocientes
+        # IVA: el submódulo del ISR apagado y el del IVA encendido. La informalidad parte de la que trae el formulario (IVAT12)
+        INF_MENOS="$(python3 -c 'import json, sys; print("%.1f" % (float(json.load(open(sys.argv[1]))["IVAT12"]) - 5))' "$EVID/escenario.json")" || die "el escenario no trae la informalidad del IVA (IVAT12)"
+        IVA_SOLO=(moduloCambio=0 moduloCambioIva=1)
+        variante "$EVID/escenario-iva-sin-cambios.json" "${IVA_SOLO[@]}" || die "no pude armar el escenario del IVA sin cambios"
+        variante "$EVID/escenario-iva-tasa-17.json" "${IVA_SOLO[@]}" IVAT0=17.00 || die "no pude armar el escenario del IVA con la tasa de 17"
+        variante "$EVID/escenario-iva-fuera-del-hogar.json" "${IVA_SOLO[@]}" IVAT5=1 || die "no pude armar el escenario del consumo fuera del hogar a tasa cero"
+        variante "$EVID/escenario-iva-informalidad.json" "${IVA_SOLO[@]}" "IVAT12=$INF_MENOS" || die "no pude armar el escenario de la informalidad del IVA"
+        # Controles negativos: cada uno en su raíz espejo, con su propia copia (o sin copia) del archivo de cocientes que le toca
         ESPEJOS="$(mktemp -d "${TMPDIR:-/tmp}/regla-de-tres.XXXXXX")" || die "no pude crear la carpeta temporal de los controles"
-        trap 'rm -rf "$ESPEJOS"' EXIT
-        for c in 4a-sin-archivo 4b-cociente-alterado 4c-anio-distinto; do raiz_espejo "$ESPEJOS/$c" || die "no pude armar la raíz espejo de $c"; done
-        python3 - "$PY" "$COC" "$ESPEJOS/4b-cociente-alterado/master/isr-cocientes.do" "$ESPEJOS/4c-anio-distinto/master/isr-cocientes.do" <<'PYEOF' || die "no pude alterar las copias del archivo de cocientes"
-import importlib.util, re, sys
-py, src, alterado, otro_anio = sys.argv[1:5]
-s = importlib.util.spec_from_file_location('pw', py); pw = importlib.util.module_from_spec(s); s.loader.exec_module(pw)
-t = open(src, encoding='utf-8').read()
-m = re.search(r'^scalar ISRCocISRAS = (\S+)', t, re.M)
-a = re.search(r'^scalar ISRCocAnio = (\d+)', t, re.M)
-if not m or not a:
-    sys.exit('el archivo de cocientes no trae ISRCocISRAS o ISRCocAnio')
-open(alterado, 'w', encoding='utf-8').write(t[:m.start(1)] + repr(pw.hex_stata(m.group(1)) * 1.01) + t[m.end(1):])   # cociente del ISR de salarios, 1 % arriba
-open(otro_anio, 'w', encoding='utf-8').write(t[:a.start(1)] + str(int(a.group(1)) - 1) + t[a.end(1):])              # el Paquete del año anterior
-PYEOF
+        trap 'wait; rm -rf "$ESPEJOS"' EXIT
+        for c in 4a-sin-archivo 4b-cociente-alterado 4c-anio-distinto; do raiz_espejo "$ESPEJOS/$c" isr-cocientes.do || die "no pude armar la raíz espejo de $c"; done
+        for c in 9a-iva-sin-archivo 9b-iva-cociente-alterado 9c-iva-anio-distinto; do raiz_espejo "$ESPEJOS/$c" iva-cociente.do || die "no pude armar la raíz espejo de $c"; done
+        alterar "$COC" ISRCocISRAS ISRCocAnio "$ESPEJOS/4b-cociente-alterado/master/isr-cocientes.do" "$ESPEJOS/4c-anio-distinto/master/isr-cocientes.do" || die "no pude alterar las copias del archivo de cocientes"
+        alterar "$COCIVA" IVACoc IVACocAnio "$ESPEJOS/9b-iva-cociente-alterado/master/iva-cociente.do" "$ESPEJOS/9c-iva-anio-distinto/master/iva-cociente.do" || die "no pude alterar las copias del cociente del IVA"
         cp "$ESPEJOS/4b-cociente-alterado/master/isr-cocientes.do" "$EVID/isr-cocientes-4b-cociente-alterado.do"
         cp "$ESPEJOS/4c-anio-distinto/master/isr-cocientes.do" "$EVID/isr-cocientes-4c-anio-distinto.do"
-        correr_web 4a-sin-archivo rt4a "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4a-sin-archivo"
-        correr_web 4b-cociente-alterado rt4b "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4b-cociente-alterado"
-        correr_web 4c-anio-distinto rt4c "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4c-anio-distinto"
+        cp "$ESPEJOS/9b-iva-cociente-alterado/master/iva-cociente.do" "$EVID/iva-cociente-9b-cociente-alterado.do"
+        cp "$ESPEJOS/9c-iva-anio-distinto/master/iva-cociente.do" "$EVID/iva-cociente-9c-anio-distinto.do"
+        lanzar 3-tasa-36 rt3 "$EVID/escenario-tasa-36.json"
+        lanzar 4a-sin-archivo rt4a "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4a-sin-archivo"
+        lanzar 4b-cociente-alterado rt4b "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4b-cociente-alterado"
+        lanzar 4c-anio-distinto rt4c "$EVID/escenario-sin-cambios.json" "$ESPEJOS/4c-anio-distinto"
+        lanzar 5-iva-sin-cambios rt5 "$EVID/escenario-iva-sin-cambios.json"
+        lanzar 6-iva-tasa-17 rt6 "$EVID/escenario-iva-tasa-17.json"
+        lanzar 7-iva-fuera-del-hogar rt7 "$EVID/escenario-iva-fuera-del-hogar.json"
+        lanzar 8-iva-informalidad rt8 "$EVID/escenario-iva-informalidad.json"
+        lanzar 9a-iva-sin-archivo rt9a "$EVID/escenario-iva-sin-cambios.json" "$ESPEJOS/9a-iva-sin-archivo"
+        lanzar 9b-iva-cociente-alterado rt9b "$EVID/escenario-iva-sin-cambios.json" "$ESPEJOS/9b-iva-cociente-alterado"
+        lanzar 9c-iva-anio-distinto rt9c "$EVID/escenario-iva-sin-cambios.json" "$ESPEJOS/9c-iva-anio-distinto"
     fi
+    wait   # todas las corridas terminan antes de leer la evidencia
 
-    python3 - "$PY" "$EVID" "$COC" "$SITIO" "$($MEDIR && echo 1 || echo 0)" ${CAMBIOS[@]+"${CAMBIOS[@]}"} <<'PYEOF'
-import importlib.util, os, re, sys
+    python3 - "$PY" "$EVID" "$COC" "$SITIO" "$($MEDIR && echo 1 || echo 0)" "$COCIVA" "$A_LA_VEZ" ${CAMBIOS[@]+"${CAMBIOS[@]}"} <<'PYEOF'
+import importlib.util, json, os, re, sys
 py, evid, coc, sitio, medir = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == '1'
-cambios = sys.argv[6:]   # --cambio, en orden: el primero es la corrida m1
+cociva, a_la_vez = sys.argv[6], sys.argv[7]
+cambios = sys.argv[8:]   # --cambio, en orden: el primero es la corrida m1
 s = importlib.util.spec_from_file_location('pw', py); pw = importlib.util.module_from_spec(s); s.loader.exec_module(pw)
 TOL = 1e-9
 # (escalar del motor, rótulo, posición en la llave INGRESOS de output.txt)
 CONCEPTOS = [('ISRAS', 'ISR de salarios', 0), ('ISRPF', 'ISR de personas físicas', 1),
              ('ISRPM', 'ISR de personas morales', 4), ('CUOTAS', 'Cuotas del IMSS', 2)]
+CON_IVA = CONCEPTOS + [('IVA', 'IVA', 7)]
 MARCA_SIN_ARCHIVO = 'ISR_Mod: sin archivo de cocientes'
 MARCA_OTRO_ANIO = 'ISR_Mod: cocientes de otro Paquete'
+MARCA_IVA_SIN_ARCHIVO = 'IVA_Mod: sin archivo de cociente'
+MARCA_IVA_OTRO_ANIO = 'IVA_Mod: cociente de otro Paquete'
 
 def corrida(caso):
     d = os.path.join(evid, caso)
-    r = {'caso': caso, 'log': '', 'out': None, 'mod': {}, 'segs': None, 'segs_mod': None, 'pared': None, 'rc': None}
+    r = {'caso': caso, 'log': '', 'out': None, 'mod': {}, 'segs': None, 'segs_mod': None, 'segs_iva': None, 'pared': None, 'rc': None}
     p = os.path.join(d, 'corrida.log')
     if os.path.isfile(p):
         r['log'] = open(p, encoding='utf-8', errors='replace').read()
@@ -206,13 +251,14 @@ def corrida(caso):
     r['td'] = 'TOUCH-DOWN' in r['log'] and os.path.isfile(po) and os.path.getsize(po) > 0
     if r['td']:
         r['out'] = pw.leer_output(po)
-    for m in re.finditer(r'^\s*ISRMOD\|(\w+)\|(\S+)\|(\S+)\s*$', r['log'], re.M):   # ISRMOD|concepto|resultado|módulo sin cociente, en %21x
+    for m in re.finditer(r'^\s*(?:ISRMOD|IVAMOD)\|(\w+)\|(\S+)\|(\S+)\s*$', r['log'], re.M):   # ISRMOD|concepto|resultado|módulo sin cociente, en %21x; IVAMOD, igual
         r['mod'][m.group(1)] = (pw.hex_stata(m.group(2)), pw.hex_stata(m.group(3)))
     m = re.search(r'TOUCH-DOWN!!!\s+([\d.]+)\s+segs', r['log'])
     r['segs'] = float(m.group(1)) if m else None
-    i = r['log'].find('MODULO: ISR')
-    m = re.search(r'([\d.]+)\s+segs', r['log'][i:]) if i >= 0 else None
-    r['segs_mod'] = float(m.group(1)) if m else None
+    for clave, marca in (('segs_mod', 'MODULO: ISR'), ('segs_iva', 'MODULO: IVA')):
+        i = r['log'].find(marca)
+        m = re.search(r'([\d.]+)\s+segs', r['log'][i:]) if i >= 0 else None
+        r[clave] = float(m.group(1)) if m else None
     m = re.search(r'^r\((\d+)\);', r['log'], re.M)
     r['rc'] = int(m.group(1)) if m else None
     ps = os.path.join(d, 'segundos.txt')
@@ -235,10 +281,12 @@ def tabla(cab, filas, der):
 
 def tiempos(rs):
     f = [(r['caso'], r['pared'] or '—', '%.1f' % r['segs'] if r['segs'] is not None else '—',
-          '%.1f' % r['segs_mod'] if r['segs_mod'] is not None else '—') for r in rs]
-    return tabla(['Caso', 'Pared, s', 'Calcular, s ^1', 'Submódulo ISR, s ^2'], f, {1, 2, 3}) + ['',
+          '%.1f' % r['segs_mod'] if r['segs_mod'] is not None else '—',
+          '%.1f' % r['segs_iva'] if r['segs_iva'] is not None else '—') for r in rs]
+    return tabla(['Caso', 'Pared, s', 'Calcular, s ^1', 'Submódulo ISR, s ^2', 'Submódulo IVA, s ^2'], f, {1, 2, 3, 4}) + ['',
+        'Corridas a la vez, como máximo: %s. Para comparar segundos entre versiones, `--a-la-vez 1`.' % a_la_vez, '',
         '^1 Lo que Stata reporta al llegar al TOUCH-DOWN. Un caso que se detiene no llega.',
-        '^2 Lo que `ISR_Mod.do` reporta al terminar.']
+        '^2 Lo que `ISR_Mod.do` o `IVA_Mod.do` reporta al terminar.']
 
 batch = pw.leer_output(os.path.join(evid, 'output-batch.txt'))
 r1 = corrida('1-sin-cambios')
@@ -246,12 +294,12 @@ L = []
 
 # ---------------------------------------------------------------- --solo-medir: no decide
 if medir:
-    L += ['# «Calcular» sin cambios y con el submódulo ISR encendido: solo medición', '']
+    L += ['# «Calcular» sin cambios y con los submódulos ISR e IVA encendidos: solo medición', '']
     if not r1['td']:
         print('ROJO   la corrida no llegó al TOUCH-DOWN: %s (ver %s/1-sin-cambios/corrida.log)' % (por_que_no(r1), evid))
         sys.exit(1)
     filas = []
-    for k, rot, i in CONCEPTOS:
+    for k, rot, i in CON_IVA:
         h, w = batch['INGRESOS'][i], r1['out']['INGRESOS'][i]
         fila = [rot, h, w, '%+.3f' % (float(w) - float(h))]
         if r1['mod']:
@@ -262,7 +310,7 @@ if medir:
         cab.append('Sitio antes de redondear')
     L += ['Cifras en % del PIB.', ''] + tabla(cab, filas, {1, 2, 3, 4}) + ['',
           '^1 Llave `INGRESOS` del `output.txt` del batch: lo que el sitio muestra antes de «Calcular».',
-          '^2 Llave `INGRESOS` del `output.txt` de «Calcular» con `moduloCambio = 1` y ningún parámetro cambiado.', '']
+          '^2 Llave `INGRESOS` del `output.txt` de «Calcular» con `moduloCambio = 1`, `moduloCambioIva = 1` y ningún parámetro cambiado.', '']
     rs = [r1]
     for n, cambio in enumerate(cambios, 1):
         r = corrida('m%d' % n)
@@ -273,14 +321,14 @@ if medir:
         L += ['## m%d. Cambio: `%s`' % (n, cambio), '']
         L += tabla(['Concepto', 'Sin cambios', 'Con el cambio', 'Diferencia', 'Sitio, tres decimales'],
                    [[rot, '%.12f' % r1['mod'][k][0], '%.12f' % r['mod'][k][0], '%+.6f' % (r['mod'][k][0] - r1['mod'][k][0]),
-                     r['out']['INGRESOS'][i]] for k, rot, i in CONCEPTOS], {1, 2, 3, 4}) + ['']
+                     r['out']['INGRESOS'][i]] for k, rot, i in CON_IVA if k in r['mod'] and k in r1['mod']], {1, 2, 3, 4}) + ['']   # un módulo del IVA anterior a su regla de tres no deja línea IVAMOD
     L += tiempos(rs)
     open(os.path.join(evid, 'regla-de-tres-medicion.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L))
     print('RESULTADO: medición hecha, sin veredicto (%s/regla-de-tres-medicion.md)' % evid)
     sys.exit(0)
 
-# ---------------------------------------------------------------- la prueba: seis casos
+# ---------------------------------------------------------------- la prueba: trece casos, seis del ISR y siete del IVA
 esc = pw.leer_escalares_do(coc)
 H = {k: esc.get('ISRCocHacienda' + k) for k, _, _ in CONCEPTOS}
 casos = []   # (caso, corrió, pasó, detalle)
@@ -325,7 +373,7 @@ def tarifa_do(path):
 def misma_tarifa(a, b):
     igual = lambda x, y: x is y if None in (x, y) else abs(x - y) < 0.005
     return len(a) == len(b) == 11 and all(igual(x, y) for f, g in zip(a, b) for x, y in zip(f, g))
-L += ['# Regla de tres del submódulo ISR', '', 'Cifras en % del PIB. Tolerancia: 1e-9.', '',
+L += ['# Regla de tres de los submódulos ISR e IVA', '', 'Cifras en % del PIB. Tolerancia: 1e-9.', '',
       '## Caso 0. La tarifa del formulario es la del módulo', '']
 paginas = [os.path.join(sitio, f) for f in ('index.php', 'index-en.php')]
 if all(os.path.isfile(p) for p in paginas):
@@ -392,12 +440,94 @@ L += tabla(['Control', 'Corrió', 'Resultado'], [[c[0], 'sí' if c[1] else 'NO',
 if filas4b:
     L += ['Caso 1 evaluado con el cociente del ISR de salarios alterado en 1 %:', ''] + tabla(CAB1, filas4b, {1, 2, 3}) + NOTAS1
 
+# ---- IVA: casos 5 a 9, con el submódulo ISR apagado
+escv = pw.leer_escalares_do(cociva)
+HV, KV = escv.get('IVACocHacienda'), escv.get('IVACoc')
+form = json.load(open(os.path.join(evid, 'escenario.json'), encoding='utf-8'))
+tasa0, inf0 = float(form['IVAT0']), float(form['IVAT12'])
+
+def iva_sin_cambios(r):
+    """-> (corrió, pasó, fila, por qué no corrió). Pasa si el IVA da la Ley de Ingresos a 1e-9 y todas las llaves de output.txt son las del batch."""
+    if not r['td']:
+        return False, False, [], por_que_no(r)
+    if 'IVA' not in r['mod'] or HV is None or KV is None:
+        return False, False, [], 'falta la línea IVAMOD|IVA del log o un escalar del archivo de cociente'
+    res = r['mod']['IVA'][0]
+    dif = sorted(k for k in set(batch) | set(r['out']) if batch.get(k) != r['out'].get(k))
+    bien = abs(res - HV) <= TOL and not dif
+    llaves = '%d de %d' % (len(set(batch) | set(r['out'])) - len(dif), len(set(batch) | set(r['out'])))
+    return True, bien, ['IVA', '%.9f' % HV, '%.12f' % res, '%.1e' % (res - HV), llaves, 'sí' if bien else 'NO'], (', '.join(dif))
+CAB5 = ['Concepto', 'Hacienda ^1', 'Sitio sin cambios ^2', 'Diferencia', 'Llaves iguales ^3', 'Pasa']
+NOTAS5 = ['', '^1 Del archivo de cociente: la cifra de la Ley de Ingresos con la que se calculó.',
+          '^2 Resultado del submódulo antes de redondear, de la línea `IVAMOD` del log.',
+          '^3 Llaves de `output.txt` idénticas a las del batch.', '']
+
+r5 = corrida('5-iva-sin-cambios')
+corrio5, paso5, fila5, motivo5 = iva_sin_cambios(r5)
+casos.append(('5 IVA sin cambios', corrio5, paso5, 'da la Ley de Ingresos y todas las llaves del batch' if paso5 else (motivo5 if not corrio5 else 'no da la Ley de Ingresos o cambian llaves: ' + (motivo5 or 'ninguna'))))
+L += ['## Caso 5. IVA sin cambios, con su submódulo encendido', '']
+L += (tabla(CAB5, [fila5], {1, 2, 3}) + NOTAS5) if corrio5 else ['No corrió: ' + motivo5 + '.', '']
+
+def iva_por_categoria(r):
+    """{categoría: IVA, miles de millones} del cuadro de IVACategorias en el log: lo que da la ley, antes de la informalidad y del cociente."""
+    t = re.sub(r'\n> ?', '', r['log'])
+    i = t.find('IVA: renglón de IVAT')
+    return {k: float(v.replace(',', '')) for k, v in re.findall(r'^(\S+)\s+(?:\d+|—)\s+(?:tasa cero|exento|gravado)\s+\S+\s+([\d,]+\.\d+)', t[i:] if i >= 0 else '', re.M)}
+
+# Casos 6 a 8: lo que se espera se calcula aparte, sin el módulo
+#   6: gravados y exentos llevan t/(1+t), así que todo el IVA se mueve con esa razón. 7: sale la parte que pagaba esa categoría, del cuadro del
+#   caso 5, que trae tres decimales; por eso su tolerancia es 1e-6. 8: se mueve con 1 − informalidad.
+t1 = 17.0
+inf1 = float(json.load(open(os.path.join(evid, 'escenario-iva-informalidad.json'), encoding='utf-8'))['IVAT12'])
+cat5 = iva_por_categoria(r5) if corrio5 else {}
+fuera = 1 - cat5['FueraHog']/sum(cat5.values()) if cat5.get('FueraHog') else None
+IVA_CASOS = [('6 IVA, tasa general de 17', '6-iva-tasa-17', (t1/(100 + t1))/(tasa0/(100 + tasa0)), TOL),
+             ('7 IVA, fuera del hogar a tasa cero', '7-iva-fuera-del-hogar', fuera, 1e-6),
+             ('8 IVA, informalidad de %.1f a %.1f' % (inf0, inf1), '8-iva-informalidad', (100 - inf1)/(100 - inf0), TOL)]
+L += ['## Casos 6 a 8. El IVA se mueve en proporción', '']
+filas6, rs_iva = [], [r5]
+for nombre, carpeta, razon, tol in IVA_CASOS:
+    r = corrida(carpeta)
+    rs_iva.append(r)
+    if not corrio5 or razon is None or not r['td'] or 'IVA' not in r['mod']:
+        porque = 'el caso 5 no corrió' if not corrio5 else ('el log del caso 5 no trae el IVA por categoría' if razon is None else (por_que_no(r) if not r['td'] else 'falta la línea IVAMOD en el log'))
+        casos.append((nombre, False, False, porque))
+        L += [nombre + ': no corrió, ' + porque + '.', '']
+        continue
+    res, crudo = r['mod']['IVA']
+    base = r5['mod']['IVA'][0]
+    otros = [rot for _, rot, i in CONCEPTOS if r['out']['INGRESOS'][i] != batch['INGRESOS'][i]]
+    bien = abs(res/base - razon) <= tol and abs(res - crudo*KV) <= TOL and r['out']['INGRESOS'][7] == '%.3f' % res and not otros
+    casos.append((nombre, True, bien, '%+.3f puntos del PIB, en la proporción esperada' % (res - base) if bien else 'no se mueve en la proporción esperada, o se mueve otro impuesto'))
+    filas6.append([nombre, '%.6f' % base, '%.6f' % res, '%+.6f' % (res - base), '%.9f' % (res/base), '%.9f' % razon, 'sí' if bien else 'NO'])
+if filas6:
+    L += tabla(['Caso', 'Sin cambios', 'Con el cambio', 'Cambio', 'Razón', 'Razón esperada ^1', 'Pasa'], filas6, {1, 2, 3, 4, 5}) + ['',
+          '^1 Calculada aparte: razón de t/(1+t), parte del IVA de ley que no es de la categoría, y razón de 1 − informalidad.', '']
+
+# Casos 9a a 9c: controles negativos del IVA
+c9a, r9a = detenido('9a IVA sin archivo', '9a-iva-sin-archivo', MARCA_IVA_SIN_ARCHIVO)
+r9b = corrida('9b-iva-cociente-alterado')
+corrio, paso, fila9b, motivo = iva_sin_cambios(r9b)
+if not corrio:
+    c9b = ('9b IVA, cociente alterado', False, False, 'tronó (%s): no cuenta' % motivo)
+elif paso:
+    c9b = ('9b IVA, cociente alterado', True, False, 'el caso 5 siguió en verde con el cociente alterado')
+else:
+    razon = r9b['mod']['IVA'][0]/HV
+    c9b = ('9b IVA, cociente alterado', True, abs(razon - 1.01) < 1e-6, 'caso 5 en rojo: el IVA da %.6f veces Hacienda' % razon)
+c9c, r9c = detenido('9c IVA, año distinto', '9c-iva-anio-distinto', MARCA_IVA_OTRO_ANIO)
+casos += [c9a, c9b, c9c]
+L += ['## Caso 9. Controles negativos del IVA', '', 'Sobre copias temporales de `iva-cociente.do`; el de `master/` no se toca.', '']
+L += tabla(['Control', 'Corrió', 'Resultado'], [[c[0], 'sí' if c[1] else 'NO', c[3]] for c in (c9a, c9b, c9c)], set()) + ['']
+if fila9b:
+    L += ['Caso 5 evaluado con el cociente alterado en 1 %:', ''] + tabla(CAB5, [fila9b], {1, 2, 3}) + NOTAS5
+
 # Resumen
 corridos, pasados = sum(1 for c in casos if c[1]), sum(1 for c in casos if c[1] and c[2])
 verde = corridos == len(casos) and pasados == len(casos)
 L += ['## Resumen', '', '**%d de %d casos corrieron; %d de %d pasaron (%s).**' % (corridos, len(casos), pasados, len(casos), 'VERDE' if verde else 'ROJO'), '']
 L += tabla(['Caso', 'Corrió', 'Pasó', 'Detalle'], [[c[0], 'sí' if c[1] else 'NO', 'sí' if c[1] and c[2] else 'NO', c[3]] for c in casos], set()) + ['']
-L += ['## Segundos', ''] + tiempos([r1, r3, r4a, r4b, r4c])
+L += ['## Segundos', ''] + tiempos([r1, r3, r4a, r4b, r4c] + rs_iva + [r9a, r9b, r9c])
 open(os.path.join(evid, 'regla-de-tres.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 for c in casos:
     print('%s %s: %s' % ('OK    ' if c[1] and c[2] else 'ROJO  ', c[0], c[3] if c[1] else 'NO CORRIÓ, ' + c[3]))
@@ -406,7 +536,7 @@ sys.exit(0 if verde else 1)
 PYEOF
     RC=$?
     if $MEDIR; then exit $RC; fi
-    if (( RC == 0 )); then echo "RESULTADO: regla de tres VERDE (sin cambios, el submódulo ISR da la cifra de Hacienda; los controles negativos se detienen)"; else echo "RESULTADO: regla de tres ROJO (ver $EVID/regla-de-tres.md)"; fi
+    if (( RC == 0 )); then echo "RESULTADO: regla de tres VERDE (sin cambios, los submódulos ISR e IVA dan la cifra de Hacienda; los controles negativos se detienen)"; else echo "RESULTADO: regla de tres ROJO (ver $EVID/regla-de-tres.md)"; fi
     exit $RC
 fi
 

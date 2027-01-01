@@ -393,6 +393,9 @@ log_info "Gate 5: cache de lo invariante: $(awk -F'\t' '$1=="item"' "$_CACHE_DIR
 # el ISR en el sitio. Por qué aquí: sin él ese «Calcular» se detiene, y es más barato saberlo antes de subir nada. El
 # Gate 5-remoto lo vuelve a revisar en el servidor (MOTOR_LECTURAS_VPS).
 [[ -s "$LOCAL_REPO_ROOT/master/isr-cocientes.do" ]] || die "No hay $LOCAL_REPO_ROOT/master/isr-cocientes.do (cocientes de la regla de tres del submódulo ISR). Lo escribe SIM.do §4.4b en la corrida completa."
+# Lo mismo con el IVA (1-ene-2027; decisión de Ricardo Cantú del 28-dic-2026): master/iva-cociente.do lo escribe SIM.do §4.5b y lo aplica
+# IVA_Mod.do cuando alguien cambia el IVA en el sitio. Sin él, ese «Calcular» se detiene.
+[[ -s "$LOCAL_REPO_ROOT/master/iva-cociente.do" ]] || die "No hay $LOCAL_REPO_ROOT/master/iva-cociente.do (cociente de la regla de tres del submódulo IVA). Lo escribe SIM.do §4.5b en la corrida completa."
 [[ -f "$LOCAL_SITE_ROOT/health.php" ]] || die "No existe $LOCAL_SITE_ROOT/health.php. El health check post-deploy depende de él."
 log_ok "Gate 5: fuentes locales verificadas."
 
@@ -788,11 +791,14 @@ log_info "Fase 3b: rsync de .dta procesados → $VPS_SIM_ROOT/$VPS_SIM_VERSION/m
 #                              ISR SÍ. Qué es: el archivo que escribe SIM.do
 #                              §4.4b y que ISR_Mod.do lee cuando alguien cambia
 #                              el ISR en el sitio; sin él, ese «Calcular» se
-#                              detiene. Es el único producto de la raíz de
-#                              master/ que no es .dta, así que la regla 5 no lo
+#                              detiene. No es .dta, así que la regla 5 no lo
 #                              cubre. Desde el 29-dic-2026; método aprobado por
 #                              Ricardo Cantú el 28-dic-2026. También está en
 #                              MOTOR_LECTURAS_VPS (Gate 5-remoto).
+#   5c. /iva-cociente.do       lo mismo para el submódulo IVA: lo escribe SIM.do
+#                              §4.5b y lo lee IVA_Mod.do. Desde el 1-ene-2027;
+#                              misma decisión. Con isr-cocientes.do, los únicos
+#                              productos de la raíz de master/ que no son .dta.
 #   6. *                       catch-all: nada más viaja, y protege del
 #                              --delete lo excluido en el receptor (los años
 #                              viejos ya subidos NO se borran: para eso está
@@ -813,6 +819,7 @@ RSYNC_MASTER_OPTS=(
     --exclude='/perfiles*.dta'
     --include='/*.dta'
     --include='/isr-cocientes.do'
+    --include='/iva-cociente.do'
     --exclude='*'
 )
 [[ $DRY_RUN -eq 1 ]] && RSYNC_MASTER_OPTS+=(--dry-run)
@@ -1160,6 +1167,7 @@ MOTOR_LECTURAS_VPS=(
     "master/${WEB_MASTER_YEAR}/households.dta"       # insumo del sello
     "master/${WEB_MASTER_YEAR}/cuadratura.do"        # Web.Stata.do §7.3: Cuad*PIB para output.do CUADRATURA (v8.15.1; producto de Households.do §9.1)
     "master/isr-cocientes.do"                        # ISR_Mod.do: cocientes de la regla de tres (29-dic-2026; producto de SIM.do §4.4b; viaja por la regla 5b de la Fase 3b)
+    "master/iva-cociente.do"                         # IVA_Mod.do: cociente de la regla de tres (1-ene-2027; producto de SIM.do §4.5b; viaja por la regla 5c de la Fase 3b)
     "users/ricardo/cache/sello.txt"                  # Fase 3b-bis: cache de lo invariante
     "users/ricardo/bootstraps/${_B_WEB}"             # Fase 3b-bis: *RECprom (insumos del sello)
     # users/ciepmx/… (Fase 3b-ter): las entradas del manifiesto derivado se añaden abajo, una por archivo
