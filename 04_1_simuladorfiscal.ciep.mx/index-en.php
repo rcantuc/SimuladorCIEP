@@ -3188,9 +3188,9 @@ if ($deployed_version !== "") {
           <td>
           <p class="p1">Illness and maternity, insured</p>
           </td>
-          <td class=" "><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS0">−</button><input type="text" id="CSSIMSS0" name="CSSIMSS0" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS0">+</button></div></td>
-          <td class="ISRCUFIb"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS1">−</button><input type="text" id="CSSIMSS1" name="CSSIMSS1" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS1">+</button></div></td>
-          <td class="numeros"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS2">−</button><input type="text" id="CSSIMSS2" name="CSSIMSS2" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS2">+</button></div></td>
+          <td class=" "><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS0">−</button><input type="text" id="CSSIMSS0" name="CSSIMSS0" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS0">+</button></div><small class="d-block text-center">average</small></td>
+          <td class="ISRCUFIb"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS1">−</button><input type="text" id="CSSIMSS1" name="CSSIMSS1" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS1">+</button></div><small class="d-block text-center">average</small></td>
+          <td class="numeros"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS2">−</button><input type="text" id="CSSIMSS2" name="CSSIMSS2" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS2">+</button></div><small class="d-block text-center">average</small></td>
           </tr>
           <tr>
           <td>
@@ -3228,7 +3228,7 @@ if ($deployed_version !== "") {
           <td>
           <p class="p1"><span>Retirement, old age unemployment and old age<br><br></span></p>
           </td>
-          <td class=" "><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS15">−</button><input type="text" id="CSSIMSS15" name="CSSIMSS15" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS15">+</button></div></td>
+          <td class=" "><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS15">−</button><input type="text" id="CSSIMSS15" name="CSSIMSS15" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS15">+</button></div><small class="d-block text-center">average</small></td>
           <td class="ISRCUFIb"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS16">−</button><input type="text" id="CSSIMSS16" name="CSSIMSS16" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS16">+</button></div></td>
           <td class="numeros"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS17">−</button><input type="text" id="CSSIMSS17" name="CSSIMSS17" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS17">+</button></div></td>
           </tr>
@@ -3240,11 +3240,11 @@ if ($deployed_version !== "") {
           </tr>
           <tr>
           <td>
-          <p class="p1"><span>Social contribution -- up to 15 UMA --</span></p>
+          <p class="p1"><span>Social contribution -- up to 4 UMA --</span></p>
           </td>
           <td class=" "><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS18">−</button><input type="text" id="CSSIMSS18" name="CSSIMSS18" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS18">+</button></div></td>
           <td class="ISRCUFIb"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS19">−</button><input type="text" id="CSSIMSS19" name="CSSIMSS19" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS19">+</button></div></td>
-          <td class="numeros"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS20">−</button><input type="text" id="CSSIMSS20" name="CSSIMSS20" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS20">+</button></div></td>
+          <td class="numeros"><div class="macro-control"><button type="button" class="btn-macro btn-down" data-target="CSSIMSS20">−</button><input type="text" id="CSSIMSS20" name="CSSIMSS20" class="CSSIMSS macro-value" value="0.00" /><button type="button" class="btn-macro btn-up" data-target="CSSIMSS20">+</button></div><small class="d-block text-center">average</small></td>
           </tr>
           </tbody>
           </table>
