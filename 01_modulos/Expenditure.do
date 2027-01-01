@@ -118,6 +118,16 @@
 ****                               Por qué: el IEPS sirve aquí para estimar quién lo paga, no para llegar a lo recaudado con la ley. Con un solo
 ****                               total, cada producto pesaba según lo que capta la encuesta.
 ****                               Dónde se usa: ieps_producto, que leen PerfilesSim.do §6 y NTA.do §4 con ieps_relativo = producto.
+****   Rubros y factor del IVA     decisión de Ricardo Cantú del 1-ene-2027; cambió el 1-ene-2027.
+****                               Qué hace: cada clave de la encuesta va al rubro donde cuentas nacionales la cuenta, con el puente de
+****                               05_scripts/enigh-rubros.csv (§2.0a y §2.11); sale de la base lo que no es consumo (§2.9b), y el gasto del IVA llega a
+****                               cuentas nacionales con el factor de su rubro, no con el promedio (§3.0).
+****                               Por qué: las claves de 2024 caían en el rubro de la clave de 2018 con el mismo número, y el IVA cobraba de más
+****                               donde la encuesta capta bien el gasto.
+****                               SUPUESTO: los servicios financieros no pagan IVA. El IVA de ley es un piso; §5.3 imprime el techo.
+****                               Comida preparada (A198-A202): se queda en Alimentos. La encuesta ya registra en restaurantes más gasto que el INEGI.
+****                               Dónde se usa: el consumo por rubro (§4), que leen Households.do y NTA.do; el IVA (§5) y la informalidad que lee
+****                               SIM.do §4.2. El IEPS conserva su método y el factor promedio (§6).
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -258,6 +268,17 @@ noisily _log modulo "Expenditure  ·  gasto de los hogares, ENIGH `anioenigh'" r
 SCN, anio(`anioenigh') nographs
 local PIB = scalar(PIB)
 local ConHog = scalar(ConHog)
+* Servicios financieros, dentro de Bienes y servicios diversos (DiveT). SCN.ado no los deja como escalar y se leen de su base.
+*   Qué significa: consumo de hogares e ISFLSH en servicios financieros (BIE, serie 724656), pesos del año de la encuesta.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: el factor del IVA (§3.0) y su techo (§5.3). *
+preserve
+use anio ServF using "${SIMROOT}/master/SCN.dta" if anio == `anioenigh', clear
+local ServF = cond(_N == 1, ServF[1], .)
+restore
+if !(`ServF' > 0 & `ServF' < scalar(DiveT)) {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §1.1: master/SCN.dta no trae los servicios financieros de `anioenigh'; sin ellos no hay factor del IVA y el módulo se detiene") ref("BIE") rojo
+	exit 459
+}
 
 
 ** 1.2 SHCP: Datos Abiertos **
@@ -297,15 +318,73 @@ local pobtotNacional = r(StatTotal)[1,1]
 ***  2. DATOS MICROECONóMICOS  ***
 ***                            ***
 **********************************
+** 2.0a. Puente de claves a rubros de cuentas nacionales **
+* Qué hace: lee de 05_scripts/enigh-rubros.csv las claves cuyo rubro corrige §2.11, con el rubro que les da hoy la letra y el número de la clave y el
+*   que les toca. Solo toma los renglones del catálogo de la encuesta: 2024, o 2016 para las de 2014 a 2022 (FLAG 47).
+* Por qué: §2.11 clasifica por la letra de la clave de 2018, y 206 claves de 2024 caían en un rubro que no es el suyo: la limpieza y los textiles
+*   del hogar, en Diversos; el mantenimiento de la vivienda, en Artículos para el hogar. Cada rubro tiene su propio factor a cuentas
+*   nacionales, así que el rubro decide con cuál se multiplica el gasto. Las seis de comida preparada no se mueven: se quedan en Alimentos.
+* Qué lo detiene: que falte el archivo, que no traiga el catálogo de la encuesta, una clave repetida o un rubro que no existe. No se usa el
+*   puente de otro catálogo: las claves de 2016 y las de 2024 no son las mismas.
+* Encuestas de 2016 a 2022: usan el puente del catálogo de 2016, que es el suyo. Con la base completa de cada una, toda clave con gasto está en el
+*   catálogo, ningún registro queda sin rubro y el IVA cierra con el consumo. Lo que su catálogo no separa se queda donde estaba: los servicios
+*   financieros van en «Otros gastos diversos», N010. La de 2014 usa el mismo catálogo y no se probó.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §2.9a-quater y §2.11. *
+local rubros "Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT"		// en el orden de la etiqueta categ de §2.11
+local f_puente "${SIMROOT}/05_scripts/enigh-rubros.csv"
+capture confirm file "`f_puente'"
+if _rc != 0 {
+	capture findfile enigh-rubros.csv
+	if _rc != 0 {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.0a: falta 05_scripts/enigh-rubros.csv; sin él no hay rubros y el módulo se detiene") ref("Expenditure.do §2.0a") rojo
+		exit 601
+	}
+	local f_puente "`r(fn)'"
+}
+quietly checksum "`f_puente'"
+local sello_puente = strtrim(string(r(checksum), "%20.0f"))		// va en la marca de §2.0: si el archivo cambia, las bases guardadas se rehacen
+import delimited using "`f_puente'", delimiters(";") varnames(nonames) stringcols(_all) encoding("UTF-8") clear
+quietly count if v1 == "catalogo" & v2 == "clave" & v4 == "anterior" & v5 == "nuevo"
+local puente_cols = r(N)
+quietly keep if v1 == "`aniocat'"
+if `puente_cols' != 1 | _N == 0 {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.0a: enigh-rubros.csv no trae las claves del catálogo `aniocat', que usa la ENIGH `anioenigh'; el módulo se detiene y no usa las de otro año") ref("Expenditure.do §2.0a") rojo
+	exit 459
+}
+g str12 clave = v2		// con los renglones de comentario, import lee la columna como strL, y merge no acepta strL en la llave
+rename (v4 v5) (anterior nuevo)
+g byte puente_de = .
+g byte puente_a = .
+local i = 0
+foreach k of local rubros {
+	local ++i
+	quietly replace puente_de = `i' if anterior == "`k'"
+	quietly replace puente_a = `i' if nuevo == "`k'"
+}
+quietly replace puente_a = 0 if nuevo == "Fuera"				// no es consumo: §2.9b
+quietly replace puente_a = -1 if nuevo == "Financiero"			// servicio financiero: sigue en Diversos y no entra en la base del IVA, §3.0
+quietly count if clave == "" | puente_de == . | puente_a == . | puente_a == puente_de
+local puente_malas = r(N)
+quietly duplicates report clave
+if `puente_malas' > 0 | r(unique_value) != _N {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.0a: enigh-rubros.csv trae claves repetidas o rubros que no existen en el catálogo `aniocat'; el módulo se detiene") ref("Expenditure.do §2.0a") rojo
+	exit 459
+}
+local puente_n = _N
+keep clave puente_de puente_a
+tempfile puente
+quietly save `puente'
+
 ** 2.0. Vigencia de los archivos guardados **
-* Qué hace: preconsumption.dta y consumption_*_pc.dta se reutilizan solo si llevan la marca de la regla de cantidades de §2.16 y de las
-*   categorías del IEPS de §2.13; si no, se rehacen.
+* Qué hace: preconsumption.dta y consumption_*_pc.dta se reutilizan solo si llevan la marca de la regla de cantidades de §2.16, de las
+*   categorías del IEPS de §2.13 y del puente de rubros de §2.0a, con el sello de su archivo; si no, se rehacen.
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * La clasificación del IVA (§2.12) lleva su propia marca, regla_iva, que es regla_cant y algo más. Un cambio del IVA rehace preconsumption.dta y
 *   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
-* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026"
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. El puente, 1-ene-2027; decisión de Ricardo Cantú
+*   del 1-ene-2027. Dónde se usa: aquí y en §3. *
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026; puente de rubros `sello_puente', sin lo que no es consumo, 1-ene-2027"
 local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, juegos exentos, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
@@ -516,6 +595,19 @@ if !`pre_vigente' {
 		replace iva_2024 = 12 if clave == "094700"
 	}
 
+	** 2.9a-quater Puente de rubros, con la clave del propio año **
+	* Qué hace: une a cada registro el rubro de §2.0a. Se hace aquí porque la línea siguiente suelta la clave de 2024.
+	* Qué lo detiene: una clave con gasto que no está en el catálogo de la encuesta. Sin su descripción no se sabe a qué rubro va.
+	* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §2.9b y §2.11. *
+	merge m:1 clave using `puente', keep(master match) keepusing(puente_de puente_a) nogen
+	quietly count if descripcion == "" & gasto_anual > 0 & gasto_anual < .
+	if r(N) > 0 {
+		local sin_cat = r(N)
+		quietly levelsof clave if descripcion == "" & gasto_anual > 0 & gasto_anual < ., local(claves_sin) clean
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.9a-quater: `sin_cat' registros con gasto de la ENIGH `anioenigh' no están en el catálogo `aniocat': `claves_sin'. El módulo se detiene") ref("enigh-rubros.csv") rojo
+		exit 459
+	}
+
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
 
 	** 2.9b Lo que la ENIGH registra y el SCN no cuenta como P.3 de los hogares (8.16b; CUAD-1 §8 bis fichas 5 y 6, FLAG 33; firma §B) **
@@ -528,8 +620,25 @@ if !`pre_vigente' {
 	if `anioenigh' >= 2024 & _rc == 0 g byte exp_tarjeta = substr(clave_2018, 1, 2) == "TB"
 	else g byte exp_tarjeta = substr(clave, 1, 2) == "TB"
 	g byte exp_g2 = tipo_gasto == "G2"
+	* Lo que no es consumo, marcado «Fuera» en enigh-rubros.csv (§2.0a).
+	*   Qué hace: saca la construcción y ampliación de la vivienda; las ayudas a parientes y a otros, los donativos, las indemnizaciones y las
+	*     contribuciones para obras públicas; las pérdidas y robos; los pagos financieros y la compra de activos, y los pagos con tarjeta TR01 a TR15.
+	*   Por qué: cuentas nacionales no los cuenta en el consumo de los hogares, y aquí se multiplicaban por el factor de un rubro y pagaban IVA. Los TR
+	*     son pagos de tarjeta, como los TB; no salían porque la línea de arriba solo busca TB.
+	*   Los donativos siguen siendo deducibles: deduc_fuera guarda las deducciones del ISR de estos renglones y §2.19 las regresa a deducciones.dta.
+	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027.
+	*   Dónde se usa: la base de §3, §4 y §5. Los montos, escalares ExpConstruccion, ExpTransferencias y ExpTarjetasTR, van a la nota del cuadro de §4.
+	*   Las cuentas de transferencias no cambian: NTA.do lee ayudas y donativos de la encuesta, no de esta base. *
+	g byte exp_fuera = puente_a == 0 & !exp_tarjeta & !exp_g2
+	tempfile deduc_fuera
 	preserve
-	keep if exp_tarjeta | exp_g2
+	keep if exp_fuera
+	collapse (sum) deduc_*, by(folioviv foliohog numren)
+	save `deduc_fuera'
+	restore
+	preserve
+	keep if exp_tarjeta | exp_g2 | exp_fuera
+	g byte exp_clase = cond(substr(clave, 1, 2) == "TR", 1, cond(substr(clave, 1, 1) == "K", 2, 3)) if exp_fuera
 	drop factor
 	merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
 	capture rename factor_hog factor
@@ -537,13 +646,21 @@ if !`pre_vigente' {
 	local exp_tarjetas = r(StatTotal)[1,1]
 	tabstat gasto_anual if exp_g2 [aw=factor], stat(sum) save
 	local exp_g2 = r(StatTotal)[1,1]
+	forvalues j = 1/3 {
+		quietly summarize gasto_anual [aw=factor] if exp_clase == `j', meanonly
+		local exp_c`j' = r(sum)
+	}
 	restore
 	escalar mxn ExpTarjetas = `exp_tarjetas'
 	escalar mxn ExpRegalosG2 = `exp_g2'
+	escalar mxn ExpTarjetasTR = `exp_c1'
+	escalar mxn ExpConstruccion = `exp_c2'
+	escalar mxn ExpTransferencias = `exp_c3'
+	noisily _log aviso, tipo(Nota) texto("fuera del consumo, bn: construcción `=strtrim(string(`exp_c2'/1e9, "%12.3fc"))'; ayudas y finanzas `=strtrim(string(`exp_c3'/1e9, "%12.3fc"))'; tarjetas TR `=strtrim(string(`exp_c1'/1e9, "%12.3fc"))'") ref("§2.9b")
 	noisily _log aviso, tipo(FLAG) num(33) texto("gasto con tarjeta TB01-TB16 fuera de la base del consumo: `=strtrim(string(`exp_tarjetas'/1e9, "%12.3fc"))' bn MXN `anioenigh', flujo financiero") ref("CUAD-1 §8 bis")
 	noisily _log aviso, tipo(Nota) texto("regalos otorgados G2 fuera de la base: `=strtrim(string(`exp_g2'/1e9, "%12.3fc"))' bn; el consumo se cuenta en quien lo recibe, G5") ref("CUAD-1 ficha 5")
-	drop if exp_tarjeta | exp_g2
-	drop exp_tarjeta exp_g2
+	drop if exp_tarjeta | exp_g2 | exp_fuera
+	drop exp_tarjeta exp_g2 exp_fuera
 
 	egen proporcion = rowmean(va1 va2 va3 va4 va5 va6)
 
@@ -663,6 +780,27 @@ if !`pre_vigente' {
 	noisily _log aviso, tipo(Nota) texto("predial R004 `=strtrim(string(`exp_predial'/1e9, "%12.3fc"))' y tenencia R012 `=strtrim(string(`exp_tenencia'/1e9, "%12.3fc"))' bn fuera del consumo: D.59, viven en OTROSK de la LIF") ref("CUAD-1 ficha 6")
 	drop if exp_d59
 	drop exp_d59
+
+	* Puente de rubros (§2.0a).
+	*   Qué hace: la clave que está en enigh-rubros.csv toma el rubro del archivo; las demás conservan el de arriba. Antes comprueba que el rubro de
+	*     arriba sea el que el archivo llama «anterior»; si no, el archivo ya no corresponde a este código y el módulo se detiene.
+	*   Por qué: con el rubro equivocado, el gasto se multiplica por el factor de otro rubro.
+	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027.
+	*   Dónde se usa: los 19 gas_pc_ de §3 y §4, que leen Households.do, NTA.do, TasasEfectivasMicro.ado y los Sankeys; y el factor del IVA, §3.0. *
+	quietly count if puente_a < . & puente_de != categ
+	if r(N) > 0 {
+		local mal_puente = r(N)
+		quietly levelsof clave if puente_a < . & puente_de != categ, local(claves_mal) clean
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.11: en `mal_puente' registros el rubro anterior de enigh-rubros.csv no es el de este código: `claves_mal'. El módulo se detiene") ref("enigh-rubros.csv") rojo
+		exit 459
+	}
+	quietly count if inrange(puente_a, 1, 19)
+	local puente_reg = r(N)
+	quietly summarize gasto_anual [aw=factor] if inrange(puente_a, 1, 19), meanonly
+	noisily _log linea "Puente de rubros, catálogo `aniocat': `puente_n' claves; cambian `=strtrim(string(`puente_reg', "%12.0fc"))' registros, `=strtrim(string(r(sum)/1e9, "%12.3fc"))' bn de la encuesta"
+	replace categ = puente_a if inrange(puente_a, 1, 19)
+	g byte financiero = puente_a == -1
+	drop puente_de puente_a
 
 	label define categ2 1 "Alimentos" /// Alimentos
 		2 "Bebidas no alcohólicas" /// Bebidas no alcohólicas
@@ -928,7 +1066,7 @@ if !`pre_vigente' {
 	noisily _log cuadro print, titulo("Cantidad anual de los productos con cuota de IEPS, antes de cuentas nacionales") unidad("pesos de `anioenigh' por unidad; millones de unidades") ref("Expenditure.do §2.16")
 	drop gasto_reg precio_reg precio_prod
 }
-else use letra num categ_iva categ_ieps cantidad gasto_anual using "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
+else use letra num categ categ_iva categ_ieps financiero cantidad gasto_anual factor using "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 
 
 ** 2.17. Prueba: la cantidad de los productos con cuota no es un número de compras **
@@ -972,6 +1110,18 @@ foreach k of numlist 1/10 13/19 {
 	local ivade_`ieps_k' = strtoname("`: label categ_iva `ivas''")
 }
 
+** 2.17c. Gasto de la encuesta por rubro **
+* Qué hace: suma el gasto de la encuesta de cada rubro, en pesos del año, y el de los servicios financieros. Corre sobre la base nueva o la guardada.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §3.0. *
+local i = 0
+foreach k of local rubros {
+	local ++i
+	quietly summarize gasto_anual [aw=factor] if categ == `i', meanonly
+	local gasto_`k' = r(sum)
+}
+quietly summarize gasto_anual [aw=factor] if financiero, meanonly
+local gasto_fin = r(sum)
+
 if !`pre_vigente' {
 
 	** 2.18. Guardar pre-base **
@@ -985,6 +1135,7 @@ if !`pre_vigente' {
 
 	** 2.19. Deducciones personales del ISR **
 	collapse (sum) deduc_*, by(folioviv foliohog numren)
+	append using `deduc_fuera'		// las de los renglones que §2.9b sacó del consumo: los donativos (1-ene-2027)
 	replace numren = "01"
 	collapse (sum) deduc_*, by(folioviv foliohog numren)
 
@@ -1001,17 +1152,73 @@ if !`pre_vigente' {
 ***  3. Integración consumo de hogares + individuos  ***
 ***                                                  ***
 ********************************************************
+** 3.0. Factor a cuentas nacionales por rubro, para el IVA **
+* Qué hace: FIVA guarda, por rubro, cuántas veces cabe el gasto de la encuesta en el de cuentas nacionales: serie del BIE × TTp3 / gasto de la
+*   encuesta. Es el mismo factor que §4.1 aplica al consumo. §3.1 y §3.2 lo aplican a cada registro antes de sumar por categoría del IVA, porque una
+*   categoría junta varios rubros.
+* Por qué: el IVA usaba el factor promedio de todo el consumo, 2.44 en 2024, y el consumo, uno por rubro. Con el promedio, a lo que la encuesta capta
+*   bien, como restaurantes y colegiaturas, se le cobraba IVA de más, y a lo que capta poco, como el transporte, de menos.
+* Diversos: su factor sale sin los servicios financieros, ni en cuentas nacionales ni en la encuesta. Son más de la mitad del rubro en cuentas
+*   nacionales y la encuesta casi no los capta; con ellos, el jabón y los seguros cargarían un consumo que no es suyo. En el consumo no cambian: siguen
+*   dentro de Diversos y el consumo cierra igual.
+* SUPUESTO: los servicios financieros no pagan IVA. Están exentos los intereses de créditos y algunas comisiones (LIVA, artículo 15, fracción X), pero
+*   otras comisiones sí pagan, y no hay dato para separarlas. El IVA de ley de §5 es por eso un piso. §5.3 imprime el techo: si todos pagaran la
+*   tasa general.
+* Límite: antes de 2024 los servicios financieros no tienen clave propia en la encuesta; van en «Otros gastos diversos», N010, y se quedan en la base.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Hasta entonces, el factor promedio en §5.1.
+* Dónde se usa: consumption_categ_iva_pc.dta, y de ahí §5, categ_iva.dta y el submódulo IVA del sitio. El IEPS conserva el factor promedio (§6.1).
+* TTp3: razón del consumo del sector hogares entre el de hogares e ISFLSH (consumo_ancla = p3_s14; §4.1). Se calcula aquí desde el 1-ene-2027; antes en §4.1. *
+local ConHogS14 = .
+local ConISFLSH = .
+capture local ConHogS14 = scalar(ConHogS14)
+capture local ConISFLSH = scalar(ConISFLSH)
+local ComprasN = scalar(ComprasN)
+scalar TTp3 = 1
+if "$consumo_ancla" == "p3_s14" {
+	if `ConHogS14' == . {
+		noisily _log aviso, tipo(FLAG) texto("Expenditure: SCN no dejó ConHogS14 (P.3 S.14 de CSI_115); el consumo queda anclado a ConHog BIE (conhog)") ref("CUAD-1 §4.0") rojo
+		global consumo_ancla "conhog"
+	}
+	else scalar TTp3 = (`ConHogS14' - `ComprasN')/`ConHog'
+}
+matrix FIVA = J(19, 1, .)
+matrix rownames FIVA = `rubros'
+local marca_fiva ""
+local i = 0
+foreach k of local rubros {
+	local ++i
+	local ancla_iva = scalar(`k')
+	local base_iva = `gasto_`k''
+	if "`k'" == "DiveT" {
+		local ancla_iva = `ancla_iva' - `ServF'
+		local base_iva = `base_iva' - `gasto_fin'
+	}
+	matrix FIVA[`i', 1] = `ancla_iva'/`base_iva'*scalar(TTp3)
+	if !(FIVA[`i', 1] > 0 & FIVA[`i', 1] < .) {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §3.0: `k' no tiene gasto en la encuesta o serie en cuentas nacionales; no hay factor y el módulo se detiene") ref("Expenditure.do §3.0") rojo
+		exit 459
+	}
+	local marca_fiva "`marca_fiva' `=strtrim(string(FIVA[`i', 1], "%12.8f"))'"		// ocho decimales: el orden de la suma mueve los últimos
+}
+
 foreach categ in categ categ_iva categ_ieps {
 	capture use "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta" in 1, clear
 	local pc_vigente = (_rc == 0) & `pre_cant'
 	local regla_esta "`regla_cant'"
-	if "`categ'" == "categ_iva" local regla_esta "`regla_iva'"		// solo este archivo depende de la clasificación del IVA (§2.0)
+	* Solo este archivo depende de la clasificación del IVA (§2.0) y, desde el 1-ene-2027, de los factores: si cambia cuentas nacionales, se rehace *
+	if "`categ'" == "categ_iva" local regla_esta "`regla_iva'; factor por rubro:`marca_fiva'"
 	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_esta'")
 	if !`pc_vigente' {
 
 		** 3.1 Consumo de los individuos **
 		use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 		drop if gasto_anual == 0 | numren == ""
+		if "`categ'" == "categ_iva" {		// a cuentas nacionales, por rubro y sin servicios financieros (§3.0)
+			drop if financiero
+			recast double gasto_anual cantidad
+			replace gasto_anual = gasto_anual*FIVA[categ, 1]
+			replace cantidad = cantidad*FIVA[categ, 1]
+		}
 		collapse (sum) gas_ind=gasto_anual cant_ind=cantidad (mean) prop=proporcion, by(folioviv foliohog numren `categ')
 
 		decode `categ', gen(categs)
@@ -1043,6 +1250,12 @@ foreach categ in categ categ_iva categ_ieps {
 		** 3.2 Consumo de los hogares **
 		use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta", clear
 		drop if gasto_anual == 0 | numren != ""
+		if "`categ'" == "categ_iva" {		// igual que en 3.1
+			drop if financiero
+			recast double gasto_anual cantidad
+			replace gasto_anual = gasto_anual*FIVA[categ, 1]
+			replace cantidad = cantidad*FIVA[categ, 1]
+		}
 		collapse (sum) gas_hog=gasto_anual cant_hog=cantidad (mean) prop=proporcion, by(folioviv foliohog `categ')
 
 		decode `categ', gen(categs)
@@ -1472,20 +1685,7 @@ local serie_DiveT 724650
 ** 4.1. Factores de escala **
 * 8.16b (consumo_ancla = p3_s14; CUAD-1 §4 y §7): los 19 TT<k> conservan los relativos del BIE y UN factor TTp3 = (P.3 S.14 − compras netas) / ConHog
 * reancla el total al sector hogares: Σ gas_pc_* + compras netas (ComprasN, BIE 724777, repartidas ∝ gasto en Households §12) = P.3 S.14 al peso.
-* ConHog − P.3 S.14 − P.3 S.15 + compras netas = vintage BIE−CSI del consumo de residentes (fila de sector, CUAD-2). *
-local ConHogS14 = .
-local ConISFLSH = .
-capture local ConHogS14 = scalar(ConHogS14)
-capture local ConISFLSH = scalar(ConISFLSH)
-local ComprasN = scalar(ComprasN)
-scalar TTp3 = 1
-if "$consumo_ancla" == "p3_s14" {
-	if `ConHogS14' == . {
-		noisily _log aviso, tipo(FLAG) texto("Expenditure: SCN no dejó ConHogS14 (P.3 S.14 de CSI_115); el consumo queda anclado a ConHog BIE (conhog)") ref("CUAD-1 §4.0") rojo
-		global consumo_ancla "conhog"
-	}
-	else scalar TTp3 = (`ConHogS14' - `ComprasN')/`ConHog'
-}
+* ConHog − P.3 S.14 − P.3 S.15 + compras netas = vintage BIE−CSI del consumo de residentes (fila de sector, CUAD-2). TTp3 se calcula en §3.0. *
 scalar MMTot = 0
 foreach k in Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT {
 	scalar TT`k' = (M`k'/``k'')^(-1)
@@ -1504,7 +1704,7 @@ escalar pctpib EETotPIB = MMTot/`PIB'*100
 scalar EETotPC = MMTot/`pobtotNacional'
 escalar pct TTConHog = (MTot/`ConHog')^(-1)
 escalar pct TTp3 = scalar(TTp3)
-scalar ConsAncla = MMTot			// Σ gas_pc_* anclado (ConHog × TTp3): la base a la que §5 y §6 reescalan el micro del IVA y del IEPS
+scalar ConsAncla = MMTot			// Σ gas_pc_* anclado (ConHog × TTp3): la base a la que §6 reescala el micro del IEPS, y contra la que §5.1 comprueba la del IVA
 if "$consumo_ancla" == "p3_s14" {
 	escalar mxn ExpCprivS14 = MMTot + `ComprasN'
 	escalar mxn ExpVintageCons = `ConHog' + `ComprasN' - `ConHogS14' - `ConISFLSH'
@@ -1515,9 +1715,9 @@ local nota_fuera ""
 capture confirm scalar ExpTarjetas
 * log legible: la expansión `: di scalar(Exp*)' ocurre antes de evaluar el if de la misma línea e imprimía «ExpTarjetas not found» (x4) en la ruta con cache; con llaves solo se expande si existen *
 if _rc == 0 {
-	local nota_fuera "Fuera de la base del consumo (8.16b): gasto con tarjeta TB01-TB16 `: di %14.3fc scalar(ExpTarjetas)/1e9' (flujo financiero, FLAG 33); regalos otorgados G2 `: di %14.3fc scalar(ExpRegalosG2)/1e9' (el consumo se cuenta en quien recibe, G5); predial R004 `: di %14.3fc scalar(ExpPredialD59)/1e9' y tenencia R012 `: di %14.3fc scalar(ExpTenenciaD59)/1e9' (D.59, en OTROSK de la LIF). MXN `anioenigh', miles de millones"
+	local nota_fuera "Fuera de la base del consumo (8.16b): gasto con tarjeta TB01-TB16 `: di %14.3fc scalar(ExpTarjetas)/1e9' (flujo financiero, FLAG 33); regalos otorgados G2 `: di %14.3fc scalar(ExpRegalosG2)/1e9' (el consumo se cuenta en quien recibe, G5); predial R004 `: di %14.3fc scalar(ExpPredialD59)/1e9' y tenencia R012 `: di %14.3fc scalar(ExpTenenciaD59)/1e9' (D.59, en OTROSK de la LIF). Desde el 1-ene-2027: construcción y ampliación de vivienda `: di %14.3fc scalar(ExpConstruccion)/1e9'; ayudas, donativos, pérdidas y pagos financieros `: di %14.3fc scalar(ExpTransferencias)/1e9'; pagos con tarjeta TR01-TR15 `: di %14.3fc scalar(ExpTarjetasTR)/1e9'. MXN `anioenigh', miles de millones"
 }
-else local nota_fuera "Base del consumo con la cache consumption_*_pc.dta ya construida: gasto con tarjeta (FLAG 33), regalos G2 y predial/tenencia (D.59) fuera desde 8.16b; los montos se imprimen al reconstruir preconsumption.dta"
+else local nota_fuera "Base del consumo con la cache consumption_*_pc.dta ya construida: gasto con tarjeta (FLAG 33), regalos G2 y predial/tenencia (D.59) fuera desde 8.16b, y construcción, transferencias, pagos financieros y tarjetas TR desde el 1-ene-2027; los montos se imprimen al reconstruir preconsumption.dta"
 _tabla_anclas clear
 foreach k in Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT {
 	_tabla_anclas add, codigo(`serie_`k'') sector("S.14+S.15") fuente("BIE `serie_`k'' · asset") valor(``k'') variable(gas_pc_`k') motor(M`k') gini(gini`k')
@@ -1581,9 +1781,38 @@ drop *_hog* *_ind*
 reshape long gas_pc_ cant_pc_ prop, i(folioviv foliohog numren) j(categs) string
 
 
-** 5.1. Cálculo de precios (8.16b: la base micro se reescala al consumo anclado de §4.1, ConsAncla = ConHog × TTp3) **
-replace gas_pc_ = gas_pc_*scalar(ConsAncla)/MTot
-replace cant_pc_ = cant_pc_*scalar(ConsAncla)/MTot
+** 5.1. La base ya viene en cuentas nacionales, con un factor por rubro (§3.0) **
+* Qué hace: comprueba que el gasto de la base del IVA más los servicios financieros sume el consumo anclado de §4.1, y que el factor de cada rubro sea el
+*   del consumo, salvo en Diversos. Si no, el módulo se detiene. Imprime los factores.
+* Por qué: aquí se multiplicaba todo el gasto por un solo factor, el promedio. Ahora los dos caminos, el del consumo y el del IVA, llegan por separado y
+*   tienen que dar lo mismo.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §5.2 y categ_iva.dta. *
+quietly summarize gas_pc_ [aw=factor], meanonly
+local base_iva = r(sum)
+local fin_ancla = `ServF'*scalar(TTp3)
+noisily _log gate, texto("Σ gasto del IVA + servicios financieros = consumo anclado") a(`=`base_iva' + `fin_ancla'') b(`=scalar(ConsAncla)')
+local fiva_difiere = 0
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Rubro") flex
+noisily _log cuadro col, titulo("Encuesta") fmt(%10.3fc)
+noisily _log cuadro col, titulo("Cuentas nacionales") fmt(%10.3fc)
+noisily _log cuadro col, titulo("Factor consumo") fmt(%8.4f)
+noisily _log cuadro col, titulo("Factor IVA") fmt(%8.4f)
+local nombres `""Alimentos" "Bebidas no alcohólicas" "Bebidas alcohólicas" "Tabaco" "Prendas de vestir" "Calzado" "Alquileres y vivienda" "Agua" "Electricidad" "Artículos para el hogar" "Salud" "Adquisición de vehículos" "Transporte personal" "Servicios de transporte" "Comunicaciones" "Recreación y cultura" "Educación" "Restaurantes y hoteles" "Otros diversos""'		// en el orden de rubros (§2.0a)
+foreach k of local rubros {
+	local i : list posof "`k'" in rubros
+	local nombre : word `i' of `nombres'
+	local f_cons = scalar(TT`k')*scalar(TTp3)
+	if "`k'" != "DiveT" & reldif(`f_cons', FIVA[`i', 1]) > 1e-9 local ++fiva_difiere
+	noisily _log cuadro fila "`nombre'" "`gasto_`k''/1e9" "scalar(MM`k')/1e9" "`f_cons'" "FIVA[`i', 1]"
+}
+noisily _log cuadro fila "(=) Consumo" "scalar(MTot)/1e9" "scalar(ConsAncla)/1e9" "scalar(ConsAncla)/scalar(MTot)" "—", sep negrita
+noisily _log cuadro nota "Otros diversos: el factor del IVA sale sin los servicios financieros, `=strtrim(string(`fin_ancla'/1e9, "%12.3fc"))' en cuentas nacionales y `=strtrim(string(`gasto_fin'/1e9, "%12.3fc"))' en la encuesta. Se supone que no pagan IVA."
+noisily _log cuadro print, titulo("Factor a cuentas nacionales por rubro: consumo e IVA") unidad("miles de millones de pesos de `anioenigh'; factor = cuentas nacionales / encuesta") ref("Expenditure.do §3.0")
+if `fiva_difiere' > 0 | reldif(`base_iva' + `fin_ancla', scalar(ConsAncla)) > 1e-9 {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §5.1: la base del IVA no cierra con el consumo, o `fiva_difiere' rubros llevan otro factor; el módulo se detiene") ref("Expenditure.do §3.0") rojo
+	exit 459
+}
 * precio es informativo: queda vacío en las categorías sin cantidad en la ENIGH. IVACategorias.ado calcula el IVA con gas_pc_ (30-dic-2026) *
 g precio = gas_pc_/cant_pc_
 tabstat precio gas_pc_ cant_pc_ [aw=factor], f(%20.0fc) by(categs)
@@ -1614,6 +1843,11 @@ noisily _log cuadro col, titulo("ENIGH") fmt(%7.3f)
 noisily _log cuadro col, titulo("Macro") fmt(%7.3f)
 noisily _log cuadro col, titulo("Informalidad %") fmt(%7.1f)
 noisily _log cuadro fila "IVA micro, Σ por categoría" "giniIVA" "scalar(IVAHHSPIB)" "scalar(IVASCNPIB)" "scalar(DifIVA)"
+* Piso y techo por los servicios financieros (§3.0). El techo supone que todos pagan la tasa general; no entra en ninguna otra cuenta.
+*   1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. *
+local iva_ley_mxn = scalar(IVAHHSPIB)/100*`PIB'
+local iva_fin = `fin_ancla'*IVAT[1,1]/100/(1 + IVAT[1,1]/100)
+noisily _log cuadro nota "Piso: se supone que los servicios financieros no pagan IVA. Con ellos a la tasa general, el IVA de ley subiría `=strtrim(string(`iva_fin'/1e9, "%12.3fc"))' miles de millones de pesos, `=strtrim(string(`iva_fin'/`PIB'*100, "%7.3f"))' % del PIB, y la informalidad sería `=strtrim(string((1 - `IVA'/(`iva_ley_mxn' + `iva_fin'))*100, "%7.1f"))' %: ese es el techo."
 noisily _log cuadro print, titulo("C. IVA: base micro ENIGH vs recaudación LIF; informalidad = (ENIGH − macro) / ENIGH") unidad("% del PIB `anioenigh'") ref("runbook §9.6")
 
 save "${SIMROOT}/master/`anioenigh'/categ_iva.dta", replace
