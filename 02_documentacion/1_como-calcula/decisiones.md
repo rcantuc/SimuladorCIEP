@@ -41,6 +41,7 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
+| 31-dic-2026 ^1 | Repartir lo que se recauda del IEPS de cada producto entre quienes lo compran | El IEPS sirve aquí para estimar quién lo paga. Cada producto debe pesar lo que recauda, no lo que capta la encuesta | Un solo total, según el IEPS de ley de cada persona, como hasta la v8.21 | `ieps_relativo` |
 | 30-dic-2026 ^1 | Quitar del formulario del sitio la informalidad de personas morales | El impuesto es de sociedades y el modelo no les asigna informalidad | Dejar el campo, con 66.53 escrito a mano | — |
 | 30-dic-2026 ^1 | Calcular las cuotas del IMSS sobre el sueldo bruto, con aguinaldo, primas y comisiones. El ISSSTE no cambia: falta el sueldo básico | La ley cobra sobre el salario completo, antes de descontar el ISR y las cuotas | El sueldo que la persona recibe, como hasta la v8.21 | — |
 | 30-dic-2026 ^1 | Calcular la tasa del IEPS sobre el precio del productor | El impuesto se causa antes del margen de la tienda | El valor agregado del fabricante, como hasta la v8.21 | — |
@@ -120,7 +121,7 @@ Son decisiones de contabilidad: dicen en qué cuenta va cada partida. El valor e
 | `isras_share` | `acotado` | Impide que la parte salarial del ISR sea menor que cero o mayor que el total | CUAD-1 |
 | `informalidad` | `corte` | Identifica a los formales con un corte que da el número observado de trabajadores | CUAD-1 |
 | `iepsnp_macro` | `divsim` | Toma el IEPS no petrolero de la Ley de Ingresos | CUAD-1 |
-| `ieps_relativo` | `micro` | Reparte el IEPS según lo que cada quien consume de cada producto | CUAD-1 |
+| `ieps_relativo` | `micro` | Reparte el IEPS según lo que cada quien consume de cada producto. La reemplazó la decisión del 31-dic-2026, `producto` | CUAD-1 |
 | `circuito_d442` | `neto` | Muestra ya descontados los rendimientos de los fondos de pensión | CUAD-2 |
 | `vintage_nodo` | `si` | Muestra la diferencia entre dos publicaciones del INEGI en lugar de esconderla | CUAD-2 |
 | `bruto_neto` | `neto` | Descuenta el desgaste de maquinaria, edificios y equipo | CUAD-2 |
