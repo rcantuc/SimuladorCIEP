@@ -105,6 +105,11 @@
 ****                               Qué hace: galletas dulces, pan dulce empaquetado, pasteles empaquetados y cereales para el desayuno pagan 8 %, en
 ****                               todas las encuestas (§2.13). Por qué: son alimentos preparados a base de cereales (LIEPS, artículo 2, fracción I,
 ****                               inciso J, numeral 8) y no pagaban. Dónde se usa: IEPS (§6). El IVA no cambia: siguen a tasa cero.
+****   Clasificación del IVA       decisión de Ricardo Cantú del 31-dic-2026; cambió el 31-dic-2026.
+****                               Qué hace: pagan la tasa general las comidas en restaurantes, para llevar y a domicilio, las bebidas distintas de
+****                               la leche, la cerveza, el alcohol y el tabaco (§2.9a-ter y §2.12). Por qué: la ley los grava y el módulo los
+****                               dejaba a tasa cero, dentro de «Canasta básica» y «Alimentos». El agua en compras de 10 litros o más y el hielo
+****                               siguen a tasa cero. Dónde se usa: IVA (§5), la informalidad que lee SIM.do §4.2 y el formulario del sitio.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -288,11 +293,18 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   categorías del IEPS de §2.13; si no, se rehacen.
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
+* La clasificación del IVA (§2.12) lleva su propia marca, regla_iva, que es regla_cant y algo más. Un cambio del IVA rehace preconsumption.dta y
+*   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Dónde se usa: aquí y en §3. *
 local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026"
+local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
-if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
+local pre_cant = `pre_vigente'
+if `pre_vigente' {
+	local pre_cant = (strpos(`"`: char _dta[regla_cantidad]'"', "`regla_cant'") == 1)
+	local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_iva'")
+}
 if !`pre_vigente' {
 	capture confirm file "${SIMROOT}/raw/temp/`anioenigh'/pre_iva.dta"
 	if _rc != 0 {
@@ -473,6 +485,24 @@ if !`pre_vigente' {
 		replace ieps_2024 = 15 if inlist(clave, "011191", "181167")
 		replace ieps_2024 = 10 if clave == "045221"
 		replace ieps_2024 = 17 if inlist(clave, "021211", "021212", "021220", "021902", "181148", "181149")
+	}
+
+	** 2.9a-ter Claves de 2024 cuyo IVA no es el de su clave de 2018 **
+	* Qué hace: iva_2024 guarda la categoría del IVA (los números de §2.12) de esas claves. Vacía, manda la de 2018. Antes de 2024 queda vacía siempre.
+	* Por qué: las mismas claves mal cruzadas de §2.9a-bis, vistas en el IVA.
+	*   011862, hielo: tasa cero (LIVA, artículo 2-A, fracción I, inciso c). Su clave de 2018 es la de la cerveza.
+	*   011925, otros alimentos para bebé: tasa cero, son alimentos. Comparten clave de 2018 con los jugos para bebé, que pagan.
+	*   012902, agua con sabor: paga, es agua compuesta (mismo inciso). Comparte clave de 2018 con el agua natural.
+	*   POR CONFIRMAR, siguen a tasa cero, en «Canasta básica»: 011911, alimentos preparados, enlatados, congelados o empacados, listos para
+	*     consumirse, y 011892, gelatina preparada. La ley grava lo preparado para consumirse donde se vende, para llevar o a domicilio, y la
+	*     Resolución Miscelánea Fiscal deja fuera lo envasado al vacío o en atmósfera modificada (reglas 4.3.6 y 4.3.7 en 2016). La clave junta las
+	*     dos cosas. Comparten clave de 2018 con las hamburguesas, los tacos y los guisados, que pagan.
+	* Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §2.12. *
+	g byte iva_2024 = .
+	if `anioenigh' >= 2024 {
+		replace iva_2024 = 1 if inlist(clave, "011862", "011925")
+		replace iva_2024 = 3 if inlist(clave, "011892", "011911")
+		replace iva_2024 = 11 if clave == "012902"
 	}
 
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
@@ -666,9 +696,30 @@ if !`pre_vigente' {
 
 
 	** 2.12 IVA categorías **
+	* Comidas, bebidas, alcohol y tabaco. Claves de 2018; las de 2024 que no les corresponden van en §2.9a-ter.
+	*   Qué hace: pasan a pagar la tasa general.
+	*     «Fuera del hogar» (2): pizzas, carnitas, pollo rostizado, barbacoa y otros alimentos preparados (A198 a A202), y desayunos, comidas, cenas,
+	*       entrecomidas y eventos (A243 a A247). La ley grava los alimentos preparados para consumirse donde se venden, también para llevar y a
+	*       domicilio (LIVA, artículo 2-A, fracción I, último párrafo). A200, A202 y A243 a A245 estaban en «Canasta básica».
+	*     «Otros» (11), gravado:
+	*       Bebidas distintas de la leche, aunque sean alimentos, con los jugos, néctares y concentrados (artículo 2-A, fracción I, inciso b,
+	*         numeral 1): jugos para bebé (A197), agua mineral (A216), aguas preparadas y jugos naturales (A217), jugos envasados (A218), refrescos
+	*         (A220), energéticas (A221) y otras (A222). Concentrados y polvos para preparar bebidas (A219): numerales 1 y 2.
+	*       Cerveza y alcohol (A223 a A238): mismo numeral 1.
+	*       Tabaco (A239 a A241): no es alimento ni está en el artículo 2-A; paga la tasa general (artículo 1).
+	*     Agua natural (A215): a tasa cero solo en envases de 10 litros o más (inciso c). Supuesto: la encuesta no trae el envase, y se usan los litros
+	*       de la compra. Mediana del precio por litro en la ENIGH 2024: 12 pesos o más en compras de menos de 5 litros, 1 peso desde 18.
+	*   Por qué: estaban a tasa cero y la ley los grava. Van en «Otros» y no en un renglón nuevo para no cambiar IVAT, el contrato del formulario.
+	*   Límite: antes de 2024, A222 junta el hielo, que va a tasa cero, con otras bebidas; paga completa.
+	*   POR CONFIRMAR, siguen a tasa cero: yogurt y bebidas de leche (A091; la Suprema Corte grava el yogurt para beber y la clave lo junta con el
+	*     sólido), leche de soya y otras leches (A081), preparaciones de bebidas a base de café (012203, con A177), té soluble (A179) y los chicles,
+	*     que pagan (numeral 5) y van con los dulces (A209).
+	*   La ley y la regla se consultaron en páginas que las reproducen, no en el documento oficial.
+	*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §5, §2.17b y §6.0. *
+	local agua_litros = 10
 	g categ_iva = 1 if letra == "A"
 	replace categ_iva = 2 if letra == "A" & ((num >= 198 & num <= 202) | (num >= 243 & num <= 247))
-	replace categ_iva = 3 if letra == "A" & ((num == 1 | num == 4 | num == 9 | num == 10 | num == 12 | num == 13 | num == 19 | num == 25 | num == 34 | num == 38 | num == 42 | num == 48 | num == 55 | num == 57 | num == 58 | num == 59 | num == 62 | num == 66 | num == 75 | num == 85 | num == 87 | num == 91 | num == 93 | num == 95 | num == 102 | num == 112 | num == 115 | num == 116 | num == 117 | num == 118 | num == 124 | num == 137 | num == 154 | num == 158 | num == 160 | num == 166 | num == 173 | num == 200 | num == 215 | num == 220 | num == 243 | num == 244 | num == 245 | num == 202))
+	replace categ_iva = 3 if letra == "A" & ((num == 1 | num == 4 | num == 9 | num == 10 | num == 12 | num == 13 | num == 19 | num == 25 | num == 34 | num == 38 | num == 42 | num == 48 | num == 55 | num == 57 | num == 58 | num == 59 | num == 62 | num == 66 | num == 75 | num == 85 | num == 87 | num == 91 | num == 93 | num == 95 | num == 102 | num == 112 | num == 115 | num == 116 | num == 117 | num == 118 | num == 124 | num == 137 | num == 154 | num == 158 | num == 160 | num == 166 | num == 173))
 	replace categ_iva = 4 if (letra == "L" & (num == 029)) | (letra == "A" & (num == 213 | num == 214))
 	replace categ_iva = 5 if letra == "J" & ((num == 9 | (num >= 20 & num <= 38) | num == 42 | (num >= 44 & num <= 59) | num == 64))
 	replace categ_iva = 6 if letra == "B"
@@ -676,7 +727,11 @@ if !`pre_vigente' {
 	replace categ_iva = 8 if letra == "E" & (num >= 1 & num <= 7)
 	replace categ_iva = 9 if letra == "G" & ((num >= 1 & num <= 3) | (num >= 101 & num <= 106))
 	replace categ_iva = 10 if letra == "D" & num == 15
+	replace categ_iva = 11 if letra == "A" & (num == 197 | inrange(num, 216, 241))
+	replace categ_iva = cond(cantidad >= `agua_litros' & cantidad < ., 3, 11) if letra == "A" & num == 215
 	replace categ_iva = 11 if categ_iva == . //& tiva != .
+	replace categ_iva = iva_2024 if iva_2024 < .		// claves de 2024 que no siguen a la de 2018 (§2.9a-ter)
+	drop iva_2024
 
 	label define categ_iva 1 "Alimentos" ///
 		2 "FueraHog" ///
@@ -898,7 +953,7 @@ foreach k in 9 14 15 16 18 19 {
 if !`pre_vigente' {
 
 	** 2.18. Guardar pre-base **
-	char _dta[regla_cantidad] "`regla_cant'"
+	char _dta[regla_cantidad] "`regla_iva'"
 	capture drop __*
 	compress
 	sort folioviv foliohog numren clave
@@ -926,8 +981,10 @@ if !`pre_vigente' {
 ********************************************************
 foreach categ in categ categ_iva categ_ieps {
 	capture use "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta" in 1, clear
-	local pc_vigente = (_rc == 0) & `pre_vigente'
-	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
+	local pc_vigente = (_rc == 0) & `pre_cant'
+	local regla_esta "`regla_cant'"
+	if "`categ'" == "categ_iva" local regla_esta "`regla_iva'"		// solo este archivo depende de la clasificación del IVA (§2.0)
+	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_esta'")
 	if !`pc_vigente' {
 
 		** 3.1 Consumo de los individuos **
@@ -1310,7 +1367,7 @@ foreach categ in categ categ_iva categ_ieps {
 		capture drop __*
 		drop hhid
 		compress
-		char _dta[regla_cantidad] "`regla_cant'"
+		char _dta[regla_cantidad] "`regla_esta'"
 		sort folioviv foliohog numren
 		capture mkdir "${SIMROOT}/master/`anioenigh'"
 		save "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta", replace
@@ -1600,7 +1657,7 @@ if `anioenigh' >= 2014 {
 **     sección 2.1; el INSP no cita de dónde sale.
 **   exento_internet = 0.30 del paquete, el tope de la ley (LIEPS, artículo 8).
 ** Fuente: 05_scripts/cou-margenes-2018.csv (INEGI, Cuadros de Oferta y Utilización 2018). Los márgenes de 2018 se usan en todas las encuestas.
-**   Cerveza, alcohol, tabaco y energéticas: se les quita 16 %, el de la ley, aunque §2.12 los deja en «Alimentos», a tasa cero.
+**   Cerveza, alcohol, tabaco y energéticas: se les quita 16 %, el de la ley, y desde el 31-dic-2026 también §2.12 los grava.
 ** Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú. Antes, prop. El IVA de los alimentos, 31-dic-2026; decisión de
 **   Ricardo Cantú del 30-dic-2026; antes se quitaba 16 % a todos. Dónde se usa: §6.2 y el cuadro D0.
 local tasa_iva = 0.16
