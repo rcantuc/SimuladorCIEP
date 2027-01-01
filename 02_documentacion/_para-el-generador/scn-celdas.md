@@ -1,6 +1,6 @@
 # Celdas del SCN que lee el motor — inventario (v8.15b-pre, 2026-10-31)
 
-Insumo de la política de fuente SCN de CUAD-0 §4 bis (canal BIE por API; congelado en `raw/`; refresco deliberado). Es el inventario que `05_scripts/datos/refrescar-scn.sh --comparar` recorre. **Estado al 2026-11-08 (v8.15.2, PR de datos `datos/scn-congelado-2024`): las 525 series completas (con «2025 p1» etiquetado preliminar) y los 7 cuadros CSI son asset del manifest** (`raw/SCN/scn-congelado-2024.zip`, `scn_vintage`, año de referencia 2024). `UpdateSCN` lee solo el asset y el motor usa la serie como siempre. **Anclas y marco:** las anclas (tablas A y B de este inventario, PIB del año ENIGH) se leen en `anioenigh`; **el marco 2027 (`SCN, anio(aniovp)` en `SIM.do` §2.5, `SCN, anio(anioPE)` en `PerfilesSim.do` §4) parte del último año congelado**: el pastcast de `SCN` §1.2 proyecta 2026–2027 desde la última observación del asset (hoy «2025 p1», preliminar, etiquetada en `scn_vintage.bie.<serie>.ultimo_congelado`), no desde `anioenigh`. Un refresco del asset que cambie «2025 p1» (revisión o cifra definitiva) mueve el marco 2027 y, con él, `output.txt` (INCD/INCD3/PROY), no los sankeys ni las anclas: es un PR de datos con Δ declarado. El párrafo que sigue describe cómo estaba en v8.15b-pre. Lo que el motor lee es `master/SCN.dta`, construido por `SCN.ado` (`UpdateSCN`) a partir de (i) 525 series del BIE descargadas por `AccesoBIE.ado` (copia exacta en `raw/temp/AccesoBIE/<serie>.csv`) y (ii) los tabulados de cuentas por sector institucional `raw/temp/SCN/CSI_*.xlsx` (zip de INEGI). Ninguno registra etiqueta preliminar/revisada; el vintage es la fecha del archivo. Clon de referencia: `-datos` (`ee410a3`, v8.14.0). Valores 2024 en miles de millones de MXN (bn) tal como están en `master/SCN.dta`.
+Insumo de la política de fuente SCN de CUAD-0 §4 bis (canal BIE por API; congelado en `raw/`; refresco deliberado). Es el inventario que `05_scripts/datos/refrescar-scn.sh --comparar` recorre. **Estado al 2027-01-01 (v8.15.2, PR de datos `datos/scn-congelado-2024`): las 525 series completas (con «2025 p1» etiquetado preliminar) y los 7 cuadros CSI son asset del manifest** (`raw/SCN/scn-congelado-2024.zip`, `scn_vintage`, año de referencia 2024). `UpdateSCN` lee solo el asset y el motor usa la serie como siempre. **Anclas y marco:** las anclas (tablas A y B de este inventario, PIB del año ENIGH) se leen en `anioenigh`; **el marco 2027 (`SCN, anio(aniovp)` en `SIM.do` §2.5, `SCN, anio(anioPE)` en `PerfilesSim.do` §4) parte del último año congelado**: el pastcast de `SCN` §1.2 proyecta 2026–2027 desde la última observación del asset (hoy «2025 p1», preliminar, etiquetada en `scn_vintage.bie.<serie>.ultimo_congelado`), no desde `anioenigh`. Un refresco del asset que cambie «2025 p1» (revisión o cifra definitiva) mueve el marco 2027 y, con él, `output.txt` (INCD/INCD3/PROY), no los sankeys ni las anclas: es un PR de datos con Δ declarado. El párrafo que sigue describe cómo estaba en v8.15b-pre. Lo que el motor lee es `master/SCN.dta`, construido por `SCN.ado` (`UpdateSCN`) a partir de (i) 525 series del BIE descargadas por `AccesoBIE.ado` (copia exacta en `raw/temp/AccesoBIE/<serie>.csv`) y (ii) los tabulados de cuentas por sector institucional `raw/temp/SCN/CSI_*.xlsx` (zip de INEGI). Ninguno registra etiqueta preliminar/revisada; el vintage es la fecha del archivo. Clon de referencia: `-datos` (`ee410a3`, v8.14.0). Valores 2024 en miles de millones de MXN (bn) tal como están en `master/SCN.dta`.
 
 | Capa | Archivo | Vintage que registra el motor | sha256 |
 |---|---|---|---|
@@ -8,7 +8,19 @@ Insumo de la política de fuente SCN de CUAD-0 §4 bis (canal BIE por API; conge
 | Descargas BIE (API) | `raw/temp/AccesoBIE/<serie>.csv` ×525 nacionales | archivos del 2026-10-16 00:34 al 2026-10-16 00:48; `periodo,valor`; sin LASTUPDATE ni OBS_NOTE guardados | por serie (ver `refrescar-scn.sh`) |
 | Tabulados CSI (zip INEGI, no API) | `raw/temp/SCN/CSI_103/106/109/112/115/118.xlsx` | archivos del 2026-10-16 00:48; INEGI «2024 revisada» (CONC-1) | CSI_103 `c28d560709f5`, CSI_115 `f0e9fecfd9f8`, CSI_106 `b498099f959d`, CSI_109 `230c609766cf`, CSI_112 `3b981612648c`, CSI_118 `9bf053f965f0` |
 
-**Estado v8.15b (E4, 2026-10-31):** `refrescar-scn.sh --congelar` escribe los assets en `raw/SCN/` (`bie/<serie>.csv` con los años ≤ `anioenigh`; `CSI_1xx.xlsx`) y los registra en `05_scripts/manifest.json: scn_vintage` (sha256, fecha de consulta, etiqueta INEGI del último dato, vía por serie; por cuadro CSI sha256 y las celdas del inventario con su valor). `SCN.ado` (`SCNCongelado`: `UpdateSCN` y `SCNHogaresS14`) y `AccesoBIE.ado` los verifican y los leen sin tocar la red (sello **verde**); sin asset, descargan y lo declaran (sello **amarillo**); un sha distinto aborta (candado). Las 33 filas CSI (tabla B) se congelan desde los `.xlsx` del zip con cuadro, fila y columna exacta: **canal CSI** (el BIE no las tiene como serie). `raw/SCN/` no se versiona (como todo `raw/`): `--congelar` lo empaqueta en `raw/SCN/scn-congelado-2024.zip`, declarado en `assets` del manifest con `desde: v8.15.0` (`publicar.sh` lo sube al publicar esa versión; su Gate 8 no lo exige en Releases anteriores; `SCNCongelado` lo descarga y desempaca con `ensure_asset` cuando faltan los archivos). El vintage BIE vs CSI sigue (PIB 33,667.023 vs B.1b 33,582.899; CCF 6,457.576 vs 6,458.352) y desde v8.15b se **declara** como fila «Vintage BIE−CSI» de la identidad de sectores (`output.txt: CUADRATURA`).
+**Estado v8.15b (E4, 2026-10-31):** `refrescar-scn.sh --congelar` escribe los assets en `raw/SCN/` (`bie/<serie>.csv` con los años ≤ `anioenigh`; `CSI_1xx.xlsx`) y los registra en `05_scripts/manifest.json: scn_vintage` (sha256, fecha de consulta, etiqueta INEGI del último dato, vía por serie; por cuadro CSI sha256 y las celdas del inventario con su valor). `SCN.ado` (`SCNCongelado`: `UpdateSCN` y `SCNHogaresS14`) y `AccesoBIE.ado` los verifican y los leen sin tocar la red (sello **verde**); sin asset, descargan y lo declaran (sello **amarillo**); un sha distinto aborta (candado). Las 33 filas CSI (tabla B) se congelan desde los `.xlsx` del zip con cuadro, fila y columna exacta: **canal CSI** (el BIE no las tiene como serie). `raw/SCN/` no se versiona (como todo `raw/`): `--congelar` lo empaqueta en `raw/SCN/scn-congelado-2024.zip`, declarado en `assets` del manifest con `desde: v8.22.0` (`publicar.sh` lo sube al publicar esa versión; su Gate 8 no lo exige en Releases anteriores; `SCNCongelado` lo descarga y desempaca con `ensure_asset` cuando faltan los archivos). El vintage BIE vs CSI (PIB 33,667.023 vs B.1b 33,667.023; CCF 6,457.576 vs 6,457.576: coinciden, las dos fuentes son de la misma edición) se **declara** desde v8.15b como fila «Vintage BIE−CSI» de la identidad de sectores (`output.txt: CUADRATURA`).
+
+**Cuadros por sector congelados hoy.** La clave es fija en el repo; el número es el del INEGI y cambia entre ediciones, por eso `refrescar-scn.sh` busca cada cuadro por su título. `SCN.ado` lee cada año por el encabezado del cuadro; las anclas usan 2024 y los años posteriores solo sirven para proyectar.
+
+| Clave | Sector | Número INEGI | Último año | Edición | sha256 |
+|---|---|---|---:|---|---|
+| CSI_103 | S.1 | CSI_107 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `7a82e5722c4e` |
+| CSI_106 | S.11 | CSI_110 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `777d78bfddfc` |
+| CSI_109 | S.12 | CSI_113 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `48ed7b3eaded` |
+| CSI_112 | S.13 | CSI_116 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `6329347507bf` |
+| CSI_115 | S.14 | CSI_119 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `9add3c25877c` |
+| CSI_118 | S.15 | CSI_122 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `1f80bd3e7fbd` |
+| CSI_121 | S.2 | CSI_125 | 2025 | Sistema de Cuentas Nacionales de México. Cuentas por Sectores Institucionales. Año Base 2018. Serie 2003-2025. 2025 Preliminar | `ac5aad5ac923` |
 
 ## A. Series BIE que llegan a un escalar que algún módulo lee
 
@@ -110,45 +122,45 @@ Serie = clave del indicador en el BIE (`AccesoBIE <serie>`); variable = nombre e
 | 780108 | `Salud6216` | 6216 Servicios de enfermería a domicilio | §7 PIB por actividad / PIBAE1-5.dta | 1.320 | Households §1.2 (EnfeDomi) | 2026-10-16 00:46 |
 | 780135 | `Recre7132` | 7132 Casinos, loterías y otros juegos de azar | §7 PIB por actividad / PIBAE1-5.dta | 31.082 | TasasEfectivas (Recre7132PIB: IEPS juegos) | 2026-10-16 00:47 |
 
-93 series de 525 descargadas llegan a un escalar con consumidor. Las 432 restantes (PIB por actividad §7, consumo de gobierno por rama §6, consumo privado por rama §8, agregados de producción §2) viven en `master/SCN.dta` sin consumidor fuera de `SCN.ado`, pero el pastcast de `SCN` §1.2 las proyecta a todas y `UpdateSCN` las fusiona en la misma base: por eso desde v8.15.2 (PR de datos `datos/scn-congelado-2024`, 2026-11-08) **las 525 están congeladas completas** (`refrescar-scn.sh --congelar --todas`; `scn_vintage.series_congeladas = 525`; los periodos posteriores a `anioenigh` van con su etiqueta INEGI en `posteriores_a_referencia`), `UpdateSCN` lee solo el asset (sin asset aborta; con `rawwip` declara lo bajado en caliente, sello amarillo).
+93 series de 525 descargadas llegan a un escalar con consumidor. Las 432 restantes (PIB por actividad §7, consumo de gobierno por rama §6, consumo privado por rama §8, agregados de producción §2) viven en `master/SCN.dta` sin consumidor fuera de `SCN.ado`, pero el pastcast de `SCN` §1.2 las proyecta a todas y `UpdateSCN` las fusiona en la misma base: por eso desde v8.15.2 (PR de datos `datos/scn-congelado-2024`, 2027-01-01) **las 525 están congeladas completas** (`refrescar-scn.sh --congelar --todas`; `scn_vintage.series_congeladas = 525`; los periodos posteriores a `anioenigh` van con su etiqueta INEGI en `posteriores_a_referencia`), `UpdateSCN` lee solo el asset (sin asset aborta; con `rawwip` declara lo bajado en caliente, sello amarillo).
 
 ## B. Celdas de los tabulados CSI (no están en la API del BIE): canal CSI
 
-`UpdateSCN` §9-§25b y `SCNHogaresS14` leen filas de `raw/temp/SCN/CSI_<cuadro>.xlsx` (zip `tabulados_CSI.zip`, INEGI SCNM base 2018; desde v8.15b copiadas del asset congelado `raw/SCN/CSI_<cuadro>.xlsx` cuando existe). Columnas: pares (U/A, R/P) por año desde 2003 en B; 2024 = AR (U/A) y AS (R/P). **El BIE no tiene estas celdas como serie**: se dicen con cuadro, fila y columna, y no se sustituyen. v8.15b añade a `SCNHogaresS14` (sesión v8.15b, E1/E3): CSI_115 f.71 D.1 R/P (`D1HogS14`, ancla de `ing_subor`), f.103 D.442 R/P (`D442Hog`), f.150 D.752 R/P (`RemesasHogS14`), f.114 D.5 U/A (`ImpIngHog`), f.139 D.7 R/P y U/A (`OtrasTransfHogR/U`); CSI_106/109/112/118 f.110 B.5n U/A (`B5nNoFin`, `B5nFin`, `B5nGob`, `B5nISFLSH`); CSI_112 f.80 D.2 R/P, f.89 D.3 R/P, f.95 D.4 R/P y U/A (gobierno); CSI_121 f.71 D.1 U/A y f.95 D.4 U/A y R/P (resto del mundo); CSI_103 f.27 B.1b, f.28 P.51c y f.110 B.5n U/A (economía total). 8.17.2 (CUAD-3 §4.0) añade CSI_115 f.99 D.422 R/P (`D422Hog`, retiros de cuasisociedades: celda de `ing_mixto` con `ing_mixto_ancla = b3n_d422`, fuera de la de D.4).
+`UpdateSCN` §9-§25b y `SCNHogaresS14` leen filas de `raw/temp/SCN/CSI_<cuadro>.xlsx` (zip `tabulados_CSI.zip`, INEGI SCNM base 2018; desde v8.15b copiadas del asset congelado `raw/SCN/CSI_<cuadro>.xlsx` cuando existe). Columnas: pares (U/A, R/P) por año desde 2003 en B; `SCNColumnas` lee del encabezado qué año y qué lado es cada columna. **El BIE no tiene estas celdas como serie**: se dicen con cuadro, fila y columna, y no se sustituyen. v8.15b añade a `SCNHogaresS14` (sesión v8.15b, E1/E3): CSI_115 f.71 D.1 R/P (`D1HogS14`, ancla de `ing_subor`), f.103 D.442 R/P (`D442Hog`), f.150 D.752 R/P (`RemesasHogS14`), f.114 D.5 U/A (`ImpIngHog`), f.139 D.7 R/P y U/A (`OtrasTransfHogR/U`); CSI_106/109/112/118 f.110 B.5n U/A (`B5nNoFin`, `B5nFin`, `B5nGob`, `B5nISFLSH`); CSI_112 f.80 D.2 R/P, f.89 D.3 R/P, f.95 D.4 R/P y U/A (gobierno); CSI_121 f.71 D.1 U/A y f.95 D.4 U/A y R/P (resto del mundo); CSI_103 f.27 B.1b, f.28 P.51c y f.110 B.5n U/A (economía total). 8.17.2 (CUAD-3 §4.0) añade CSI_115 f.99 D.422 R/P (`D422Hog`, retiros de cuasisociedades: celda de `ing_mixto` con `ing_mixto_ancla = b3n_d422`, fuera de la de D.4).
 
 | Cuadro (sector) | Fila | Columna | Variable | Código SCN | 2024 (bn) | Quién la consume |
 |---|---:|---|---|---|---:|---|
-| CSI_103 (S.1 economía total) | 60 | U/A | `IngMixto` | B.3b ingreso mixto bruto | 7,480.868 | SCN B.1 → MixN, MixL (⅔), MixK, MixKN: Households §9 (TaltimirSelf), PerfilesSim, TasasEfectivas (MixLPIB) |
-| CSI_103 | 41 | U/A | `SSImputada` | D.122 contribuciones sociales imputadas | 221.830 | SCN B (RemSal = RemSalSS − SSEmpleadores − SSImputada); Households §1.1/§9; TasasEfectivas |
+| CSI_103 (S.1 economía total) | 60 | U/A | `IngMixto` | B.3b ingreso mixto bruto | 7,541.513 | SCN B.1 → MixN, MixL (⅔), MixK, MixKN: Households §9 (TaltimirSelf), PerfilesSim, TasasEfectivas (MixLPIB) |
+| CSI_103 | 41 | U/A | `SSImputada` | D.122 contribuciones sociales imputadas | 221.945 | SCN B (RemSal = RemSalSS − SSEmpleadores − SSImputada); Households §1.1/§9; TasasEfectivas |
 | CSI_103 | 54 | U/A | `SubProductos` | D.31 subsidios a los productos | -94.053 | SCN (ImpNetProductos usa SubProd del BIE; SubProductos CSI queda en SCN.dta) |
 | CSI_103 | 58 | U/A | `SubProduccion` | D.39 otros subsidios a la producción | -12.009 | SCN B.5 → ImpNetProduccion (Households §9/§12) |
-| CSI_103 | 62 | U/A | `DepMix` | P.51c consumo de capital fijo del ingreso mixto | 523.884 | SCN B.1 (MixN, MixK, MixKN); Households §1.1 (local DepMix) |
-| CSI_106 (S.11) | 59 | U/A | `ExBOpNoFin` | B.2b excedente bruto, sociedades no financieras | 10,157.033 | SCN.dta (informativo; ExNOpSoc se calcula como residuo) |
-| CSI_109 (S.12) | 59 | U/A | `ExBOpFin` | B.2b sociedades financieras | 1,263.329 | ídem |
+| CSI_103 | 62 | U/A | `DepMix` | P.51c consumo de capital fijo del ingreso mixto | 523.802 | SCN B.1 (MixN, MixK, MixKN); Households §1.1 (local DepMix) |
+| CSI_106 (S.11) | 59 | U/A | `ExBOpNoFin` | B.2b excedente bruto, sociedades no financieras | 10,145.220 | SCN.dta (informativo; ExNOpSoc se calcula como residuo) |
+| CSI_109 (S.12) | 59 | U/A | `ExBOpFin` | B.2b sociedades financieras | 1,265.005 | ídem |
 | CSI_118 (S.15) | 59 | U/A | `ExBOpISFLSH` | B.2b ISFLSH | 133.845 | ídem |
-| CSI_115 (S.14) | 59 | U/A | `ExBOpHog` | B.2b excedente bruto, hogares | 2,107.569 | Households §1.2 l. 254 (local sin uso desde v8.15b); es la cifra del paso 0 de v8.15b (FLAG 18, CUAD-0 §10 bis 7) |
+| CSI_115 (S.14) | 59 | U/A | `ExBOpHog` | B.2b excedente bruto, hogares | 2,137.200 | Households §1.2 l. 254 (local sin uso desde v8.15b); es la cifra del paso 0 de v8.15b (FLAG 18, CUAD-0 §10 bis 7) |
 | CSI_112 (S.13) | 59 | U/A | `ExBOpGob` | B.2b gobierno | 8.993 | SCN.dta (informativo) |
-| CSI_106 | 63 | U/A | `ExNOpNoFin` | B.2n | 5,522.905 | SCN.dta (informativo) |
-| CSI_109 | 63 | U/A | `ExNOpFin` | B.2n | 1,200.594 | ídem |
-| CSI_118 | 63 | U/A | `ExNOpISFLSH` | B.2n | 102.442 | ídem |
-| CSI_115 | 63 | U/A | `ExNOpHog` | B.2n excedente neto, hogares (alquiler imputado) | 910.359 | SCN B.3/B.4 (ExNOpSoc residuo, Capital); Households §9 (TaltimirHouse), §12 |
+| CSI_106 | 63 | U/A | `ExNOpNoFin` | B.2n | 5,511.605 | SCN.dta (informativo) |
+| CSI_109 | 63 | U/A | `ExNOpFin` | B.2n | 1,202.279 | ídem |
+| CSI_118 | 63 | U/A | `ExNOpISFLSH` | B.2n | 102.447 | ídem |
+| CSI_115 | 63 | U/A | `ExNOpHog` | B.2n excedente neto, hogares (alquiler imputado) | 940.157 | SCN B.3/B.4 (ExNOpSoc residuo, Capital); Households §9 (TaltimirHouse), §12 |
 | CSI_112 | 63 | U/A | `ExNOpGob` | B.2n gobierno (0 en 2024) | 0.000 | SCN B.3/B.4; Households §1.1 |
-| CSI_103 | 170 | U/A | `AhorroB` | B.8b ahorro bruto, economía total | 6,149.927 | SCN.dta (informativo; AhorroN se calcula como residuo) |
-| CSI_103 | 152 | U/A | `IngDisp` | B.6b ingreso disponible bruto | 33,827.423 | SCN.dta (informativo; IngDispCalc se calcula) |
-| CSI_115 | 170 | U/A | `AhorroHogB` | B.8b ahorro bruto hogares | 3,622.120 | NTA (escalar AhorroHogB) |
-| CSI_115 | 171 | U/A | `AhorroHogN` | B.8n ahorro neto hogares | 1,901.026 | NTA (AhorroHog: ancla de S) |
-| CSI_115 | 166 | U/A | `ConHogS14` | P.3 gasto de consumo final hogares | 23,381.329 | NTA (ConHogS14_P3) |
-| CSI_115 | 176 | U/A | `ConEfecHogS14` | P.4 consumo final efectivo | 25,780.497 | NTA (TransfEspecie = P.4 − P.3) |
-| CSI_115 | 117 | U/A | `ContribSocHog` | D.61 contribuciones sociales netas | 2,335.022 | NTA (CuotasHogS14 = D.61 − D.614) |
+| CSI_103 | 170 | U/A | `AhorroB` | B.8b ahorro bruto, economía total | 6,180.888 | SCN.dta (informativo; AhorroN se calcula como residuo) |
+| CSI_103 | 152 | U/A | `IngDisp` | B.6b ingreso disponible bruto | 33,916.614 | SCN.dta (informativo; IngDispCalc se calcula) |
+| CSI_115 | 170 | U/A | `AhorroHogB` | B.8b ahorro bruto hogares | 3,711.417 | NTA (escalar AhorroHogB) |
+| CSI_115 | 171 | U/A | `AhorroHogN` | B.8n ahorro neto hogares | 1,990.572 | NTA (AhorroHog: ancla de S) |
+| CSI_115 | 166 | U/A | `ConHogS14` | P.3 gasto de consumo final hogares | 23,431.078 | NTA (ConHogS14_P3) |
+| CSI_115 | 176 | U/A | `ConEfecHogS14` | P.4 consumo final efectivo | 25,836.365 | NTA (TransfEspecie = P.4 − P.3) |
+| CSI_115 | 117 | U/A | `ContribSocHog` | D.61 contribuciones sociales netas | 2,335.137 | NTA (CuotasHogS14 = D.61 − D.614) |
 | CSI_115 | 127 | U/A | `ContribComplHog` | D.614 contribuciones complementarias | 605.932 | ídem |
-| CSI_103 | 25 | R/P | `ImpProductosS1` | D.21 impuestos sobre los productos | 2,269.960 | NTA (ImpNetosProd = D.21 − D.31) |
+| CSI_103 | 25 | R/P | `ImpProductosS1` | D.21 impuestos sobre los productos | 2,268.863 | NTA (ImpNetosProd = D.21 − D.31) |
 | CSI_103 | 26 | R/P | `SubProductosS1` | D.31 subsidios a los productos (signo del tabulado) | -94.053 | ídem |
 | CSI_115 | 169 | R/P | `AjustePensHog` | D.8 ajuste por derechos de pensión | 1,270.277 | NTA (YA_d8) |
-| CSI_115 | 131 | R/P | `PrestSocHog` | D.62 prestaciones sociales en dinero | 1,839.952 | NTA (TauPubS14) |
-| CSI_115 | 151 | R/P | `OtrasTransfHog` | D.759 otras transferencias corrientes | 1,605.191 | NTA (TauPubS14) |
-| CSI_115 | 69 | R/P | `ExNOpHogS14` | B.2n | 910.359 | NTA (YAHogS14); Households §9 con yk_ancla = b2n_b3n_d4 |
-| CSI_115 | 70 | R/P | `MixNHogS14` | B.3n ingreso mixto neto hogares | 6,956.984 | NTA (YAHogS14: ⅓) |
-| CSI_115 | 95 | R/P − U/A | `RentaPropHogR − RentaPropHogU` | D.4 renta de la propiedad neta | 5,602.969 (R 6,116.263, U 513.293) | NTA (YAHogS14; RentaPropHogNeta); Households §9 con yk_ancla = b2n_b3n_d4 |
+| CSI_115 | 131 | R/P | `PrestSocHog` | D.62 prestaciones sociales en dinero | 1,875.433 | NTA (TauPubS14) |
+| CSI_115 | 151 | R/P | `OtrasTransfHog` | D.759 otras transferencias corrientes | 1,579.226 | NTA (TauPubS14) |
+| CSI_115 | 69 | R/P | `ExNOpHogS14` | B.2n | 940.157 | NTA (YAHogS14); Households §9 con yk_ancla = b2n_b3n_d4 |
+| CSI_115 | 70 | R/P | `MixNHogS14` | B.3n ingreso mixto neto hogares | 7,017.711 | NTA (YAHogS14: ⅓) |
+| CSI_115 | 95 | R/P − U/A | `RentaPropHogR − RentaPropHogU` | D.4 renta de la propiedad neta | 5,624.024 (R 6,125.434, U 501.410) | NTA (YAHogS14; RentaPropHogNeta); Households §9 con yk_ancla = b2n_b3n_d4 |
 | CSI_115 | 157 | R/P | `(verificación)` | D.63 transferencias sociales en especie = P.4 − P.3 |  | SCNHogaresS14 (FLAG si no cuadra) |
 
 ## C. Escalares derivados (fórmula en `SCN.ado`) y de qué celdas dependen
@@ -167,8 +179,8 @@ Serie = clave del indicador en el BIE (`AccesoBIE <serie>`); variable = nombre e
 | `CapIncImp` | Capital + ImpNetProduccionK + ImpNet | …, 723656 | n/a | TasasEfectivas (CapIncImpPIB) |
 | `ROWRem / ROWProp / ROWTrans` | recibidas − pagadas | 724030-724035 | n/a / n/a / n/a | Households §9/§12, Sankey.do |
 | `IngDispCalc, AhorroN` | PIN + ROW + CapFij; − ConHog − ConGob − ComprasN | 724029, 724030-35, 724028, 724600, 724959, 724777 | n/a / n/a | SCN C/D, Sankey.do (AhorroN) |
-| `YAHogS14` | ExNOpHogS14 + MixNHogS14/3 + RentaPropHogR − RentaPropHogU | CSI_115 f.69, 70, 95 | 8,832.323 | NTA (nta_YA = S14) |
-| `CuotasHogS14, ImpNetosProdS1, TauPubS14` | D.61 − D.614; D.21 − |D.31|; D.62 + D.759 | CSI_115 f.117/127; CSI_103 f.25/26; CSI_115 f.131/151 | 1,729.089 / 2,175.907 / 3,445.143 | NTA |
+| `YAHogS14` | ExNOpHogS14 + MixNHogS14/3 + RentaPropHogR − RentaPropHogU | CSI_115 f.69, 70, 95 | 8,903.418 | NTA (nta_YA = S14) |
+| `CuotasHogS14, ImpNetosProdS1, TauPubS14` | D.61 − D.614; D.21 − |D.31|; D.62 + D.759 | CSI_115 f.117/127; CSI_103 f.25/26; CSI_115 f.131/151 | 1,729.205 / 2,174.811 / 3,454.658 | NTA |
 
 ## D. Lo que no está en el BIE o viene de otra tabla
 
@@ -179,8 +191,8 @@ Serie = clave del indicador en el BIE (`AccesoBIE <serie>`); variable = nombre e
 
 ## E. Cómo se refresca
 
-1. `bash 05_scripts/datos/refrescar-scn.sh --comparar [--csi]` desde el clon con `set_token.do` (API oficial; si no responde, consulta pública de exportación del BIE, declarada por serie; los sufijos del periodo «p1»/«r1» son la etiqueta preliminar/revisada): compara hasta el año de referencia (`scalar anioenigh` de `SIM.do`; `--anio` lo sobreescribe; los años posteriores se listan como «fuera del año de referencia»), e imprime y guarda (en `--salida`, nunca en `raw/`) celda, valor congelado, valor BIE, Δ, Δ % del PIB, etiqueta INEGI (`OBS_STATUS`/`OBS_NOTE` del último dato, `LASTUPDATE` de la serie) y fecha de consulta; exit 0 sin revisión, 1 con diferencias, 3 no comparado.
+1. `bash 05_scripts/datos/refrescar-scn.sh --comparar [--csi]` (token: variable `BIE_API_TOKEN`, `set_token.do` o el de cortesía de `AccesoBIE.ado`; API oficial; si no responde, consulta pública de exportación del BIE, declarada por serie; los sufijos del periodo «p1»/«r1» son la etiqueta preliminar/revisada): compara hasta el año de referencia (`scalar anioenigh` de `SIM.do`; `--anio` lo sobreescribe; los años posteriores se listan como «fuera del año de referencia»), e imprime y guarda (en `--salida`, nunca en `raw/`) celda, valor congelado, valor BIE, Δ, Δ % del PIB, etiqueta INEGI (`OBS_STATUS`/`OBS_NOTE` del último dato, `LASTUPDATE` de la serie) y fecha de consulta; exit 0 sin revisión, 1 con diferencias, 3 no comparado.
 2. Con diferencias: PR de datos (runbook-actualizar-assets.md) con el reporte adjunto; `data_updated` y CHANGELOG declaran el Δ. `bash 05_scripts/datos/refrescar-scn.sh --congelar [--todas]` (v8.15b) escribe los assets en `raw/SCN/` y el registro `scn_vintage` del manifest.
-3. `SIM.do` y los `.ado` nunca llaman a este script: el motor lee `master/SCN.dta`; cuando falta (o con `global update`), `UpdateSCN` reconstruye desde los assets congelados de `raw/SCN/` (`SCNCongelado` los copia a `raw/temp/`), y solo descarga en caliente las series sin asset, declarándolo (sello amarillo).
+3. `SIM.do` y los `.ado` nunca llaman a este script: el motor lee `master/SCN.dta`; cuando falta, cuando se construyó con otro paquete congelado (o con `global update`), `UpdateSCN` reconstruye desde los assets congelados de `raw/SCN/` (`SCNCongelado` los copia a `raw/temp/`), y solo descarga en caliente las series sin asset, declarándolo (sello amarillo).
 
 *Generado con `05_scripts/datos/generar-scn-celdas.py` a partir de `manifest.json: scn_vintage` (anclas en `anio_referencia` = `anioenigh` 2024; marco del Paquete 2027 desde `ultimo_congelado` = «2025 p1»), `SCN.ado`, el grep de consumidores y la fila 2024 de `-datos/master/SCN.dta`; `--check` compara con el archivo del repo (0 diferencias = regenerable). Antes (v8.15b-pre) vivía en `diag-v8.15b-pre-2026-10-31/gen-scn-celdas.py` y el archivo se editaba a mano.*

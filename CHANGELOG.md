@@ -90,6 +90,121 @@ Formato de cada entrada:
 - **Datos — márgenes de la rama 3112, molienda (31-dic-2026):** se agrega a `05_scripts/cou-margenes-2018.csv`, para los cereales de caja. Misma fuente y misma identidad que las demás ramas. La lee `Expenditure.do` §6.0 (entrada de los cereales, arriba).
 - **Datos — márgenes de la rama 3115, lácteos (30-dic-2026):** se agrega a `05_scripts/cou-margenes-2018.csv`, para los helados. La lee `Expenditure.do` §6.0 (entrada anterior).
 - **Datos — alquiler imputado del INEGI, 2003 a 2025 (31-dic-2026):** `05_scripts/alquiler-imputado-csvm.csv`, de la Cuenta Satélite de Vivienda, para separar la renta cobrada del alquiler imputado. Ningún programa lo lee todavía: no cambia ninguna cifra.
+- **Datos — cuentas nacionales: la edición del INEGI de diciembre de 2026 (1-ene-2027; orden de Ricardo Cantú, 31-dic-2026; rama `noche/scn-2025`):** cambian las anclas de 2024 que salen de los cuadros por sector institucional y entra 2025, preliminar. El PIB, la deuda y todo lo que viene de Hacienda quedan igual. **Falta una decisión antes de fusionar:** el Sankey de la economía completa no conserva (punto 6). Sin versión ni línea base nuevas; el paquete congelado entra con la v8.22.0.
+  1. **Qué cambió en la fuente.** De las 525 series del BIE, ninguna, en ningún año. De los siete cuadros por sector, todos, y solo en 2024. Con esta edición, los cuadros y el BIE coinciden en PIB, depreciación y consumo: la fila «Vintage BIE vs CSI», que valía 84.901 miles de millones de pesos, es cero.
+  2. **`refrescar-scn.sh` busca cada cuadro por su título.** El INEGI cambió los números: hogares pasó de CSI_115 a CSI_119. Con un título que no aparece, se detiene. Usa la misma cascada de token que `AccesoBIE.ado`, dice cuál usó y nunca lo muestra. Compara contra `raw/SCN/`.
+  3. **`SCN.ado` lee solo lo congelado.** Antes podía bajar el archivo vivo del INEGI y leer los cuadros por su número viejo. Cada año se lee por el encabezado del cuadro; antes la última columna era siempre la de 2024, y 2025 se habría ignorado sin aviso. Con los datos anteriores, el lector nuevo da las mismas 668 variables.
+  4. **`SCN.dta` se rehace sola cuando cambia el paquete congelado.** Antes solo se rehacía si faltaba, y una edición nueva no entraba.
+  5. **Qué mueve 2025.** El año de referencia sigue siendo 2024; 2025 solo cambia el punto de partida de la proyección a 2027. El ingreso laboral de 2027 pasa de 44.09 a 44.19 % del PIB y el de capital, de 36.60 a 36.50. En `output.txt` mueve 4 llaves: el ingreso total, el laboral y el de capital por decil y su proyección, y dos tasas efectivas, en 0.1 puntos.
+  6. **En rojo: el Sankey de la economía completa, `NTA.do` §7d.** De «Ingreso nacional disponible» salen 6.568 miles de millones más de los que entran. El diagrama cuenta completas las transferencias diversas, D.759, que pagan las sociedades, y no resta las que ellas reciben, 13.364. La diferencia entre ediciones lo tapaba. Además, `prueba-nta-identidad.sh` exige el nodo «Vintage BIE vs CSI», que ahora es cero y solo aparece por un residuo de redondeo de centavos. No se corrigió: cambia el método de un diagrama publicado.
+  7. **Qué cifras se mueven.** El ingreso laboral de 2024 pasa de 15,124.113 a 15,177.792 y el de capital, de 14,250.804 a 14,321.899. El reparto por decil casi no cambia: la parte del decil X en el ingreso laboral pasa de 34.27 a 34.36 %. En `output.txt` cambian 13 de 47 llaves, todas de reparto, proyección o tasas efectivas.
+  8. **Cifras a mano, fuera.** B.1b y la depreciación salen de lo congelado en `generar-scn-celdas.py` y en `Sankey.do`.
+  - **Pendiente.** Rehacer la base de 2024 de la banda de encuestas y los productos por entidad. `/metodo` y los documentos que citan las anclas anteriores se actualizan aparte.
+  - **Anclas de 2024 que cambian: 100. Siguen igual 37.** Miles de millones de pesos. Usos es lo que el sector paga; recursos, lo que recibe.
+
+  | Sector | Clave  | Concepto                                        |      Antes |    Después | Diferencia |
+  |--------|--------|-------------------------------------------------|-----------:|-----------:|-----------:|
+  | S.1    | D.21   | Impuestos sobre los productos, recursos         |  2,269.960 |  2,268.863 |     -1.097 |
+  | S.1    | B.1b   | Producto interno bruto                          | 33,582.899 | 33,667.023 |     84.124 |
+  | S.1    | P.51c  | Consumo de capital fijo                         |  6,458.352 |  6,457.576 |     -0.777 |
+  | S.1    | D.122  | Contribuciones sociales imputadas, usos         |    221.830 |    221.945 |      0.115 |
+  | S.1    | B.3b   | Ingreso mixto bruto                             |  7,480.868 |  7,541.513 |     60.645 |
+  | S.1    | P.51c2 | Depreciación del ingreso mixto                  |    523.884 |    523.802 |     -0.083 |
+  | S.1    | B.5n   | Saldo de ingresos primarios, neto               | 26,188.047 | 26,272.948 |     84.901 |
+  | S.1    | B.6b   | Ingreso disponible bruto                        | 33,827.423 | 33,916.614 |     89.191 |
+  | S.1    | B.6n   | Ingreso disponible neto                         | 27,369.071 | 27,459.038 |     89.967 |
+  | S.1    | P.3    | Gastos de consumo final                         | 27,677.496 | 27,735.726 |     58.229 |
+  | S.1    | B.8b   | Ahorro bruto                                    |  6,149.927 |  6,180.888 |     30.961 |
+  | S.1    | B.8n   | Ahorro neto                                     |   -308.425 |   -276.687 |     31.738 |
+  | S.1    | B.9    | Préstamo neto                                   |   -251.842 |   -255.157 |     -3.315 |
+  | S.11   | B.2b   | Excedente bruto de operación                    | 10,157.033 | 10,145.220 |    -11.813 |
+  | S.11   | B.2n   | Excedente neto de operación                     |  5,522.905 |  5,511.605 |    -11.299 |
+  | S.11   | B.5n   | Saldo de ingresos primarios, neto               | -1,116.929 | -1,154.998 |    -38.068 |
+  | S.11   | D.5    | Impuestos al ingreso y la riqueza, usos         |  1,043.370 |  1,043.391 |      0.020 |
+  | S.11   | D.61   | Contribuciones sociales netas, recursos         |    193.870 |    193.950 |      0.081 |
+  | S.11   | D.62   | Prestaciones sociales en dinero, usos           |    193.870 |    193.950 |      0.081 |
+  | S.11   | D.7    | Otras transferencias corrientes, usos           |    790.703 |    804.608 |     13.906 |
+  | S.11   | D.7    | Otras transferencias corrientes, recursos       |     47.589 |     47.471 |     -0.118 |
+  | S.11   | D.71   | Primas netas de seguros no de vida, usos        |     48.968 |     49.301 |      0.333 |
+  | S.11   | D.72   | Indemnizaciones de seguros no de vida, recursos |     43.769 |     43.651 |     -0.118 |
+  | S.11   | D.751  | Transferencias corrientes a ISFLSH, usos        |     41.530 |     39.922 |     -1.609 |
+  | S.11   | D.759  | Otras transferencias diversas, usos             |    700.204 |    715.385 |     15.181 |
+  | S.11   | B.6n   | Ingreso disponible neto                         | -2,903.413 | -2,955.526 |    -52.113 |
+  | S.11   | B.8n   | Ahorro neto                                     | -2,903.413 | -2,955.526 |    -52.113 |
+  | S.11   | P.5n   | Formación neta de capital                       | -1,105.699 | -1,071.130 |     34.569 |
+  | S.11   | B.9    | Préstamo neto                                   | -1,416.744 | -1,519.236 |   -102.491 |
+  | S.12   | B.2b   | Excedente bruto de operación                    |  1,263.329 |  1,265.005 |      1.676 |
+  | S.12   | B.2n   | Excedente neto de operación                     |  1,200.594 |  1,202.279 |      1.685 |
+  | S.12   | B.5n   | Saldo de ingresos primarios, neto               |  2,070.833 |  2,077.528 |      6.694 |
+  | S.12   | D.5    | Impuestos al ingreso y la riqueza, usos         |    145.278 |    145.278 |      0.000 |
+  | S.12   | D.61   | Contribuciones sociales netas, recursos         |  1,455.102 |  1,455.137 |      0.035 |
+  | S.12   | D.62   | Prestaciones sociales en dinero, usos           |    244.292 |    244.327 |      0.035 |
+  | S.12   | B.6n   | Ingreso disponible neto                         |  3,060.081 |  3,066.775 |      6.694 |
+  | S.12   | B.8n   | Ahorro neto                                     |  1,789.804 |  1,796.498 |      6.694 |
+  | S.12   | P.5n   | Formación neta de capital                       |     24.117 |     24.304 |      0.187 |
+  | S.12   | B.9    | Préstamo neto                                   |  1,780.446 |  1,786.953 |      6.507 |
+  | S.13   | D.2    | Impuestos a la producción, recursos             |  2,537.083 |  2,527.875 |     -9.208 |
+  | S.13   | D.4    | Renta de la propiedad, usos                     |  1,205.787 |  1,205.448 |     -0.339 |
+  | S.13   | D.4    | Renta de la propiedad, recursos                 |    368.867 |    369.233 |      0.366 |
+  | S.13   | D.41   | Intereses, usos                                 |  1,205.483 |  1,205.161 |     -0.322 |
+  | S.13   | D.45   | Renta, recursos                                 |    224.114 |    224.096 |     -0.018 |
+  | S.13   | B.5n   | Saldo de ingresos primarios, neto               |  1,594.102 |  1,585.599 |     -8.503 |
+  | S.13   | D.62   | Prestaciones sociales en dinero, usos           |  1,397.608 |  1,432.974 |     35.366 |
+  | S.13   | D.7    | Otras transferencias corrientes, usos           |  6,300.051 |  6,263.959 |    -36.091 |
+  | S.13   | D.7    | Otras transferencias corrientes, recursos       |  5,441.480 |  5,446.491 |      5.011 |
+  | S.13   | D.71   | Primas netas de seguros no de vida, usos        |     16.800 |     16.437 |     -0.363 |
+  | S.13   | D.72   | Indemnizaciones de seguros no de vida, recursos |      0.319 |      0.334 |      0.015 |
+  | S.13   | D.73   | Transferencias dentro del gobierno, usos        |  4,649.972 |  4,639.787 |    -10.185 |
+  | S.13   | D.751  | Transferencias corrientes a ISFLSH, usos        |     18.984 |     19.407 |      0.422 |
+  | S.13   | D.759  | Otras transferencias diversas, usos             |  1,612.421 |  1,586.456 |    -25.966 |
+  | S.13   | D.759  | Otras transferencias diversas, recursos         |    791.189 |    806.370 |     15.181 |
+  | S.13   | B.6n   | Ingreso disponible neto                         |  2,750.579 |  2,747.852 |     -2.727 |
+  | S.13   | D.63   | Transferencias sociales en especie, usos        |  2,010.849 |  2,016.967 |      6.119 |
+  | S.13   | P.3    | Gastos de consumo final                         |  3,907.848 |  3,916.328 |      8.480 |
+  | S.13   | P.32   | Gastos de consumo colectivo                     |  1,896.999 |  1,899.361 |      2.362 |
+  | S.13   | B.8n   | Ahorro neto                                     | -1,157.268 | -1,168.476 |    -11.208 |
+  | S.13   | P.5n   | Formación neta de capital                       |    602.257 |    604.639 |      2.382 |
+  | S.13   | B.9    | Préstamo neto                                   | -2,156.464 | -2,152.793 |      3.671 |
+  | S.14   | B.2b   | Excedente bruto de operación                    |  2,107.569 |  2,137.200 |     29.631 |
+  | S.14   | B.2n   | Excedente neto de operación                     |    910.359 |    940.157 |     29.798 |
+  | S.14   | B.3n   | Ingreso mixto neto                              |  6,956.984 |  7,017.711 |     60.728 |
+  | S.14   | D.1    | Remuneración de los asalariados, recursos       | 10,052.962 | 10,066.155 |     13.193 |
+  | S.14   | D.4    | Renta de la propiedad, usos                     |    513.293 |    501.410 |    -11.883 |
+  | S.14   | D.4    | Renta de la propiedad, recursos                 |  6,116.263 |  6,125.434 |      9.171 |
+  | S.14   | D.5    | Impuestos al ingreso y la riqueza, usos         |  1,540.050 |  1,540.069 |      0.019 |
+  | S.14   | D.59   | Otros impuestos corrientes, usos                |     21.138 |     21.157 |      0.019 |
+  | S.14   | D.61   | Contribuciones sociales netas, usos             |  2,335.022 |  2,335.137 |      0.115 |
+  | S.14   | D.62   | Prestaciones sociales en dinero, recursos       |  1,839.952 |  1,875.433 |     35.481 |
+  | S.14   | D.7    | Otras transferencias corrientes, usos           |    438.209 |    438.263 |      0.054 |
+  | S.14   | D.7    | Otras transferencias corrientes, recursos       |  2,962.134 |  2,941.362 |    -20.771 |
+  | S.14   | D.71   | Primas netas de seguros no de vida, usos        |    116.394 |    116.424 |      0.030 |
+  | S.14   | D.72   | Indemnizaciones de seguros no de vida, recursos |    168.468 |    168.572 |      0.103 |
+  | S.14   | D.752  | Remesas, usos                                   |     23.889 |     23.913 |      0.024 |
+  | S.14   | D.752  | Remesas, recursos                               |  1,188.474 |  1,193.565 |      5.091 |
+  | S.14   | D.759  | Otras transferencias diversas, recursos         |  1,605.191 |  1,579.226 |    -25.966 |
+  | S.14   | B.6n   | Ingreso disponible neto                         | 24,012.079 | 24,151.374 |    139.295 |
+  | S.14   | D.63   | Transferencias sociales en especie, recursos    |  2,399.168 |  2,405.287 |      6.119 |
+  | S.14   | P.3    | Gastos de consumo final                         | 23,381.329 | 23,431.078 |     49.749 |
+  | S.14   | B.8b   | Ahorro bruto                                    |  3,622.120 |  3,711.417 |     89.297 |
+  | S.14   | B.8n   | Ahorro neto                                     |  1,901.026 |  1,990.572 |     89.546 |
+  | S.14   | P.4    | Consumo final efectivo                          | 25,780.497 | 25,836.365 |     55.867 |
+  | S.14   | P.5n   | Formación neta de capital                       |    450.514 |    449.839 |     -0.675 |
+  | S.14   | B.9    | Préstamo neto                                   |  1,450.512 |  1,540.734 |     90.221 |
+  | S.15   | B.2n   | Excedente neto de operación                     |    102.442 |    102.447 |      0.005 |
+  | S.15   | B.5n   | Saldo de ingresos primarios, neto               |    116.767 |    116.772 |      0.005 |
+  | S.15   | D.7    | Otras transferencias corrientes, usos           |      5.668 |      5.669 |      0.001 |
+  | S.15   | D.7    | Otras transferencias corrientes, recursos       |    340.736 |    339.551 |     -1.185 |
+  | S.15   | D.751  | Transferencias corrientes a ISFLSH, usos        |      5.064 |      5.065 |      0.001 |
+  | S.15   | D.751  | Transferencias corrientes a ISFLSH, recursos    |    340.736 |    339.551 |     -1.185 |
+  | S.15   | B.6n   | Ingreso disponible neto                         |    449.745 |    448.563 |     -1.182 |
+  | S.15   | B.8n   | Ahorro neto                                     |     61.425 |     60.244 |     -1.182 |
+  | S.15   | B.9    | Préstamo neto                                   |     90.408 |     89.186 |     -1.223 |
+  | S.2    | B.11   | Saldo exterior en bienes y servicios            |    513.900 |    523.732 |      9.832 |
+  | S.2    | D.7    | Otras transferencias corrientes, usos           |  1,282.462 |  1,287.553 |      5.091 |
+  | S.2    | D.7    | Otras transferencias corrientes, recursos       |     82.693 |     82.718 |      0.024 |
+  | S.2    | B.12   | Saldo corriente con el exterior                 |    250.632 |    255.397 |      4.765 |
+  | S.2    | B.9    | Préstamo neto                                   |    251.842 |    255.157 |      3.315 |
+
 - **Correcciones — indicadores y portada vuelven a correr (30-dic-2026; rama `noche/indicadores-ultimo-dato`):**
   - **Indicadores toma el año del último dato observado (decisión de Ricardo Cantú).** Pedía el año de valor presente, 2027, y se detenía porque los datos abiertos llegan a agosto de 2026. Ahora el año sale de la serie `XAB`, y el mes del corte sigue en el `.json`. Siguen las dos paradas: una clave sin ese año y una clave que corta en otro mes. Al corte de agosto de 2026: ingresos 23.9, gasto 28.0, endeudamiento 4.1 y deuda 52.5 % del PIB.
   - **La portada lee los resultados de `LIF` en `r()`.** Buscaba escalares que `LIF` ya no registra.

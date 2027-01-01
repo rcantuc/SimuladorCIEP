@@ -15,9 +15,11 @@
 **   | INBD como pivote                | Un agregado neto de ingreso, despues de la renta primaria   | BIE 724037 (escalar mxn IngDisp) = 27,459.038 = 81.561 % del PIB 2024,  |
 **   |                                 | con el exterior y de las transferencias corrientes          | coincide al peso con PIN + ROW (SCN.ado cuenta C); la CSI da B.6n S.1   |
 **   |                                 |                                                             | con otro vintage (CUAD-2 §6: hub = inbd)                                |
-**   | Vintage BIE vs CSI              | Una sola fuente para anclas y PIB                            | Dos vintages del INEGI: PIB 33,667.023 vs B.1b 33,582.899; CCF 6,457.576|
-**   |                                 |                                                             | vs 6,458.352; se declara como fila «Vintage BIE vs CSI» (l. 96)         |
-**   | Remesas                         | Transferencias corrientes de hogares no residentes por edad | ROWTrans BIE 1,186.091 (D.752 CSI 1,188.474); Banxico como contraste   |
+**   | Vintage BIE vs CSI              | Una sola fuente para anclas y PIB                            | El INEGI publica el BIE y los cuadros por sector en fechas distintas.   |
+**   |                                 |                                                             | La diferencia en PIB (B.1b) y depreciación (P.51c) sale de lo congelado |
+**   |                                 |                                                             | y es la fila «Vintage BIE vs CSI»; si es cero, la fila no aparece. Las  |
+**   |                                 |                                                             | dos cifras, en scn-celdas.md                                            |
+**   | Remesas                         | Transferencias corrientes de hogares no residentes por edad | ROWTrans del BIE; D.752 de los cuadros y Banxico, como contraste       |
 **
 if "`1'" == "" {
 	clear programs
