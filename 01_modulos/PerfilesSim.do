@@ -386,8 +386,8 @@ noisily _perfil_grupo ISAN, anio(`1')
 ** (+) IEPS (no petrolero) **
 * ieps_relativo = producto (omisión): cada persona paga la parte que le toca de lo recaudado de cada producto, según lo que compra de él
 *   (ieps_producto, Expenditure.do §6.2d). micro: un solo total ∝ el IEPS de ley de todas las categorías (IEPS), como hasta el 31-dic-2026; se
-*   conserva para comparar. En los dos, el petrolero va ∝ gasolinas + combustibles (base_iepsp, como TasasEfectivasMicro.ado). proxy (v8.15.3): ∝
-*   bebidas alcohólicas y ∝ compra de vehículos.
+*   conserva para comparar. En los dos, el petrolero va ∝ gasolinas + diésel (base_iepsp), sin gas LP desde el 1-ene-2027, por decisión de Ricardo
+*   Cantú (Households.do §12). proxy (v8.15.3): ∝ bebidas alcohólicas y ∝ compra de vehículos.
 *   Por qué: con micro, cada producto pesa según lo que capta la encuesta y no según lo que se recauda.
 *   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. Antes, 8.16b: CUAD-1 §8 bis ficha 4, FLAG 26/34.
 *   Dónde se usa: IEPSNP e IEPSP de master/perfiles<año>.dta, de donde los leen TasasEfectivas.ado, el sitio, los Sankeys y FiscalGap (INCD*).

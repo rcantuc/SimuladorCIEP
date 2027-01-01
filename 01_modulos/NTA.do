@@ -759,7 +759,8 @@ Distribucion nta_OTROSK, relativo(ISR_PM) macro(`OTROSK')
 Distribucion nta_IVA, relativo(IVA) macro(`IVA')
 Distribucion nta_ISAN, relativo(ISAN) macro(`ISAN')
 * ieps_relativo: el mismo reparto que PerfilesSim.do §6, donde se describe. producto (omisión; 31-dic-2026, decisión de Ricardo Cantú): lo recaudado
-* de cada producto ∝ el IEPS de ley de ese producto (ieps_producto). micro: un solo total ∝ IEPS. Petrolero ∝ gasolinas + combustibles (base_iepsp).
+* de cada producto ∝ el IEPS de ley de ese producto (ieps_producto). micro: un solo total ∝ IEPS. Petrolero ∝ gasolinas + diésel (base_iepsp), sin gas
+* LP desde el 1-ene-2027, por decisión de Ricardo Cantú.
 * proxy (v8.15.3): ∝ bebidas alcohólicas y ∝ compra de vehículos *
 local rel_iepsnp = cond("$ieps_relativo" == "producto", "ieps_producto", cond("$ieps_relativo" == "micro", "IEPS", "gas_pc_BebA"))
 local rel_iepsp = cond("$ieps_relativo" == "proxy", "gas_pc_Vehi", "base_iepsp")
