@@ -111,7 +111,7 @@ global obligacion_isrpf_ancla "itan_rangos"			// CUAD-1 §4.0 · lee: Households
 global informalidad "corte"							// CUAD-1 §4.0 · lee: Households §11.1
 global ancla_formales "imss"						// CUAD-1 §4.0 · lee: Households §11.1
 global iepsnp_macro "divsim"						// CUAD-1 §4.0 · lee: Expenditure §1.2, §6
-global ieps_relativo "micro"						// CUAD-1 §4.0 · lee: PerfilesSim §6; NTA §4
+global ieps_relativo "producto"						// decisión de Ricardo, 31-dic-2026 (antes micro, CUAD-1 §4.0) · lee: PerfilesSim §6; NTA §4 (producto = lo recaudado de cada producto entre quienes lo compran, Expenditure §6.2d; micro = un solo total según el IEPS de ley, sigue para comparar)
 
 ** 0.8c Sankey de la economía completa (v8.17.0, 2026-11-08; CUAD-2 §4, firmado en CUAD-1-2-firma.md §A 16, 19-23 y §B 17-18):
 global hub "inbd"									// CUAD-2 §4 · lee: NTA §7d
@@ -158,7 +158,7 @@ noisily _log param, nombre(obligacion_isrpf_ancla) firmado(itan_rangos) doc("CUA
 noisily _log param, nombre(informalidad) firmado(corte) doc("CUAD-1 §4.0") lee("Households §11.1")
 noisily _log param, nombre(ancla_formales) firmado(imss) doc("CUAD-1 §4.0") lee("Households §11.1")
 noisily _log param, nombre(iepsnp_macro) firmado(divsim) doc("CUAD-1 §4.0") lee("Expenditure §1.2, §6")
-noisily _log param, nombre(ieps_relativo) firmado(micro) doc("CUAD-1 §4.0") lee("PerfilesSim §6; NTA §4")
+noisily _log param, nombre(ieps_relativo) firmado(producto) doc("31-dic-2026") lee("PerfilesSim §6; NTA §4")
 noisily _log param, nombre(hub) firmado(inbd) doc("CUAD-2 §4") lee("NTA §7d")
 noisily _log param, nombre(retenido_a_personas) firmado(on) doc("CUAD-2 §4") lee("NTA §4, §7d")
 noisily _log param, nombre(deficit_a_personas) firmado(per_capita) doc("CUAD-2 §4") lee("NTA §4, §7d")
