@@ -29,7 +29,9 @@
 *     (el gasto en juegos vive DENTRO de RecrT: la ENIGH 2024 no genera una
 *     categoría IEPS "Juegos" separada; se imputa con el canal Distribucion,
 *     el mismo del pipeline)
-*   ConsPriv21 -> gas_pc_Gasolinas+gas_pc_Combustibles (consumption_categ_ieps_pc)
+*   ConsPriv21 -> gas_pc_Gasolinas+gas_pc_Diesel+gas_pc_Combustibles (consumption_categ_ieps_pc)
+*     El diésel se suma aparte desde el 1-ene-2027, cuando Expenditure.do §2.13 lo separó de gasolinas. El gas LP (Combustibles) se queda: aquí se
+*     reparte el consumo de combustibles, no el IEPS petrolero. Decisión de Ricardo Cantú del 1-ene-2027; se usa en §2.1 (BaseComb).
 *
 * CAUSAS RESIDUALES IDENTIFICADAS de las brechas oficial<->micro (no son
 * faltantes de cobertura): (i) numerador: montos LIF (divSIM) vía Distribucion
@@ -113,7 +115,7 @@ quietly {
 		nogen keep(master match) keepusing(ing_mixtoL ing_mixtoK ing_estim_alqu ///
 		gastoanualTOT gas_pc_Vehi gas_pc_BebA gas_pc_Taba gas_pc_RecrT)
 	merge 1:1 folioviv foliohog numren using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", ///
-		nogen keep(master match) keepusing(gas_pc_Gasolinas gas_pc_Combustibles)
+		nogen keep(master match) keepusing(gas_pc_Gasolinas gas_pc_Diesel gas_pc_Combustibles)
 
 	** 2.1 Bases al año de política — mismo canal nacional (Distribucion, factores nacionales) **
 	* Salarios: ing_subor (RemSal+INPL) + contribuciones patronales e imputadas *
@@ -133,7 +135,7 @@ quietly {
 	Distribucion BaseTaba, relativo(gas_pc_Taba) macro(`Taba')
 	Distribucion BaseJuegos, relativo(gas_pc_RecrT) macro(`Recre7132')
 	egen double BaseAlcTab = rsum(BaseBebA BaseTaba BaseJuegos)
-	egen double relComb = rsum(gas_pc_Gasolinas gas_pc_Combustibles)
+	egen double relComb = rsum(gas_pc_Gasolinas gas_pc_Diesel gas_pc_Combustibles)
 	Distribucion BaseComb, relativo(relComb) macro(`ConsPriv21')
 
 	** 2.2 Corte por entidad de residencia (post-ajuste; sin recalibrar) **

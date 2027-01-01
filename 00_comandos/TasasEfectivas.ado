@@ -47,7 +47,7 @@ quietly {
 		foreach k in ISRAS ISRPF CUOTAS ISRPM OTROSK FMP PEMEX CFE IMSS ISSSTE IVA IEPSNP IEPSP ISAN IMPORT {
 			_tabla_anclas add, codigo(`k') sector(S.13) fuente("LIF `anio' · divSIM") valor(``k'LIF'/100*scalar(PIB)) variable(`k')
 		}
-		noisily _tabla_anclas print, titulo("Anclas a la recaudación: LIF `anio' por impuesto, divSIM; Σ repartido = LIF por construcción") sello("verde") razon("master/LIF.dta, asset LIFs.xlsx") unidad("MXN `anio'") pib(scalar(PIB)) nota("cada impuesto se reparte con Distribucion ∝ su variable micro de perfiles`anio'.dta (ISR_asalariados, ISR_PF, ISR_PM ∝ ing_d4_rel con isrpm_incidencia = propiedad, cuotasTP, IVA, IEPS no petrolero por producto (ieps_relativo = producto) y petrolero ∝ gasolinas + combustibles, ISAN ∝ vehículos, importaciones ∝ gasto); Σ repartido = LIF al peso") ref("CUAD-1 §4")
+		noisily _tabla_anclas print, titulo("Anclas a la recaudación: LIF `anio' por impuesto, divSIM; Σ repartido = LIF por construcción") sello("verde") razon("master/LIF.dta, asset LIFs.xlsx") unidad("MXN `anio'") pib(scalar(PIB)) nota("cada impuesto se reparte con Distribucion ∝ su variable micro de perfiles`anio'.dta (ISR_asalariados, ISR_PF, ISR_PM ∝ ing_d4_rel con isrpm_incidencia = propiedad, cuotasTP, IVA, IEPS no petrolero por producto (ieps_relativo = producto) y petrolero ∝ gasolinas + diésel, ISAN ∝ vehículos, importaciones ∝ gasto); Σ repartido = LIF al peso") ref("CUAD-1 §4")
 	}
 
 
