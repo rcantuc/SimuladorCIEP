@@ -360,7 +360,7 @@ quietly save `puente'
 *   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. El puente, 1-ene-2027; decisión de Ricardo Cantú
 *   del 1-ene-2027. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026; puente de rubros `sello_puente'"
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026; puente de rubros `sello_puente', sin lo que no es consumo, 1-ene-2027"
 local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, juegos exentos, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
@@ -596,8 +596,25 @@ if !`pre_vigente' {
 	if `anioenigh' >= 2024 & _rc == 0 g byte exp_tarjeta = substr(clave_2018, 1, 2) == "TB"
 	else g byte exp_tarjeta = substr(clave, 1, 2) == "TB"
 	g byte exp_g2 = tipo_gasto == "G2"
+	* Lo que no es consumo, marcado «Fuera» en enigh-rubros.csv (§2.0a).
+	*   Qué hace: saca la construcción y ampliación de la vivienda; las ayudas a parientes y a otros, los donativos, las indemnizaciones y las
+	*     contribuciones para obras públicas; las pérdidas y robos; los pagos financieros y la compra de activos, y los pagos con tarjeta TR01 a TR15.
+	*   Por qué: cuentas nacionales no los cuenta en el consumo de los hogares, y aquí se multiplicaban por el factor de un rubro y pagaban IVA. Los TR
+	*     son pagos de tarjeta, como los TB; no salían porque la línea de arriba solo busca TB.
+	*   Los donativos siguen siendo deducibles: deduc_fuera guarda las deducciones del ISR de estos renglones y §2.19 las regresa a deducciones.dta.
+	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027.
+	*   Dónde se usa: la base de §3, §4 y §5. Los montos, escalares ExpConstruccion, ExpTransferencias y ExpTarjetasTR, van a la nota del cuadro de §4.
+	*   Las cuentas de transferencias no cambian: NTA.do lee ayudas y donativos de la encuesta, no de esta base. *
+	g byte exp_fuera = puente_a == 0 & !exp_tarjeta & !exp_g2
+	tempfile deduc_fuera
 	preserve
-	keep if exp_tarjeta | exp_g2
+	keep if exp_fuera
+	collapse (sum) deduc_*, by(folioviv foliohog numren)
+	save `deduc_fuera'
+	restore
+	preserve
+	keep if exp_tarjeta | exp_g2 | exp_fuera
+	g byte exp_clase = cond(substr(clave, 1, 2) == "TR", 1, cond(substr(clave, 1, 1) == "K", 2, 3)) if exp_fuera
 	drop factor
 	merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
 	capture rename factor_hog factor
@@ -605,13 +622,21 @@ if !`pre_vigente' {
 	local exp_tarjetas = r(StatTotal)[1,1]
 	tabstat gasto_anual if exp_g2 [aw=factor], stat(sum) save
 	local exp_g2 = r(StatTotal)[1,1]
+	forvalues j = 1/3 {
+		quietly summarize gasto_anual [aw=factor] if exp_clase == `j', meanonly
+		local exp_c`j' = r(sum)
+	}
 	restore
 	escalar mxn ExpTarjetas = `exp_tarjetas'
 	escalar mxn ExpRegalosG2 = `exp_g2'
+	escalar mxn ExpTarjetasTR = `exp_c1'
+	escalar mxn ExpConstruccion = `exp_c2'
+	escalar mxn ExpTransferencias = `exp_c3'
+	noisily _log aviso, tipo(Nota) texto("fuera del consumo, bn: construcción `=strtrim(string(`exp_c2'/1e9, "%12.3fc"))'; ayudas y finanzas `=strtrim(string(`exp_c3'/1e9, "%12.3fc"))'; tarjetas TR `=strtrim(string(`exp_c1'/1e9, "%12.3fc"))'") ref("§2.9b")
 	noisily _log aviso, tipo(FLAG) num(33) texto("gasto con tarjeta TB01-TB16 fuera de la base del consumo: `=strtrim(string(`exp_tarjetas'/1e9, "%12.3fc"))' bn MXN `anioenigh', flujo financiero") ref("CUAD-1 §8 bis")
 	noisily _log aviso, tipo(Nota) texto("regalos otorgados G2 fuera de la base: `=strtrim(string(`exp_g2'/1e9, "%12.3fc"))' bn; el consumo se cuenta en quien lo recibe, G5") ref("CUAD-1 ficha 5")
-	drop if exp_tarjeta | exp_g2
-	drop exp_tarjeta exp_g2
+	drop if exp_tarjeta | exp_g2 | exp_fuera
+	drop exp_tarjeta exp_g2 exp_fuera
 
 	egen proporcion = rowmean(va1 va2 va3 va4 va5 va6)
 
@@ -1074,6 +1099,7 @@ if !`pre_vigente' {
 
 	** 2.19. Deducciones personales del ISR **
 	collapse (sum) deduc_*, by(folioviv foliohog numren)
+	append using `deduc_fuera'		// las de los renglones que §2.9b sacó del consumo: los donativos (1-ene-2027)
 	replace numren = "01"
 	collapse (sum) deduc_*, by(folioviv foliohog numren)
 
@@ -1604,9 +1630,9 @@ local nota_fuera ""
 capture confirm scalar ExpTarjetas
 * log legible: la expansión `: di scalar(Exp*)' ocurre antes de evaluar el if de la misma línea e imprimía «ExpTarjetas not found» (x4) en la ruta con cache; con llaves solo se expande si existen *
 if _rc == 0 {
-	local nota_fuera "Fuera de la base del consumo (8.16b): gasto con tarjeta TB01-TB16 `: di %14.3fc scalar(ExpTarjetas)/1e9' (flujo financiero, FLAG 33); regalos otorgados G2 `: di %14.3fc scalar(ExpRegalosG2)/1e9' (el consumo se cuenta en quien recibe, G5); predial R004 `: di %14.3fc scalar(ExpPredialD59)/1e9' y tenencia R012 `: di %14.3fc scalar(ExpTenenciaD59)/1e9' (D.59, en OTROSK de la LIF). MXN `anioenigh', miles de millones"
+	local nota_fuera "Fuera de la base del consumo (8.16b): gasto con tarjeta TB01-TB16 `: di %14.3fc scalar(ExpTarjetas)/1e9' (flujo financiero, FLAG 33); regalos otorgados G2 `: di %14.3fc scalar(ExpRegalosG2)/1e9' (el consumo se cuenta en quien recibe, G5); predial R004 `: di %14.3fc scalar(ExpPredialD59)/1e9' y tenencia R012 `: di %14.3fc scalar(ExpTenenciaD59)/1e9' (D.59, en OTROSK de la LIF). Desde el 1-ene-2027: construcción y ampliación de vivienda `: di %14.3fc scalar(ExpConstruccion)/1e9'; ayudas, donativos, pérdidas y pagos financieros `: di %14.3fc scalar(ExpTransferencias)/1e9'; pagos con tarjeta TR01-TR15 `: di %14.3fc scalar(ExpTarjetasTR)/1e9'. MXN `anioenigh', miles de millones"
 }
-else local nota_fuera "Base del consumo con la cache consumption_*_pc.dta ya construida: gasto con tarjeta (FLAG 33), regalos G2 y predial/tenencia (D.59) fuera desde 8.16b; los montos se imprimen al reconstruir preconsumption.dta"
+else local nota_fuera "Base del consumo con la cache consumption_*_pc.dta ya construida: gasto con tarjeta (FLAG 33), regalos G2 y predial/tenencia (D.59) fuera desde 8.16b, y construcción, transferencias, pagos financieros y tarjetas TR desde el 1-ene-2027; los montos se imprimen al reconstruir preconsumption.dta"
 _tabla_anclas clear
 foreach k in Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT {
 	_tabla_anclas add, codigo(`serie_`k'') sector("S.14+S.15") fuente("BIE `serie_`k'' · asset") valor(``k'') variable(gas_pc_`k') motor(M`k') gini(gini`k')
