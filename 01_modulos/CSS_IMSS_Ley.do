@@ -70,7 +70,7 @@ if "`lss_anio'" != "rutina" {
 	confirm integer number `lss_anio'
 
 	*                P		T		F
-	matrix LSSPct = (5.42,		0.44,		3.21	\	/// 1
+	matrix LSSPct = (5.42,		0.44,		0.05	\	/// 1
 			1.05,		0.37,		0.08	\	/// 2
 			1.75,		0.63,		0.13	\	/// 3
 			1.83,		0,		0	\	/// 4
@@ -80,7 +80,10 @@ if "`lss_anio'" != "rutina" {
 	* Cuota social de retiro (artículo 168, fracción IV). Hasta 2022, 6.55 % de la UMA, hasta 15 UMA, más la aportación de la fracción III, 0.225 %
 	*   del salario. Desde 2023, pesos por día según el rango, solo hasta 4 UMA, y la fracción III está derogada. Antes se contaba dos veces: 1.49 %
 	*   del salario en el renglón 6 y 6.55 % de la UMA en el 7. *
-	matrix LSSPar = (0, 0, 0, 3, 0, 6.55, 15)
+	* Cuota social de salud (artículo 106, fracción III): 13.9 % del salario mínimo del Distrito Federal de julio de 1997, 26.45 pesos, por día y por
+	*   asegurado, con el INPC. El 0.05 % del renglón 1 es la parte federal de prestaciones en dinero, que sí es porcentaje del salario. Antes, 3.21 %
+	*   del salario por todo. *
+	matrix LSSPar = (0, 0, 0, 3, 0.139*26.45, 6.55, 15)
 	if `lss_anio' >= 2023 {
 		matrix LSSPar[1,6] = 0
 		matrix LSSPar[1,7] = 4
