@@ -105,6 +105,12 @@
 ****                               Qué hace: galletas dulces, pan dulce empaquetado, pasteles empaquetados y cereales para el desayuno pagan 8 %, en
 ****                               todas las encuestas (§2.13). Por qué: son alimentos preparados a base de cereales (LIEPS, artículo 2, fracción I,
 ****                               inciso J, numeral 8) y no pagaban. Dónde se usa: IEPS (§6). El IVA no cambia: siguen a tasa cero.
+****   Clasificación del IVA       decisión de Ricardo Cantú del 31-dic-2026; cambió el 31-dic-2026.
+****                               Qué hace: pagan la tasa general las comidas en restaurantes, para llevar y a domicilio, las bebidas distintas de
+****                               la leche, la cerveza, el alcohol y el tabaco (§2.9a-ter y §2.12). Por qué: la ley los grava y el módulo los
+****                               dejaba a tasa cero, dentro de «Canasta básica» y «Alimentos». El agua en compras de 10 litros o más y el hielo
+****                               siguen a tasa cero. Dónde se usa: IVA (§5), la informalidad que lee SIM.do §4.2 y el formulario del sitio.
+****                               Juegos con apuestas y sorteos: exentos (LIVA, artículo 9, fracción V); pagaban la tasa general (§2.12).
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -288,11 +294,18 @@ local pobtotNacional = r(StatTotal)[1,1]
 *   categorías del IEPS de §2.13; si no, se rehacen.
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
+* La clasificación del IVA (§2.12) lleva su propia marca, regla_iva, que es regla_cant y algo más. Un cambio del IVA rehace preconsumption.dta y
+*   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
 * Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Dónde se usa: aquí y en §3. *
 local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026"
+local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, juegos exentos, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
-if `pre_vigente' local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
+local pre_cant = `pre_vigente'
+if `pre_vigente' {
+	local pre_cant = (strpos(`"`: char _dta[regla_cantidad]'"', "`regla_cant'") == 1)
+	local pre_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_iva'")
+}
 if !`pre_vigente' {
 	capture confirm file "${SIMROOT}/raw/temp/`anioenigh'/pre_iva.dta"
 	if _rc != 0 {
@@ -473,6 +486,26 @@ if !`pre_vigente' {
 		replace ieps_2024 = 15 if inlist(clave, "011191", "181167")
 		replace ieps_2024 = 10 if clave == "045221"
 		replace ieps_2024 = 17 if inlist(clave, "021211", "021212", "021220", "021902", "181148", "181149")
+	}
+
+	** 2.9a-ter Claves de 2024 cuyo IVA no es el de su clave de 2018 **
+	* Qué hace: iva_2024 guarda la categoría del IVA (los números de §2.12) de esas claves. Vacía, manda la de 2018. Antes de 2024 queda vacía siempre.
+	* Por qué: las mismas claves mal cruzadas de §2.9a-bis, vistas en el IVA.
+	*   011862, hielo: tasa cero (LIVA, artículo 2-A, fracción I, inciso c). Su clave de 2018 es la de la cerveza.
+	*   011925, otros alimentos para bebé: tasa cero, son alimentos. Comparten clave de 2018 con los jugos para bebé, que pagan.
+	*   012902, agua con sabor: paga, es agua compuesta (mismo inciso). Comparte clave de 2018 con el agua natural.
+	*   094700, juegos de azar: exento (§2.12). Su clave de 2018 es la de los centros nocturnos, que pagan.
+	*   POR CONFIRMAR, siguen a tasa cero, en «Canasta básica»: 011911, alimentos preparados, enlatados, congelados o empacados, listos para
+	*     consumirse, y 011892, gelatina preparada. La ley grava lo preparado para consumirse donde se vende, para llevar o a domicilio, y la
+	*     Resolución Miscelánea Fiscal deja fuera lo envasado al vacío o en atmósfera modificada (reglas 4.3.6 y 4.3.7 en 2016). La clave junta las
+	*     dos cosas. Comparten clave de 2018 con las hamburguesas, los tacos y los guisados, que pagan.
+	* Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §2.12. *
+	g byte iva_2024 = .
+	if `anioenigh' >= 2024 {
+		replace iva_2024 = 1 if inlist(clave, "011862", "011925")
+		replace iva_2024 = 3 if inlist(clave, "011892", "011911")
+		replace iva_2024 = 11 if clave == "012902"
+		replace iva_2024 = 12 if clave == "094700"
 	}
 
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
@@ -666,9 +699,30 @@ if !`pre_vigente' {
 
 
 	** 2.12 IVA categorías **
+	* Comidas, bebidas, alcohol y tabaco. Claves de 2018; las de 2024 que no les corresponden van en §2.9a-ter.
+	*   Qué hace: pasan a pagar la tasa general.
+	*     «Fuera del hogar» (2): pizzas, carnitas, pollo rostizado, barbacoa y otros alimentos preparados (A198 a A202), y desayunos, comidas, cenas,
+	*       entrecomidas y eventos (A243 a A247). La ley grava los alimentos preparados para consumirse donde se venden, también para llevar y a
+	*       domicilio (LIVA, artículo 2-A, fracción I, último párrafo). A200, A202 y A243 a A245 estaban en «Canasta básica».
+	*     «Otros» (11), gravado:
+	*       Bebidas distintas de la leche, aunque sean alimentos, con los jugos, néctares y concentrados (artículo 2-A, fracción I, inciso b,
+	*         numeral 1): jugos para bebé (A197), agua mineral (A216), aguas preparadas y jugos naturales (A217), jugos envasados (A218), refrescos
+	*         (A220), energéticas (A221) y otras (A222). Concentrados y polvos para preparar bebidas (A219): numerales 1 y 2.
+	*       Cerveza y alcohol (A223 a A238): mismo numeral 1.
+	*       Tabaco (A239 a A241): no es alimento ni está en el artículo 2-A; paga la tasa general (artículo 1).
+	*     Agua natural (A215): a tasa cero solo en envases de 10 litros o más (inciso c). Supuesto: la encuesta no trae el envase, y se usan los litros
+	*       de la compra. Mediana del precio por litro en la ENIGH 2024: 12 pesos o más en compras de menos de 5 litros, 1 peso desde 18.
+	*   Por qué: estaban a tasa cero y la ley los grava. Van en «Otros» y no en un renglón nuevo para no cambiar IVAT, el contrato del formulario.
+	*   Límite: antes de 2024, A222 junta el hielo, que va a tasa cero, con otras bebidas; paga completa.
+	*   POR CONFIRMAR, siguen a tasa cero: yogurt y bebidas de leche (A091; la Suprema Corte grava el yogurt para beber y la clave lo junta con el
+	*     sólido), leche de soya y otras leches (A081), preparaciones de bebidas a base de café (012203, con A177), té soluble (A179) y los chicles,
+	*     que pagan (numeral 5) y van con los dulces (A209).
+	*   La ley y la regla se consultaron en páginas que las reproducen, no en el documento oficial.
+	*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §5, §2.17b y §6.0. *
+	local agua_litros = 10
 	g categ_iva = 1 if letra == "A"
 	replace categ_iva = 2 if letra == "A" & ((num >= 198 & num <= 202) | (num >= 243 & num <= 247))
-	replace categ_iva = 3 if letra == "A" & ((num == 1 | num == 4 | num == 9 | num == 10 | num == 12 | num == 13 | num == 19 | num == 25 | num == 34 | num == 38 | num == 42 | num == 48 | num == 55 | num == 57 | num == 58 | num == 59 | num == 62 | num == 66 | num == 75 | num == 85 | num == 87 | num == 91 | num == 93 | num == 95 | num == 102 | num == 112 | num == 115 | num == 116 | num == 117 | num == 118 | num == 124 | num == 137 | num == 154 | num == 158 | num == 160 | num == 166 | num == 173 | num == 200 | num == 215 | num == 220 | num == 243 | num == 244 | num == 245 | num == 202))
+	replace categ_iva = 3 if letra == "A" & ((num == 1 | num == 4 | num == 9 | num == 10 | num == 12 | num == 13 | num == 19 | num == 25 | num == 34 | num == 38 | num == 42 | num == 48 | num == 55 | num == 57 | num == 58 | num == 59 | num == 62 | num == 66 | num == 75 | num == 85 | num == 87 | num == 91 | num == 93 | num == 95 | num == 102 | num == 112 | num == 115 | num == 116 | num == 117 | num == 118 | num == 124 | num == 137 | num == 154 | num == 158 | num == 160 | num == 166 | num == 173))
 	replace categ_iva = 4 if (letra == "L" & (num == 029)) | (letra == "A" & (num == 213 | num == 214))
 	replace categ_iva = 5 if letra == "J" & ((num == 9 | (num >= 20 & num <= 38) | num == 42 | (num >= 44 & num <= 59) | num == 64))
 	replace categ_iva = 6 if letra == "B"
@@ -676,7 +730,18 @@ if !`pre_vigente' {
 	replace categ_iva = 8 if letra == "E" & (num >= 1 & num <= 7)
 	replace categ_iva = 9 if letra == "G" & ((num >= 1 & num <= 3) | (num >= 101 & num <= 106))
 	replace categ_iva = 10 if letra == "D" & num == 15
+	replace categ_iva = 11 if letra == "A" & (num == 197 | inrange(num, 216, 241))
+	replace categ_iva = cond(cantidad >= `agua_litros' & cantidad < ., 3, 11) if letra == "A" & num == 215
+	* Juegos con apuestas y sorteos (12).
+	*   Qué hace: la lotería y los juegos de azar (E031; 094700 en la ENIGH 2024) quedan exentos, en su propia categoría.
+	*   Por qué: la ley exenta los billetes y comprobantes para participar en loterías, rifas, sorteos y juegos con apuestas (LIVA, artículo 9,
+	*     fracción V). Iban en «Otros», a la tasa general. No tienen renglón en IVAT ni en el formulario del sitio: IVACategorias.ado fija el
+	*     tratamiento, exento, para no cambiar ese contrato.
+	*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 31-dic-2026. Dónde se usa: §5 y el IEPS (§6.0). *
+	replace categ_iva = 12 if letra == "E" & num == 31
 	replace categ_iva = 11 if categ_iva == . //& tiva != .
+	replace categ_iva = iva_2024 if iva_2024 < .		// claves de 2024 que no siguen a la de 2018 (§2.9a-ter)
+	drop iva_2024
 
 	label define categ_iva 1 "Alimentos" ///
 		2 "FueraHog" ///
@@ -688,7 +753,8 @@ if !`pre_vigente' {
 		8 "Educación" ///
 		9 "Alquiler" ///
 		10 "Mujer" ///
-		11 "Otros"
+		11 "Otros" ///
+		12 "Juegos"
 	label values categ_iva categ_iva
 
 	label define categ_iva2 1 "Otros alimentos" ///
@@ -701,7 +767,8 @@ if !`pre_vigente' {
 		8 "Educación" ///
 		9 "Alquiler y vivienda" ///
 		10 "Productos femeninos" ///
-		11 "Otros gastos"
+		11 "Otros gastos" ///
+		12 "Juegos y sorteos"
 
 	** 2.13 IEPS categorías **
 	g categ_ieps = 1 if (letra == "A" & (num == 224))
@@ -878,12 +945,14 @@ foreach k in 4 8 10 {
 }
 noisily _log linea "Prueba de §2.17: `cant_probados' productos con cuota de IEPS, ninguno con más de la mitad de sus registros en cantidad 1"
 
-** 2.17b. Categoría del IVA de los alimentos de alto contenido calórico **
+** 2.17b. Categoría del IVA de cada categoría del IEPS **
 * Qué hace: guarda, en ivade_<categoría del IEPS>, la categoría del IVA (§2.12) de sus productos. Si una categoría del IEPS junta productos de dos
-*   categorías del IVA, el módulo se detiene: no habría un solo tratamiento que aplicarle.
+*   categorías del IVA, el módulo se detiene: no habría un solo tratamiento que aplicarle. Se saltan las dos que §6.2 no calcula: gasolinas (11) y
+*   sin IEPS (12).
 * Por qué: §6.0 quita el IVA solo a lo que el módulo grava, con la misma clasificación con la que §5.2 lo cobra.
-* Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.0. *
-foreach k in 9 14 15 16 18 19 {
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026, para los alimentos de alto contenido calórico. Ese mismo
+*   día pasó a todas las categorías, por decisión suya del 31-dic-2026. Dónde se usa: §6.0. *
+foreach k of numlist 1/10 13/19 {
 	quietly levelsof categ_iva if categ_ieps == `k' & gasto_anual > 0 & gasto_anual < ., local(ivas)
 	local n_ivas : word count `ivas'
 	if `n_ivas' == 0 continue
@@ -898,7 +967,7 @@ foreach k in 9 14 15 16 18 19 {
 if !`pre_vigente' {
 
 	** 2.18. Guardar pre-base **
-	char _dta[regla_cantidad] "`regla_cant'"
+	char _dta[regla_cantidad] "`regla_iva'"
 	capture drop __*
 	compress
 	sort folioviv foliohog numren clave
@@ -926,8 +995,10 @@ if !`pre_vigente' {
 ********************************************************
 foreach categ in categ categ_iva categ_ieps {
 	capture use "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta" in 1, clear
-	local pc_vigente = (_rc == 0) & `pre_vigente'
-	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_cant'")
+	local pc_vigente = (_rc == 0) & `pre_cant'
+	local regla_esta "`regla_cant'"
+	if "`categ'" == "categ_iva" local regla_esta "`regla_iva'"		// solo este archivo depende de la clasificación del IVA (§2.0)
+	if `pc_vigente' local pc_vigente = (`"`: char _dta[regla_cantidad]'"' == "`regla_esta'")
 	if !`pc_vigente' {
 
 		** 3.1 Consumo de los individuos **
@@ -1310,7 +1381,7 @@ foreach categ in categ categ_iva categ_ieps {
 		capture drop __*
 		drop hhid
 		compress
-		char _dta[regla_cantidad] "`regla_cant'"
+		char _dta[regla_cantidad] "`regla_esta'"
 		sort folioviv foliohog numren
 		capture mkdir "${SIMROOT}/master/`anioenigh'"
 		save "${SIMROOT}/master/`anioenigh'/consumption_`categ'_pc.dta", replace
@@ -1489,8 +1560,8 @@ if `anioenigh' >= 2014 {
 }
 * Lo que dice la ley, por nombre de la categoría en la base y aparte de la matriz: 1 tasa cero, 2 exento, 3 gravado. IVACategorias.ado compara
 * con esto lo que tomó cada categoría y detiene el módulo si difiere. El transporte terrestre urbano, suburbano y metropolitano está exento
-* (LIVA, artículo 15, fracción V); el foráneo, gravado. *
-local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
+* (LIVA, artículo 15, fracción V); el foráneo, gravado. Juegos con apuestas y sorteos: exentos (artículo 9, fracción V; 31-dic-2026). *
+local iva_ley "Alimentos 1 Alquiler 2 CanastaBas 1 Educación 2 FueraHog 3 Juegos 2 Mascotas 3 Medicinas 1 Mujer `=cond(`anioenigh' >= 2022, 1, 3)' Otros 3 TransporteLoc 2 TransporteFor 3"
 
 use "${SIMROOT}/master/`anioenigh'/consumption_categ_iva_pc.dta", clear
 merge m:1 (folioviv foliohog) using "${SIMROOT}/raw/ENIGH/`anioenigh'/concentrado.dta", nogen keepus(`pondera') keep(master match)
@@ -1591,8 +1662,10 @@ if `anioenigh' >= 2014 {
 ** Qué hace: calcula, por rama, qué parte del precio sin IVA le toca a quien fabrica:
 **   factor = (comprador − IVA − comercio − transporte) / (comprador − IVA), en el consumo privado (renglón CP).
 **   El archivo junta IVA e IEPS en una columna; en lo gravado el IVA es comprador × 16/116. Cada categoría toma el factor de su rama.
-**   Alimentos de alto contenido calórico: el IVA se quita solo si el módulo se lo cobra. Se busca la categoría del IVA de sus productos
-**   (§2.17b) entre las que §5.2 gravó. A tasa cero, comprador ya es el precio sin IVA, en el factor y en §6.2. IEPSB guarda el IVA usado.
+**   IVA, una sola fuente para todas las categorías: se quita solo si el módulo lo cobra. Se busca la categoría del IVA de sus productos
+**   (§2.17b) entre las que §5.2 gravó, con la tasa general de IVAT. A tasa cero o exento, comprador ya es el precio sin IVA. IEPSB guarda la
+**   tasa usada, y §6.2 la quita una vez del gasto; en el factor se quita aparte, del precio de los cuadros del INEGI. §6.2b la compara con la ley.
+**   Una categoría que la encuesta no trae queda vacía en IEPSB; si §6.2 la necesitara, el módulo se detiene.
 **   Telecomunicaciones y juegos no tienen margen en los cuadros: factor 1. Refrescos y combustibles solo pagan cuota: el factor no les aplica.
 **   Tabaco lleva fórmula propia (§6.2).
 ** Supuestos, cada uno declarado una vez:
@@ -1600,10 +1673,11 @@ if `anioenigh' >= 2014 {
 **     sección 2.1; el INSP no cita de dónde sale.
 **   exento_internet = 0.30 del paquete, el tope de la ley (LIEPS, artículo 8).
 ** Fuente: 05_scripts/cou-margenes-2018.csv (INEGI, Cuadros de Oferta y Utilización 2018). Los márgenes de 2018 se usan en todas las encuestas.
-**   Cerveza, alcohol, tabaco y energéticas: se les quita 16 %, el de la ley, aunque §2.12 los deja en «Alimentos», a tasa cero.
 ** Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú. Antes, prop. El IVA de los alimentos, 31-dic-2026; decisión de
-**   Ricardo Cantú del 30-dic-2026; antes se quitaba 16 % a todos. Dónde se usa: §6.2 y el cuadro D0.
-local tasa_iva = 0.16
+**   Ricardo Cantú del 30-dic-2026; antes se quitaba 16 % a todos. El de las demás categorías, 31-dic-2026; decisión de Ricardo Cantú del
+**   31-dic-2026: llevaban 16 % escrito aparte de §2.12. Solo cambian los juegos, que están exentos y ya no lo quitan.
+** Dónde se usa: §6.2 y el cuadro D0.
+local tasa_iva = IVAT[1,1]/100
 local margen_tienda = 0.28
 local exento_internet = 0.30
 local rama_Cervezas 3121
@@ -1642,9 +1716,10 @@ local ieps_nombres : rownames IEPST
 matrix rownames IEPSB = `ieps_nombres'
 matrix colnames IEPSB = factor gravado iva
 foreach k of local ieps_nombres {
-	local iva_k = `tasa_iva'
-	if "`ivade_`k''" != "" & !`: list ivade_`k' in iva_gravadas' local iva_k = 0
+	local iva_k = .
+	if "`ivade_`k''" != "" local iva_k = cond(`: list ivade_`k' in iva_gravadas', `tasa_iva', 0)
 	matrix IEPSB[rownumb(IEPSB, "`k'"), 3] = `iva_k'
+	if `iva_k' >= . continue			// la encuesta no trae esta categoría
 	local r "`rama_`k''"
 	if "`r'" == "" continue
 	quietly count if v1 == "`r'" & v4 < . & v5 < . & v6 < .
@@ -1686,7 +1761,7 @@ g precio = gas_pc_/cant_pc_
 
 ** 6.2. Cálculo del IEPS **
 ** NOTA: El precio en ENIGH incluye IEPS, IVA y los márgenes de quien revende. El IEPS se causa antes que los márgenes y el IVA.
-** X = gasto / (1 + IVA), el precio sin IVA; en los alimentos a tasa cero, X = gasto (§6.0). t = tasa; q = cuota × cantidad.
+** X = gasto / (1 + IVA), el precio sin IVA; a tasa cero o exento, X = gasto (§6.0). t = tasa; q = cuota × cantidad.
 **   Tasa:   X × factor = base × (1 + t × gravado); IEPS = X × factor × t × gravado / (1 + t × gravado).
 **           gravado = 1, salvo en los paquetes con internet: la parte exenta es de lo que se cobra antes del impuesto.
 **   Tabaco: X = base × (1 + m + t) + q, con m = margen_tienda; IEPS = (X − q) × t / (1 + t + m) + q. La base es el precio de venta al
@@ -1714,12 +1789,16 @@ foreach k of local categs {
 		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2: la categoría `k' no tiene tasa declarada en IEPST; el módulo se detiene") ref("LIEPS, artículo 2") rojo
 		exit 459
 	}
+	if IEPSB[`j',3] >= . {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2: no se sabe si `k' paga IVA (§2.17b); el módulo se detiene") ref("LIVA, artículo 2-A") rojo
+		exit 459
+	}
 	* IEPS ad valorem + cuota específica, quitando IVA y márgenes del precio
 	replace tasa_ieps = IEPST[`j',1] if categs == "`k'"
 	replace cuota_ieps = IEPST[`j',2] if categs == "`k'"
 	local tasa_ieps = IEPST[`j',1]/100
 	if "`k'" == "Tabaco" {
-		replace IEPS = IEPS + (gasto_ieps/(1+`tasa_iva') - IEPST[`j',2]*cant_pc_)*`tasa_ieps'/(1+`tasa_ieps'+`margen_tienda') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
+		replace IEPS = IEPS + (gasto_ieps/(1+IEPSB[`j',3]) - IEPST[`j',2]*cant_pc_)*`tasa_ieps'/(1+`tasa_ieps'+`margen_tienda') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
 		continue
 	}
 	if `tasa_ieps' > 0 replace factor_ieps = IEPSB[`j',1] if categs == "`k'"
@@ -1742,28 +1821,31 @@ foreach k of local categs {
 	local name`k' = "`=r(name`j')'"
 }
 
-** 6.2b. Prueba: la tasa y la cuota que tomó cada categoría, contra las de la ley **
+** 6.2b. Prueba: la tasa, la cuota y el IVA que tomó cada categoría, contra los de la ley **
 ** La ley se declara aquí por nombre, aparte de IEPST: si alguien mueve un renglón de la matriz o la vuelve a recorrer por posición, lo
 ** que tomó una categoría deja de coincidir y el módulo se detiene antes de guardar. Tasa en por ciento; cuota en pesos por unidad
 ** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST. Combustibles: desde la
 ** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel.
-local ley_Cervezas "26.5 0"
-local ley_Alcohol_14 "26.5 0"
-local ley_Alcohol_20 "30 0"
-local ley_Alcohol_20_ "53 0"
-local ley_AltoCal3112 "8 0"
-local ley_AltoCal3113 "8 0"
-local ley_AltoCal3115 "8 0"
-local ley_AltoCal3118 "8 0"
-local ley_AltoCal3118CB "8 0"
-local ley_AltoCal3119 "8 0"
-local ley_BebidasEner "25 0"
-local ley_BebidasSabor "0 1.5737"
-local ley_Combustibles "0 `=cond(`anioenigh' >= 2024, 0.1042926, 0.198607)'"
-local ley_Juegos "30 0"
-local ley_Tabaco "160 0.6166"
-local ley_Telecom "3 0"
-local ley_TelecomPaq "3 0"
+** El tercer número es el IVA de la ley, en por ciento, que §6.2 quita del precio: 16 en lo gravado; 0 en los alimentos (LIVA, artículo 2-A, fracción I)
+** y en los juegos, exentos (artículo 9, fracción V). Si §2.12 deja de gravar algo que la ley grava, o al revés, el módulo se detiene (31-dic-2026;
+** decisión de Ricardo Cantú del 31-dic-2026).
+local ley_Cervezas "26.5 0 16"
+local ley_Alcohol_14 "26.5 0 16"
+local ley_Alcohol_20 "30 0 16"
+local ley_Alcohol_20_ "53 0 16"
+local ley_AltoCal3112 "8 0 0"
+local ley_AltoCal3113 "8 0 0"
+local ley_AltoCal3115 "8 0 0"
+local ley_AltoCal3118 "8 0 0"
+local ley_AltoCal3118CB "8 0 0"
+local ley_AltoCal3119 "8 0 0"
+local ley_BebidasEner "25 0 16"
+local ley_BebidasSabor "0 1.5737 16"
+local ley_Combustibles "0 `=cond(`anioenigh' >= 2024, 0.1042926, 0.198607)' 16"
+local ley_Juegos "30 0 0"
+local ley_Tabaco "160 0.6166 16"
+local ley_Telecom "3 0 16"
+local ley_TelecomPaq "3 0 16"
 local ieps_difiere = 0
 local ieps_probadas = 0
 noisily _log cuadro clear
@@ -1791,18 +1873,21 @@ foreach k of local categs {
 	local ley_c : word 2 of `ley_`k''
 	if "`ley_t'" == "" local ley_t = .
 	if "`ley_c'" == "" local ley_c = .
+	local ley_i : word 3 of `ley_`k''
+	if "`ley_i'" == "" local ley_i = .
+	local tomo_i = 100*IEPSB[rownumb(IEPSB, "`k'"), 3]
 	local res "igual"
-	if `tomo_t' >= . | `tomo_c' >= . | `ley_t' >= . | `ley_c' >= . | reldif(`tomo_t', `ley_t') > 1e-12 | reldif(`tomo_c', `ley_c') > 1e-12 {
+	if `tomo_t' >= . | `tomo_c' >= . | `ley_t' >= . | `ley_c' >= . | reldif(`tomo_t', `ley_t') > 1e-12 | reldif(`tomo_c', `ley_c') > 1e-12 ///
+		| `tomo_i' >= . | `ley_i' >= . | reldif(`tomo_i', `ley_i') > 1e-12 {
 		local res "DISTINTA"
 		local ++ieps_difiere
 	}
-	local tomo_i = cond(`tomo_t' > 0 & `tomo_t' < ., 100*IEPSB[rownumb(IEPSB, "`k'"), 3], .)
 	noisily _log cuadro fila "`k'" "`tomo_t'" "`ley_t'" "`tomo_c'" "`ley_c'" "`tomo_f'" "`tomo_i'" "IEPS`k'[1,1]/1e9" "`res'"
 }
-noisily _log cuadro nota "IVA %: el que se quita al precio. En los alimentos, el que les cobra este módulo. Factor: parte del precio sin IVA que le toca a quien fabrica (INEGI, Cuadros de Oferta y Utilización 2018). No aplica a lo que solo paga cuota ni al tabaco, que lleva el margen de la tienda, `=strtrim(string(`margen_tienda', "%4.2f"))' de la base. TelecomPaq: exento `=strtrim(string(100*`exento_internet', "%4.0f"))' %."
+noisily _log cuadro nota "IVA %: el que este módulo cobra y el que se quita al precio; lo que solo paga cuota no lo usa. Factor: parte del precio sin IVA que le toca a quien fabrica (INEGI, Cuadros de Oferta y Utilización 2018). No aplica a lo que solo paga cuota ni al tabaco, que lleva el margen de la tienda, `=strtrim(string(`margen_tienda', "%4.2f"))' de la base. TelecomPaq: exento `=strtrim(string(100*`exento_internet', "%4.0f"))' %."
 noisily _log cuadro print, titulo("D0. IEPS: tasa, cuota y factor que tomó cada categoría") unidad("%; pesos por unidad; IEPS en miles de millones de pesos de `anioenigh'") ref("LIEPS, artículo 2")
 if `ieps_difiere' > 0 {
-	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2b: `ieps_difiere' de `ieps_probadas' categorías tomaron una tasa o cuota distinta de la de ley; el módulo se detiene") ref("LIEPS, artículo 2") rojo
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2b: `ieps_difiere' de `ieps_probadas' categorías tomaron una tasa, una cuota o un IVA distintos de los de la ley; el módulo se detiene") ref("LIEPS, artículo 2") rojo
 	exit 459
 }
 noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS comparadas con la ley, `ieps_difiere' distintas"
