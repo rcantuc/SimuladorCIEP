@@ -14,9 +14,10 @@
 #                     sin cambios locales, gate-numeros VERDE (ROJO solo con --baseline-nuevo, que exige
 #                     manifest.baseline = <v> y que la entrada [<v>] del CHANGELOG lo declare).
 #   4 web             prueba-web-batch.sh → 02-test-web-batch: N/N llaves, N = llaves de output.txt (no se fija). Después, siempre,
-#                     prueba-web-batch.sh --regla-de-tres → 02b-regla-de-tres: con el submódulo ISR encendido y sin cambios, el
-#                     sitio da la cifra de Hacienda; con la última tasa en 36, sube el ISR de personas; y los tres controles
-#                     negativos se detienen. Si falla, no hay versión (29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026).
+#                     prueba-web-batch.sh --regla-de-tres → 02b-regla-de-tres: con el submódulo ISR o el del IVA encendido y sin
+#                     cambios, el sitio da la cifra de Hacienda; con cambios, se mueve lo que se espera; y los seis controles
+#                     negativos salen como deben. Si falla, no hay versión (29-dic-2026; método aprobado por Ricardo Cantú el
+#                     28-dic-2026; el IVA, desde el 1-ene-2027).
 #   5 c32             contrato-32.sh --evidencia c32 --refs 01-ritual (~42 min): PASÓ y 32 meta.json.
 #   6 precache        si users/<id>/cache/sello.txt ≠ manifest (data_updated, baseline): Precache suelto → 04-precache.
 #   7 sidecar         publicar.sh <v> --empaquetar-datos; manifest-datos.json lleva el commit del hash.
@@ -204,11 +205,12 @@ PY
     linea="$(grep -E '^OK +[0-9]+/[0-9]+ llaves' "$OUT" | tail -n 1)"
     [[ "$linea" =~ ([0-9]+)/([0-9]+) ]] || { falla "test-web-batch no imprimió «OK N/N llaves»"; return 1; }
     [[ "${BASH_REMATCH[1]}" == "${BASH_REMATCH[2]}" && "${BASH_REMATCH[2]}" == "$n" ]] || { falla "test-web-batch: ${BASH_REMATCH[1]}/${BASH_REMATCH[2]} llaves, pero output.txt tiene $n"; return 1; }
-    # Regla de tres del submódulo ISR (29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026). Qué hace: corre «Calcular» con
-    # el submódulo ISR encendido y exige que, sin cambios, dé la cifra de Hacienda con los cocientes de master/isr-cocientes.do que
-    # dejó el paso sim. Qué significan los números: casos que corrieron y casos que pasaron, de los seis de la prueba; un control
-    # negativo que truena por otra causa no cuenta como corrido. Por qué va siempre: los cocientes caducan con cada corrida de
-    # SIM.do y con cada cambio de los parámetros por omisión; si esta prueba falla, no hay versión.
+    # Regla de tres de los submódulos ISR e IVA (29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026; el IVA, desde el
+    # 1-ene-2027). Qué hace: corre «Calcular» con cada submódulo encendido y exige que, sin cambios, dé la cifra de Hacienda con los
+    # cocientes que dejó el paso sim en master/isr-cocientes.do y master/iva-cociente.do; si falta uno, la prueba no arranca y el paso
+    # falla. Qué significan los números: casos que corrieron y casos que pasaron, de los trece de la prueba; un control negativo que
+    # truena por otra causa no cuenta como corrido. Por qué va siempre: los cocientes caducan con cada corrida de SIM.do y con cada
+    # cambio de los parámetros por omisión; si esta prueba falla, no hay versión.
     local rt
     corre bash "$ROOT/05_scripts/pruebas/prueba-web-batch.sh" --root "$ROOT" --regla-de-tres --evidencia "$EVID/02b-regla-de-tres" || { falla "regla de tres ROJO (ver $EVID/02b-regla-de-tres/regla-de-tres.md)"; return 1; }
     rt="$(grep -E '^OK +regla de tres: [0-9]+/[0-9]+ casos corrieron, [0-9]+/[0-9]+ pasaron' "$OUT" | tail -n 1)"
