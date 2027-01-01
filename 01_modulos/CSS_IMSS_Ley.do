@@ -20,6 +20,52 @@
 ** Dónde se usa: Households.do §6 (ley del año de la encuesta), PerfilesSim.do §5 e ISR_Mod.do §6.1 (ley del año del Paquete).
 args lss_anio
 
+* _lss_tabla: lee la tabla de retiro y devuelve, por rango, desde, hasta, la columna pedida y la cuota social. Salta las líneas que empiezan con #.
+*   El salario mínimo («SM») se lee como 0 en «desde»; una celda vacía en «hasta» es sin límite. Se detiene si falta la columna o una tasa. *
+capture mata: mata drop _lss_tabla()
+mata:
+real matrix _lss_tabla(string scalar archivo, string scalar columna)
+{
+	string colvector lineas
+	string rowvector celdas, celda, titulos, nombres
+	string scalar resto
+	real matrix M
+	real rowvector fila
+	real scalar i, j, p
+
+	nombres = ("desde", "hasta", columna, "social")
+	titulos = J(1, 0, "")
+	M = J(0, 4, .)
+	lineas = cat(archivo)
+	for (i = 1; i <= rows(lineas); i++) {
+		if (strtrim(lineas[i]) == "" | substr(lineas[i], 1, 1) == "#") continue
+		celdas = J(1, 0, "")
+		resto = lineas[i] + ";"
+		while ((p = strpos(resto, ";")) > 0) {
+			celdas = celdas, strtrim(substr(resto, 1, p - 1))
+			resto = substr(resto, p + 1, .)
+		}
+		if (cols(titulos) == 0) {
+			titulos = celdas
+			for (j = 1; j <= 4; j++) {
+				if (!anyof(titulos, nombres[j])) _error(3300, "falta la columna " + nombres[j] + " en " + archivo)
+			}
+			continue
+		}
+		fila = J(1, 4, .)
+		for (j = 1; j <= 4; j++) {
+			celda = select(celdas, titulos :== nombres[j])
+			fila[j] = strtoreal(celda[1])
+		}
+		if (fila[1] >= .) fila[1] = 0
+		if (fila[3] >= . | fila[4] >= .) _error(3300, "falta una tasa en " + archivo)
+		M = M \ fila
+	}
+	if (rows(M) == 0) _error(3300, "sin rangos en " + archivo)
+	return(M)
+}
+end
+
 if "`lss_anio'" != "rutina" {
 	confirm integer number `lss_anio'
 
@@ -32,7 +78,15 @@ if "`lss_anio'" != "rutina" {
 			2.00,		1.12,		1.49	)	//  6
 
 	matrix LSSPar = (0, 0, 0, 3, 0, 6.55, 15)
+	* Cesantía y vejez del patrón: 3.15 % para todos hasta 2022. Desde 2023, por rango de salario y año, hasta 2030 (artículo 168, fracción II, y
+	*   segundo transitorio de la reforma del DOF del 16-dic-2020). Antes se cobraba 3.15 % en todos los años. *
 	matrix LSSRango = (0, ., 3.15, 0)
+	if `lss_anio' >= 2023 {
+		mata: st_matrix("LSSRango", _lss_tabla("${SIMROOT}/05_scripts/cuotas-retiro-lss.csv", "ceav`=min(`lss_anio', 2030)'"))
+		forvalues r = 1/`=rowsof(LSSRango)' {
+			matrix LSSRango[`r',4] = 0
+		}
+	}
 }
 
 * _cuotas_imss: las cuotas de cada persona, en pesos al año. Crea <nombre>P, <nombre>T y <nombre>F para cada uno de los siete nombres.
