@@ -885,6 +885,9 @@ g double Remesas = ing_remesas
 label var InterRec "τ⁺ inter-hogar recibido: donativos (P039, P040) + herencias (P057)"
 label var Remesas "τ⁺ inter-hogar recibido del exterior: remesas (ing_remesas, anclado a ROWTrans)"
 * 8.17 (CUAD-2 §6.2): indemnizaciones de seguros no de vida recibidas por los hogares (D.72, CSI_115 f.143) ∝ gasto en seguros (dentro de gas_pc_DiveT) *
+* El rubro Diversos cambió el 1-ene-2027 (Expenditure.do §2.11; decisión de Ricardo Cantú, 1-ene-2027): entra el seguro médico voluntario del IMSS, que
+*   estaba en Salud, y salen la limpieza, el servicio doméstico, la ropa, las refacciones y las transferencias. Todos los seguros quedan en el rubro. Lo usan
+*   igual las primas D.71, abajo. Los totales son los de cuentas nacionales y no cambian; cambia quién los recibe y los paga. *
 if "$hub" == "inbd" & `D72HogR' < . Distribucion RecIndem, relativo(gas_pc_DiveT) macro(`D72HogR')
 else g double RecIndem = 0
 g double OtrosRec = RecIndem

@@ -3761,6 +3761,10 @@ Distribucion ing_cap_aprovecha, relativo(factor) macro(`Aprovechamientos')
 Distribucion ing_cap_otrostrib, relativo(factor) macro(`OtrosTributarios')
 
 * Impuestos al consumo *
+* ISAN: se reparte según la compra de vehículos, el rubro Vehi del consumo (Expenditure.do §2.11).
+*   Qué cambió: el rubro incluye desde el 1-ene-2027 bicicletas, carretas y animales de tiro, que estaban en Diversos. No pagan ISAN; son el 0.9 % del
+*     gasto del rubro en la ENIGH 2024. Tampoco lo pagan los autos usados y las motocicletas, que ya estaban. El método no cambió.
+*   Quién lo aprobó: decisión de Ricardo Cantú, 1-ene-2027, al reclasificar los rubros. Dónde se usa: PerfilesSim.do y NTA.do. *
 Distribucion ISAN, relativo(gas_pc_Vehi) macro(`ISAN')
 Distribucion Importaciones, relativo(gastoanualTOT) macro(`Importaciones')
 egen ImpuestosConsumoTOT = rsum(IVA IEPS ISAN Importaciones) 

@@ -1,0 +1,401 @@
+# enigh-rubros.csv — puente de las claves de gasto de la ENIGH a los 19 rubros del consumo de cuentas nacionales. Separador «;».
+# Para qué: corrige el rubro de las claves que Expenditure.do §2.11 clasifica mal por su letra y su número, y marca lo que no es consumo. Lo lee Expenditure.do §2.0.
+# Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027.
+# catalogo: 2024 = claves de la ENIGH 2024; 2016 = claves de las encuestas de 2014 a 2022, que comparten catálogo. Cada catálogo lleva sus propias claves.
+# anterior: el rubro que da §2.11. El módulo lo comprueba en cada corrida y se detiene si no coincide.
+# nuevo: el rubro que manda. Fuera = no es consumo y sale de la base. Financiero = sigue en DiveT en el consumo y no entra en la base del IVA.
+# Una clave que no está aquí conserva el rubro de §2.11.
+# razon: CCIF = Clasificación del Consumo Individual por Finalidades, versión de 1999, la de las series 724600 a 724656 del BIE. El catálogo de 2024 sigue la de 2018.
+# Comida preparada, claves 111121 a 111126 en 2024 y A198 a A202 antes: no está aquí a propósito. Sigue en Alimentos, porque la encuesta ya registra en restaurantes más gasto que el INEGI.
+# Claves de 2016 que juntan productos de dos rubros y se quedan donde estaban: A222, hielo con otras bebidas; F012, pensión y estacionamiento; H122, agujetas y cepillos; H124, cinturones y carteras;
+# H131, lentes oscuros y otros accesorios; M006, lancha con renta de vehículos; N004, paquetes turísticos con hospedaje y alimentos; N010, otros gastos.
+# Servicios financieros: en el catálogo de 2016 no tienen clave propia, van dentro de N010.
+catalogo;clave;producto;anterior;nuevo;razon
+2024;011862;Hielo;BebA;Alim;CCIF 01.1: es alimento. Su clave de 2018 es la de la cerveza
+2024;011994;Complementos nutricionales;SaluT;Alim;CCIF 01.1: el INEGI lo cuenta como alimento desde 2024
+2024;012201;Café soluble;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2024;012202;Café en grano o molido;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2024;012203;Preparaciones de bebidas a base de café;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2024;012301;Bolsas de té;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2024;012302;Flor y hojas para infusiones;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2024;012400;Bebidas a base de cacao y chocolate;BebA;BebN;CCIF 01.2: no lleva alcohol. Su clave de 2018 es la del coñac
+2024;012907;Otras bebidas no alcohólicas;BebA;BebN;CCIF 01.2: no lleva alcohol. Su clave de 2018 es la del anís
+2024;031100;Telas;DiveT;Vest;CCIF 03.1: telas para vestir
+2024;031241;Uniformes escolares, hombre;DiveT;Vest;CCIF 03.1: prendas de vestir
+2024;031242;Uniformes escolares, niño;DiveT;Vest;CCIF 03.1: prendas de vestir
+2024;031243;Uniformes escolares, mujer;DiveT;Vest;CCIF 03.1: prendas de vestir
+2024;031244;Uniformes escolares, niña;DiveT;Vest;CCIF 03.1: prendas de vestir
+2024;031245;Uniformes escolares, bebé;DiveT;Vest;CCIF 03.1: prendas de vestir
+2024;031311;Cinturones;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2024;031312;Cachucha, gorro y sombrero;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2024;031313;Corbata;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2024;031314;Delantal, batas, baberos y mandiles;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2024;031315;Guantes de trabajo;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2024;031316;Otros complementos de vestir;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2024;031320;Artículos de mercería;DiveT;Vest;CCIF 03.1: hilos, botones y cierres para la ropa
+2024;031411;Tintorería;DiveT;Vest;CCIF 03.1: limpieza y reparación de la ropa
+2024;031412;Lavandería;DiveT;Vest;CCIF 03.1: limpieza y reparación de la ropa
+2024;031420;Reparación, confección y alquiler de ropa;DiveT;Vest;CCIF 03.1: limpieza y reparación de la ropa
+2024;041221;Alquiler de cochera de la vivienda;FTra;Alqu;CCIF 04.1: alquiler ligado a la vivienda
+2024;043111;Materiales de mantenimiento, vivienda que habita;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2024;043112;Materiales de mantenimiento, vivienda que no habita;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2024;043121;Equipos de vigilancia para la vivienda;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2024;043122;Otros equipos de seguridad para el hogar;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2024;043201;Servicios de mantenimiento, vivienda que habita;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2024;043202;Servicios de mantenimiento, vivienda que no habita;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2024;043203;Cuotas de vigilancia;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;043204;Otros servicios de seguridad;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044120;Agua en pipa para la vivienda;DiveT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044200;Recolección de desperdicios;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044310;Alcantarillado;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044320;Limpieza de fosas sépticas y letrinas;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044411;Mantenimiento de edificios;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044412;Mantenimiento de condominios;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044491;Jardinería;DiveT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;044492;Otros servicios de la vivienda;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2024;051111;Colchones;DiveT;HogaT;CCIF 05.1: muebles y decoración
+2024;051122;Muebles para acampar;RecrT;HogaT;CCIF 05.1: muebles y decoración
+2024;051142;Artículos decorativos para otros espacios;DiveT;HogaT;CCIF 05.1: muebles y decoración
+2024;051144;Objetos de arte o colección;DiveT;HogaT;CCIF 05.1: muebles y decoración
+2024;051145;Persianas;DiveT;HogaT;CCIF 05.1: muebles y decoración
+2024;052111;Cortinas para el hogar;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052112;Persianas de tela;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052113;Textiles para decoración;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052121;Sábanas y fundas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052122;Colchas y edredones;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052123;Cobijas y mantas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052124;Otra ropa de cama;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052131;Mantelería;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052132;Toallas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052191;Tapetes de entrada y baño;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052192;Colchonetas, almohadas y cojines;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052193;Otros textiles para el hogar;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;052200;Reparación y costura de textiles del hogar;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2024;054011;Vajillas;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054012;Artículos decorativos de cerámica y cristal;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054013;Otros artículos de cerámica y cristal;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054021;Cubiertos de mesa;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054022;Cubiertos de cocina;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054023;Platería;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054031;Batería de cocina;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054032;Tijeras de cocina;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054033;Manteles de plástico;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054034;Otros utensilios de cocina no eléctricos;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054035;Otros artículos de plástico para el hogar;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054036;Otros artículos para el hogar, no de plástico;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;054040;Reparación de vajillas y utensilios;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2024;055101;Herramientas con motor para el hogar;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055102;Herramientas con motor para jardín;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055211;Herramientas sin motor;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055212;Herramientas de jardín;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055221;Focos;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055222;Pilas;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055301;Reparación de herramientas sin motor;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055302;Reparación de herramientas con motor;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;055303;Alquiler de herramientas con motor;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2024;056111;Artículos de limpieza para el calzado;Calz;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056112;Blanqueadores;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056113;Cera y aceite para muebles;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056114;Recipientes de lámina;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056115;Desodorantes ambientales;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056116;Detergente;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056117;Escobas;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056118;Fibras, estropajos y esponjas;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056119;Jabón de barra;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05611A;Jergas y trapos;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05611B;Limpiadores multiusos;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05611C;Suavizantes;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05611D;Trapeadores, recogedores y jaladores;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05611E;Otros artículos de limpieza;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056191;Alfileres, agujas y dedales;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056192;Lazos y pinzas para ropa;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056193;Cerillos;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056194;Cintas adhesivas y aislantes;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056195;Insecticidas y plaguicidas;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056196;Platos, vasos y cubiertos desechables;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056197;Servilletas de papel;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056198;Servitoalla;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05619A;Velas y veladoras;Elec;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05619B;Otros artículos desechables;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;05619C;Otros productos de limpieza;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056211;Trabajo doméstico, contratación directa;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056212;Trabajo doméstico, por medio de una empresa;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056291;Otros servicios de limpieza;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056292;Fumigación;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056293;Lavado de textiles del hogar;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056294;Alquiler de mobiliario y decoración;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;056295;Otros servicios de empresas para el hogar;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;071300;Bicicletas;DiveT;Vehi;CCIF 07.1: adquisición de vehículos
+2024;071401;Vehículos de tracción animal;DiveT;Vehi;CCIF 07.1: adquisición de vehículos
+2024;071402;Animales de tiro y su equipo;DiveT;Vehi;CCIF 07.1: adquisición de vehículos
+2024;072110;Llantas;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072121;Refacciones;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072122;Acumuladores;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072131;Accesorios para vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072132;Equipo y complementos para vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072133;Partes de vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072301;Afinación e instalación de partes;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072304;Cambio de aceite y filtros;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072305;Alineación y balanceo;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072307;Otros servicios de mantenimiento;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072308;Ajuste de motor;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072309;Otros servicios de reparación;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072420;Cuotas de autopista;STra;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072431;Lecciones de manejo;RecrT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072432;Trámites de vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;072440;Renta de vehículo sin chofer;STra;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2024;073230;Transporte escolar;RecrT;STra;CCIF 07.3: servicios de transporte
+2024;081100;Teléfono fijo, equipo;HogaT;ComuT;CCIF 08.2: equipo telefónico
+2024;083924;Televisión de paga;ComuT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2024;091210;Casas rodantes y remolques;DiveT;RecrT;CCIF 09.2: bienes duraderos para la recreación
+2024;091241;Caballos y ponis para uso recreativo;DiveT;RecrT;CCIF 09.2: bienes duraderos para la recreación
+2024;091242;Vehículos de tracción animal para uso recreativo;STra;RecrT;CCIF 09.2: bienes duraderos para la recreación. Sin compradores en 2024
+2024;092131;Artículos para fiestas;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093110;Productos de jardinería;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093121;Plantas y flores naturales;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093122;Plantas y flores artificiales;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093123;Semillas;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093210;Mascotas;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093221;Alimento para mascotas;Alim;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;093222;Productos para mascotas;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;094210;Mantenimiento de casas rodantes;DiveT;RecrT;CCIF 09.2: bienes duraderos para la recreación
+2024;094220;Mantenimiento de otros bienes recreativos;DiveT;RecrT;CCIF 09.2: bienes duraderos para la recreación
+2024;094320;Alquiler y reparación de juegos y juguetes;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;094400;Alquiler y reparación de equipo deportivo;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;094501;Veterinaria para mascotas;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;094502;Otros servicios para mascotas;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;094621;Alquiler de equipo para servicios deportivos;DiveT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2024;096300;Servicios fotográficos;DiveT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2024;096902;Alquiler y reparación de instrumentos musicales;DiveT;RecrT;CCIF 09.2: bienes duraderos para la recreación
+2024;096903;Festividades locales;DiveT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2024;096905;Paquetes para fiesta;RestT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2024;096906;Salones de fiesta;RestT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2024;098001;Paquetes de viaje todo incluido;RestT;RecrT;CCIF 09.6: paquetes turísticos
+2024;098002;Paquetes de viaje con alojamiento y alimentos;RestT;RecrT;CCIF 09.6: paquetes turísticos
+2024;098003;Paquetes con alojamiento y transporte;RestT;RecrT;CCIF 09.6: paquetes turísticos
+2024;098004;Otros paquetes de vacaciones;RestT;RecrT;CCIF 09.6: paquetes turísticos
+2024;101013;Imprevistos de preescolar;RecrT;EducT;CCIF 10: educación
+2024;101014;Cuotas de padres de familia, preescolar;RecrT;EducT;CCIF 10: educación
+2024;101015;Educación especial, preescolar;RecrT;EducT;CCIF 10: educación
+2024;101023;Imprevistos de primaria;RecrT;EducT;CCIF 10: educación
+2024;101024;Cuotas de padres de familia, primaria;RecrT;EducT;CCIF 10: educación
+2024;101025;Educación especial, primaria;RecrT;EducT;CCIF 10: educación
+2024;102003;Imprevistos de secundaria;RecrT;EducT;CCIF 10: educación
+2024;102004;Cuotas de padres de familia, secundaria;RecrT;EducT;CCIF 10: educación
+2024;102005;Educación especial, secundaria;RecrT;EducT;CCIF 10: educación
+2024;103003;Imprevistos de bachillerato;RecrT;EducT;CCIF 10: educación
+2024;103004;Cuotas de padres de familia, bachillerato;RecrT;EducT;CCIF 10: educación
+2024;103005;Educación especial, bachillerato;RecrT;EducT;CCIF 10: educación
+2024;104013;Imprevistos de carrera técnica;RecrT;EducT;CCIF 10: educación
+2024;104014;Cuotas de padres de familia, carrera técnica;RecrT;EducT;CCIF 10: educación
+2024;104017;Imprevistos de educación superior;RecrT;EducT;CCIF 10: educación
+2024;10401A;Imprevistos de posgrado;RecrT;EducT;CCIF 10: educación
+2024;105010;Tutorías;RecrT;EducT;CCIF 10: educación
+2024;105091;Educación para el trabajo, inscripción;RecrT;EducT;CCIF 10: educación
+2024;105092;Educación para el trabajo, colegiaturas;RecrT;EducT;CCIF 10: educación
+2024;105093;Educación para el trabajo, imprevistos;RecrT;EducT;CCIF 10: educación
+2024;112030;Alojamiento en internados y universidades;RecrT;RestT;CCIF 11.2: servicios de alojamiento
+2024;121202;Seguro médico voluntario del IMSS;SaluT;DiveT;CCIF 12.5: seguros
+2024;131209;Jabón medicinal;SaluT;DiveT;CCIF 12.1: cuidado personal
+2024;133011;Guarderías, inscripción;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;133012;Guarderías, colegiaturas;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;133013;Guarderías, imprevistos;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;133014;Otros servicios de cuidado infantil;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;133021;Asilos y casas de retiro;SaluT;DiveT;CCIF 12.4: cuidado de personas
+2024;133022;Residencias no médicas para personas con discapacidad;SaluT;DiveT;CCIF 12.4: cuidado de personas
+2024;171101;Recipientes de plástico;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2024;171319;Internamiento en establecimientos educativos;RecrT;RestT;CCIF 11.2: servicios de alojamiento
+2024;174111;Educación inicial, inscripción;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;174112;Educación inicial, colegiaturas;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;174113;Educación inicial, imprevistos;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;174114;Educación inicial, cuotas de padres de familia;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;174115;Guarderías, cuotas de padres de familia;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2024;181112;Despensa que otorgan organizaciones;RestT;Alim;CCIF 01.1: son alimentos, no un servicio de restaurante
+2024;181152;Alimento para animales de la casa;Alim;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2024;122100;Comisiones de casas de empeño y prestamistas;DiveT;Financiero;CCIF 12.6: servicios financieros
+2024;122200;Comisiones de bancos y cajas de ahorro;DiveT;Financiero;CCIF 12.6: servicios financieros
+2024;122910;Comisiones por envío y recepción de remesas;DiveT;Financiero;CCIF 12.6: servicios financieros
+2024;122990;Otros servicios financieros;DiveT;Financiero;CCIF 12.6: servicios financieros
+2024;173133;Materiales de ampliación, vivienda que habita;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2024;173134;Servicios de ampliación, vivienda que habita;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2024;173135;Materiales de ampliación, vivienda que no habita;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2024;173136;Servicios de ampliación, vivienda que no habita;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2024;173411;Contribuciones para obras públicas locales;DiveT;Fuera;Transferencia: no compra un bien ni un servicio
+2024;173412;Indemnizaciones pagadas a terceros;DiveT;Fuera;Transferencia: no compra un bien ni un servicio
+2024;173413;Pérdidas y robos en dinero;DiveT;Fuera;Pérdida: no compra un bien ni un servicio
+2024;173416;Ayuda a parientes y a otras personas;DiveT;Fuera;Transferencia entre hogares: lo consume quien la recibe
+2024;173417;Donativos a instituciones;DiveT;Fuera;Transferencia: no compra un bien ni un servicio
+2024;173511;Depósitos en ahorro y tandas;DiveT;Fuera;Operación financiera
+2024;173512;Préstamos a personas ajenas al hogar;DiveT;Fuera;Operación financiera. Sin registros en 2024
+2024;173513;Pagos a tarjeta de crédito;DiveT;Fuera;Operación financiera
+2024;173514;Pago de deudas;DiveT;Fuera;Operación financiera
+2024;173515;Pago de intereses por préstamos;DiveT;Fuera;Operación financiera
+2024;173516;Compra de monedas, metales y alhajas;DiveT;Fuera;Compra de activos
+2024;173517;Seguro de vida capitalizable;DiveT;Fuera;Operación financiera: es ahorro
+2024;173518;Herencias, dotes y legados;DiveT;Fuera;Transferencia: no compra un bien ni un servicio. Sin registros en 2024
+2024;173519;Compra de inmuebles que no habita;DiveT;Fuera;Compra de activos
+2024;173520;Compra de inmuebles que habita;DiveT;Fuera;Compra de activos
+2024;173521;Pago de hipotecas;DiveT;Fuera;Operación financiera
+2024;173522;Otras erogaciones;DiveT;Fuera;Compra de activos
+2024;173523;Maquinaria y animales para negocios del hogar;DiveT;Fuera;Inversión en los negocios del hogar
+2024;173524;Compra de valores;DiveT;Fuera;Operación financiera. Sin registros en 2024
+2024;173525;Marcas, patentes y derechos de autor;DiveT;Fuera;Compra de activos. Sin registros en 2024
+2024;173526;Balance negativo de negocios del hogar;DiveT;Fuera;Resultado de un negocio. Sin registros en 2024
+2024;173527;Pago de la vivienda propia que se está pagando;DiveT;Fuera;Operación financiera. Sin registros en 2024
+2024;TR01;Pago con tarjeta: alimentos, bebidas y tabaco;Alim;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR02;Pago con tarjeta: limpieza de la casa;STra;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR03;Pago con tarjeta: cuidados personales;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR04;Pago con tarjeta: educación y cultura;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR05;Pago con tarjeta: comunicación y vehículos;RecrT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR06;Pago con tarjeta: vivienda;ComuT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR07;Pago con tarjeta: último recibo;HogaT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR08;Pago con tarjeta: vestido y calzado;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR09;Pago con tarjeta: cristalería y blancos;Vest;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR10;Pago con tarjeta: salud;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR11;Pago con tarjeta: enseres domésticos;SaluT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR12;Pago con tarjeta: esparcimiento;HogaT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR13;Pago con tarjeta: transporte;RecrT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR14;Pago con tarjeta: gastos diversos;STra;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2024;TR15;Pago con tarjeta: erogaciones financieras;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;A176;Café tostado en grano o molido;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2016;A177;Café soluble;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2016;A178;Flor y hojas para té;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2016;A179;Té soluble;Alim;BebN;CCIF 01.2: café, té y cacao son bebidas
+2016;A213;Alimento para animales domésticos;Alim;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2016;A214;Alimento para animales de la casa;Alim;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2016;A242;Despensa que otorgan organizaciones;RestT;Alim;CCIF 01.1: son alimentos, no un servicio de restaurante
+2016;C001;Detergentes;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C002;Jabón de barra;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C003;Blanqueadores;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C004;Suavizantes de telas;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C005;Limpiadores;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C006;Servilletas y papel absorbente;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C007;Platos y vasos desechables;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C008;Escobas, trapeadores y recogedores;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C009;Fibras, estropajos, pinzas y lazos;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C010;Jergas y trapos de cocina;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C011;Cerillos;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C012;Pilas;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2016;C013;Focos;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2016;C014;Cera y limpiamuebles;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C015;Insecticidas;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C016;Desodorante ambiental;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C017;Recipientes de lámina;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C018;Recipientes de plástico;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C019;Otros artículos de limpieza;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C020;Servicio doméstico;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;C021;Lavandería;DiveT;Vest;CCIF 03.1: limpieza y reparación de la ropa
+2016;C022;Tintorería;DiveT;Vest;CCIF 03.1: limpieza y reparación de la ropa
+2016;C023;Jardinería;DiveT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2016;C024;Fumigaciones y otros servicios;DiveT;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;E008;Estancias infantiles;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2016;E009;Enseñanza adicional;RecrT;EducT;CCIF 10: educación
+2016;E010;Educación especial;RecrT;EducT;CCIF 10: educación
+2016;E011;Internados;RecrT;RestT;CCIF 11.2: servicios de alojamiento
+2016;E012;Cuidado de niños;RecrT;DiveT;CCIF 12.4: cuidado de personas
+2016;E013;Transporte escolar;RecrT;STra;CCIF 07.3: servicios de transporte
+2016;E015;Gastos recurrentes en educación;RecrT;EducT;CCIF 10: educación
+2016;E016;Imprevistos de educación;RecrT;EducT;CCIF 10: educación
+2016;E018;Gastos recurrentes en educación técnica;RecrT;EducT;CCIF 10: educación
+2016;E019;Imprevistos de educación técnica;RecrT;EducT;CCIF 10: educación
+2016;G005;Recolección de basura;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2016;G006;Cuotas de vigilancia;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2016;G007;Cuotas de administración;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2016;G008;Otros servicios de la vivienda;HogaT;Agua;CCIF 04.4: suministro de agua y servicios de la vivienda
+2016;G015;Velas y veladoras;Elec;HogaT;CCIF 05.6: limpieza y servicio doméstico
+2016;H130;Sombreros, gorros y cachuchas;DiveT;Vest;CCIF 03.1: accesorios de vestir
+2016;H134;Uniformes y prendas para actividades educativas;DiveT;Vest;CCIF 03.1: prendas de vestir
+2016;H135;Prendas para eventos especiales de la educación;DiveT;Vest;CCIF 03.1: prendas de vestir
+2016;H136;Telas, confecciones y reparaciones;DiveT;Vest;CCIF 03.1: telas para vestir
+2016;I001;Vajilla completa;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I002;Piezas sueltas de vajilla;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I003;Recipientes de plástico para la cocina;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I004;Vasos, copas y jarras;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I005;Cubiertos;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I006;Objetos ornamentales;DiveT;HogaT;CCIF 05.1: muebles y decoración
+2016;I007;Accesorios de hule y plástico;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I009;Batería de cocina;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I010;Olla exprés;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I011;Otros utensilios;DiveT;HogaT;CCIF 05.4: vajillas y utensilios del hogar
+2016;I012;Herramientas;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2016;I013;Reparación de utensilios y herramientas;DiveT;HogaT;CCIF 05.5: herramientas para casa y jardín
+2016;I014;Colchones;DiveT;HogaT;CCIF 05.1: muebles y decoración
+2016;I015;Colchonetas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I016;Cobertores y cobijas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I017;Sábanas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I018;Fundas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I019;Colchas y edredones;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I020;Manteles y servilletas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I021;Toallas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I022;Cortinas;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I023;Telas y reparaciones de textiles del hogar;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;I024;Hilos, hilazas y estambres;DiveT;Vest;CCIF 03.1: hilos, botones y cierres para la ropa
+2016;I025;Agujas, cierres, botones y broches;DiveT;Vest;CCIF 03.1: hilos, botones y cierres para la ropa
+2016;I026;Hamacas, almohadas y cojines;DiveT;HogaT;CCIF 05.2: textiles del hogar
+2016;J070;Seguro médico: cuotas a hospitales o clínicas;SaluT;DiveT;CCIF 12.5: seguros. El INEGI le lleva el seguro voluntario del IMSS de 2024
+2016;J071;Seguro médico: cuotas a compañías de seguros;SaluT;DiveT;CCIF 12.5: seguros
+2016;J072;Cuotas de seguro popular;SaluT;DiveT;CCIF 12.5: seguros
+2016;K002;Aparatos telefónicos;HogaT;ComuT;CCIF 08.2: equipo telefónico
+2016;K003;Identificador de llamadas;HogaT;ComuT;CCIF 08.2: equipo telefónico
+2016;K038;Materiales de mantenimiento, vivienda que habita;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2016;K039;Servicios de mantenimiento, vivienda que habita;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2016;K042;Materiales de mantenimiento, otra vivienda;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2016;K043;Servicios de mantenimiento, otra vivienda;HogaT;Alqu;CCIF 04.3: conservación de la vivienda, que el ancla de Alqu incluye
+2016;L027;Artículos de jardinería;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2016;L028;Reparación de artículos recreativos;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2016;L029;Compra y cuidado de animales domésticos;DiveT;RecrT;CCIF 09.3: juegos, jardines y mascotas
+2016;M005;Cuotas de autopista;STra;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M010;Bicicleta;DiveT;Vehi;CCIF 07.1: adquisición de vehículos
+2016;M011;Otros vehículos: remolque, lancha, triciclo;DiveT;Vehi;CCIF 07.1: adquisición de vehículos. La lancha sería recreación y la clave no la separa
+2016;M012;Llantas;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M013;Acumulador;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M014;Refacciones;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M015;Partes de vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M016;Accesorios de vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M017;Afinación, alineación y balanceo;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;M018;Ajuste de motor, frenos, hojalatería y pintura;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;N003;Paquetes para fiesta;RestT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2016;N006;Cargos comunales para festividades locales;DiveT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2016;N016;Trámites de vehículos;DiveT;FTra;CCIF 07.2: funcionamiento del vehículo propio
+2016;R009;Televisión de paga;ComuT;RecrT;CCIF 09.4: servicios recreativos y culturales
+2016;K040;Materiales de ampliación, vivienda que habita;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2016;K041;Servicios de ampliación, vivienda que habita;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2016;K044;Materiales de ampliación, otra vivienda;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2016;K045;Servicios de ampliación, otra vivienda;HogaT;Fuera;Inversión: construcción y ampliación de la vivienda
+2016;N007;Contribuciones para obras públicas locales;DiveT;Fuera;Transferencia: no compra un bien ni un servicio
+2016;N011;Indemnizaciones pagadas a terceros;DiveT;Fuera;Transferencia: no compra un bien ni un servicio
+2016;N012;Pérdidas y robos en dinero;DiveT;Fuera;Pérdida: no compra un bien ni un servicio
+2016;N013;Ayuda a parientes y a otras personas;DiveT;Fuera;Transferencia entre hogares: lo consume quien la recibe
+2016;N014;Donativos a instituciones;DiveT;Fuera;Transferencia: no compra un bien ni un servicio. Incluye servicios eclesiásticos, que la clave no separa
+2016;Q001;Depósitos en ahorro y tandas;DiveT;Fuera;Operación financiera
+2016;Q002;Préstamos a personas ajenas al hogar;DiveT;Fuera;Operación financiera
+2016;Q003;Pagos a tarjeta de crédito;DiveT;Fuera;Operación financiera
+2016;Q004;Pago de deudas;DiveT;Fuera;Operación financiera
+2016;Q005;Pago de intereses por préstamos;DiveT;Fuera;Operación financiera
+2016;Q006;Compra de monedas, metales y alhajas;DiveT;Fuera;Compra de activos
+2016;Q007;Seguro de vida capitalizable;DiveT;Fuera;Operación financiera: es ahorro
+2016;Q008;Herencias, dotes y legados;DiveT;Fuera;Transferencia: no compra un bien ni un servicio
+2016;Q009;Compra de inmuebles que no habita;DiveT;Fuera;Compra de activos
+2016;Q010;Compra de inmuebles que habita;DiveT;Fuera;Compra de activos
+2016;Q011;Pago de hipotecas;DiveT;Fuera;Operación financiera
+2016;Q012;Otras erogaciones;DiveT;Fuera;Compra de activos
+2016;Q013;Maquinaria y animales para negocios del hogar;DiveT;Fuera;Inversión en los negocios del hogar
+2016;Q014;Balance negativo de negocios del hogar;DiveT;Fuera;Resultado de un negocio
+2016;Q015;Compra de valores;DiveT;Fuera;Operación financiera
+2016;Q016;Marcas, patentes y derechos de autor;DiveT;Fuera;Compra de activos
+2016;Q100;Pago de la vivienda propia que se está pagando;DiveT;Fuera;Operación financiera
+2016;TR01;Pago con tarjeta: alimentos, bebidas y tabaco;Alim;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR02;Pago con tarjeta: limpieza de la casa;STra;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR03;Pago con tarjeta: cuidados personales;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR04;Pago con tarjeta: educación y cultura;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR05;Pago con tarjeta: comunicación y vehículos;RecrT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR06;Pago con tarjeta: vivienda;ComuT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR07;Pago con tarjeta: último recibo;HogaT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR08;Pago con tarjeta: vestido y calzado;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR09;Pago con tarjeta: cristalería y blancos;Vest;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR10;Pago con tarjeta: salud;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR11;Pago con tarjeta: enseres domésticos;SaluT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR12;Pago con tarjeta: esparcimiento;HogaT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR13;Pago con tarjeta: transporte;RecrT;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR14;Pago con tarjeta: gastos diversos;STra;Fuera;Pago de la tarjeta: la compra ya está en su clave
+2016;TR15;Pago con tarjeta: erogaciones financieras;DiveT;Fuera;Pago de la tarjeta: la compra ya está en su clave
