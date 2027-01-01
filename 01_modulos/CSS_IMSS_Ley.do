@@ -69,14 +69,15 @@ end
 if "`lss_anio'" != "rutina" {
 	confirm integer number `lss_anio'
 
-	* Las tasas van como las fija la ley, sin redondear: 0.075 y 0.125 % del Gobierno Federal (artículos 25 y 148) estaban en 0.08 y 0.13. *
+	* Las tasas van como las fija la ley, sin redondear: 0.075 y 0.125 % del Gobierno Federal (artículos 25 y 148) estaban en 0.08 y 0.13; 0.375,
+	*   0.625 y 1.125 % del trabajador, en 0.37, 0.63 y 1.12. *
 	*                P		T		F
 	matrix LSSPct = (0.70,		0.25,		0.05	\	/// 1
-			1.05,		0.37,		0.075	\	/// 2
-			1.75,		0.63,		0.125	\	/// 3
+			1.05,		0.375,		0.075	\	/// 2
+			1.75,		0.625,		0.125	\	/// 3
 			1.83,		0,		0	\	/// 4
 			1.00,		0,		0	\	/// 5
-			2.00,		1.12,		cond(`lss_anio' < 2023, 0.225, 0)	)	//  6
+			2.00,		1.125,		cond(`lss_anio' < 2023, 0.225, 0)	)	//  6
 
 	* Cuota social de retiro (artículo 168, fracción IV). Hasta 2022, 6.55 % de la UMA, hasta 15 UMA, más la aportación de la fracción III, 0.225 %
 	*   del salario. Desde 2023, pesos por día según el rango, solo hasta 4 UMA, y la fracción III está derogada. Antes se contaba dos veces: 1.49 %
