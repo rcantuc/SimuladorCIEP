@@ -70,7 +70,7 @@ if "`lss_anio'" != "rutina" {
 	confirm integer number `lss_anio'
 
 	*                P		T		F
-	matrix LSSPct = (5.42,		0.44,		0.05	\	/// 1
+	matrix LSSPct = (0.70,		0.25,		0.05	\	/// 1
 			1.05,		0.37,		0.08	\	/// 2
 			1.75,		0.63,		0.13	\	/// 3
 			1.83,		0,		0	\	/// 4
@@ -83,7 +83,10 @@ if "`lss_anio'" != "rutina" {
 	* Cuota social de salud (artículo 106, fracción III): 13.9 % del salario mínimo del Distrito Federal de julio de 1997, 26.45 pesos, por día y por
 	*   asegurado, con el INPC. El 0.05 % del renglón 1 es la parte federal de prestaciones en dinero, que sí es porcentaje del salario. Antes, 3.21 %
 	*   del salario por todo. *
-	matrix LSSPar = (0, 0, 0, 3, 0.139*26.45, 6.55, 15)
+	* Enfermedad y maternidad de patrón y trabajador (artículo 106, fracciones I y II): el patrón paga 20.40 % de la UMA por cada asegurado, y patrón y
+	*   trabajador, 1.10 y 0.40 % de lo que pase de 3 UMA. El 0.70 y el 0.25 % del renglón 1 son prestaciones en dinero (artículo 107): del salario
+	*   completo. Antes, 5.42 y 0.44 % del salario por todo. *
+	matrix LSSPar = (20.40, 1.10, 0.40, 3, 0.139*26.45, 6.55, 15)
 	if `lss_anio' >= 2023 {
 		matrix LSSPar[1,6] = 0
 		matrix LSSPar[1,7] = 4
