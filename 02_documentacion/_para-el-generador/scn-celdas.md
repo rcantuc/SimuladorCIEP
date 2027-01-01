@@ -138,12 +138,12 @@ Serie = clave del indicador en el BIE (`AccesoBIE <serie>`); variable = nombre e
 | CSI_106 (S.11) | 59 | U/A | `ExBOpNoFin` | B.2b excedente bruto, sociedades no financieras | 10,145.220 | SCN.dta (informativo; ExNOpSoc se calcula como residuo) |
 | CSI_109 (S.12) | 59 | U/A | `ExBOpFin` | B.2b sociedades financieras | 1,265.005 | ídem |
 | CSI_118 (S.15) | 59 | U/A | `ExBOpISFLSH` | B.2b ISFLSH | 133.845 | ídem |
-| CSI_115 (S.14) | 59 | U/A | `ExBOpHog` | B.2b excedente bruto, hogares | 2,137.200 | Households §1.2 l. 254 (local sin uso desde v8.15b); es la cifra del paso 0 de v8.15b (FLAG 18, CUAD-0 §10 bis 7) |
+| CSI_115 (S.14) | 59 | U/A | `ExBOpHog` | B.2b excedente bruto, hogares | 2,137.200 | Households §1.1 y §9: menos el alquiler imputado de la Cuenta Satélite de Vivienda, es el ancla de las rentas cobradas antes de depreciación |
 | CSI_112 (S.13) | 59 | U/A | `ExBOpGob` | B.2b gobierno | 8.993 | SCN.dta (informativo) |
 | CSI_106 | 63 | U/A | `ExNOpNoFin` | B.2n | 5,511.605 | SCN.dta (informativo) |
 | CSI_109 | 63 | U/A | `ExNOpFin` | B.2n | 1,202.279 | ídem |
 | CSI_118 | 63 | U/A | `ExNOpISFLSH` | B.2n | 102.447 | ídem |
-| CSI_115 | 63 | U/A | `ExNOpHog` | B.2n excedente neto, hogares (alquiler imputado) | 940.157 | SCN B.3/B.4 (ExNOpSoc residuo, Capital); Households §9 (TaltimirHouse), §12 |
+| CSI_115 | 63 | U/A | `ExNOpHog` | B.2n excedente neto, hogares (alquiler imputado y rentas cobradas) | 940.157 | SCN B.3/B.4 (ExNOpSoc residuo, Capital); Households §4.7, y §9 con yk_ancla = actual; TasasEfectivasMicro |
 | CSI_112 | 63 | U/A | `ExNOpGob` | B.2n gobierno (0 en 2024) | 0.000 | SCN B.3/B.4; Households §1.1 |
 | CSI_103 | 170 | U/A | `AhorroB` | B.8b ahorro bruto, economía total | 6,180.888 | SCN.dta (informativo; AhorroN se calcula como residuo) |
 | CSI_103 | 152 | U/A | `IngDisp` | B.6b ingreso disponible bruto | 33,916.614 | SCN.dta (informativo; IngDispCalc se calcula) |

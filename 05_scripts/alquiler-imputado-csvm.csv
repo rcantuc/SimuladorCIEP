@@ -1,5 +1,5 @@
 # alquiler-imputado-csvm.csv — alquiler imputado de las viviendas de uso propio, México, 2003 a 2025. Millones de pesos corrientes. Archivo congelado; separador «;».
-# Para qué: separar, del excedente bruto de los hogares (B.2b), el alquiler imputado de la renta cobrada. Lo leerá Households.do §9.
+# Para qué: separar, del excedente bruto de los hogares (B.2b), el alquiler imputado de la renta cobrada. Lo lee Households.do §1.1; un año que falte lo detiene. Debe ser de la misma edición que las cuentas por sector.
 # Fuente: INEGI, Cuenta Satélite de Vivienda de México 2025, año base 2018, cifras preliminares, publicada el 17-nov-2026.
 # https://www.inegi.org.mx/contenidos/programas/viviendasat/2018/tabulados/ori/tabulados_CSVM.zip, cuadro CSVM_5, consulta 2026-12-31. sha256 del zip: 50ce60931edb85f0fbf168365f7038a12551531a2a1a862aca6d60204a3fc1bf
 # Identidades comprobadas cada año: excedente = produccion - consumo_intermedio, y excedente = valor agregado con alquiler imputado (CSVM_3) menos sin él (CSVM_8).

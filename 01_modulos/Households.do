@@ -30,10 +30,12 @@
 ****                                  las variables *PM ni *pf). Alternativa off: cap5-cap9 (y cap4 si dentro) dentro de ing_mixto × TaltimirSelf.
 ****   rentas_celda = b2n             «rentas efectivas de hogares en B.2n» (CUAD-3 §4.0, decision 1, 2026-11-08; FLAG 18 de CUAD-0 cerrado: SNA 2008 §24.55
 ****                                  «all the value added arising from leasing dwellings is treated as operating surplus, not mixed income»; del Castillo
-****                                  2023 p. 232 y cuadro 69 ponen X017 alquiler de inmuebles en B.2b; el B.2b S.14 2,107.569 > alquiler imputado CSVM 2024
-****                                  1,886.385 por +221.184 es la renta efectiva) — ing_t4_cap3 (P023-P025, P031) se ancla con TaltimirHouse a B.2n junto con
-****                                  ing_estim_alqu y viaja en Yk. Alternativa b3n (v8.15b-v8.17.1: cap3 en ing_mixto con TaltimirSelf; SNA §7.9 e INEGI p. 33/45,
-****                                  que se leyeron como «el B.2 de hogares es solo el alquiler imputado»).
+****                                  2023 p. 232 y cuadro 69 ponen X017 alquiler de inmuebles en B.2b). Son dos anclas contra el excedente bruto, B.2b (decisión de
+****                                  Ricardo Cantú, 30-dic-2026; en el código desde el 1-ene-2027): ing_estim_alqu va al alquiler imputado que publica el INEGI en la
+****                                  Cuenta Satélite de Vivienda (05_scripts/alquiler-imputado-csvm.csv), e ing_t4_cap3 (P023-P025, P031), a lo que resta. Las dos
+****                                  llevan la misma depreciación, B.2n / B.2b; suman B.2n y viajan en Yk. Antes compartían un factor, TaltimirHouse. El ISR toma las
+****                                  rentas antes de depreciación (rentas_cobradas, §10). Alternativa b3n (v8.15b-v8.17.1: cap3 en ing_mixto con TaltimirSelf; SNA
+****                                  §7.9 e INEGI p. 33/45, que se leyeron como «el B.2 de hogares es solo el alquiler imputado»).
 ****   alq_en_capital = off           «alquiler fuera de la base de capital» — el alquiler imputado vive solo en ing_estim_alqu (ancla B.2n). Unico valor.
 ****   d4_relativo = proxy_propiedad  «D.4 por proxy de propiedad; la ENIGH cubre <1 % de la celda» (SELLO ROJO) — ing_capital deja de ser suma de
 ****                                  variables ENIGH: es Distribucion de D.4 neto S.14 (f.95 R/P − U/A; − D.442 con cuotas_d614 = neto) con el
@@ -378,13 +380,62 @@ capture local RentaPropHogNeta = scalar(RentaPropHogNeta)
 * v8.15b (CUAD-0 firma; E1/E3): celdas del sector hogares S.14 y de los demas sectores (tabulados CSI via SCNHogaresS14) que anclan la Tabla 1
 * firmada y la identidad de sectores de §9.1. Sin ellas no hay anclas: se exige (exit 459), no se inventa. *
 local faltan ""
-foreach s in D1HogS14 MixNHogS14 ExNOpHogS14 RentaPropHogNeta D442Hog RemesasHogS14 B5nNoFin B5nFin B5nGob B5nISFLSH ImpNetGobR RentaPropGobNeta RemRowU RowPrimNeto PIBCSI CapFijCSI B5nS1 YAHogS14 {
+foreach s in D1HogS14 MixNHogS14 ExBOpHog ExNOpHogS14 RentaPropHogNeta D442Hog RemesasHogS14 B5nNoFin B5nFin B5nGob B5nISFLSH ImpNetGobR RentaPropGobNeta RemRowU RowPrimNeto PIBCSI CapFijCSI B5nS1 YAHogS14 {
 	capture local `s' = scalar(`s')
 	if _rc != 0 local faltan "`faltan' `s'"
 }
 if "`faltan'" != "" {
 	noisily _log aviso, tipo(FLAG) texto("Households: SCN.ado no dejó las celdas CSI`faltan' (CSI_1xx.xlsx ausentes o master/SCN.dta anterior a v8.15b); sin anclas S.14") ref("CUAD-0 §4 bis") rojo
 	exit 459
+}
+
+* Alquiler imputado y rentas cobradas: las dos partes del excedente bruto de los hogares, B.2b (rentas_celda = b2n).
+*   Qué hace: lee el alquiler imputado del año de la encuesta y lo resta de B.2b. Lo que queda son las rentas que cobran los hogares.
+*   Qué significan los valores: AlqImpB, el alquiler imputado, es la columna excedente_bruto del archivo, que viene en millones de pesos
+*     corrientes y aquí queda en pesos. RentCobB es la resta. Los dos son antes de depreciación.
+*   Por qué: compartían un solo factor contra B.2n, y la encuesta capta mucho mejor el alquiler imputado que las rentas. Con un solo factor, las
+*     rentas salían por debajo de lo que dicen las cuentas nacionales, y el alquiler, por encima.
+*   Un año sin dato: el módulo se detiene. No se interpola ni se toma otro año.
+*   Edición: el archivo y las cuentas por sector deben ser de la misma edición del INEGI; si no, la resta mezcla revisiones. Al actualizar
+*     uno, hay que actualizar el otro.
+*   Encuestas anteriores a 2019: B.2b cae en 2019 y el alquiler imputado no, así que la resta de esos años es el doble, en % de B.2b. El INEGI no
+*     lo explica en los cuadros. No se corrige: sale un aviso con las cifras.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 30-dic-2026.
+*   Dónde se usa: los factores de §9 y las comprobaciones de §9.1. *
+if "$rentas_celda" == "b2n" {
+	local alq`anioenigh' = .
+	local alq2019 = .
+	local b2b2019 = .
+	capture confirm file "${SIMROOT}/05_scripts/alquiler-imputado-csvm.csv"
+	if _rc == 0 {
+		mata: _hhA = cat("${SIMROOT}/05_scripts/alquiler-imputado-csvm.csv")
+		foreach y in `anioenigh' 2019 {
+			mata: _hhAy = select(_hhA, substr(_hhA, 1, 5) :== "`y';")
+			mata: st_local("alq`y'", rows(_hhAy) != 1 ? "." : strofreal(strtoreal(tokens(subinstr(_hhAy[1], ";", " "))[4])*1e6, "%21.0f"))
+		}
+		mata: mata drop _hhA _hhAy
+	}
+	local AlqImpB = `alq`anioenigh''
+	if `AlqImpB' >= . | `ExBOpHog' >= . {
+		noisily _log aviso, tipo(GATE) texto("Households: falta el alquiler imputado o B.2b de `anioenigh' (alquiler-imputado-csvm.csv); no se inventa") rojo
+		exit 459
+	}
+	local RentCobB = `ExBOpHog' - `AlqImpB'
+	if `AlqImpB' <= 0 | `RentCobB' <= 0 {
+		noisily _log aviso, tipo(GATE) texto("Households: el alquiler imputado de `anioenigh' no cabe en B.2b; revisa que sean de la misma edición") rojo
+		exit 459
+	}
+	if `anioenigh' < 2019 {
+		use anio ExBOpHog using "${SIMROOT}/master/SCN.dta", clear		// aquí no hay datos en memoria que conservar
+		foreach y in 2018 2019 {
+			summarize ExBOpHog if anio == `y', meanonly
+			local b2b`y' = r(mean)
+		}
+		local b2bcae = (1 - `b2b2019'/`b2b2018')*100
+		local pctrent = `RentCobB'/`ExBOpHog'*100
+		local pctrent19 = (1 - `alq2019'/`b2b2019')*100
+		noisily _log aviso, tipo(FLAG) texto("B.2b cae `=strtrim(string(`b2bcae', "%5.1f"))' % en 2019, sin explicación; rentas: `=strtrim(string(`pctrent', "%5.1f"))' % de B.2b en `anioenigh' y `=strtrim(string(`pctrent19', "%5.1f"))' % en 2019") rojo
+	}
 }
 local D4Hog = `RentaPropHogNeta' - cond("$cuotas_d614" == "neto", `D442Hog', 0)
 * 8.17.2 (CUAD-3 §4.0, decision 2): con ing_mixto_ancla = b3n_d422 la celda de ing_mixto es B.3n + D.422 (retiros de cuasisociedades, CSI_115 f.99 R/P,
@@ -416,7 +467,12 @@ _tabla_anclas clear
 _tabla_anclas add, codigo(D.1) sector(S.14) fuente("CSI_115 · f.71 R/P") valor(`D1HogS14') variable(ing_subor)
 _tabla_anclas add, codigo(B.3n) sector(S.14) fuente("CSI_115 · f.70 R/P") valor(`MixNHogS14') variable(ing_mixto) nota("ancla de ing_mixto = B.3n + D.422 con ing_mixto_ancla = $ing_mixto_ancla (CUAD-3 §4.0)")
 _tabla_anclas add, codigo(D.422) sector(S.14) fuente("CSI_115 · f.99 R/P") valor(`D422Hog') variable("ing_mixto | ing_capital") nota("retiros de cuasisociedades: en la celda de ing_mixto con b3n_d422, en la de D.4 con b3n")
-_tabla_anclas add, codigo(B.2n) sector(S.14) fuente("CSI_115 · f.69 R/P") valor(`ExNOpHogS14') variable(ing_estim_alqu) nota("alquiler imputado neto + rentas efectivas ing_t4_cap3 con rentas_celda = b2n (CUAD-3 §4.0)")
+_tabla_anclas add, codigo(B.2n) sector(S.14) fuente("CSI_115 · f.69 R/P") valor(`ExNOpHogS14') variable(ing_estim_alqu) nota("con rentas_celda = b2n, alquiler imputado y rentas cobradas, cada uno con su ancla contra B.2b; suman B.2n (§9)")
+if "$rentas_celda" == "b2n" {
+	_tabla_anclas add, codigo(B.2b) sector(S.14) rotulo("Excedente bruto de operación") fuente("CSI_115 · f.59 U/A") valor(`ExBOpHog') variable("(§9)")
+	_tabla_anclas add, codigo(CSVM) sector(S.14) rotulo("Alquiler imputado, bruto") fuente("INEGI CSVM_5") valor(`AlqImpB') variable(ing_estim_alqu) nota("Cuenta Satélite de Vivienda, 05_scripts/alquiler-imputado-csvm.csv; antes de depreciación")
+	_tabla_anclas add, codigo(B.2b) sector(S.14) rotulo("Rentas cobradas, brutas") fuente("B.2b − CSVM_5") valor(`RentCobB') variable(ing_t4_cap3) nota("la resta; antes de depreciación")
+}
 _tabla_anclas add, codigo(D.4) sector(S.14) fuente("CSI_115 · f.95 R/P − U/A") valor(`RentaPropHogNeta') variable(ing_capital) nota("neta = recibida − pagada; la celda que ancla es D.4 neto − D.442 con cuotas_d614 = neto")
 _tabla_anclas add, codigo(D.442) sector(S.14) fuente("CSI_115 · f.103 R/P") valor(`D442Hog') variable("fuera de YA") nota("sale de YA con cuotas_d614 = $cuotas_d614")
 noisily _tabla_anclas print, titulo("Anclas al SCN, sector hogares S.14, año `anioenigh'") sello("$scn_sello") razon("`scn_razon'") unidad("MXN `anioenigh'") ref("CUAD-0 §4 bis")
@@ -436,7 +492,6 @@ local SaludH = scalar(ConsPriv62)
 
 local SNAAlquiler = scalar(Inmob5311)
 local SNAInmobiliarias = scalar(Inmob5312)
-local SNAExBOpHog = scalar(ExBOpHog)
 local SNAAlojamiento = scalar(AlojT)
 
 
@@ -812,11 +867,11 @@ egen double ing_unico = rsum(ing_1 ing_2 ing_3 ing_4 ing_5 ing_6)
 *   Qué hace: lleva al año el alquiler que el hogar pagaría por la vivienda que no renta (estim_alqu de concentrado.dta) y lo divide entre
 *     las filas del hogar. estim_alqu viene en pesos por trimestre, como ing_tri, y un año son cuatro trimestres.
 *   Por qué: entraba por trimestre y se sumaba con ingresos ya anuales en dos lugares: ing_d4_rel (§4.4), que reparte la renta de la
-*     propiedad y el ISR de personas morales, y el ancla del excedente de operación (§9), que comparte con las rentas cobradas (ing_t4_cap3).
-*     Pesaba la cuarta parte. Que es trimestral se comprueba en concentrado.dta: es sumando de ing_cor, cuyo promedio por hogar es el
+*     propiedad y el ISR de personas morales, y el ancla del excedente de operación (§9), que entonces compartía con las rentas cobradas
+*     (ing_t4_cap3). Pesaba la cuarta parte. Que es trimestral se comprueba en concentrado.dta: es sumando de ing_cor, cuyo promedio por hogar es el
 *     ingreso corriente trimestral que publica el INEGI.
 *   Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú del 29-dic-2026: lo trimestral de la ENIGH va al año por 4.
-*   Dónde se usa: ing_estim_alqu entra a ing_d4_rel (§4.4), al cuadro 3.2.0 (§4.7), al ancla de B.2n (§9) y a Yk (§12). NTA.do y
+*   Dónde se usa: ing_estim_alqu entra a ing_d4_rel (§4.4), al cuadro 3.2.0 (§4.7), a su propia ancla (§9) y a Yk (§12). NTA.do y
 *     TasasEfectivasMicro.ado la leen de households.dta, ya anclada. *
 tempvar miembros_hogar
 bysort folioviv foliohog: g `miembros_hogar' = _N
@@ -1513,7 +1568,7 @@ label var exen_sueldos "Exenciones a las remuneraciones de asalariados"
 * 4.2 Mixto
 * v8.15b (CUAD-0 firma, decision 3; FLAG ing_mixto_depurado, rentas_celda, cap4): base de B.3n = honorarios (ing_t4_cap2 integro, sin particion
 * pf/PM) + negocios propios (ing_t2_cap1, ing_t2_cap8: P068-P081, trabajo independiente segun el catalogo ENIGH 2024); con rentas_celda = b3n
-* tambien las rentas efectivas (ing_t4_cap3; con b2n van a B.2n con el alquiler imputado, §9). Transferencias y flujos financieros (cap5, cap7,
+* tambien las rentas efectivas (ing_t4_cap3; con b2n van a B.2n, con ancla propia, §9). Transferencias y flujos financieros (cap5, cap7,
 * cap9), intereses y dividendos (cap6, cap8) quedan FUERA (factor 1: su celda es D.4 via ing_capital o no son ingreso corriente); con
 * ing_mixto_depurado = off siguen dentro como en v8.14.0. cap4 (enajenaciones) entra solo con cap4 = dentro. §9 escala ing_mixto a B.3n. *
 local mixbase "ing_t4_cap2 ing_t2_cap1 ing_t2_cap8"
@@ -2688,8 +2743,9 @@ else {
 *******************
 * v8.15b (CUAD-0 firma; principio C: una celda S.14 por variable, sin impuestos embebidos):
 *   ing_subor      -> D.1 S.14 (CSI_115 f.71; con suborrow = on, menos los 52.721 del exterior que ing_suborROW vuelve a sumar)
-*   ing_mixto      -> B.3n S.14 (f.70): honorarios + negocios propios + rentas efectivas (rentas_celda = b3n, firmado)
-*   ing_estim_alqu -> B.2n S.14 (f.69); con rentas_celda = b2n (alternativa, SNA 2008 §24.55) la misma ancla cubre ing_t4_cap3
+*   ing_mixto      -> B.3n S.14 (f.70): honorarios + negocios propios (+ rentas efectivas con la alternativa rentas_celda = b3n)
+*   ing_estim_alqu -> alquiler imputado del INEGI × B.2n / B.2b (rentas_celda = b2n, firmado); con b3n, todo B.2n S.14 (f.69)
+*   ing_t4_cap3    -> (B.2b − alquiler imputado) × B.2n / B.2b (rentas_celda = b2n); con el anterior suma B.2n
 *   ing_capital    -> Distribucion de D.4 neto S.14 (f.95 R/P − U/A; − D.442 f.103 con cuotas_d614 = neto) ∝ ing_d4_rel (d4_relativo)
 *   ing_remesas    -> ROWTrans BIE (transferencias netas del exterior), como en v8.14.0; D.752 S.14 (1,188.474) se reporta
 * yk_ancla = actual reproduce las formulas de v8.14.0 para el capital (ExNOpSoc residuo BIE + impuestos − OyE; ExNOpHog + impuestos) y rompe
@@ -2701,19 +2757,55 @@ local D1Hog = `D1HogS14' - cond("$suborrow" == "on", `RemRowU', 0)
 local cap3b2n = cond("$rentas_celda" == "b2n", "ing_t4_cap3", "")
 scalar TaltimirSal = `D1Hog'/`ALTIMIR0'[1,1]
 scalar TaltimirSelf = `MixAncla'/`ALTIMIR0'[1,2]
-if "$rentas_celda" == "b2n" scalar TaltimirHouse = `ExNOpHogS14'/(`ALTIMIR0'[1,3] + `ALTIMIR0'[1,5])
-else scalar TaltimirHouse = `ExNOpHogS14'/`ALTIMIR0'[1,3]
 scalar TaltimirROWTrans = `ROWTrans'/`ALTIMIR0'[1,4]
 local MacroCap = `D4Hog'
+local B2nHog = `ExNOpHogS14'
 if "$yk_ancla" == "actual" {
-	scalar TaltimirHouse = (`ExNOpHog' ///
+	local B2nHog = `ExNOpHog' ///
 		+`ImpNetProduccionK'*(`ExNOpHog')/(`MixKN'+`ExNOpSoc'+`ExNOpHog') ///
-		+`ImpNetProductos'*(`ExNOpHog')/(`MixKN'+`ExNOpSoc'+`ExNOpHog'))/(`ALTIMIR0'[1,3] + cond("$rentas_celda" == "b2n", `ALTIMIR0'[1,5], 0))
+		+`ImpNetProductos'*(`ExNOpHog')/(`MixKN'+`ExNOpSoc'+`ExNOpHog')
 	local MacroCap = `ExNOpSoc' ///
 		+`ImpNetProduccionK'*(`ExNOpSoc')/(`MixKN'+`ExNOpSoc'+`ExNOpHog') ///
 		+`ImpNetProductos'*(`ExNOpSoc')/(`MixKN'+`ExNOpSoc'+`ExNOpHog') ///
 		-`IMSSpropio'-`ISSSTEpropio'-`CFEpropio'-`Pemexpropio'-`FMP'-`OtrasEmpresas'
 	noisily _log aviso, tipo(FLAG) texto("Households: yk_ancla = actual ancla el capital al residuo BIE con impuestos embebidos (v8.14.0); los gates de §9.1 no cierran") ref("CUAD-0 §4.0") rojo
+}
+* Dos factores para el excedente de los hogares: alquiler imputado y rentas cobradas.
+*   Qué hace: divide cada ancla (§1.1) entre lo que suma la encuesta. Da un factor antes de depreciación, TaltimirAlquB y TaltimirRentB, y otro
+*     después, TaltimirAlqu y TaltimirRent, que es el anterior por DepHog.
+*   Qué significan los valores: un factor de 2 duplica lo que reporta la encuesta. DepHog = B.2n / B.2b es la parte del excedente que queda después
+*     de la depreciación. Es la misma para los dos, porque el INEGI no publica la de cada uno: por eso la suma sigue siendo B.2n.
+*   Por qué: un solo factor, TaltimirHouse, suponía que la encuesta capta igual de bien las dos cosas.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 30-dic-2026.
+*   Dónde se usa: los factores después de depreciación, en ing_estim_alqu e ing_t4_cap3, abajo; TaltimirRentB, en rentas_cobradas y
+*     exen_t4_cap3, que van al ISR (§10). TaltimirAlqu, TaltimirRent y TaltimirRentB viajan como características de households.dta. *
+if "$rentas_celda" == "b2n" {
+	local DepHog = `B2nHog'/`ExBOpHog'
+	local AlqNeto = `AlqImpB'*`DepHog'
+	local RentNeta = `RentCobB'*`DepHog'
+	* custom: factores de ajuste (razon), no caben en el catalogo de tipos de escalar *
+	escalar custom(%7.4f) TaltimirAlquB = `AlqImpB'/`ALTIMIR0'[1,3]
+	escalar custom(%7.4f) TaltimirRentB = `RentCobB'/`ALTIMIR0'[1,5]
+	escalar custom(%7.4f) TaltimirAlqu = TaltimirAlquB*`DepHog'
+	escalar custom(%7.4f) TaltimirRent = TaltimirRentB*`DepHog'
+	noisily _log cuadro clear
+	noisily _log cuadro col, titulo("Concepto") flex
+	noisily _log cuadro col, titulo("Encuesta") fmt(%10.3fc) escala(1e9)
+	noisily _log cuadro col, titulo("Ancla bruta") fmt(%11.3fc) escala(1e9)
+	noisily _log cuadro col, titulo("% de B.2b") fmt(%9.3f)
+	noisily _log cuadro col, titulo("Captación %") fmt(%11.2f)
+	noisily _log cuadro col, titulo("Factor") fmt(%7.4f)
+	noisily _log cuadro col, titulo("Ancla neta") fmt(%10.3fc) escala(1e9)
+	noisily _log cuadro col, titulo("Factor neto") fmt(%11.4f)
+	noisily _log cuadro fila "Alquiler imputado" "`ALTIMIR0'[1,3]" "`AlqImpB'" "`=`AlqImpB'/`ExBOpHog'*100'" "`=`ALTIMIR0'[1,3]/`AlqImpB'*100'" "TaltimirAlquB" "`AlqNeto'" "TaltimirAlqu", nota("INEGI, Cuenta Satélite de Vivienda, cuadro CSVM_5")
+	noisily _log cuadro fila "Rentas cobradas" "`ALTIMIR0'[1,5]" "`RentCobB'" "`=`RentCobB'/`ExBOpHog'*100'" "`=`ALTIMIR0'[1,5]/`RentCobB'*100'" "TaltimirRentB" "`RentNeta'" "TaltimirRent", nota("B.2b menos alquiler imputado; el ISR toma el monto de «Ancla bruta»")
+	noisily _log cuadro fila "Excedente de los hogares" "`=`ALTIMIR0'[1,3] + `ALTIMIR0'[1,5]'" "`ExBOpHog'" "100" "`=(`ALTIMIR0'[1,3] + `ALTIMIR0'[1,5])/`ExBOpHog'*100'" "`=`ExBOpHog'/(`ALTIMIR0'[1,3] + `ALTIMIR0'[1,5])'" "`B2nHog'" "`=`B2nHog'/(`ALTIMIR0'[1,3] + `ALTIMIR0'[1,5])'", sep negrita
+	noisily _log cuadro nota "Bruta: antes de depreciación, B.2b. Neta: después, B.2n. Las dos partes llevan la misma depreciación: queda `=strtrim(string(`DepHog'*100, "%6.2f"))' %"
+	if `anioenigh' < 2019 noisily _log cuadro nota "B.2b cae `=strtrim(string(`b2bcae', "%5.1f"))' % en 2019 y el alquiler imputado no. Las rentas son `=strtrim(string(`pctrent', "%5.1f"))' % de B.2b en `anioenigh' y `=strtrim(string(`pctrent19', "%5.1f"))' % en 2019. El INEGI no lo explica en los cuadros y aquí no se corrige: las rentas de esta encuesta pueden estar sobrestimadas"
+	noisily _log cuadro print, titulo("Alquiler imputado y rentas cobradas: dos anclas contra B.2b, `enigh' `anioenigh'") unidad("MXN `anioenigh', miles de millones") ref("§9")
+}
+else {
+	escalar custom(%7.4f) TaltimirAlqu = `B2nHog'/`ALTIMIR0'[1,3]
 }
 scalar TaltimirCap = `MacroCap'/`ALTIMIR0'[1,6]
 escalar pct D4CoberturaENIGH = `ALTIMIR0'[1,7]/`D4Hog'*100
@@ -2721,18 +2813,32 @@ escalar pct D4CoberturaENIGH = `ALTIMIR0'[1,7]/`D4Hog'*100
 _tabla_anclas clear
 _tabla_anclas add, codigo(D.1) sector(S.14) fuente("CSI_115 · f.71 R/P") valor(`D1Hog') variable(ing_subor) motor(`ALTIMIR0'[1,1]) factor(TaltimirSal) nota("suborrow=$suborrow; factor medio: la brecha se reparte ∝ Y^ε con ε = $altimir_elasticidad (cuadro siguiente)")
 _tabla_anclas add, codigo(B.3n) sector(S.14) rotulo("`MixRotulo'") fuente("CSI_115 · f.70 (+ f.99) R/P") valor(`MixAncla') variable(ing_mixto) motor(`ALTIMIR0'[1,2]) factor(TaltimirSelf) nota("ing_mixto_depurado=$ing_mixto_depurado; rentas_celda=$rentas_celda; ing_mixto_ancla=$ing_mixto_ancla; ε = $altimir_elasticidad")
-_tabla_anclas add, codigo(B.2n) sector(S.14) fuente("CSI_115 · f.69 R/P") valor(`ExNOpHogS14') variable("ing_estim_alqu `cap3b2n'") motor(`=`ALTIMIR0'[1,3] + cond("$rentas_celda" == "b2n", `ALTIMIR0'[1,5], 0)') factor(TaltimirHouse) nota("rentas_celda=$rentas_celda")
+if "$rentas_celda" == "b2n" {
+	_tabla_anclas add, codigo(B.2n) sector(S.14) rotulo("Alquiler imputado, neto") fuente("CSVM_5, neto") valor(`AlqNeto') variable(ing_estim_alqu) motor(`ALTIMIR0'[1,3]) factor(TaltimirAlqu) nota("rentas_celda=$rentas_celda: alquiler imputado del INEGI, después de depreciación")
+	_tabla_anclas add, codigo(B.2n) sector(S.14) rotulo("Rentas cobradas, netas") fuente("B.2b − CSVM_5, neto") valor(`RentNeta') variable(ing_t4_cap3) motor(`ALTIMIR0'[1,5]) factor(TaltimirRent) nota("rentas_celda=$rentas_celda: lo que resta de B.2b, después de depreciación; con el renglón anterior suma B.2n")
+}
+else _tabla_anclas add, codigo(B.2n) sector(S.14) fuente("CSI_115 · f.69 R/P") valor(`ExNOpHogS14') variable(ing_estim_alqu) motor(`ALTIMIR0'[1,3]) factor(TaltimirAlqu) nota("rentas_celda=$rentas_celda")
 _tabla_anclas add, codigo(D.4) sector(S.14) fuente("CSI_115 · f.95 (− D.442)") valor(`MacroCap') variable(ing_capital) motor(`ALTIMIR0'[1,6]) factor(TaltimirCap) cobertura(D4CoberturaENIGH) nota("d4_relativo=$d4_relativo; Σ motor = relativo ing_d4_rel; cobertura = Σ cap6+cap8 / ancla")
 _tabla_anclas add, codigo(ROWTrans) sector(S.2) fuente("BIE 724034 − 724035") valor(`ROWTrans') variable(ing_remesas) motor(`ALTIMIR0'[1,4]) factor(TaltimirROWTrans) nota("transferencias netas del exterior (BIE); D.752 S.14 se reporta aparte")
 noisily _tabla_anclas print, motor titulo("Factores Altimir: Σ motor antes del ancla, ancla S.14 y cobertura ENIGH, año `anioenigh'") sello("$scn_sello") unidad("MXN `anioenigh'") ref("CUAD-0 §5")
 
+* rentas_cobradas: las rentas que cobra cada persona, antes de depreciación, en pesos del año de la encuesta.
+*   Qué hace: lleva las rentas de la encuesta a la resta de §1.1 con TaltimirRentB. ing_t4_cap3 lleva lo mismo después de depreciación.
+*   Por qué: la ley grava la renta cobrada y deja deducir, en lugar de los gastos, 35 % más el predial (LISR, artículo 115). El ISR partía de una
+*     renta que ya había descontado la depreciación, y el gasto se restaba dos veces. Por eso la deducción, exen_t4_cap3, también va sobre este
+*     monto.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú del 30-dic-2026.
+*   Dónde se usa: ing_bruto_tax (§10), la base del ISR de personas físicas. No entra a Yk ni a ingbrutotot, que siguen con ing_t4_cap3. *
+g double rentas_cobradas = cond(ing_t4_cap3 == ., 0, ing_t4_cap3)
+label var rentas_cobradas "Rentas cobradas, antes de depreciación (base del ISR)"
 if "`altimir'" == "yes" {
 	noisily _log aviso, tipo(Nota) texto("Altimir = `altimir': los factores del cuadro se aplican a las variables del motor") ref("Households §9")
-	replace ing_estim_alqu = ing_estim_alqu*TaltimirHouse
+	replace ing_estim_alqu = ing_estim_alqu*TaltimirAlqu
 	replace ing_remesas = ing_remesas*TaltimirROWTrans
 	if "$rentas_celda" == "b2n" {
-		replace ing_t4_cap3 = ing_t4_cap3*TaltimirHouse
-		replace exen_t4_cap3 = exen_t4_cap3*TaltimirHouse
+		replace rentas_cobradas = rentas_cobradas*TaltimirRentB
+		replace ing_t4_cap3 = ing_t4_cap3*TaltimirRent
+		replace exen_t4_cap3 = exen_t4_cap3*TaltimirRentB
 	}
 	* 8.17.2 (CUAD-3 §4.0, decision 3; del Castillo 2023 p. 238, ecs. 3-4): la brecha ancla − Σ ENIGH de D.1 y de B.3n (+ D.422) se reparte ∝ Y^ε
 	* dentro de la celda: Y_i' = Y_i + brecha × Y_i^ε / Σ_j w_j Y_j^ε, es decir g_i = 1 + brecha × Y_i^(ε−1) / Σ_j w_j Y_j^ε. Con ε = 1,
@@ -2802,6 +2908,7 @@ if "`altimir'" == "yes" {
 	foreach k of varlist ing_mixto* `mixpat' {
 		replace `k' = `k'*`gSelf'
 	}
+	if "$rentas_celda" == "b3n" replace rentas_cobradas = cond(ing_t4_cap3 == ., 0, ing_t4_cap3)	// con b3n las rentas van en ing_mixto, con su factor
 	* Cuadro CUAD-3 §4: ε por celda y el factor g_i en la mediana, p90 y p99 de Y (g es monotono en Y, asi que sus percentiles son los de Y) *
 	noisily _log cuadro clear
 	noisily _log cuadro col, titulo("Código") ancho(7)
@@ -2837,7 +2944,11 @@ if "`altimir'" == "yes" {
 		noisily _log cuadro fila "`cod'" "`cta'" "`eps'" "`ancla'" "`sumc'" "`=`ancla' - `sumc''" "Taltimir`c'" "CUAD3g`c'P50" "CUAD3g`c'P90" "CUAD3g`c'P99"
 	}
 	local alqmotor = `ALTIMIR0'[1,3] + cond("$rentas_celda" == "b2n", `ALTIMIR0'[1,5], 0)
-	noisily _log cuadro fila "B.2n" "Excedente neto de operación" "1" "`ExNOpHogS14'" "`alqmotor'" "`=`ExNOpHogS14' - `alqmotor''" "TaltimirHouse" "TaltimirHouse" "TaltimirHouse" "TaltimirHouse"
+	if "$rentas_celda" == "b2n" {
+		noisily _log cuadro fila "B.2n" "Alquiler imputado, neto" "1" "`AlqNeto'" "`ALTIMIR0'[1,3]" "`=`AlqNeto' - `ALTIMIR0'[1,3]'" "TaltimirAlqu" "TaltimirAlqu" "TaltimirAlqu" "TaltimirAlqu"
+		noisily _log cuadro fila "B.2n" "Rentas cobradas, netas" "1" "`RentNeta'" "`ALTIMIR0'[1,5]" "`=`RentNeta' - `ALTIMIR0'[1,5]'" "TaltimirRent" "TaltimirRent" "TaltimirRent" "TaltimirRent"
+	}
+	else noisily _log cuadro fila "B.2n" "Excedente neto de operación" "1" "`ExNOpHogS14'" "`alqmotor'" "`=`ExNOpHogS14' - `alqmotor''" "TaltimirAlqu" "TaltimirAlqu" "TaltimirAlqu" "TaltimirAlqu"
 	noisily _log cuadro fila "D.4" "Renta de la propiedad" "1" "`MacroCap'" "`ALTIMIR0'[1,6]" "`=`MacroCap' - `ALTIMIR0'[1,6]'" "TaltimirCap" "TaltimirCap" "TaltimirCap" "TaltimirCap", nota("D.4 neto − D.442 − D.422 (b3n_d422): Distribucion ∝ ing_d4_rel entre declarantes, sin ε (sello rojo)")
 	noisily _log cuadro nota "g_i = 1 + brecha × Y_i^(ε−1) / Σ_j w_j Y_j^ε (del Castillo 2023, p. 238); con ε = 1, g_i = ancla / Σ ENIGH (Altimir uniforme, v8.17.1)"
 	noisily _log cuadro nota "altimir_elasticidad = $altimir_elasticidad (firmado 1.45 = ε* calibrado contra el ITAN, CUAD-3 §4.3); B.2n, D.4 y ROWTrans sin ε"
@@ -2858,8 +2969,18 @@ if "`altimir'" == "yes" {
 	escalar mxn MetHEnighSalarios = `ALTIMIR0'[1,1]
 	escalar mxn MetHScnSalarios = `D1Hog'
 	escalar mxn MetHEnighNegocios = `ALTIMIR0'[1,2]
+	* Rentas y vivienda propia: MetHEnighRentas y MetHFactorRentas siguen siendo los del renglón del texto, que junta las dos; el factor es el medio. Las
+	* seis de abajo son las de cada una, después de depreciación, para cuando el texto las separe. 1-ene-2027; decisión de Ricardo Cantú, 30-dic-2026. *
 	escalar mxn MetHEnighRentas = `alqmotor'
-	escalar custom(%7.4f) MetHFactorRentas = TaltimirHouse
+	escalar custom(%7.4f) MetHFactorRentas = `B2nHog'/`alqmotor'
+	if "$rentas_celda" == "b2n" {
+		escalar mxn MetHEnighAlquiler = `ALTIMIR0'[1,3]
+		escalar mxn MetHScnAlquiler = `AlqNeto'
+		escalar custom(%7.4f) MetHFactorAlquiler = TaltimirAlqu
+		escalar mxn MetHEnighRentasCobradas = `ALTIMIR0'[1,5]
+		escalar mxn MetHScnRentasCobradas = `RentNeta'
+		escalar custom(%7.4f) MetHFactorRentasCobradas = TaltimirRent
+	}
 	escalar mxn MetHEnighRemesas = `ALTIMIR0'[1,4]
 	escalar custom(%7.4f) MetHFactorRemesas = TaltimirROWTrans
 	escalar mxn MetHScnPropiedad = `MacroCap'
@@ -2895,7 +3016,8 @@ else {
 **# 10. Re-calculo de ISR ***
 *****************************
 noisily _log seccion "3.2.3" "Suma de ingresos por individuo y recálculo del ISR" ref("CUAD-1 §4")
-egen ing_bruto_tax = rsum(ing_subor ing_t4_cap2 ing_t4_cap3 ing_t4_cap4 ing_t4_cap5 ///
+* Las rentas entran como rentas_cobradas, antes de depreciación (§9); ing_t4_cap3 es después de depreciación. 1-ene-2027; decisión de Ricardo Cantú. *
+egen ing_bruto_tax = rsum(ing_subor ing_t4_cap2 rentas_cobradas ing_t4_cap4 ing_t4_cap5 ///
 	ing_t4_cap6 ing_t4_cap7 ing_t4_cap8 ing_t4_cap9)
 replace ing_bruto_tax = 0 if ing_bruto_tax < 0
 label var ing_bruto_tax "Ingreso gravable"
@@ -3378,7 +3500,7 @@ local gini_ingbrutotot = r(gini_ingbrutotot)
 
 * Results *
 * Results: anclas S.14 (Tabla 1 firmada), filas de sector e identidad del PIB (v8.15b, CUAD-0 firma B.13; CONC-1 §4.3) *
-tabstat ing_subor ing_mixto ing_capital ing_estim_alqu gasto_anualDepreciacion ing_remesas `cap3b2n' [aw=factor], stat(sum) f(%20.0fc) save
+tabstat ing_subor ing_mixto ing_capital ing_estim_alqu gasto_anualDepreciacion ing_remesas `cap3b2n' rentas_cobradas [aw=factor], stat(sum) f(%20.0fc) save
 tempname ALTIMIR
 matrix `ALTIMIR' = r(StatTotal)
 local SumSubor = `ALTIMIR'[1,1]
@@ -3387,7 +3509,13 @@ local SumCap = `ALTIMIR'[1,3]
 local SumAlqu = `ALTIMIR'[1,4]
 local SumDep = `ALTIMIR'[1,5]
 local SumRem = `ALTIMIR'[1,6]
-if "`cap3b2n'" != "" local SumAlqu = `SumAlqu' + `ALTIMIR'[1,7]
+* SumAlqu es todo el excedente de los hogares, B.2n; SumImp y SumRent son sus dos partes, y SumRentB, las rentas antes de depreciación *
+if "`cap3b2n'" != "" {
+	local SumImp = `SumAlqu'
+	local SumRent = `ALTIMIR'[1,7]
+	local SumRentB = `ALTIMIR'[1,8]
+	local SumAlqu = `SumImp' + `SumRent'
+}
 local SumOyE = 0
 if "$oye_en_hub" == "on" {
 	tabstat ing_Sector_Publico [aw=factor], stat(sum) save
@@ -3432,12 +3560,19 @@ escalar pctpib giniSOCF = `gini_ing_capital'
 escalar pctpib TaltimirCapF = TaltimirCap
 _tabla_anclas add, codigo(D.4) sector(S.14) fuente("CSI_115 · f.95 R/P − U/A") valor(`D4Hog') motor(`SumCap') factor(TaltimirCap) gini(`gini_ing_capital') variable(ing_capital) nota("D.4 neta recibida − pagada, menos D.442 con cuotas_d614 = $cuotas_d614 y menos D.422 con ing_mixto_ancla = $ing_mixto_ancla; d4_relativo = $d4_relativo (sello rojo: la ENIGH cubre `: di %5.2f scalar(D4CoberturaENIGH)' % de la celda)")
 
-* Alquiler imputado (+ rentas efectivas con b2n) -> B.2n S.14
+* Alquiler imputado y, con b2n, rentas cobradas -> B.2n S.14. Los escalares ALQF* son del total; los dos factores van aparte
 escalar pctpib ALQFSCNPIB = `ExNOpHogS14'/`PIBSCN'*100
 escalar pctpib ALQFHHSPIB = `SumAlqu'/`PIBSCN'*100
 escalar pctpib giniALQF = `gini_ing_estim_alqu'
-escalar pctpib TaltimirHouseF = TaltimirHouse
-_tabla_anclas add, codigo(B.2n) sector(S.14) fuente("CSI_115 · f.69 R/P") valor(`ExNOpHogS14') motor(`SumAlqu') factor(TaltimirHouse) gini(`gini_ing_estim_alqu') variable("ing_estim_alqu `cap3b2n'") nota("alquiler imputado; con rentas_celda = b2n también las rentas efectivas (rentas_celda = $rentas_celda)")
+escalar pctpib TaltimirAlquF = TaltimirAlqu
+if "$rentas_celda" == "b2n" {
+	escalar pctpib TaltimirRentF = TaltimirRent
+	Gini ing_t4_cap3, hogar(folioviv foliohog) factor(factor)
+	local gini_ing_t4_cap3 = r(gini_ing_t4_cap3)
+	_tabla_anclas add, codigo(B.2n) sector(S.14) rotulo("Alquiler imputado, neto") fuente("CSVM_5, neto") valor(`AlqNeto') motor(`SumImp') factor(TaltimirAlqu) gini(`gini_ing_estim_alqu') variable(ing_estim_alqu) nota("rentas_celda = $rentas_celda: alquiler imputado del INEGI, después de depreciación")
+	_tabla_anclas add, codigo(B.2n) sector(S.14) rotulo("Rentas cobradas, netas") fuente("B.2b − CSVM_5, neto") valor(`RentNeta') motor(`SumRent') factor(TaltimirRent) gini(`gini_ing_t4_cap3') variable(ing_t4_cap3) nota("rentas_celda = $rentas_celda: lo que resta de B.2b, después de depreciación; con el renglón anterior suma B.2n")
+}
+else _tabla_anclas add, codigo(B.2n) sector(S.14) fuente("CSI_115 · f.69 R/P") valor(`ExNOpHogS14') motor(`SumAlqu') factor(TaltimirAlqu) gini(`gini_ing_estim_alqu') variable(ing_estim_alqu) nota("rentas_celda = $rentas_celda: solo el alquiler imputado")
 
 * Organismos y empresas publicas (LIF): fila de sector con oye_en_hub = off (no llega a personas)
 escalar pctpib EMPFSCNPIB = `OyE'/`PIBSCN'*100
@@ -3476,6 +3611,11 @@ _tabla_anclas add, codigo(B.1b) sector(S.1) rotulo("Producto interno bruto") fue
 _tabla_anclas gate, texto("Σ ing_subor = D.1 S.14") a(`SumSubor') b(`D1Hog')
 _tabla_anclas gate, texto("Σ ing_mixto = B.3n S.14 (+ D.422 con b3n_d422)") a(`SumMixto') b(`MixAncla')
 _tabla_anclas gate, texto("Σ ing_estim_alqu (+ rentas b2n) = B.2n S.14") a(`SumAlqu') b(`ExNOpHogS14')
+if "$rentas_celda" == "b2n" {
+	_tabla_anclas gate, texto("Σ ing_estim_alqu = alquiler imputado neto") a(`SumImp') b(`AlqNeto')
+	_tabla_anclas gate, texto("Σ ing_t4_cap3 = rentas cobradas netas") a(`SumRent') b(`RentNeta')
+	_tabla_anclas gate, texto("Σ rentas_cobradas = B.2b − alquiler imputado") a(`SumRentB') b(`RentCobB')
+}
 _tabla_anclas gate, texto("Σ ing_capital = D.4 neto S.14 (− D.442)") a(`SumCap') b(`D4Hog')
 _tabla_anclas gate, texto("componentes de ing_mixto = agregado") a(`SumMixComp') b(`SumMixto')
 _tabla_anclas gate, texto("YA = ing_capital + 1/3 ing_mixto + B.2n = YAHogS14 − D.442 − 2/3 D.422") a(`YAmotor') b(`=`YAHogS14' - `D442n' - `D422ya'')
@@ -3747,13 +3887,19 @@ if "$nographs" == "" {
 *** END ***
 ***********
 capture drop __*
-format ing_* exen_* renta %10.0fc
+format ing_* exen_* renta rentas_cobradas %10.0fc
 compress
 * v8.15b: factores y parametros a la base, para NTA.do suelto, Sankey.do y prueba-nta-identidad.do (sin la sesion de SIM.do) *
 char _dta[cuad_params] "$cuad_params"
 char _dta[TaltimirSal] "`=string(TaltimirSal, "%21.16g")'"
 char _dta[TaltimirSelf] "`=string(TaltimirSelf, "%21.16g")'"
-char _dta[TaltimirHouse] "`=string(TaltimirHouse, "%21.16g")'"
+* Alquiler imputado y rentas cobradas: un factor para cada uno, en lugar de TaltimirHouse; TaltimirRentB es el de las rentas antes de depreciación, el
+* que usa el ISR (§9). 1-ene-2027; decisión de Ricardo Cantú, 30-dic-2026. Ningún módulo los lee: quedan para rastrear la base. *
+char _dta[TaltimirAlqu] "`=string(TaltimirAlqu, "%21.16g")'"
+if "$rentas_celda" == "b2n" {
+	char _dta[TaltimirRent] "`=string(TaltimirRent, "%21.16g")'"
+	char _dta[TaltimirRentB] "`=string(TaltimirRentB, "%21.16g")'"
+}
 char _dta[TaltimirROWTrans] "`=string(TaltimirROWTrans, "%21.16g")'"
 char _dta[InformalidadSalarios] "`=string(`informalidad_salarios', "%21.16g")'"	// §11.1; la lee SIM.do §4.2 (30-dic-2026)
 * Lo que hace falta para aplicar la ley del IMSS de otro año a sbc y dias_cot, que están en pesos del año de la encuesta: la UMA y el salario
