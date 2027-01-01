@@ -1147,8 +1147,9 @@ MOTOR_LECTURAS_VPS=(
     "01_modulos/Web.Stata.do"                        # calculaStata.php: la plantilla del .do
     "01_modulos/ISR_Mod.do"                          # Web.Stata.do §3.1
     "01_modulos/ISR_Tarifa.do"                       # Web.Stata.do §3.1.2: tarifa del ISR y tabla del subsidio por omisión, en todo «Calcular» (29-dic-2026)
+    "01_modulos/CSS_IMSS_Ley.do"                     # ISR_Mod.do: la rutina que cobra las cuotas del IMSS; la ley viene en master/isr-cocientes.do (1-ene-2027)
     "01_modulos/IVA_Mod.do"
-    "01_modulos/output.do"                           # Web.Stata.do §8
+    "01_modulos/output.do"                          # Web.Stata.do §8
     "01_modulos/visualizations/SankeySF.do"          # Web.Stata.do §7.2
     "00_comandos/Precache.ado" "00_comandos/_precache_usa.ado" "00_comandos/_precache_bytes.ado" "00_comandos/_precache_manifest.ado"
     "00_comandos/FiscalGap.ado" "00_comandos/GastoPC.ado" "00_comandos/PEF.ado" "00_comandos/TasasEfectivas.ado" "00_comandos/Simulador.ado" "00_comandos/PIBDeflactor.ado"
