@@ -69,10 +69,11 @@ end
 if "`lss_anio'" != "rutina" {
 	confirm integer number `lss_anio'
 
+	* Las tasas van como las fija la ley, sin redondear: 0.075 y 0.125 % del Gobierno Federal (artículos 25 y 148) estaban en 0.08 y 0.13. *
 	*                P		T		F
 	matrix LSSPct = (0.70,		0.25,		0.05	\	/// 1
-			1.05,		0.37,		0.08	\	/// 2
-			1.75,		0.63,		0.13	\	/// 3
+			1.05,		0.37,		0.075	\	/// 2
+			1.75,		0.63,		0.125	\	/// 3
 			1.83,		0,		0	\	/// 4
 			1.00,		0,		0	\	/// 5
 			2.00,		1.12,		cond(`lss_anio' < 2023, 0.225, 0)	)	//  6
