@@ -171,8 +171,8 @@ matrix PM	= ({{ISRMORA0}})
 
 
 ** 3.1.3 Parámetros: IMSS e ISSSTE **
-* Informe al Ejecutivo Federal y al Congreso de la Unión la situación financiera y los riesgos del IMSS 2021-2022 *
-* Anexo A, Cuadro A.4 *
+* CSS_IMSS: lo que pidió la persona. Los valores por omisión son las tasas de la ley del año del Paquete (SIM.do §4.4, 1-ene-2027); en los
+*   renglones que dependen del salario de cada quien, la tasa media. ISR_Mod.do multiplica la cuota de ley por tasa pedida / tasa vigente. *
 matrix CSS_IMSS = ///
 ///	PATRONES		TRABAJADORES			GOBIERNO FEDERAL
 	({{CSSIMSS0}},		{{CSSIMSS1}},			{{CSSIMSS2}}	\   /// Enfermedad y maternidad, asegurados (Tgmasg*)
@@ -181,7 +181,7 @@ matrix CSS_IMSS = ///
 	{{CSSIMSS9}},		{{CSSIMSS10}},			{{CSSIMSS11}}	\   /// Riesgos de trabajo (Triesgo*)
 	{{CSSIMSS12}},		{{CSSIMSS13}},			{{CSSIMSS14}}	\   /// Guarderias y prestaciones sociales (Tguard*)
 	{{CSSIMSS15}},		{{CSSIMSS16}},			{{CSSIMSS17}}	\   /// Retiro, cesantia en edad avanzada y vejez (Tcestyvej*)
-	{{CSSIMSS18}},		{{CSSIMSS19}},			{{CSSIMSS20}})	    //  Cuota social -- hasta 15 UMA -- (TcuotaSocIMSS*)
+	{{CSSIMSS18}},		{{CSSIMSS19}},			{{CSSIMSS20}})	    //  Cuota social, % de la UMA de quien la recibe (TcuotaSocIMSS*)
 
 * Informe Financiero Actuarial ISSSTE 2021 *
 matrix CSS_ISSSTE = ///

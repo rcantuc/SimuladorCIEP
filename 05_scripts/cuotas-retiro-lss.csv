@@ -1,4 +1,4 @@
-# cuotas-retiro-lss.csv — Ley del Seguro Social, artículo 168, reforma del DOF del 16-dic-2020. Separador «;». Lo leerá Households.do §6. Ningún programa lo lee todavía.
+# cuotas-retiro-lss.csv — Ley del Seguro Social, artículo 168, reforma del DOF del 16-dic-2020. Separador «;». Lo lee 01_modulos/CSS_IMSS_Ley.do.
 # ceav: cuota patronal de cesantía en edad avanzada y vejez, % del salario base de cotización (fracción II, inciso a, y artículo segundo transitorio). Hasta 2022, 3.150 para todos.
 # social: cuota social del gobierno, pesos por día de salario cotizado (fracción IV), desde el 1-ene-2023; se actualiza cada trimestre con el INPC. Hasta 4 UMA.
 #   De 4.01 a 7.09 UMA hubo cuota social solo en 2023 (artículo tercero transitorio); no está en esta tabla.

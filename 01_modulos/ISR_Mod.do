@@ -92,9 +92,10 @@ else noisily di _newline(2) in g "  MODULO: " in y "ISR " aniovp
 * de master/isr-cocientes.do antes de calcular nada, para detenerse pronto si falta.
 local fcoc "${SIMROOT}/master/isr-cocientes.do"
 local conceptos "ISRAS ISRPF ISRPM CUOTAS"
-* Parámetros vigentes: ISRVig<matriz>, copia de las seis matrices de SIM.do §4.2 a §4.4. Al calibrar se copian de la memoria, abajo; al
-* estimar vienen en el mismo archivo de cocientes, porque en el sitio la memoria trae los parámetros que pidió la persona.
-local matrices "ISR SE DED PM CSS_IMSS CSS_ISSSTE"
+* Parámetros vigentes: ISRVig<matriz>, copia de las seis matrices de SIM.do §4.2 a §4.4 y, desde el 1-ene-2027, de las tres de la ley del IMSS
+* (LSSPct, LSSPar y LSSRango, CSS_IMSS_Ley.do). Al calibrar se copian de la memoria, abajo; al estimar vienen en el mismo archivo de
+* cocientes, porque en el sitio la memoria trae los parámetros que pidió la persona y no trae la tabla de la ley.
+local matrices "ISR SE DED PM CSS_IMSS CSS_ISSSTE LSSPct LSSPar LSSRango"
 tempname cISRAS cISRPF cISRPM cCUOTAS rISRAS rISRPF rISRPM rCUOTAS
 foreach m of local matrices {
 	capture matrix drop ISRVig`m'
@@ -182,10 +183,12 @@ forvalues k=2(1)`=rowsof(SE)' {
 	}
 }
 if "`modo'" == "calibrar" {		// los vigentes son los de esta corrida, con los límites y las cuotas fijas ya calculados
+	run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `=scalar(anioPE)'		// la ley del IMSS del año del Paquete y la rutina que la cobra
 	foreach m of local matrices {
 		matrix ISRVig`m' = `m'
 	}
 }
+else run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" rutina		// la ley viene en el archivo de cocientes
 * smdf: la UMA diaria, en pesos.
 *   Qué hace: mide en UMA el salario base de cotización (sbc) para el tope de la cuota social del IMSS, y fija el tope de las
 *     deducciones personales en UMA anuales (smdf × 360, la convención de Households.do).
@@ -195,7 +198,7 @@ if "`modo'" == "calibrar" {		// los vigentes son los de esta corrida, con los l�
 *   Cuándo cambió y quién lo aprobó: 29-dic-2026. Antes valía 248.93, que es el salario mínimo de 2024 y no la UMA, y el tope de
 *     deducciones se comparaba contra 5 UMA de un día. Método aprobado por Ricardo Cantú el 28-dic-2026. El paso al año del Paquete, el
 *     30-dic-2026, con el criterio de Ricardo Cantú del 28-dic-2026.
-*   Dónde se usa: cuota social del IMSS y «Limitar deducciones», en este archivo. Si la encuesta deja de ser la de 2024, el
+*   Dónde se usa: las cuotas del IMSS que la ley mide en UMA y «Limitar deducciones», en este archivo. Si la encuesta deja de ser la de 2024, el
 *     módulo se detiene aquí: el valor ya no correspondería.
 local smdf = 108.57
 if scalar(anioenigh) != 2024 {
@@ -267,6 +270,21 @@ foreach v in ISRPF ISRPM base_isr_pf ing_subor_isr {
 foreach v in sbc exen_tot exen_tpm deduc_isr infonavit base_isr_pf ing_subor_isr {
 	replace `v' = `v'*scalar(`fpesos')		// pesos del año del Paquete
 }
+* Ley del IMSS: el salario mínimo diario y los dos factores de la cuota social, en pesos del año del Paquete, como la UMA (smdf).
+*   Qué hace: los lee de las características de los perfiles, donde los deja Households.do en pesos del año de la encuesta, y los multiplica
+*     por fpesos. Así la base, la UMA, el salario mínimo y los pesos por día quedan en los mismos pesos y nadie cambia de rango.
+*   Límite: el salario mínimo sigue valiendo 2.29 UMA, la razón de 2024, aunque el del año del Paquete ya sea otra.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; orden de Ricardo Cantú del 28-dic-2026, aplicar la ley como está escrita.
+*   Dónde se usa: las cuotas del IMSS de §6.1 y _isrmod_cuotas, abajo.
+foreach k in IMSSSmg IMSSIsalud IMSSIretiro {
+	local `k' : char _dta[`k']
+	local `k' = real("``k''")*scalar(`fpesos')
+	if ``k'' >= . {
+		di as err "ISR_Mod: master/perfiles" scalar(anioPE) ".dta es de una corrida anterior: no trae `k'."
+		di as err "  Lo escriben Households.do y PerfilesSim.do: corre SIM.do completo."
+		exit 459
+	}
+}
 * cuotasvig: las cuotas vigentes de cada persona tal como las calcula el modelo (cuotasTPF de Households.do §6.1, con Infonavit). Se copian aquí
 * porque §6.1 de este archivo vuelve a calcular cuotasTPF con las cuotas pedidas, y solo para quien declara inscripción (formal2); el modelo las
 * calcula para todo el que declara institución (formal). Se usa en la parte del salario, abajo. 31-dic-2026; encargo aprobado por Ricardo Cantú.
@@ -296,36 +314,22 @@ if "`modo'" != "calibrar" {
 *     detiene en la primera cuota: hay que correr SIM.do completo.
 
 * IMSS *
-g gmasgP = sbc*CSS_IMSS[1,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmasgT = sbc*CSS_IMSS[1,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmasgF = sbc*CSS_IMSS[1,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
+* Los siete renglones del formulario, con la ley vigente y lo que cambió la persona usuaria.
+*   Qué hace: cobra a cada quien lo que dice la ley (matrices ISRVigLSS*) y multiplica cada renglón por la tasa pedida entre la vigente
+*     (CSS_IMSS / ISRVigCSS_IMSS). Sin cambios la razón es 1 y da lo mismo que la ley.
+*   Por qué: varios renglones no son una tasa única: dependen del salario de cada persona. El formulario muestra su promedio (SIM.do §4.4);
+*     aplicar ese promedio a todos repartiría mal las cuotas.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; orden de Ricardo Cantú del 28-dic-2026, aplicar la ley como está escrita.
+*   Dónde se usa: CUOTAS, CUOTASIMSS y cuotasF, abajo. La columna del Gobierno Federal es para quien tiene IMSS o Pemex, como en Households.do.
+tempvar paga federal
+g byte `paga' = inlist(formal2, 1, 3, 4, 6)
+g byte `federal' = inlist(formal2, 1, 3)
+_cuotas_imss gmasg gmpen invyvida riesgo guard cestyvej cuotasocimss, base(sbc) dias(dias_cot) aplica(`paga') federal(`federal') ///
+	uma(`smdf') smg(`IMSSSmg') isalud(`IMSSIsalud') iretiro(`IMSSIretiro') ley(ISRVigLSS) pedidas(CSS_IMSS) vigentes(ISRVigCSS_IMSS)
 
-g gmpenP = sbc*CSS_IMSS[2,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmpenT = sbc*CSS_IMSS[2,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g gmpenF = sbc*CSS_IMSS[2,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-
-g invyvidaP = sbc*CSS_IMSS[3,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g invyvidaT = sbc*CSS_IMSS[3,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g invyvidaF = sbc*CSS_IMSS[3,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-
-g riesgoP = sbc*CSS_IMSS[4,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g riesgoT = sbc*CSS_IMSS[4,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g riesgoF = sbc*CSS_IMSS[4,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-
-g guardP = sbc*CSS_IMSS[5,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g guardT = sbc*CSS_IMSS[5,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g guardF = sbc*CSS_IMSS[5,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-
-g cestyvejP = sbc*CSS_IMSS[6,1]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g cestyvejT = sbc*CSS_IMSS[6,2]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-g cestyvejF = sbc*CSS_IMSS[6,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6)
-
-* Cuota social: renglón «Cuota social» de CSS_IMSS y columna GOBIERNO FEDERAL de CSS_ISSSTE.
+* Cuota social del ISSSTE: columna GOBIERNO FEDERAL de CSS_ISSSTE. La del IMSS la calcula _cuotas_imss, arriba.
 *   Qué hace: la calcula como Households.do §6.1: pesos por día cotizado, para quien cotiza. No es un porcentaje de la base.
 *   Qué significan los valores:
-*     IMSS, 6.55: porcentaje de la UMA diaria, para quien cotiza hasta 15 UMA (artículo 168, fracción IV, de la Ley del Seguro Social;
-*       informe del IMSS 2021-2022, cuadro A.3, nota 8). Cuota = 6.55 % × UMA × días cotizados. La paga el Gobierno Federal a quien
-*       tiene IMSS o Pemex, como en Households.do.
 *     ISSSTE, toda la columna: porcentaje del salario mínimo del Distrito Federal del 1 de julio de 1997, 26.45 pesos (CONASAMI),
 *       actualizado con el INPC (arriba), por los días cotizados, solo en el ISSSTE federal (artículos 42 y 102 de la Ley del ISSSTE).
 *       13.9, en el renglón «Cuota social», es la del seguro de salud; 5.5, en el de retiro, cesantía y vejez, la de ese seguro.
@@ -336,9 +340,6 @@ g cestyvejF = sbc*CSS_IMSS[6,3]/100*dias_cot if (formal2 == 1 | formal2 == 3 | f
 *   Cuándo cambió y quién lo aprobó: 29-dic-2026; orden de Ricardo Cantú del 28-dic-2026, corregir los errores de lectura de la ley.
 *   Dónde se usa: cuotasF, que solo entra a cuotasTPF con cuotas_por_sector = off. Con on, el valor firmado, la cuota social es gasto
 *     del gobierno y este bloque no mueve ningún resultado del sitio.
-g cuotasocimssP = CSS_IMSS[7,1]/100*`smdf'*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc > 0 & sbc <= 15*`smdf'
-g cuotasocimssT = CSS_IMSS[7,2]/100*`smdf'*dias_cot if (formal2 == 1 | formal2 == 3 | formal2 == 4 | formal2 == 6) & sbc > 0 & sbc <= 15*`smdf'
-g cuotasocimssF = CSS_IMSS[7,3]/100*`smdf'*dias_cot if (formal2 == 1 | formal2 == 3) & sbc > 0 & sbc <= 15*`smdf'
 
 * ISSSTE *
 g fondomedP = sbc*CSS_ISSSTE[1,1]/100*dias_cot if (formal2 == 2 | formal2 == 5)
@@ -403,7 +404,8 @@ else replace cuotasTPF = cuotasF + CUOTAS + infonavit	// FLAG-5 (v8.14): como Ho
 ** CALCULO DE ISR FINAL **
 **************************
 * Tres rutinas, para calcular el impuesto de ley dos veces con el mismo código: con los parámetros vigentes y con los que pidió la persona.
-*   _isrmod_cuotas  cuotas de cada persona, trabajador y patrón, en pesos al año: la misma suma que CUOTAS, arriba, a partir de las tasas.
+*   _isrmod_cuotas  cuotas de cada persona, trabajador y patrón, en pesos al año: la misma suma que CUOTAS, arriba. Args: la variable nueva, las
+*                   tasas del IMSS (las pedidas o las vigentes), las del ISSSTE, la UMA, el salario mínimo y los factores de la cuota social.
 *   _isrmod_base    base del impuesto: ingreso menos exenciones, deducciones personales y cuotas. Tope de las deducciones: lo menor entre
 *                   DED[1,1] UMA anuales, de 360 días, y DED[1,2] por ciento del ingreso (artículo 151, último párrafo, de la Ley del ISR).
 *   _isrmod_tramos  renglón de la tarifa o de la tabla del subsidio que toca a cada base. Tarifa: cuota fija + tasa × excedente del límite
@@ -414,19 +416,18 @@ else replace cuotasTPF = cuotasF + CUOTAS + infonavit	// FLAG-5 (v8.14): como Ho
 *   Dónde se usa: solo en este bloque.
 capture program drop _isrmod_cuotas
 program define _isrmod_cuotas
-	args nuevo imss issste uma
-	tempname tI tU tE
-	scalar `tI' = 0
+	args nuevo imss issste uma smg isalud iretiro
+	tempvar paga
+	tempname tE
 	scalar `tE' = 0
-	forvalues j = 1/6 {
-		scalar `tI' = scalar(`tI') + `imss'[`j',1] + `imss'[`j',2]
-	}
 	forvalues j = 1/7 {
 		scalar `tE' = scalar(`tE') + `issste'[`j',1] + `issste'[`j',2]
 	}
-	scalar `tU' = `imss'[7,1] + `imss'[7,2]
-	g double `nuevo' = sbc*dias_cot*scalar(`tI')/100 if inlist(formal2, 1, 3, 4, 6)
-	replace `nuevo' = `nuevo' + scalar(`tU')/100*`uma'*dias_cot if inlist(formal2, 1, 3, 4, 6) & sbc > 0 & sbc <= 15*`uma'
+	g byte `paga' = inlist(formal2, 1, 3, 4, 6)
+	_cuotas_imss isrq1 isrq2 isrq3 isrq4 isrq5 isrq6 isrq7, base(sbc) dias(dias_cot) aplica(`paga') federal(`paga') ///
+		uma(`uma') smg(`smg') isalud(`isalud') iretiro(`iretiro') ley(ISRVigLSS) pedidas(`imss') vigentes(ISRVigCSS_IMSS)
+	egen double `nuevo' = rsum(isrq?P isrq?T)
+	drop isrq?P isrq?T isrq?F
 	replace `nuevo' = sbc*dias_cot*scalar(`tE')/100 if inlist(formal2, 2, 5)
 	replace `nuevo' = 0 if `nuevo' == .
 end
@@ -453,8 +454,8 @@ end
 *   Cuándo cambió y quién lo aprobó: 31-dic-2026; lo decidió Ricardo Cantú el mismo día.
 *   Dónde se usa: ISRAS_Sim (ISR × parte del salario), y leyvig y leyped (lo demás), abajo.
 tempvar cvig cped expf bped bvig tvig
-_isrmod_cuotas `cvig' ISRVigCSS_IMSS ISRVigCSS_ISSSTE `smdf'
-_isrmod_cuotas `cped' CSS_IMSS CSS_ISSSTE `smdf'
+_isrmod_cuotas `cvig' ISRVigCSS_IMSS ISRVigCSS_ISSSTE `smdf' `IMSSSmg' `IMSSIsalud' `IMSSIretiro'
+_isrmod_cuotas `cped' CSS_IMSS CSS_ISSSTE `smdf' `IMSSSmg' `IMSSIsalud' `IMSSIretiro'
 g double `expf' = exen_tot + exen_tpm
 _isrmod_base `bped' base_isr_pf `expf' `cped' DED `smdf'
 _isrmod_base `bvig' base_isr_pf `expf' `cvig' ISRVigDED `smdf'
@@ -650,7 +651,7 @@ if "`modo'" == "calibrar" {
 		file write `fh' "scalar ISRCocModulo`k' = " %21x (scalar(`r`k'')) "   // " %12.6f (scalar(`r`k'')) " % del PIB" _n
 		file write `fh' "scalar ISRCoc`k' = " %21x (scalar(`c`k'')) "   // " %12.9f (scalar(`c`k'')) _n
 	}
-	* Parámetros vigentes: las seis matrices de SIM.do §4.2 a §4.4, un renglón por línea y en hexadecimal. En el sitio la memoria trae los que
+	* Parámetros vigentes: las seis matrices de SIM.do §4.2 a §4.4 y las tres de la ley del IMSS (1-ene-2027), un renglón por línea y en hexadecimal. En el sitio la memoria trae los que
 	* pidió la persona; sin estas copias no habría contra qué medir su cambio. 30-dic-2026; encargo aprobado por Ricardo Cantú.
 	file write `fh' "* Parámetros vigentes (SIM.do §4.2 a §4.4): ISR_Mod.do mide contra ellos el cambio que pide la persona." _n
 	foreach m of local matrices {
