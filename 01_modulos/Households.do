@@ -3546,7 +3546,9 @@ noisily _log linea "Remesas: Σ ing_remesas `=strtrim(string(`SumRem'/1e9, "%12.
 **********************************
 merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/expenditures.dta", nogen keepus(gas_pc_*)
 merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_iva.dta", nogen keepus(IVA)
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps.dta", nogen keepus(IEPS)
+merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps.dta", nogen keepus(IEPS ieps_producto)
+* ieps_producto: lo recaudado del IEPS no petrolero, repartido producto por producto (Expenditure.do §6.2d). Por qué viaja aquí: PerfilesSim.do §6 y
+* NTA.do §4 lo leen de households.dta. Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. IEPS, el de ley, se conserva. *
 * 8.16b (ieps_relativo = micro; CUAD-1 §8 bis ficha 4, FLAG 26/34): el relativo del IEPS petrolero es el gasto en gasolinas y combustibles de la base
 * micro pre-ancla (consumption_categ_ieps_pc.dta, categorias del IEPS), como en TasasEfectivasMicro.ado; el del no petrolero es IEPS (micro por categoria).
 * Se agregan en una variable para que PerfilesSim.do y NTA.do la lean de households.dta; no entra a gastoanualTOT (no es gas_pc_*). *
