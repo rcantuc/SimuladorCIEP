@@ -283,8 +283,58 @@ label var ISRPF "ISR (personas f{c i'}sicas)"
 noisily _perfil_grupo ISRPF, anio(`1')
 
 ** (+) Cuotas obrero-patronal IMSS **
-Distribucion CUOTAS if formal2 == 1, relativo(cuotasTP) macro(`CUOTAS')
+* La cifra de Hacienda se reparte como las cuotas que la ley cobra a cada quien, del patrón y del trabajador.
+*   Qué hace: aplica CSS_IMSS_Ley.do a la base y los días de cada persona. De paso mide la tasa media de cada renglón del formulario del sitio
+*     y la guarda en la característica IMSSTasas de master/perfiles<año>.dta: 21 números, los siete renglones por patrón, trabajador y
+*     Gobierno Federal.
+*   Qué significan los valores: los renglones de tasa única llevan la de la ley. Los que dependen del salario de cada quien (enfermedad y
+*     maternidad de asegurados, y retiro, cesantía y vejez del patrón) llevan su cuota total entre la masa de salario base, en %, con dos
+*     decimales. La cuota social lleva su total entre la UMA de los días de quien la recibe, en %, con dos decimales.
+*   Pesos: los del año de la encuesta. La UMA, el salario mínimo y los factores de la cuota social los deja Households.do (§6).
+*   Por qué: las tasas estaban escritas a mano en SIM.do §4.4 y eran las medias de 2021.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; orden de Ricardo Cantú del 28-dic-2026, aplicar la ley como está escrita.
+*   Dónde se usa: CUOTAS, aquí; IMSSTasas, en SIM.do §4.4.
+foreach k in IMSSUma IMSSSmg IMSSIsalud IMSSIretiro {
+	local `k' : char _dta[`k']
+	if real("``k''") >= . {
+		noisily _log aviso, tipo(GATE) texto("PerfilesSim: households.dta de `anioenigh' es de una corrida anterior y no trae `k'; corre Households.do") rojo
+		exit 459
+	}
+}
+run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `anioenigh'
+tempvar cotiza masa umas cuotasley
+tempname Tmed tmasa
+g byte `cotiza' = formal2 == 1
+_cuotas_imss imssq1 imssq2 imssq3 imssq4 imssq5 imssq6 imssq7, base(sbc) dias(dias_cot) aplica(`cotiza') federal(`cotiza') ///
+	uma(`IMSSUma') smg(`IMSSSmg') isalud(`IMSSIsalud') iretiro(`IMSSIretiro')
+egen double `cuotasley' = rsum(imssq?P imssq?T)
+Distribucion CUOTAS if formal2 == 1, relativo(`cuotasley') macro(`CUOTAS')
 replace CUOTAS = 0 if CUOTAS == .
+
+matrix `Tmed' = LSSPct \ (0, 0, 0)
+g double `masa' = sbc*dias_cot if `cotiza'
+summarize `masa' [fw=factor], meanonly
+scalar `tmasa' = r(sum)
+foreach celda in "1 1 P" "1 2 T" "1 3 F" "6 1 P" {
+	local jq = word("`celda'", 1)
+	local cq = word("`celda'", 2)
+	local qq = word("`celda'", 3)
+	summarize imssq`jq'`qq' [fw=factor], meanonly
+	matrix `Tmed'[`jq',`cq'] = round(r(sum)/scalar(`tmasa')*100, .01)
+}
+g double `umas' = `IMSSUma'*dias_cot if imssq7F > 0 & imssq7F < .
+summarize `umas' [fw=factor], meanonly
+scalar `tmasa' = r(sum)
+summarize imssq7F [fw=factor], meanonly
+matrix `Tmed'[7,3] = round(r(sum)/scalar(`tmasa')*100, .01)
+local tasas ""
+forvalues j = 1/7 {
+	forvalues c = 1/3 {
+		local tasas "`tasas' `=strtrim(string(`Tmed'[`j',`c'], "%9.3f"))'"
+	}
+}
+char _dta[IMSSTasas] "`=strtrim("`tasas'")'"
+drop imssq?P imssq?T imssq?F
 label var CUOTAS "Cuotas IMSS"
 noisily _perfil_grupo CUOTAS, anio(`1')
 

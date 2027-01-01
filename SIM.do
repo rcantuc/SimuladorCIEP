@@ -305,6 +305,7 @@ frame create `fcar'
 frame `fcar' {
 	use folioviv in 1 using "${SIMROOT}/master/perfiles`=anioPE'.dta", clear
 	local infsal = strtrim(string(real("`: char _dta[InformalidadSalarios]'"), "%9.2f"))
+	local tasasimss : char _dta[IMSSTasas]		// §4.4
 	use folioviv in 1 using "${SIMROOT}/master/`=anioenigh'/consumption_categ_iva.dta", clear
 	local infiva = strtrim(string(real("`: char _dta[InformalidadIVA]'"), "%9.1f"))
 }
@@ -330,21 +331,31 @@ matrix PM = (30)
 
 
 ** 4.4 Parámetros: IMSS e ISSSTE **
-* Informe al Ejecutivo Federal y al Congreso de la Unión la situación financiera y los riesgos del IMSS 2021-2022 *
-* Anexo A, Cuadro A.4 *
-matrix CSS_IMSS = ///
-///	PATRONES	TRABAJADORES		GOBIERNO FEDERAL
-	(5.42,		0.44,			3.21	\		/// Enfermedad y maternidad, asegurados (Tgmasg*)
-	1.05,		0.37,			0.08	\		/// Enfermedad y maternidad, pensionados (Tgmpen*)
-	1.75,		0.63,			0.13	\		/// Invalidez y vida (Tinvyvida*)
-	1.83,		0.00,			0.00	\		/// Riesgos de trabajo (Triesgo*)
-	1.00,		0.00,			0.00	\		/// Guarderias y prestaciones sociales (Tguard*)
-	5.15,		1.12,			1.49	\		/// Retiro, cesantia en edad avanzada y vejez (Tcestyvej*)
-	0.00,		0.00,			6.55)			//  Cuota social -- % de la UMA, hasta 15 UMA -- (TcuotaSocIMSS*)
+* Cuotas del IMSS (CSS_IMSS): siete renglones por patrón, trabajador y Gobierno Federal. Son los valores por omisión del formulario del sitio.
+*   Qué hace: las lee de la característica IMSSTasas de master/perfiles<año>.dta, que escribe PerfilesSim.do §5 con la ley de CSS_IMSS_Ley.do.
+*   Qué significan los valores: % del salario base de cotización; en la cuota social, % de la UMA. Los renglones que dependen del salario de
+*     cada quien llevan su tasa media; los demás, la de la ley.
+*   Por qué: estaban escritas aquí y otra vez en Households.do, y eran las medias de 2021.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; orden de Ricardo Cantú del 28-dic-2026, aplicar la ley como está escrita.
+*   Dónde se usa: ISR_Mod.do, que mide contra ellas el cambio que pide la persona (no reparte con ellas: reparte con la ley), y output.do
+*     (llave CSSIMSS). Sin esos valores, SIM.do se detiene: hay que correr §3.
+*   Renglones: 1 enfermedad y maternidad, asegurados; 2 enfermedad y maternidad, pensionados; 3 invalidez y vida; 4 riesgos de trabajo;
+*     5 guarderías y prestaciones sociales; 6 retiro, cesantía en edad avanzada y vejez; 7 cuota social.
+matrix CSS_IMSS = J(7, 3, .)
+forvalues i = 1/7 {
+	forvalues j = 1/3 {
+		matrix CSS_IMSS[`i',`j'] = real(word("`tasasimss'", 3*(`i' - 1) + `j'))
+	}
+}
+if matmissing(CSS_IMSS) {
+	di as err "SIM.do §4.4: faltan las tasas del IMSS en master/perfiles`=anioPE'.dta (`tasasimss')."
+	di as err "  Las escribe PerfilesSim.do: corre §3 completo."
+	exit 459
+}
 * Informe Financiero Actuarial ISSSTE 2021 *
 * Columna GOBIERNO FEDERAL de las dos matrices: la cuota social no es un porcentaje de la base de cotización.
-*   Qué significan los valores: en CSS_IMSS, el 6.55 del renglón «Cuota social» es un porcentaje de la UMA diaria, para quien cotiza
-*     hasta 15 UMA. En CSS_ISSSTE, toda la columna es un porcentaje del salario mínimo del Distrito Federal del 1 de julio de 1997
+*   Qué significan los valores: en CSS_IMSS, el renglón «Cuota social» es un porcentaje de la UMA diaria, para quien la recibe.
+*     En CSS_ISSSTE, toda la columna es un porcentaje del salario mínimo del Distrito Federal del 1 de julio de 1997
 *     (26.45 pesos), actualizado con el INPC: 13.9, la cuota social del seguro de salud (renglón «Cuota social»), y 5.5, la de retiro,
 *     cesantía y vejez. Las dos se pagan por trabajador y por día cotizado.
 *   Por qué: el renglón de salud traía 391.0, que es la misma cuota social de salud en pesos por mes de 2021 (13.9 % × 26.45 × INPC de

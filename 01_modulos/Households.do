@@ -337,6 +337,13 @@ if `inpc1997_n' != 1 | r(N) != 4 {
 	noisily _log aviso, tipo(GATE) texto("Households: master/PIBDeflactor.dta no trae el INPC de junio de 1997 o el de `anioenigh'; sin él no hay cuota social del ISSSTE") rojo
 	exit 459
 }
+* INPC de diciembre de 2022: los pesos de la tabla de la cuota social de retiro del IMSS (§6) *
+summarize inpc if anio == 2022 & trimestre == 4, meanonly
+local inpc2022 = r(mean)
+if r(N) != 1 {
+	noisily _log aviso, tipo(GATE) texto("Households: master/PIBDeflactor.dta no trae el INPC de diciembre de 2022; sin él no hay cuota social de retiro del IMSS") rojo
+	exit 459
+}
 
 SCN, anio(`anioenigh') nographs
 local PIBSCN = scalar(PIB)
@@ -1844,17 +1851,15 @@ table formal [fw=factor] if formal != 0, nformat(%12.0fc)
 ***
 **# 6. RECUPERAR LOS INGRESOS BRUTOS DE LOS INGRESOS POR TRABAJO SUBORDINADO
 ***
-* Informe al Ejecutivo Federal y al Congreso de la Unión la situación financiera y los riesgos del IMSS 2021-2022 *
-* Anexo A, Cuadro A.4 *
-matrix CSS_IMSS = ///
-///	PATRONES	TRABAJADORES	GOBIERNO FEDERAL
-	(5.42,		0.44,		3.21	\   			/// Enfermedad y maternidad, asegurados 
-	1.05,		0.37,		0.08	\  				/// Enfermedad y maternidad, pensionados 
-	1.75,		0.63,		0.13	\				/// Invalidez y vida
-	1.83,		0.00,		0.00	\				/// Riesgos de trabajo 
-	1.00,		0.00,		0.00	\				/// Guarderias y prestaciones sociales 
-	5.15,		1.12,		1.49	\				/// Retiro, cesantia en edad avanzada y vejez
-	0.00,		0.00,		6.55)					//  Cuota social -- % de la UMA, hasta 15 UMA --
+* Cuotas del IMSS: la ley del año de la encuesta.
+*   Qué hace: define las matrices LSSPct, LSSPar y LSSRango y la rutina _cuotas_imss, que cobra cada cuota.
+*   Por qué el año de la encuesta: aquí se recupera el sueldo bruto de quien contestó ese año. Para simular se usa la del año del Paquete
+*     (PerfilesSim.do §5 e ISR_Mod.do §6.1).
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; orden de Ricardo Cantú del 28-dic-2026, aplicar la ley como está escrita.
+*   Dónde se usa: _hh_base_imss (§6.0) y §6.1. Los valores y su fuente están en 01_modulos/CSS_IMSS_Ley.do.
+run "${SIMROOT}/01_modulos/CSS_IMSS_Ley.do" `anioenigh'
+local isalud = `inpcsocial'/`inpc1997'		// pesos del año de la encuesta por peso de julio de 1997: cuota social de salud
+local iretiro = `inpcsocial'/`inpc2022'		// pesos del año de la encuesta por peso de diciembre de 2022: cuota social de retiro
 
 * Informe Financiero Actuarial ISSSTE 2021 *
 * Retiro, cesantía en edad avanzada y vejez, y vivienda del ISSSTE: cada cuota en la columna de quien la paga.
@@ -1943,7 +1948,7 @@ end
 
 * _hh_base_imss: la base diaria de cotización del IMSS, sobre el sueldo bruto.
 *   Qué hace: base = (lo que integra el salario + la parte del ISR que le toca + la cuota del trabajador) / días cotizados, con piso de un
-*     salario mínimo y tope de 25 UMA. Args: smg, uma y tasa de vivienda, en %.
+*     salario mínimo y tope de 25 UMA. Args: smg, uma, tasa de vivienda en %, e isalud e iretiro, los factores de la cuota social (§6).
 *   Qué integra (artículo 27 de la Ley del Seguro Social: cuota diaria, gratificaciones, percepciones, primas, comisiones y cualquier otra
 *     cantidad que se entregue por el trabajo), por clave de la encuesta:
 *     dentro  sueldos y bonos (ing_ss: P001, P006, P011, P014, P018), destajo (P002), comisiones y propinas (P003), incentivos,
@@ -1958,8 +1963,10 @@ end
 *   La cuota del trabajador se suma solo a quien §6.2 se la suma: los inscritos en el IMSS por su trabajo. Los demás regímenes que usan las
 *     tasas del IMSS (Pemex, otra institución, independientes e IMSS sin inscripción) llevan la misma base, sin esa cuota.
 *   El círculo: la cuota depende de la base y la base, de la cuota. Con el ISR dado se despeja: base = (integra + ISR)/(días × (1 − tasa del
-*     trabajador)). El ISR solo depende de las cuotas por el renglón del subsidio al empleo; se repite hasta que el de nadie cambia más de una
-*     millonésima de peso.
+*     trabajador)). Si pasa del límite del excedente, 3 UMA, el trabajador paga además una tasa sobre lo que pasa: base = ((integra +
+*     ISR)/días − tasa del excedente × límite)/(1 − tasa del trabajador − tasa del excedente). La cuota fija y la de cesantía y vejez por
+*     rango son del patrón: no entran a la base. El ISR solo depende de las cuotas por el renglón del subsidio al empleo; se repite hasta
+*     que el de nadie cambia más de una millonésima de peso.
 *   Quien alterna: junto a un límite de la tabla del subsidio, con subsidio la persona pasa el límite y sin él no llega. No hay renglón que
 *     cumpla. Después de diez vueltas se queda en el de menos subsidio (imss_alterna = 1). Su base también cierra con el ISR de ese renglón.
 *   Límite: el artículo 36 hace pagar al patrón la cuota del trabajador de salario mínimo; aquí se le suma. Su base es el piso: no cambia.
@@ -1968,9 +1975,9 @@ end
 *   Dónde se usa: sbc, §6.1. Deja imss_*, que §6.2 y la comprobación de §6.3 leen y borran.
 capture program drop _hh_base_imss
 program define _hh_base_imss, rclass
-	args smg uma tviv
-	tempvar aplica exento isr cuotas nueva isrn dif fila liga
-	tempname tT tC marco
+	args smg uma tviv isalud iretiro
+	tempvar aplica exento isr cuotas nueva isrn dif fila liga diaria
+	tempname tT tE uE marco
 	quietly {
 		g byte `aplica' = inlist(formal, 1, 3, 4, 6) & ing_ss > 0 & ing_ss != .
 		g byte imss_descuenta = `aplica' & formal == 1 & formal2 == 1
@@ -1979,14 +1986,13 @@ program define _hh_base_imss, rclass
 		g double imss_parte = (imss_integra - `exento')/(ing_t4_cap1 - exen_t4_cap1)
 		replace imss_parte = cond(imss_parte == ., 0, min(max(imss_parte, 0), 1))
 
-		* Tasas por peso de base: la del trabajador, y todas las que §6.2 suma al ingreso bruto
+		* Lo que paga el trabajador: tasa sobre toda la base (tT) y tasa sobre lo que pasa del límite (tE y uE, en pesos por día)
 		scalar `tT' = 0
-		scalar `tC' = `tviv'/100
 		forvalues j = 1/6 {
-			scalar `tT' = `tT' + CSS_IMSS[`j',2]/100
-			scalar `tC' = `tC' + (CSS_IMSS[`j',1] + CSS_IMSS[`j',2])/100
-			if "$cuotas_por_sector" != "on" scalar `tC' = `tC' + CSS_IMSS[`j',3]/100
+			scalar `tT' = `tT' + LSSPct[`j',2]/100
 		}
+		scalar `tE' = LSSPar[1,3]/100
+		scalar `uE' = LSSPar[1,4]*`uma'
 
 		* Las vueltas van en un marco aparte, solo con quien cotiza y las variables que usan: sobre la encuesta completa tardan diez minutos
 		g long `fila' = _n
@@ -2001,9 +2007,19 @@ program define _hh_base_imss, rclass
 			g double `cuotas' = 0
 			while `cambio' > 1e-6 & `vueltas' < 40 {
 				local ++vueltas
-				replace imss_base = min(max((imss_integra + `isr'*imss_parte)/(dias_cot*(1 - `tT'*imss_descuenta)), `smg'), 25*`uma')
-				replace `cuotas' = imss_base*dias_cot*`tC' if imss_descuenta
-				if "$cuotas_por_sector" != "on" replace `cuotas' = `cuotas' + CSS_IMSS[7,3]/100*`uma'*dias_cot if imss_descuenta & imss_base <= 15*`uma'
+				g double `diaria' = (imss_integra + `isr'*imss_parte)/dias_cot
+				replace imss_base = `diaria'/(1 - `tT'*imss_descuenta)
+				replace imss_base = (`diaria' - `tE'*`uE')/(1 - `tT' - `tE') if imss_descuenta & imss_base > `uE'
+				replace imss_base = min(max(imss_base, `smg'), 25*`uma')
+				* Todo lo que §6.2 suma al ingreso bruto: las cuotas del patrón y del trabajador, y la vivienda
+				_cuotas_imss imss_c1 imss_c2 imss_c3 imss_c4 imss_c5 imss_c6 imss_c7, base(imss_base) dias(dias_cot) aplica(imss_descuenta) ///
+					federal(imss_descuenta) uma(`uma') smg(`smg') isalud(`isalud') iretiro(`iretiro')
+				replace `cuotas' = imss_base*dias_cot*`tviv'/100 if imss_descuenta
+				forvalues j = 1/7 {
+					replace `cuotas' = `cuotas' + imss_c`j'P + imss_c`j'T if imss_descuenta
+					if "$cuotas_por_sector" != "on" replace `cuotas' = `cuotas' + imss_c`j'F if imss_descuenta
+				}
+				drop `diaria' imss_c?P imss_c?T imss_c?F
 				g double `nueva' = ing_t4_cap1 - exen_t4_cap1 - `cuotas'
 				if `vueltas' > 10 {
 					replace imss_alterna = 1 if imss_descuenta & `nueva' < imss_ingse - 1e-6
@@ -2065,7 +2081,7 @@ label var dias_cot "Días cotizados en el año (360 × meses con sueldo / 6; 0 s
 drop meses_ss
 
 * Salario Base de Cotizacion: IMSS, sobre el sueldo bruto (qué integra, cómo cierra y límites: §6.0, _hh_base_imss) *
-_hh_base_imss `smg' `smdf' `Tinfonavit'
+_hh_base_imss `smg' `smdf' `Tinfonavit' `isalud' `iretiro'
 local imss_vueltas = r(vueltas)
 g sbc = imss_base if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & ing_ss > 0 & ing_ss != .
 
@@ -2078,34 +2094,12 @@ replace sbc = 10*`smdf' if sbc > 10*`smdf' & (formal == 2 | formal == 5) & ing_s
 replace sbc = 0 if formal == 0 | sbc == .
 replace dias_cot = 0 if sbc == 0
 
-* IMSS
-g gmasgP = sbc*CSS_IMSS[1,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmasgT = sbc*CSS_IMSS[1,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmasgF = sbc*CSS_IMSS[1,3]/100*dias_cot if (formal == 1 | formal == 3)
-
-g gmpenP = sbc*CSS_IMSS[2,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmpenT = sbc*CSS_IMSS[2,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g gmpenF = sbc*CSS_IMSS[2,3]/100*dias_cot if (formal == 1 | formal == 3)
-
-g invyvP = sbc*CSS_IMSS[3,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g invyvT = sbc*CSS_IMSS[3,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g invyvF = sbc*CSS_IMSS[3,3]/100*dias_cot if (formal == 1 | formal == 3)
-
-g riesgP = sbc*CSS_IMSS[4,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g riesgT = sbc*CSS_IMSS[4,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g riesgF = sbc*CSS_IMSS[4,3]/100*dias_cot if (formal == 1 | formal == 3)
-
-g guardP = sbc*CSS_IMSS[5,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g guardT = sbc*CSS_IMSS[5,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g guardF = sbc*CSS_IMSS[5,3]/100*dias_cot if (formal == 1 | formal == 3)
-
-g cestyP = sbc*CSS_IMSS[6,1]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cestyT = sbc*CSS_IMSS[6,2]/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
-g cestyF = sbc*CSS_IMSS[6,3]/100*dias_cot if (formal == 1 | formal == 3)
-
-g cuotaP = CSS_IMSS[7,1]/100*`smdf'*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
-g cuotaT = CSS_IMSS[7,2]/100*`smdf'*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6) & sbc > 0 & sbc <= 15*`smdf'
-g cuotaF = CSS_IMSS[7,3]/100*`smdf'*dias_cot if (formal == 1 | formal == 3) & sbc > 0 & sbc <= 15*`smdf'
+* IMSS: los siete renglones de la ley (§6). El Gobierno Federal paga por quien tiene IMSS o Pemex
+tempvar imss_aplica imss_federal
+g byte `imss_aplica' = inlist(formal, 1, 3, 4, 6)
+g byte `imss_federal' = inlist(formal, 1, 3)
+_cuotas_imss gmasg gmpen invyv riesg guard cesty cuota, base(sbc) dias(dias_cot) aplica(`imss_aplica') federal(`imss_federal') ///
+	uma(`smdf') smg(`smg') isalud(`isalud') iretiro(`iretiro')
 
 * INFONAVIT *
 g infonavit = sbc*`Tinfonavit'/100*dias_cot if (formal == 1 | formal == 3 | formal == 4 | formal == 6)
@@ -3758,6 +3752,12 @@ char _dta[TaltimirSelf] "`=string(TaltimirSelf, "%21.16g")'"
 char _dta[TaltimirHouse] "`=string(TaltimirHouse, "%21.16g")'"
 char _dta[TaltimirROWTrans] "`=string(TaltimirROWTrans, "%21.16g")'"
 char _dta[InformalidadSalarios] "`=string(`informalidad_salarios', "%21.16g")'"	// §11.1; la lee SIM.do §4.2 (30-dic-2026)
+* Lo que hace falta para aplicar la ley del IMSS de otro año a sbc y dias_cot, que están en pesos del año de la encuesta: la UMA y el salario
+* mínimo diarios, y los dos factores de la cuota social (§6). Los leen PerfilesSim.do §5 y, por master/perfiles<año>.dta, ISR_Mod.do §6.1. 1-ene-2027.
+char _dta[IMSSUma] "`=string(`smdf', "%21.16g")'"
+char _dta[IMSSSmg] "`=string(`smg', "%21.16g")'"
+char _dta[IMSSIsalud] "`=string(`isalud', "%21.16g")'"
+char _dta[IMSSIretiro] "`=string(`iretiro', "%21.16g")'"
 save "${SIMROOT}/master/`anioenigh'/households.dta", replace
 
 
