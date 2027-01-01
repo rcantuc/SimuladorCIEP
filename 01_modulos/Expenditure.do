@@ -945,12 +945,14 @@ foreach k in 4 8 10 {
 }
 noisily _log linea "Prueba de §2.17: `cant_probados' productos con cuota de IEPS, ninguno con más de la mitad de sus registros en cantidad 1"
 
-** 2.17b. Categoría del IVA de los alimentos de alto contenido calórico **
+** 2.17b. Categoría del IVA de cada categoría del IEPS **
 * Qué hace: guarda, en ivade_<categoría del IEPS>, la categoría del IVA (§2.12) de sus productos. Si una categoría del IEPS junta productos de dos
-*   categorías del IVA, el módulo se detiene: no habría un solo tratamiento que aplicarle.
+*   categorías del IVA, el módulo se detiene: no habría un solo tratamiento que aplicarle. Se saltan las dos que §6.2 no calcula: gasolinas (11) y
+*   sin IEPS (12).
 * Por qué: §6.0 quita el IVA solo a lo que el módulo grava, con la misma clasificación con la que §5.2 lo cobra.
-* Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026. Dónde se usa: §6.0. *
-foreach k in 9 14 15 16 18 19 {
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú del 30-dic-2026, para los alimentos de alto contenido calórico. Ese mismo
+*   día pasó a todas las categorías, por decisión suya del 31-dic-2026. Dónde se usa: §6.0. *
+foreach k of numlist 1/10 13/19 {
 	quietly levelsof categ_iva if categ_ieps == `k' & gasto_anual > 0 & gasto_anual < ., local(ivas)
 	local n_ivas : word count `ivas'
 	if `n_ivas' == 0 continue
@@ -1660,8 +1662,10 @@ if `anioenigh' >= 2014 {
 ** Qué hace: calcula, por rama, qué parte del precio sin IVA le toca a quien fabrica:
 **   factor = (comprador − IVA − comercio − transporte) / (comprador − IVA), en el consumo privado (renglón CP).
 **   El archivo junta IVA e IEPS en una columna; en lo gravado el IVA es comprador × 16/116. Cada categoría toma el factor de su rama.
-**   Alimentos de alto contenido calórico: el IVA se quita solo si el módulo se lo cobra. Se busca la categoría del IVA de sus productos
-**   (§2.17b) entre las que §5.2 gravó. A tasa cero, comprador ya es el precio sin IVA, en el factor y en §6.2. IEPSB guarda el IVA usado.
+**   IVA, una sola fuente para todas las categorías: se quita solo si el módulo lo cobra. Se busca la categoría del IVA de sus productos
+**   (§2.17b) entre las que §5.2 gravó, con la tasa general de IVAT. A tasa cero o exento, comprador ya es el precio sin IVA. IEPSB guarda la
+**   tasa usada, y §6.2 la quita una vez del gasto; en el factor se quita aparte, del precio de los cuadros del INEGI. §6.2b la compara con la ley.
+**   Una categoría que la encuesta no trae queda vacía en IEPSB; si §6.2 la necesitara, el módulo se detiene.
 **   Telecomunicaciones y juegos no tienen margen en los cuadros: factor 1. Refrescos y combustibles solo pagan cuota: el factor no les aplica.
 **   Tabaco lleva fórmula propia (§6.2).
 ** Supuestos, cada uno declarado una vez:
@@ -1669,10 +1673,11 @@ if `anioenigh' >= 2014 {
 **     sección 2.1; el INSP no cita de dónde sale.
 **   exento_internet = 0.30 del paquete, el tope de la ley (LIEPS, artículo 8).
 ** Fuente: 05_scripts/cou-margenes-2018.csv (INEGI, Cuadros de Oferta y Utilización 2018). Los márgenes de 2018 se usan en todas las encuestas.
-**   Cerveza, alcohol, tabaco y energéticas: se les quita 16 %, el de la ley, y desde el 31-dic-2026 también §2.12 los grava.
 ** Cuándo cambió y quién lo aprobó: 30-dic-2026; decisión de Ricardo Cantú. Antes, prop. El IVA de los alimentos, 31-dic-2026; decisión de
-**   Ricardo Cantú del 30-dic-2026; antes se quitaba 16 % a todos. Dónde se usa: §6.2 y el cuadro D0.
-local tasa_iva = 0.16
+**   Ricardo Cantú del 30-dic-2026; antes se quitaba 16 % a todos. El de las demás categorías, 31-dic-2026; decisión de Ricardo Cantú del
+**   31-dic-2026: llevaban 16 % escrito aparte de §2.12. Solo cambian los juegos, que están exentos y ya no lo quitan.
+** Dónde se usa: §6.2 y el cuadro D0.
+local tasa_iva = IVAT[1,1]/100
 local margen_tienda = 0.28
 local exento_internet = 0.30
 local rama_Cervezas 3121
@@ -1711,9 +1716,10 @@ local ieps_nombres : rownames IEPST
 matrix rownames IEPSB = `ieps_nombres'
 matrix colnames IEPSB = factor gravado iva
 foreach k of local ieps_nombres {
-	local iva_k = `tasa_iva'
-	if "`ivade_`k''" != "" & !`: list ivade_`k' in iva_gravadas' local iva_k = 0
+	local iva_k = .
+	if "`ivade_`k''" != "" local iva_k = cond(`: list ivade_`k' in iva_gravadas', `tasa_iva', 0)
 	matrix IEPSB[rownumb(IEPSB, "`k'"), 3] = `iva_k'
+	if `iva_k' >= . continue			// la encuesta no trae esta categoría
 	local r "`rama_`k''"
 	if "`r'" == "" continue
 	quietly count if v1 == "`r'" & v4 < . & v5 < . & v6 < .
@@ -1755,7 +1761,7 @@ g precio = gas_pc_/cant_pc_
 
 ** 6.2. Cálculo del IEPS **
 ** NOTA: El precio en ENIGH incluye IEPS, IVA y los márgenes de quien revende. El IEPS se causa antes que los márgenes y el IVA.
-** X = gasto / (1 + IVA), el precio sin IVA; en los alimentos a tasa cero, X = gasto (§6.0). t = tasa; q = cuota × cantidad.
+** X = gasto / (1 + IVA), el precio sin IVA; a tasa cero o exento, X = gasto (§6.0). t = tasa; q = cuota × cantidad.
 **   Tasa:   X × factor = base × (1 + t × gravado); IEPS = X × factor × t × gravado / (1 + t × gravado).
 **           gravado = 1, salvo en los paquetes con internet: la parte exenta es de lo que se cobra antes del impuesto.
 **   Tabaco: X = base × (1 + m + t) + q, con m = margen_tienda; IEPS = (X − q) × t / (1 + t + m) + q. La base es el precio de venta al
@@ -1783,12 +1789,16 @@ foreach k of local categs {
 		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2: la categoría `k' no tiene tasa declarada en IEPST; el módulo se detiene") ref("LIEPS, artículo 2") rojo
 		exit 459
 	}
+	if IEPSB[`j',3] >= . {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2: no se sabe si `k' paga IVA (§2.17b); el módulo se detiene") ref("LIVA, artículo 2-A") rojo
+		exit 459
+	}
 	* IEPS ad valorem + cuota específica, quitando IVA y márgenes del precio
 	replace tasa_ieps = IEPST[`j',1] if categs == "`k'"
 	replace cuota_ieps = IEPST[`j',2] if categs == "`k'"
 	local tasa_ieps = IEPST[`j',1]/100
 	if "`k'" == "Tabaco" {
-		replace IEPS = IEPS + (gasto_ieps/(1+`tasa_iva') - IEPST[`j',2]*cant_pc_)*`tasa_ieps'/(1+`tasa_ieps'+`margen_tienda') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
+		replace IEPS = IEPS + (gasto_ieps/(1+IEPSB[`j',3]) - IEPST[`j',2]*cant_pc_)*`tasa_ieps'/(1+`tasa_ieps'+`margen_tienda') + IEPST[`j',2]*cant_pc_ if categs == "`k'"
 		continue
 	}
 	if `tasa_ieps' > 0 replace factor_ieps = IEPSB[`j',1] if categs == "`k'"
@@ -1811,28 +1821,31 @@ foreach k of local categs {
 	local name`k' = "`=r(name`j')'"
 }
 
-** 6.2b. Prueba: la tasa y la cuota que tomó cada categoría, contra las de la ley **
+** 6.2b. Prueba: la tasa, la cuota y el IVA que tomó cada categoría, contra los de la ley **
 ** La ley se declara aquí por nombre, aparte de IEPST: si alguien mueve un renglón de la matriz o la vuelve a recorrer por posición, lo
 ** que tomó una categoría deja de coincidir y el módulo se detiene antes de guardar. Tasa en por ciento; cuota en pesos por unidad
 ** (litro en bebidas saborizadas y combustibles, cigarro en tabaco). Cuotas de 2024 en todas las encuestas, como IEPST. Combustibles: desde la
 ** ENIGH 2024, gas LP con 60 % de propano y 40 % de butano, 10.42926 centavos por litro; en las anteriores, diésel.
-local ley_Cervezas "26.5 0"
-local ley_Alcohol_14 "26.5 0"
-local ley_Alcohol_20 "30 0"
-local ley_Alcohol_20_ "53 0"
-local ley_AltoCal3112 "8 0"
-local ley_AltoCal3113 "8 0"
-local ley_AltoCal3115 "8 0"
-local ley_AltoCal3118 "8 0"
-local ley_AltoCal3118CB "8 0"
-local ley_AltoCal3119 "8 0"
-local ley_BebidasEner "25 0"
-local ley_BebidasSabor "0 1.5737"
-local ley_Combustibles "0 `=cond(`anioenigh' >= 2024, 0.1042926, 0.198607)'"
-local ley_Juegos "30 0"
-local ley_Tabaco "160 0.6166"
-local ley_Telecom "3 0"
-local ley_TelecomPaq "3 0"
+** El tercer número es el IVA de la ley, en por ciento, que §6.2 quita del precio: 16 en lo gravado; 0 en los alimentos (LIVA, artículo 2-A, fracción I)
+** y en los juegos, exentos (artículo 9, fracción V). Si §2.12 deja de gravar algo que la ley grava, o al revés, el módulo se detiene (31-dic-2026;
+** decisión de Ricardo Cantú del 31-dic-2026).
+local ley_Cervezas "26.5 0 16"
+local ley_Alcohol_14 "26.5 0 16"
+local ley_Alcohol_20 "30 0 16"
+local ley_Alcohol_20_ "53 0 16"
+local ley_AltoCal3112 "8 0 0"
+local ley_AltoCal3113 "8 0 0"
+local ley_AltoCal3115 "8 0 0"
+local ley_AltoCal3118 "8 0 0"
+local ley_AltoCal3118CB "8 0 0"
+local ley_AltoCal3119 "8 0 0"
+local ley_BebidasEner "25 0 16"
+local ley_BebidasSabor "0 1.5737 16"
+local ley_Combustibles "0 `=cond(`anioenigh' >= 2024, 0.1042926, 0.198607)' 16"
+local ley_Juegos "30 0 0"
+local ley_Tabaco "160 0.6166 16"
+local ley_Telecom "3 0 16"
+local ley_TelecomPaq "3 0 16"
 local ieps_difiere = 0
 local ieps_probadas = 0
 noisily _log cuadro clear
@@ -1860,18 +1873,21 @@ foreach k of local categs {
 	local ley_c : word 2 of `ley_`k''
 	if "`ley_t'" == "" local ley_t = .
 	if "`ley_c'" == "" local ley_c = .
+	local ley_i : word 3 of `ley_`k''
+	if "`ley_i'" == "" local ley_i = .
+	local tomo_i = 100*IEPSB[rownumb(IEPSB, "`k'"), 3]
 	local res "igual"
-	if `tomo_t' >= . | `tomo_c' >= . | `ley_t' >= . | `ley_c' >= . | reldif(`tomo_t', `ley_t') > 1e-12 | reldif(`tomo_c', `ley_c') > 1e-12 {
+	if `tomo_t' >= . | `tomo_c' >= . | `ley_t' >= . | `ley_c' >= . | reldif(`tomo_t', `ley_t') > 1e-12 | reldif(`tomo_c', `ley_c') > 1e-12 ///
+		| `tomo_i' >= . | `ley_i' >= . | reldif(`tomo_i', `ley_i') > 1e-12 {
 		local res "DISTINTA"
 		local ++ieps_difiere
 	}
-	local tomo_i = cond(`tomo_t' > 0 & `tomo_t' < ., 100*IEPSB[rownumb(IEPSB, "`k'"), 3], .)
 	noisily _log cuadro fila "`k'" "`tomo_t'" "`ley_t'" "`tomo_c'" "`ley_c'" "`tomo_f'" "`tomo_i'" "IEPS`k'[1,1]/1e9" "`res'"
 }
-noisily _log cuadro nota "IVA %: el que se quita al precio. En los alimentos, el que les cobra este módulo. Factor: parte del precio sin IVA que le toca a quien fabrica (INEGI, Cuadros de Oferta y Utilización 2018). No aplica a lo que solo paga cuota ni al tabaco, que lleva el margen de la tienda, `=strtrim(string(`margen_tienda', "%4.2f"))' de la base. TelecomPaq: exento `=strtrim(string(100*`exento_internet', "%4.0f"))' %."
+noisily _log cuadro nota "IVA %: el que este módulo cobra y el que se quita al precio; lo que solo paga cuota no lo usa. Factor: parte del precio sin IVA que le toca a quien fabrica (INEGI, Cuadros de Oferta y Utilización 2018). No aplica a lo que solo paga cuota ni al tabaco, que lleva el margen de la tienda, `=strtrim(string(`margen_tienda', "%4.2f"))' de la base. TelecomPaq: exento `=strtrim(string(100*`exento_internet', "%4.0f"))' %."
 noisily _log cuadro print, titulo("D0. IEPS: tasa, cuota y factor que tomó cada categoría") unidad("%; pesos por unidad; IEPS en miles de millones de pesos de `anioenigh'") ref("LIEPS, artículo 2")
 if `ieps_difiere' > 0 {
-	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2b: `ieps_difiere' de `ieps_probadas' categorías tomaron una tasa o cuota distinta de la de ley; el módulo se detiene") ref("LIEPS, artículo 2") rojo
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2b: `ieps_difiere' de `ieps_probadas' categorías tomaron una tasa, una cuota o un IVA distintos de los de la ley; el módulo se detiene") ref("LIEPS, artículo 2") rojo
 	exit 459
 }
 noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS comparadas con la ley, `ieps_difiere' distintas"
