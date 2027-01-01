@@ -297,15 +297,70 @@ local pobtotNacional = r(StatTotal)[1,1]
 ***  2. DATOS MICROECONóMICOS  ***
 ***                            ***
 **********************************
+** 2.0a. Puente de claves a rubros de cuentas nacionales **
+* Qué hace: lee de 05_scripts/enigh-rubros.csv las claves cuyo rubro corrige §2.11, con el rubro que les da hoy la letra y el número de la clave y el
+*   que les toca. Solo toma los renglones del catálogo de la encuesta: 2024, o 2016 para las de 2014 a 2022 (FLAG 47).
+* Por qué: §2.11 clasifica por la letra de la clave de 2018, y 206 claves de 2024 caían en un rubro que no es el suyo: la limpieza y los textiles
+*   del hogar, en Diversos; el mantenimiento de la vivienda, en Artículos para el hogar. Cada rubro tiene su propio factor a cuentas
+*   nacionales, así que el rubro decide con cuál se multiplica el gasto. Las seis de comida preparada no se mueven: se quedan en Alimentos.
+* Qué lo detiene: que falte el archivo, que no traiga el catálogo de la encuesta, una clave repetida o un rubro que no existe. No se usa el
+*   puente de otro catálogo: las claves de 2016 y las de 2024 no son las mismas.
+* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §2.9a-quater y §2.11. *
+local rubros "Alim BebN BebA Taba Vest Calz Alqu Agua Elec HogaT SaluT Vehi FTra STra ComuT RecrT EducT RestT DiveT"		// en el orden de la etiqueta categ de §2.11
+local f_puente "${SIMROOT}/05_scripts/enigh-rubros.csv"
+capture confirm file "`f_puente'"
+if _rc != 0 {
+	capture findfile enigh-rubros.csv
+	if _rc != 0 {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.0a: falta 05_scripts/enigh-rubros.csv; sin él no hay rubros y el módulo se detiene") ref("Expenditure.do §2.0a") rojo
+		exit 601
+	}
+	local f_puente "`r(fn)'"
+}
+quietly checksum "`f_puente'"
+local sello_puente = strtrim(string(r(checksum), "%20.0f"))		// va en la marca de §2.0: si el archivo cambia, las bases guardadas se rehacen
+import delimited using "`f_puente'", delimiters(";") varnames(nonames) stringcols(_all) encoding("UTF-8") clear
+quietly count if v1 == "catalogo" & v2 == "clave" & v4 == "anterior" & v5 == "nuevo"
+local puente_cols = r(N)
+quietly keep if v1 == "`aniocat'"
+if `puente_cols' != 1 | _N == 0 {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.0a: enigh-rubros.csv no trae las claves del catálogo `aniocat', que usa la ENIGH `anioenigh'; el módulo se detiene y no usa las de otro año") ref("Expenditure.do §2.0a") rojo
+	exit 459
+}
+g str12 clave = v2		// con los renglones de comentario, import lee la columna como strL, y merge no acepta strL en la llave
+rename (v4 v5) (anterior nuevo)
+g byte puente_de = .
+g byte puente_a = .
+local i = 0
+foreach k of local rubros {
+	local ++i
+	quietly replace puente_de = `i' if anterior == "`k'"
+	quietly replace puente_a = `i' if nuevo == "`k'"
+}
+quietly replace puente_a = 0 if nuevo == "Fuera"				// no es consumo: §2.9b
+quietly replace puente_a = -1 if nuevo == "Financiero"			// servicio financiero: sigue en Diversos y no entra en la base del IVA, §3.0
+quietly count if clave == "" | puente_de == . | puente_a == . | puente_a == puente_de
+local puente_malas = r(N)
+quietly duplicates report clave
+if `puente_malas' > 0 | r(unique_value) != _N {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.0a: enigh-rubros.csv trae claves repetidas o rubros que no existen en el catálogo `aniocat'; el módulo se detiene") ref("Expenditure.do §2.0a") rojo
+	exit 459
+}
+local puente_n = _N
+keep clave puente_de puente_a
+tempfile puente
+quietly save `puente'
+
 ** 2.0. Vigencia de los archivos guardados **
-* Qué hace: preconsumption.dta y consumption_*_pc.dta se reutilizan solo si llevan la marca de la regla de cantidades de §2.16 y de las
-*   categorías del IEPS de §2.13; si no, se rehacen.
+* Qué hace: preconsumption.dta y consumption_*_pc.dta se reutilizan solo si llevan la marca de la regla de cantidades de §2.16, de las
+*   categorías del IEPS de §2.13 y del puente de rubros de §2.0a, con el sello de su archivo; si no, se rehacen.
 * Por qué: un archivo anterior trae cantidad = 1 en casi todos los registros, y la cuota del IEPS volvería a contar compras, o no separa los
 *   paquetes con internet ni los alimentos por rama, y §6 se detendría.
 * La clasificación del IVA (§2.12) lleva su propia marca, regla_iva, que es regla_cant y algo más. Un cambio del IVA rehace preconsumption.dta y
 *   consumption_categ_iva_pc.dta; los archivos del consumo y del IEPS no leen esa clasificación y siguen vigentes si llevan regla_cant.
-* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. Dónde se usa: aquí y en §3. *
-local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026"
+* Cuándo cambió y quién lo aprobó: 31-dic-2026; órdenes de Ricardo Cantú del 28 al 31-dic-2026. El puente, 1-ene-2027; decisión de Ricardo Cantú
+*   del 1-ene-2027. Dónde se usa: aquí y en §3. *
+local regla_cant "cantidad anual en litros y cigarros; IEPS por rama con helados en 3115, internet en paquete, sin compra de celular, claves de 2024 por su descripción y cereales gravados, 31-dic-2026; puente de rubros `sello_puente'"
 local regla_iva "`regla_cant'; IVA: restaurantes, bebidas, alcohol y tabaco gravados, juegos exentos, 31-dic-2026"
 capture use "${SIMROOT}/raw/temp/`anioenigh'/preconsumption.dta" in 1, clear
 local pre_vigente = (_rc == 0)
@@ -516,6 +571,19 @@ if !`pre_vigente' {
 		replace iva_2024 = 12 if clave == "094700"
 	}
 
+	** 2.9a-quater Puente de rubros, con la clave del propio año **
+	* Qué hace: une a cada registro el rubro de §2.0a. Se hace aquí porque la línea siguiente suelta la clave de 2024.
+	* Qué lo detiene: una clave con gasto que no está en el catálogo de la encuesta. Sin su descripción no se sabe a qué rubro va.
+	* Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027. Dónde se usa: §2.9b y §2.11. *
+	merge m:1 clave using `puente', keep(master match) keepusing(puente_de puente_a) nogen
+	quietly count if descripcion == "" & gasto_anual > 0 & gasto_anual < .
+	if r(N) > 0 {
+		local sin_cat = r(N)
+		quietly levelsof clave if descripcion == "" & gasto_anual > 0 & gasto_anual < ., local(claves_sin) clean
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.9a-quater: `sin_cat' registros con gasto de la ENIGH `anioenigh' no están en el catálogo `aniocat': `claves_sin'. El módulo se detiene") ref("enigh-rubros.csv") rojo
+		exit 459
+	}
+
 	if `anioenigh' >= 2024 drop clave // Quedarnos con la clave_2018
 
 	** 2.9b Lo que la ENIGH registra y el SCN no cuenta como P.3 de los hogares (8.16b; CUAD-1 §8 bis fichas 5 y 6, FLAG 33; firma §B) **
@@ -663,6 +731,27 @@ if !`pre_vigente' {
 	noisily _log aviso, tipo(Nota) texto("predial R004 `=strtrim(string(`exp_predial'/1e9, "%12.3fc"))' y tenencia R012 `=strtrim(string(`exp_tenencia'/1e9, "%12.3fc"))' bn fuera del consumo: D.59, viven en OTROSK de la LIF") ref("CUAD-1 ficha 6")
 	drop if exp_d59
 	drop exp_d59
+
+	* Puente de rubros (§2.0a).
+	*   Qué hace: la clave que está en enigh-rubros.csv toma el rubro del archivo; las demás conservan el de arriba. Antes comprueba que el rubro de
+	*     arriba sea el que el archivo llama «anterior»; si no, el archivo ya no corresponde a este código y el módulo se detiene.
+	*   Por qué: con el rubro equivocado, el gasto se multiplica por el factor de otro rubro.
+	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú, 1-ene-2027.
+	*   Dónde se usa: los 19 gas_pc_ de §3 y §4, que leen Households.do, NTA.do, TasasEfectivasMicro.ado y los Sankeys; y el factor del IVA, §3.0. *
+	quietly count if puente_a < . & puente_de != categ
+	if r(N) > 0 {
+		local mal_puente = r(N)
+		quietly levelsof clave if puente_a < . & puente_de != categ, local(claves_mal) clean
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §2.11: en `mal_puente' registros el rubro anterior de enigh-rubros.csv no es el de este código: `claves_mal'. El módulo se detiene") ref("enigh-rubros.csv") rojo
+		exit 459
+	}
+	quietly count if inrange(puente_a, 1, 19)
+	local puente_reg = r(N)
+	quietly summarize gasto_anual [aw=factor] if inrange(puente_a, 1, 19), meanonly
+	noisily _log linea "Puente de rubros, catálogo `aniocat': `puente_n' claves; cambian `=strtrim(string(`puente_reg', "%12.0fc"))' registros, `=strtrim(string(r(sum)/1e9, "%12.3fc"))' bn de la encuesta"
+	replace categ = puente_a if inrange(puente_a, 1, 19)
+	g byte financiero = puente_a == -1
+	drop puente_de puente_a
 
 	label define categ2 1 "Alimentos" /// Alimentos
 		2 "Bebidas no alcohólicas" /// Bebidas no alcohólicas
