@@ -129,10 +129,12 @@
 ****   quien cotiza. Se actualiza con el INPC de master/PIBDeflactor.dta: promedio de los cuatro cierres de trimestre que rigen el año de la
 ****   encuesta, de diciembre anterior a septiembre, sobre junio de 1997. Antes se dividía entre el deflactor del año de la encuesta, que vale 1.
 ****   Supuesto: la ley dice «por cada trabajador»; el informe actuarial del ISSSTE la cuenta también por pensionado. Aquí, por trabajador.
-****   Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado. El 6.55 de CSS_IMSS
-****   es un porcentaje de la UMA y aplica hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en promedio en
-****   diciembre de 2021). El código lo aplicaba a la base de cotización y multiplicaba por 52.
-****   Límite: desde 2023 la ley fija una tabla de 6.25 a 10.75 pesos diarios, solo hasta 4 UMA. Aquí sigue el promedio de 2021.
+****   Cuota social del IMSS (artículo 168, fracción IV, de la Ley del Seguro Social): pesos por día cotizado. Las cuotas del IMSS están en
+****   CSS_IMSS_Ley.do, por año. Hasta 2022, 6.55 % de la UMA, hasta 15 UMA (informe del IMSS 2021-2022, cuadro A.3, nota 8: 5.87 pesos diarios en
+****   promedio en diciembre de 2021). Desde 2023, la tabla de la ley: de 6.25 a 10.75 pesos según el salario, hasta 4 UMA, por el INPC.
+****   POR CONFIRMAR: la ley ordena actualizar esos pesos en marzo, junio, septiembre y diciembre, pero no dice desde qué mes. Aquí, desde
+****   diciembre de 2022: la tabla rige desde el 1-ene-2023 y su primera actualización es la de marzo de 2023.
+****   Límite: en 2023 la ley dio además una cuota social a quien ganaba de 4.01 a 7.09 UMA. No está en la tabla.
 ****   Retiro, cesantía y vejez, y vivienda del ISSSTE (§6, CSS_ISSSTE; orden de Ricardo Cantú, 28-dic-2026): el artículo 102 de su ley da al
 ****   trabajador 6.125 % del sueldo básico, una sola vez, y a la dependencia, 2 % de retiro y 3.175 % de cesantía en edad avanzada y vejez;
 ****   el 194, 5 % de vivienda a la dependencia. La matriz llevaba el 6.125 % dos veces, en la columna del patrón, y lo demás en la del

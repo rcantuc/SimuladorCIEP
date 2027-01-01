@@ -75,18 +75,21 @@ if "`lss_anio'" != "rutina" {
 			1.75,		0.63,		0.13	\	/// 3
 			1.83,		0,		0	\	/// 4
 			1.00,		0,		0	\	/// 5
-			2.00,		1.12,		1.49	)	//  6
+			2.00,		1.12,		cond(`lss_anio' < 2023, 0.225, 0)	)	//  6
 
+	* Cuota social de retiro (artículo 168, fracción IV). Hasta 2022, 6.55 % de la UMA, hasta 15 UMA, más la aportación de la fracción III, 0.225 %
+	*   del salario. Desde 2023, pesos por día según el rango, solo hasta 4 UMA, y la fracción III está derogada. Antes se contaba dos veces: 1.49 %
+	*   del salario en el renglón 6 y 6.55 % de la UMA en el 7. *
 	matrix LSSPar = (0, 0, 0, 3, 0, 6.55, 15)
+	if `lss_anio' >= 2023 {
+		matrix LSSPar[1,6] = 0
+		matrix LSSPar[1,7] = 4
+	}
+
 	* Cesantía y vejez del patrón: 3.15 % para todos hasta 2022. Desde 2023, por rango de salario y año, hasta 2030 (artículo 168, fracción II, y
 	*   segundo transitorio de la reforma del DOF del 16-dic-2020). Antes se cobraba 3.15 % en todos los años. *
 	matrix LSSRango = (0, ., 3.15, 0)
-	if `lss_anio' >= 2023 {
-		mata: st_matrix("LSSRango", _lss_tabla("${SIMROOT}/05_scripts/cuotas-retiro-lss.csv", "ceav`=min(`lss_anio', 2030)'"))
-		forvalues r = 1/`=rowsof(LSSRango)' {
-			matrix LSSRango[`r',4] = 0
-		}
-	}
+	if `lss_anio' >= 2023 mata: st_matrix("LSSRango", _lss_tabla("${SIMROOT}/05_scripts/cuotas-retiro-lss.csv", "ceav`=min(`lss_anio', 2030)'"))
 }
 
 * _cuotas_imss: las cuotas de cada persona, en pesos al año. Crea <nombre>P, <nombre>T y <nombre>F para cada uno de los siete nombres.
