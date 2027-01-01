@@ -513,7 +513,7 @@ quietly {
 	local TSelf_base = `ALT'[1,1]/`ALT'[1,2]
 	local TSal_base = `ALT'[1,3]/(`ALT'[1,4] + `ALT'[1,5] + `ALT'[1,6])
 }
-* v8.15b: Households.do deja los factores en chars de la base (TaltimirSal, TaltimirSelf, TaltimirHouse, TaltimirROWTrans); la reconstruccion
+* v8.15b: Households.do deja los factores en chars de la base (TaltimirSal, TaltimirSelf, TaltimirROWTrans, los que usa NTA.do); la reconstruccion
 * desde cap5/cap4 ya no aplica (factor 1 con la firma) y solo se usa si no hay ni scalars ni chars (base anterior a v8.15b). *
 local TSelf_c : char _dta[TaltimirSelf]
 local TSal_c : char _dta[TaltimirSal]

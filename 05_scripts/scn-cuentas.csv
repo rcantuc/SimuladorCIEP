@@ -8,7 +8,7 @@ D.21;Impuestos sobre los productos;Taxes on products;S.1;S.13;CSI;CSI_103 f.25 (
 D.31;Subsidios a los productos;Subsidies on products;S.1;S.13;CSI;CSI_103 f.26 (R/P, negativo)
 D.2;Impuestos sobre la producción y las importaciones;Taxes on production and imports;S.13;CSI;CSI_112 f.80 (R/P)
 D.3;Subsidios (-);Subsidies;S.13;CSI;CSI_112 f.89 (R/P)
-B.2n;Excedente neto de operación;Operating surplus, net;S.14;CSI;CSI_115 f.69 (R/P); en S.14 es el alquiler imputado neto
+B.2n;Excedente neto de operación;Operating surplus, net;S.14;CSI;CSI_115 f.69 (R/P); en S.14 son el alquiler imputado y las rentas cobradas, netos
 B.3n;Ingreso mixto neto;Mixed income, net;S.14;CSI;CSI_115 f.70 (R/P)
 D.1;Remuneración de los asalariados;Compensation of employees;S.14;S.2;CSI;CSI_115 f.71 (R/P); CSI_121 f.71 (U/A = pagado por el resto del mundo)
 D.4;Renta de la propiedad;Property income;S.13;S.14;S.2;CSI;f.95; neta = R/P − U/A

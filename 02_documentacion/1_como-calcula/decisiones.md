@@ -21,6 +21,8 @@ Qué decidimos y por qué. Una fila por decisión, de la más reciente a la más
 
 | Fecha | Decidimos | Por qué | Descartamos | Clave |
 |---|---|---|---|---|
+| 30-dic-2026 ^1 | Ajustar por separado la vivienda propia y las rentas cobradas: la primera, al alquiler imputado que publica el INEGI; las segundas, a lo que resta del excedente bruto de los hogares | La encuesta capta 73 % del alquiler imputado y 49 % de las rentas. Un solo factor las trataba igual | Un factor común, como hasta la v8.21 | `rentas_celda` |
+| 30-dic-2026 ^1 | Calcular el ISR de las rentas sobre lo que se cobra, antes de depreciación | La ley ya deja deducir 35 % más el predial. El gasto se restaba dos veces | La renta después de depreciación, como hasta la v8.21 | — |
 | 29-dic-2026 ^1 | Llevar al año el ingreso trimestral de la ENIGH multiplicándolo por 4 | La encuesta ya lo entrega en pesos por trimestre. El 4.3333 anterior es el número de semanas de un mes | 4.3333, como hasta la v8.21 | — |
 | 27-dic-2026 | Mantener el tope y no reconstruir los ingresos altos con Pareto | Un solo registro pasaría de explicar 30.3 % del ahorro a 33.9 %. Con otra curva pesa menos, pero el resultado se aleja de Hacienda | Pareto con el valor que sale de Hacienda, 1.40; con 1.50 y 1.60. Sigue como investigación | `altimir_tope` |
 | 26-dic-2026 | Ordenar también los quintiles estatales con pensiones | Un decil nacional y un quintil estatal deben usar el mismo ingreso | Dejarlo para la 9.0 | `ingconpension` |
