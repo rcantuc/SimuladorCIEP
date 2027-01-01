@@ -35,7 +35,8 @@
 **
 ** Método, por impuesto.
 **   Qué hace: parte de lo que cada persona paga en el modelo y lo mueve según lo que cambia la ley que pide la persona usuaria.
-**     Salarios          impuesto de ley de los asalariados formales, con la tarifa pedida. Es el cálculo de siempre.
+**     Salarios          impuesto de ley de los asalariados formales, con la tarifa pedida, por la parte del salario: la de Households.do
+**                       §11.1, entre 0 y 1 y con las cuotas vigentes (31-dic-2026). Lo demás de ese impuesto es de personas físicas.
 **     Personas físicas  obligación del modelo (ISRPF: Hacienda fija cuánto se recauda por rango de ingreso, Households.do §11.2) ×
 **                       impuesto de ley con los parámetros pedidos / impuesto de ley con los vigentes, persona por persona.
 **     Personas morales  reparto del modelo entre los dueños, según la propiedad (ISRPM, Households.do §11.3) × tasa pedida / tasa
@@ -444,17 +445,30 @@ program define _isrmod_tramos
 	}
 end
 
-* Asalariados: impuesto (ISR) y subsidio (SE) con los parámetros pedidos, y subsidio con los vigentes (SEvig).
-tempvar cvig cped bsal bvig SEvig
+* Impuesto de ley completo de cada persona, con los parámetros pedidos (ISR) y con los vigentes (tvig).
+*   Qué hace: aplica la tarifa a base_isr_pf, todo el ingreso gravable de la persona con sus negocios propios, menos exenciones,
+*     deducciones personales y cuotas: la base de Households.do §10.1.
+*   Por qué: salarios y personas físicas son dos partes del mismo impuesto y tienen que sumarlo. Antes el de salarios salía de otra base,
+*     ing_bruto_tax, sin negocios propios y llevada a los totales de cuentas nacionales del Paquete.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; lo decidió Ricardo Cantú el mismo día.
+*   Dónde se usa: ISRAS_Sim (ISR × parte del salario), y leyvig y leyped (lo demás), abajo.
+tempvar cvig cped expf bped bvig tvig
 _isrmod_cuotas `cvig' ISRVigCSS_IMSS ISRVigCSS_ISSSTE `smdf'
 _isrmod_cuotas `cped' CSS_IMSS CSS_ISSSTE `smdf'
-_isrmod_base `bsal' ing_bruto_tax exen_tot `cped' DED `smdf'
-_isrmod_base `bvig' ing_bruto_tax exen_tot `cvig' ISRVigDED `smdf'
-_isrmod_tramos ISR `bsal' ISR
+g double `expf' = exen_tot + exen_tpm
+_isrmod_base `bped' base_isr_pf `expf' `cped' DED `smdf'
+_isrmod_base `bvig' base_isr_pf `expf' `cvig' ISRVigDED `smdf'
+_isrmod_tramos ISR `bped' ISR
 label var ISR "ISR (f{c i'}sicas y asalariados)"
+_isrmod_tramos `tvig' `bvig' ISRVigISR
+
+* Subsidio al empleo con los parámetros pedidos (SE) y con los vigentes (SEvig). Sigue sobre ing_bruto_tax, sin los negocios propios.
+tempvar bsal bsalvig SEvig
+_isrmod_base `bsal' ing_bruto_tax exen_tot `cped' DED `smdf'
+_isrmod_base `bsalvig' ing_bruto_tax exen_tot `cvig' ISRVigDED `smdf'
 _isrmod_tramos SE `bsal' SE
 label var SE "Subsidio al empleo (SIM)"
-_isrmod_tramos `SEvig' `bvig' ISRVigSE
+_isrmod_tramos `SEvig' `bsalvig' ISRVigSE
 
 /*g ing_EITC = (ing_bruto_tax - CUOTAS)/12
 gen EITC = 0
@@ -505,19 +519,13 @@ replace ISRAS_Sim = ISRAS_Sim*scalar(`cISRAS')		// cociente de la regla de tres 
 **************************
 ** ISR PERSONAS FISICAS **
 * Impuesto de ley de personas físicas, con los parámetros vigentes (leyvig) y con los pedidos (leyped).
-*   Qué hace: el cálculo de Households.do §10.1 y §11.2. La base suma los negocios propios (base_isr_pf); el impuesto que no es de
-*     personas físicas es la parte del salario (partsal, arriba), la misma en los dos cálculos desde el 31-dic-2026.
+*   Qué hace: el cálculo de Households.do §11.2. Es el impuesto de ley completo (tvig e ISR, arriba) menos la parte del salario (partsal),
+*     la misma en los dos cálculos desde el 31-dic-2026.
 *   Por qué: es el impuesto sobre el que el modelo reparte lo que recauda Hacienda.
 *   Cuándo cambió y quién lo aprobó: 30-dic-2026; método de Ricardo Cantú, 7-nov-2026 (decisiones.md, obligacion_isrpf_ancla).
-tempvar expf leyvig leyped
-g double `expf' = exen_tot + exen_tpm
-foreach p in vig ped {
-	local V = cond("`p'" == "vig", "ISRVig", "")
-	tempvar b`p' t`p'
-	_isrmod_base `b`p'' base_isr_pf `expf' `c`p'' `V'DED `smdf'
-	_isrmod_tramos `t`p'' `b`p'' `V'ISR
-	g double `ley`p'' = cond(prop_formal != ., `t`p''*(1 - `partsal'), 0)
-}
+tempvar leyvig leyped
+g double `leyvig' = cond(prop_formal != ., `tvig'*(1 - `partsal'), 0)
+g double `leyped' = cond(prop_formal != ., ISR*(1 - `partsal'), 0)
 * Obligación con los parámetros pedidos (oblped): la del modelo por leyped / leyvig, persona por persona.
 *   Quien no debe nada con la ley vigente no tiene razón propia. Si el modelo le asigna obligación (la tarifa de 2024 sí le cobraba), se mueve
 *   con la razón de los demás (pfraz). Si con la ley pedida empieza a deber, suma lo que debe por lo que Hacienda recauda, en promedio, de
