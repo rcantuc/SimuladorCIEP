@@ -1,5 +1,5 @@
 # cou-margenes-2018.csv — del precio básico al precio que paga el comprador, por rama SCIAN, México 2018. Millones de pesos de 2018. Archivo congelado; separador «;».
-# Para qué: quitar el margen de comercio y de transporte antes de aplicar la tasa del IEPS. Lo leerá Expenditure.do §6.
+# Para qué: quitar el margen de comercio y de transporte antes de aplicar la tasa del IEPS. Lo lee Expenditure.do §6.0, renglones CP. La 3112 es para los cereales de caja.
 # Fuente: INEGI, Cuadros de Oferta y Utilización 2018, https://www.inegi.org.mx/contenidos/programas/cou/2018/tabulados/ori/tabulados_cou.zip, consulta 2026-12-30.
 # Cuadros, origen doméstico e importado: COU_16 comprador, COU_60 comercio, COU_82 transporte, COU_126 impuestos, COU_148 subsidios, COU_170 básicos.
 # uso: CP = consumo privado; TOTAL = utilización total. Identidad comprobada en cada renglón: comprador = basico + comercio + transporte + impuestos - subsidios.
