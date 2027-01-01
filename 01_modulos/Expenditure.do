@@ -23,8 +23,9 @@
 ****   (SIM.do §0.8b, resumen de alternativas) consumo_ancla p3_s14 (Σ Cpriv = P.3 S.14, CSI_115 f.166; ISFLSH P.3 S.15 y vintage como filas de
 ****   sector) | conhog (BIE 724600 hogares + ISFLSH, v8.15.3); consumo_precios comprador (C a precios de comprador e impuestos a productos ∝
 ****   gasto como ingreso; único implementado) | basicos (8.17: C − D.21 + D.31 por categoría); iepsnp_macro divsim (IEPSNP de divSIM 224.780 =
-****   no petrolero + salud) | divciep (24.075, v8.15.3); ieps_relativo micro (IEPSP ∝ gas_pc_Gasolinas + gas_pc_Combustibles; IEPSNP ∝ IEPS micro
-****   por categoría; lo leen PerfilesSim.do §6 y NTA.do §4) | proxy (gas_pc_Vehi / gas_pc_BebA, v8.15.3).
+****   no petrolero + salud) | divciep (24.075, v8.15.3); ieps_relativo producto (IEPSNP: lo recaudado de cada producto ∝ su IEPS de ley, §6.2d;
+****   IEPSP ∝ gas_pc_Gasolinas + gas_pc_Combustibles; lo leen PerfilesSim.do §6 y NTA.do §4) | micro (IEPSNP ∝ IEPS micro de todas las
+****   categorías, hasta el 31-dic-2026) | proxy (gas_pc_Vehi / gas_pc_BebA, v8.15.3).
 ****
 **** Parametros de Cuadratura II (v8.16.0, 2026-11-08; CUAD-1 §4 firmado en §4.0, firma CUAD-1-2 §B). SIM.do §0.8b los declara; sueltos rige el
 **** valor firmado. Cada valor distinto del firmado imprime FLAG:
@@ -49,7 +50,7 @@
 ****   Fichas 5 y 6 (8.16b)        G2 (regalos otorgados) fuera: el consumo se cuenta en quien lo recibe (G5); predial R004 y tenencia R012 fuera
 ****                               del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614.
 ****   IEPS micro incompleto       gasolinas fuera de Expenditure.do (§6.2 salta Gasolinas): el IEPS micro cubre una fraccion del IEPSNP macro
-****                               (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).
+****                               (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va por producto (ieps_relativo, §6.2d).
 ****   IVA e IEPS según la ley     orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»; cambió el 29-dic-2026.
 ****                               IEPS por nombre (§6): cada categoría busca su tasa y su cuota en IEPST por el nombre del renglón. Antes las
 ****                               categorías se recorrían en orden alfabético y la matriz en el suyo, y cada una tomaba lo de otra: la cerveza,
@@ -111,6 +112,12 @@
 ****                               dejaba a tasa cero, dentro de «Canasta básica» y «Alimentos». El agua en compras de 10 litros o más y el hielo
 ****                               siguen a tasa cero. Dónde se usa: IVA (§5), la informalidad que lee SIM.do §4.2 y el formulario del sitio.
 ****                               Juegos con apuestas y sorteos: exentos (LIVA, artículo 9, fracción V); pagaban la tasa general (§2.12).
+****   Reparto por producto        decisión de Ricardo Cantú del 31-dic-2026; cambió el 31-dic-2026.
+****                               Qué hace: lo que Hacienda recaudó de cada producto en el año de la encuesta se reparte entre quienes lo compran,
+****                               en proporción a su IEPS de ley de ese producto (§6.2d). La suma sigue siendo el mismo total.
+****                               Por qué: el IEPS sirve aquí para estimar quién lo paga, no para llegar a lo recaudado con la ley. Con un solo
+****                               total, cada producto pesaba según lo que capta la encuesta.
+****                               Dónde se usa: ieps_producto, que leen PerfilesSim.do §6 y NTA.do §4 con ieps_relativo = producto.
 ****
 capture mkdir "${SIMROOT}/raw"
 capture mkdir "${SIMROOT}/raw/ENIGH/"
@@ -212,6 +219,7 @@ if !`: list pondera in vars_concentrado' {
 if "$consumo_ancla" == "" global consumo_ancla "p3_s14"
 if "$consumo_precios" == "" global consumo_precios "comprador"
 if "$iepsnp_macro" == "" global iepsnp_macro "divsim"
+if "$ieps_relativo" == "" global ieps_relativo "producto"
 if !inlist("$consumo_ancla", "p3_s14", "conhog") {
 	noisily _log aviso, tipo(IMPORTANTE) texto(`"Expenditure: consumo_ancla = "$consumo_ancla" no es p3_s14 | conhog"') ref("CUAD-1 §4.0") rojo
 	exit 198
@@ -1896,19 +1904,35 @@ noisily _log linea "Prueba de §6.2b: `ieps_probadas' categorías del IEPS compa
 ** Qué hace: D1, por categoría con cuota, la cantidad ya en cuentas nacionales, la parte de cuota, la de tasa y lo que Hacienda recaudó en el año.
 **   D2, por producto como lo publica Hacienda, el IEPS de ley con el gasto de la encuesta y lo recaudado.
 ** Por qué: la cantidad se comprueba contra lo recaudado; con cantidad = 1 los refrescos daban 0.2 miles de millones. D2 muestra lo que la
-**   encuesta no capta, sobre todo en cerveza y alcohol: no se ajusta. Ninguno detiene el módulo.
-** Lo recaudado sale de Datos Abiertos por la clave de la serie: XNA0125 tabacos labrados, XNA0126 bebidas alcohólicas, XNA0127 cerveza y bebidas
-** refrescantes, XNA0128 telecomunicaciones, XNA0211 juegos y sorteos, XNA0221 energetizantes, XNA0223 bebidas saborizadas, XNA0224 alimentos no
-** básicos y XNA0226 combustibles fósiles, que incluye gasolinas y diésel y no solo gas LP. No se usan los escalares de LIF.ado: los asigna por
-** posición y están cruzados.
+**   encuesta no capta, sobre todo en cerveza y alcohol: no se ajusta. Se queda como dato de cuánto alcanza a calcular el modelo, y su nota lo dice
+**   (31-dic-2026, decisión de Ricardo Cantú). Ninguno detiene el módulo.
+** Lista única de productos del IEPS: la leen D1, D2 y el reparto por producto (§6.2d). Cada producto lleva la clave de lo recaudado en Datos Abiertos
+** y, después, sus categorías de §2.13: XNA0125 tabacos labrados, XNA0126 bebidas alcohólicas, XNA0127 cerveza y bebidas refrescantes, XNA0128
+** telecomunicaciones, XNA0211 juegos y sorteos, XNA0221 energetizantes, XNA0223 bebidas saborizadas, XNA0224 alimentos no básicos y XNA0226
+** combustibles fósiles, que incluye gasolinas y diésel y no solo gas LP. No se usan los escalares de LIF.ado: los asigna por posición y están
+** cruzados. Una categoría nueva de §2.13 se agrega aquí a su producto; si no, §6.2d detiene el módulo.
 ** Cuándo cambió y quién lo aprobó: D1, 30-dic-2026, orden de Ricardo Cantú del 28 y 29-dic-2026; D2, 30-dic-2026, decisión de Ricardo Cantú sobre
-** la base del IEPS. Dónde se usa: solo se imprime.
+** la base del IEPS; la lista única, 31-dic-2026, decisión de Ricardo Cantú (antes había dos, una de claves y otra de categorías). Dónde se usa: los
+** cuadros solo se imprimen; la lista, en §6.2d.
+local ieps_productos "Cerveza Alcohol Tabaco BebidasEner BebidasSabor AltoCal Telecom Juegos Combustibles"
+local iepsprod_Cerveza "XNA0127 Cervezas"
+local iepsprod_Alcohol "XNA0126 Alcohol_14 Alcohol_20 Alcohol_20_"
+local iepsprod_Tabaco "XNA0125 Tabaco"
+local iepsprod_BebidasEner "XNA0221 BebidasEner"
+local iepsprod_BebidasSabor "XNA0223 BebidasSabor"
+local iepsprod_AltoCal "XNA0224 AltoCal3112 AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3118CB AltoCal3119"
+local iepsprod_Telecom "XNA0128 Telecom TelecomPaq"
+local iepsprod_Juegos "XNA0211 Juegos"
+local iepsprod_Combustibles "XNA0226 Combustibles"
+local ieps_sin_encuesta "Plaguicidas"		// con recaudación y sin categoría en la encuesta: se declaran aquí y §6.2d los reparte entre los demás
+local iepsprod_Plaguicidas "XNA0225"
+local ieps_en_petrolero "Combustibles"		// su gasto ya reparte el IEPS petrolero (base_iepsp, Households.do §12): §6.2d no lo usa en el no petrolero
 preserve
 use anio clave_de_concepto monto if anio == `anioenigh' using "${SIMROOT}/master/DatosAbiertos.dta", clear
-foreach par in "Tabaco XNA0125" "BebidasSabor XNA0223" "Combustibles XNA0226" "Cerveza XNA0127" "Alcohol XNA0126" "Telecom XNA0128" ///
-	"Juegos XNA0211" "BebidasEner XNA0221" "AltoCal XNA0224" {
-	quietly summarize monto if clave_de_concepto == "`: word 2 of `par''", meanonly
-	local obs_`: word 1 of `par'' = cond(r(N) > 0, r(sum)/1e9, .)
+foreach g in `ieps_productos' `ieps_sin_encuesta' {
+	gettoken clave miembros : iepsprod_`g'
+	quietly summarize monto if clave_de_concepto == "`clave'", meanonly
+	local obs_`g' = cond(r(N) > 0, r(sum)/1e9, .)
 }
 restore
 noisily _log cuadro clear
@@ -1938,10 +1962,8 @@ noisily _log cuadro col, titulo("Producto") flex
 noisily _log cuadro col, titulo("IEPS de ley") fmt(%11.3f)
 noisily _log cuadro col, titulo("Hacienda") fmt(%9.3f)
 noisily _log cuadro col, titulo("Ley / Hacienda %") fmt(%9.1f)
-foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_14 Alcohol_20 Alcohol_20_" "Tabaco: Tabaco" "BebidasEner: BebidasEner" "BebidasSabor: BebidasSabor" ///
-	"AltoCal: AltoCal3112 AltoCal3113 AltoCal3115 AltoCal3118 AltoCal3118CB AltoCal3119" "Telecom: Telecom TelecomPaq" "Juegos: Juegos" "Combustibles: Combustibles" {
-	gettoken g miembros : grupo, parse(":")
-	local miembros : subinstr local miembros ":" ""
+foreach g of local ieps_productos {
+	gettoken clave miembros : iepsprod_`g'
 	local g_ieps = 0
 	local g_hay = 0
 	foreach k of local miembros {
@@ -1951,10 +1973,95 @@ foreach grupo in "Cerveza: Cervezas" "Alcohol: Alcohol_14 Alcohol_20 Alcohol_20_
 		}
 	}
 	if !`g_hay' local g_ieps = .
+	local suma_`g' = `g_ieps'			// la lee §6.2d
 	noisily _log cuadro fila "`g'" "`g_ieps'" "`obs_`g''" "100*`g_ieps'/`obs_`g''"
 }
+noisily _log cuadro nota "Para qué sirve: dice cuánto del IEPS alcanza a calcular el modelo con la ley y el gasto de la encuesta. No decide el reparto entre personas, que usa lo recaudado de cada producto, cuadro D3."
 noisily _log cuadro nota "Hacienda: Datos Abiertos, lo recaudado de todos, no solo de los hogares. Combustibles de Hacienda incluye gasolinas y diésel. Un guion en IEPS de ley: la encuesta no trae la categoría."
 noisily _log cuadro print, titulo("D2. IEPS de ley con el gasto de la encuesta, contra lo recaudado") unidad("miles de millones de pesos de `anioenigh'") ref("LIEPS, artículo 2")
+
+** 6.2d. Reparto por producto **
+** Qué hace: reparte lo que Hacienda recaudó de cada producto entre las personas, en proporción a su IEPS de ley de ese producto.
+**   ieps_producto = IEPS de ley de la persona en el producto × recaudado del producto / suma del IEPS de ley del producto.
+** Por qué: el IEPS sirve aquí para estimar quién lo paga. Con un solo total repartido según el IEPS de ley, cada producto pesaba según lo que capta la
+**   encuesta y no según lo que se recauda: en 2024, sin combustibles, telecomunicaciones pesaba 21.4 % y recauda 3.7; cerveza, 6.7 contra 23.5.
+**   Dentro de un producto, el factor a cuentas nacionales se cancela. El margen también, con dos salvedades: en el tabaco cambia la mezcla de tasa y
+**   cuota, y en los alimentos cada rama lleva el suyo.
+** Qué lo detiene: una categoría que no está en la lista de §6.2c o que está dos veces; un producto sin cifra de Hacienda o con una negativa, y un
+**   producto con recaudación que nadie compra en la encuesta. Así ningún monto se pierde en silencio.
+** Lo que no tiene producto en la encuesta, como los plaguicidas, y cualquier diferencia entre la suma por producto y el total del año: se reparte en
+**   proporción a los demás productos. Nadie lo compra en la encuesta y no hay con qué identificar quién lo paga. El total es el IEPS no petrolero del
+**   año de la encuesta en la Ley de Ingresos, IEPSNP de divSIM, con iepsnp_macro en cualquiera de sus valores. El cuadro D3 dice cuánto es.
+** Combustibles: en la encuesta de 2024 es gas LP, y su gasto entraba dos veces, en el reparto del IEPS petrolero (base_iepsp) y en el del no petrolero.
+**   Entra solo en el petrolero. Lo recaudado por combustibles fósiles, XNA0226, sigue dentro del total no petrolero, como lo cuenta Hacienda, y se
+**   reparte como lo que no tiene producto. El cuadro D2 conserva el renglón. Con ieps_relativo = micro sigue entrando en los dos, para que
+**   reproduzca el reparto anterior. 31-dic-2026; decisión de Ricardo Cantú.
+** El año de los pesos: lo recaudado en el año de la encuesta (`anioenigh'), no lo que la Ley de Ingresos espera para el año del Paquete. Así lo
+**   recaudado y lo comprado son del mismo año. PerfilesSim.do lleva el total al año del Paquete y conserva estos pesos.
+** Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. Dónde se usa: consumption_categ_ieps.dta, y de ahí Households.do §12.
+local asignadas ""
+foreach g of local ieps_productos {
+	gettoken clave miembros : iepsprod_`g'
+	local asignadas "`asignadas' `miembros'"
+}
+local ieps_gravadas "Gasolinas Sin_IEPS"
+local ieps_gravadas : list categs - ieps_gravadas
+local sin_producto : list ieps_gravadas - asignadas
+local repetidas : list dups asignadas
+local sin_producto : list clean sin_producto			// levelsof las trae entre comillas, y el aviso no las imprimía
+local repetidas : list clean repetidas
+if "`sin_producto'`repetidas'" != "" {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2d: sin producto: `sin_producto'; en dos productos: `repetidas'. El módulo se detiene") ref("Expenditure.do §6.2c") rojo
+	exit 459
+}
+g double ieps_producto = 0
+local con_producto = 0
+local ley_total = 0
+local ieps_reparto : list ieps_productos - ieps_en_petrolero
+foreach g of local ieps_reparto {
+	gettoken clave miembros : iepsprod_`g'
+	if `obs_`g'' >= . | `obs_`g'' < 0 | (`obs_`g'' > 0 & !(`suma_`g'' > 0 & `suma_`g'' < .)) {
+		noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2d: `g', `clave': recaudado `obs_`g'', IEPS de ley `suma_`g''; el módulo se detiene") ref("Expenditure.do §6.2c") rojo
+		exit 459
+	}
+	if `obs_`g'' == 0 continue
+	foreach k of local miembros {
+		replace ieps_producto = IEPS*`obs_`g''/`suma_`g'' if categs == "`k'"
+	}
+	local con_producto = `con_producto' + `obs_`g''
+	local ley_total = `ley_total' + `suma_`g''
+}
+local ieps_total = (`IEPSNP_divciep' + `IEPSNP_salud')/1e9
+local ieps_resto = `ieps_total' - `con_producto'
+if `ieps_resto' >= . | `ieps_resto' < -1e-9*`ieps_total' {
+	noisily _log aviso, tipo(IMPORTANTE) texto("Expenditure §6.2d: los productos suman `con_producto' y el IEPS no petrolero es `ieps_total'; el módulo se detiene") ref("master/LIF.dta") rojo
+	exit 459
+}
+replace ieps_producto = ieps_producto*`ieps_total'/`con_producto'
+quietly summarize ieps_producto [aw=factor], meanonly
+noisily _log gate, texto("Σ IEPS por producto = IEPS no petrolero `anioenigh'") a(`=r(sum)') b(`=`ieps_total'*1e9')
+if reldif(r(sum), `ieps_total'*1e9) > 1e-9 exit 459
+noisily _log cuadro clear
+noisily _log cuadro col, titulo("Producto") flex
+noisily _log cuadro col, titulo("IEPS de ley") fmt(%9.3f)
+noisily _log cuadro col, titulo("% de la ley") fmt(%7.2f)
+noisily _log cuadro col, titulo("Recaudado") fmt(%9.3f)
+noisily _log cuadro col, titulo("% del reparto") fmt(%7.2f)
+noisily _log cuadro col, titulo("Repartido") fmt(%9.3f)
+foreach g of local ieps_reparto {
+	noisily _log cuadro fila "`g'" "`suma_`g''" "100*`suma_`g''/`ley_total'" "`obs_`g''" "100*`obs_`g''/`con_producto'" "`obs_`g''*`ieps_total'/`con_producto'"
+}
+local ieps_otros = `ieps_resto'
+foreach g in `ieps_en_petrolero' `ieps_sin_encuesta' {
+	noisily _log cuadro fila "Sin reparto propio: `g'" "—" "—" "`obs_`g''" "—" "—"
+	local ieps_otros = `ieps_otros' - `obs_`g''
+}
+if abs(`ieps_otros') < 1e-9*`ieps_total' local ieps_otros = 0		// redondeo de la resta
+noisily _log cuadro fila "Sin reparto propio: diferencia con el total" "—" "—" "`ieps_otros'" "—" "—"
+noisily _log cuadro fila "(=) IEPS no petrolero" "`ley_total'" "100" "`ieps_total'" "100" "`ieps_total'", sep negrita
+noisily _log cuadro nota "Lo que no tiene reparto propio, `=strtrim(string(100*`ieps_resto'/`ieps_total', "%5.2f"))' % del total, va en proporción a los demás productos. Combustibles: el gas LP ya reparte el IEPS petrolero."
+noisily _log cuadro print, titulo("D3. Reparto del IEPS no petrolero por producto") unidad("miles de millones de pesos de `anioenigh'; %") ref("Expenditure.do §6.2d")
+label var ieps_producto "IEPS no petrolero recaudado, repartido por producto (§6.2d)"
 
 foreach k of local categs {
 	Gini IEPS if categs == "`k'", hogar(folioviv foliohog) factor(factor)
@@ -1982,9 +2089,10 @@ foreach k of local categs {
 noisily _log cuadro fila "(=) IEPS micro, sin gasolinas" "giniIEPS" "scalar(IEPSNPHHSPIB)" "scalar(IEPSNPSCNPIB)" "scalar(DifIEPSNP)", sep negrita
 noisily _log cuadro print, titulo("D. IEPS: base micro ENIGH por categoría vs IEPS no petrolero macro") unidad("% del PIB `anioenigh'") ref("CUAD-1 §4.0")
 escalar pct IEPSNPCobertura = scalar(IEPSNPHHSPIB)/scalar(IEPSNPSCNPIB)*100
-noisily _log aviso, tipo(FLAG) texto("IEPS micro sin gasolinas cubre `=strtrim(string(scalar(IEPSNPCobertura), "%5.1f"))' % del IEPSNP macro (`=strtrim(string(`IEPSNP'/1e9, "%12.3fc"))' bn); el ancla LIF manda, reparto ∝ micro") ref("CUAD-1 §4.0")
+noisily _log aviso, tipo(FLAG) texto("IEPS micro sin gasolinas cubre `=strtrim(string(scalar(IEPSNPCobertura), "%5.1f"))' % del IEPSNP macro (`=strtrim(string(`IEPSNP'/1e9, "%12.3fc"))' bn); el ancla LIF manda, ieps_relativo = $ieps_relativo") ref("CUAD-1 §4.0")
 
-collapse (sum) IEPS, by(folioviv foliohog numren)
+* IEPS: el de ley, todas las categorías. ieps_producto: lo recaudado, repartido por producto (§6.2d; 31-dic-2026) *
+collapse (sum) IEPS ieps_producto, by(folioviv foliohog numren)
 save "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps.dta", replace
 
 
