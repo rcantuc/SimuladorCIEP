@@ -23,8 +23,9 @@
 ****   (SIM.do §0.8b, resumen de alternativas) consumo_ancla p3_s14 (Σ Cpriv = P.3 S.14, CSI_115 f.166; ISFLSH P.3 S.15 y vintage como filas de
 ****   sector) | conhog (BIE 724600 hogares + ISFLSH, v8.15.3); consumo_precios comprador (C a precios de comprador e impuestos a productos ∝
 ****   gasto como ingreso; único implementado) | basicos (8.17: C − D.21 + D.31 por categoría); iepsnp_macro divsim (IEPSNP de divSIM 224.780 =
-****   no petrolero + salud) | divciep (24.075, v8.15.3); ieps_relativo micro (IEPSP ∝ gas_pc_Gasolinas + gas_pc_Combustibles; IEPSNP ∝ IEPS micro
-****   por categoría; lo leen PerfilesSim.do §6 y NTA.do §4) | proxy (gas_pc_Vehi / gas_pc_BebA, v8.15.3).
+****   no petrolero + salud) | divciep (24.075, v8.15.3); ieps_relativo producto (IEPSNP: lo recaudado de cada producto ∝ su IEPS de ley, §6.2d;
+****   IEPSP ∝ gas_pc_Gasolinas + gas_pc_Combustibles; lo leen PerfilesSim.do §6 y NTA.do §4) | micro (IEPSNP ∝ IEPS micro de todas las
+****   categorías, hasta el 31-dic-2026) | proxy (gas_pc_Vehi / gas_pc_BebA, v8.15.3).
 ****
 **** Parametros de Cuadratura II (v8.16.0, 2026-11-08; CUAD-1 §4 firmado en §4.0, firma CUAD-1-2 §B). SIM.do §0.8b los declara; sueltos rige el
 **** valor firmado. Cada valor distinto del firmado imprime FLAG:
@@ -49,7 +50,7 @@
 ****   Fichas 5 y 6 (8.16b)        G2 (regalos otorgados) fuera: el consumo se cuenta en quien lo recibe (G5); predial R004 y tenencia R012 fuera
 ****                               del consumo (D.59; viven en OTROSK de la LIF); G009-G016 y R003 (gas LP, combustibles, gas natural) a 724614.
 ****   IEPS micro incompleto       gasolinas fuera de Expenditure.do (§6.2 salta Gasolinas): el IEPS micro cubre una fraccion del IEPSNP macro
-****                               (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va ∝ IEPS micro (ieps_relativo).
+****                               (escalar IEPSNPCobertura); el ancla LIF manda en TasasEfectivas y el reparto va por producto (ieps_relativo, §6.2d).
 ****   IVA e IEPS según la ley     orden de Ricardo Cantú del 28-dic-2026, «Cambia los errores de ley»; cambió el 29-dic-2026.
 ****                               IEPS por nombre (§6): cada categoría busca su tasa y su cuota en IEPST por el nombre del renglón. Antes las
 ****                               categorías se recorrían en orden alfabético y la matriz en el suyo, y cada una tomaba lo de otra: la cerveza,
@@ -206,6 +207,7 @@ if !`: list pondera in vars_concentrado' {
 if "$consumo_ancla" == "" global consumo_ancla "p3_s14"
 if "$consumo_precios" == "" global consumo_precios "comprador"
 if "$iepsnp_macro" == "" global iepsnp_macro "divsim"
+if "$ieps_relativo" == "" global ieps_relativo "producto"
 if !inlist("$consumo_ancla", "p3_s14", "conhog") {
 	noisily _log aviso, tipo(IMPORTANTE) texto(`"Expenditure: consumo_ancla = "$consumo_ancla" no es p3_s14 | conhog"') ref("CUAD-1 §4.0") rojo
 	exit 198
@@ -1945,7 +1947,7 @@ foreach k of local categs {
 noisily _log cuadro fila "(=) IEPS micro, sin gasolinas" "giniIEPS" "scalar(IEPSNPHHSPIB)" "scalar(IEPSNPSCNPIB)" "scalar(DifIEPSNP)", sep negrita
 noisily _log cuadro print, titulo("D. IEPS: base micro ENIGH por categoría vs IEPS no petrolero macro") unidad("% del PIB `anioenigh'") ref("CUAD-1 §4.0")
 escalar pct IEPSNPCobertura = scalar(IEPSNPHHSPIB)/scalar(IEPSNPSCNPIB)*100
-noisily _log aviso, tipo(FLAG) texto("IEPS micro sin gasolinas cubre `=strtrim(string(scalar(IEPSNPCobertura), "%5.1f"))' % del IEPSNP macro (`=strtrim(string(`IEPSNP'/1e9, "%12.3fc"))' bn); el ancla LIF manda, reparto ∝ micro") ref("CUAD-1 §4.0")
+noisily _log aviso, tipo(FLAG) texto("IEPS micro sin gasolinas cubre `=strtrim(string(scalar(IEPSNPCobertura), "%5.1f"))' % del IEPSNP macro (`=strtrim(string(`IEPSNP'/1e9, "%12.3fc"))' bn); el ancla LIF manda, ieps_relativo = $ieps_relativo") ref("CUAD-1 §4.0")
 
 * IEPS: el de ley, todas las categorías. ieps_producto: lo recaudado, repartido por producto (§6.2d; 31-dic-2026) *
 collapse (sum) IEPS ieps_producto, by(folioviv foliohog numren)

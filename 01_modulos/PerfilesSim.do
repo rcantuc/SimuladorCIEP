@@ -334,20 +334,29 @@ label var ISAN "ISAN"
 noisily _perfil_grupo ISAN, anio(`1')
 
 ** (+) IEPS (no petrolero) **
-* 8.16b (ieps_relativo = micro; CUAD-1 §8 bis ficha 4, FLAG 26/34): el IEPS no petrolero se reparte ∝ IEPS micro por categoria (Expenditure §6:
-* alcohol, tabaco, bebidas, alimentos, telecom, juegos) y el petrolero ∝ gasolinas + combustibles (base_iepsp, de consumption_categ_ieps_pc; como
-* TasasEfectivasMicro). Con proxy (v8.15.3): ∝ bebidas alcoholicas y ∝ compra de vehiculos. Lo que sale de aqui es lo que llega a INCD*. *
-if "$ieps_relativo" == "" global ieps_relativo "micro"
-if "$ieps_relativo" == "micro" {
-	capture confirm variable IEPS
+* ieps_relativo = producto (omisión): cada persona paga la parte que le toca de lo recaudado de cada producto, según lo que compra de él
+*   (ieps_producto, Expenditure.do §6.2d). micro: un solo total ∝ el IEPS de ley de todas las categorías (IEPS), como hasta el 31-dic-2026; se
+*   conserva para comparar. En los dos, el petrolero va ∝ gasolinas + combustibles (base_iepsp, como TasasEfectivasMicro.ado). proxy (v8.15.3): ∝
+*   bebidas alcohólicas y ∝ compra de vehículos.
+*   Por qué: con micro, cada producto pesa según lo que capta la encuesta y no según lo que se recauda.
+*   Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. Antes, 8.16b: CUAD-1 §8 bis ficha 4, FLAG 26/34.
+*   Dónde se usa: IEPSNP e IEPSP de master/perfiles<año>.dta, de donde los leen TasasEfectivas.ado, el sitio, los Sankeys y FiscalGap (INCD*).
+*   El mismo valor lo lee NTA.do §4. Sin la variable que pide, el módulo se detiene. *
+if "$ieps_relativo" == "" global ieps_relativo "producto"
+if !inlist("$ieps_relativo", "producto", "micro", "proxy") {
+	noisily _log aviso, tipo(IMPORTANTE) texto(`"PerfilesSim: ieps_relativo = "$ieps_relativo" no es producto | micro | proxy"') ref("SIM.do §0.8b") rojo
+	exit 198
+}
+local rel_iepsnp = cond("$ieps_relativo" == "producto", "ieps_producto", cond("$ieps_relativo" == "micro", "IEPS", "gas_pc_BebA"))
+local rel_iepsp = cond("$ieps_relativo" == "proxy", "gas_pc_Vehi", "base_iepsp")
+foreach v in `rel_iepsnp' `rel_iepsp' {
+	capture confirm variable `v', exact
 	if _rc != 0 {
-		noisily _log aviso, tipo(FLAG) texto("PerfilesSim: households.dta sin IEPS/base_iepsp (anterior a 8.16b); ieps_relativo cae a proxy") ref("CUAD-1 §4.0") rojo
-		global ieps_relativo "proxy"
+		noisily _log aviso, tipo(IMPORTANTE) texto("PerfilesSim: households.dta no trae `v', que pide ieps_relativo = $ieps_relativo; corre Expenditure.do y Households.do") rojo
+		exit 459
 	}
 }
-local rel_iepsnp = cond("$ieps_relativo" == "micro", "IEPS", "gas_pc_BebA")
-local rel_iepsp = cond("$ieps_relativo" == "micro", "base_iepsp", "gas_pc_Vehi")
-if "$ieps_relativo" != "micro" noisily di as err "  FLAG PerfilesSim (ieps_relativo = $ieps_relativo): IEPS repartido ∝ `rel_iepsnp' / `rel_iepsp' (proxy de v8.15.3), no ∝ el bien gravado."
+if "$ieps_relativo" != "producto" noisily _log aviso, tipo(FLAG) texto("PerfilesSim: ieps_relativo = $ieps_relativo: IEPS ∝ `rel_iepsnp' / `rel_iepsp', no por producto") ref("SIM.do §0.8b") rojo
 Distribucion IEPSNP, relativo(`rel_iepsnp') macro(`IEPSNP')
 label var IEPSNP "IEPS (no petrolero) ∝ `rel_iepsnp'"
 noisily _perfil_grupo IEPSNP, anio(`1')

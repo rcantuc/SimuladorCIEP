@@ -20,7 +20,7 @@
 * 8.16b (v8.16.0, CUAD-1 firmado en CUAD-1-2-firma.md §B; Cuadratura II): el τ⁻ directo de las personas se ancla a D.51 S.14 y el ISR de sociedades a
 * D.51 S.11 + S.12 (isr_personas_ancla = d51_s14; la LIF clasifica por quien entera, la CSI por quien soporta); las cuotas se reparten por sector
 * receptor con la celda D.61 de cada cuadro (cuotas_por_sector = on: S.13, S.12 sin D.614, S.11, S.15); el IEPS va ∝ el bien gravado (ieps_relativo =
-* micro); Σ Cpriv = P.3 S.14 es gate (consumo_ancla = p3_s14, Expenditure.do). nta-identidad.txt sale al estandar §D (cuadros numerados, notas al
+* producto desde el 31-dic-2026; antes, micro); Σ Cpriv = P.3 S.14 es gate (consumo_ancla = p3_s14, Expenditure.do). nta-identidad.txt sale al estandar §D (cuadros numerados, notas al
 * pie, separador de miles, gates al final). La brecha de Σ S esperada en CUAD-1 §7 (−0.9 %) supone cerrada la fila τ⁺ vs D.62 + D.7 netas, que
 * es de CUAD-2 (8.17): mientras, la brecha observada la lleva esa fila y el FLAG lo dice.
 *
@@ -182,7 +182,7 @@ if "$nta_mixto" == "" global nta_mixto "crudo"
 local cuad_firma "pensiones_en_yl off ing_mixto_depurado transf_negocios rentas_celda b2n d4_relativo proxy_propiedad yk_ancla b2n_b3n_d4 cap4 fuera suborrow off cuotas_d614 neto oye_en_hub off"
 * 8.16b (CUAD-1 §4 firmado; firma CUAD-1-2 §B): parametros de Cuadratura II. Los que NTA.do aplica: isr_personas_ancla (D.51 S.14 y D.51 S.11 + S.12 como
 * anclas de τ⁻ directo e ISR PM), cuotas_por_sector (D.61 por sector receptor), ieps_relativo (IEPS ∝ bien gravado), consumo_ancla (gate Σ Cpriv = P.3 S.14). *
-local cuad_firma "`cuad_firma' consumo_ancla p3_s14 consumo_precios comprador cuotas_por_sector on isrpm_incidencia propiedad isr_personas_ancla d51_s14 isras_share acotado obligacion_isrpf_ancla itan_rangos informalidad corte ancla_formales imss iepsnp_macro divsim ieps_relativo micro"
+local cuad_firma "`cuad_firma' consumo_ancla p3_s14 consumo_precios comprador cuotas_por_sector on isrpm_incidencia propiedad isr_personas_ancla d51_s14 isras_share acotado obligacion_isrpf_ancla itan_rangos informalidad corte ancla_formales imss iepsnp_macro divsim ieps_relativo producto"
 * 8.17 (CUAD-2 §4 firmado; SIM.do §0.8c): parametros del Sankey de la economia completa. Los lee este modulo (§4.6c, §4.5, §7d). *
 local cuad_firma "`cuad_firma' hub inbd retenido_a_personas on deficit_a_personas per_capita isflsh_regla sector circuito_d442 neto vintage_nodo si bruto_neto neto financiamiento un_nodo_4 discrepancia_gasto fuera inter_hogar balance"
 * 8.17.2 (CUAD-3 §4.0): rentas efectivas en B.2n (rentas_celda b2n), celda de negocios B.3n + D.422 (ing_mixto_ancla) y la brecha ENIGH-SCN repartida ∝ Y^ε
@@ -470,6 +470,15 @@ quietly {
 	foreach v in nta_prog_raw nta_otor_ef nta_otor_inst nta_otor_esp {
 		replace `v' = 0 if `v' == .
 	}
+	* ieps_producto (31-dic-2026): sin ella no hay reparto por producto; no se rellena con cero, porque el IEPS no petrolero se perdería en silencio *
+	if "$ieps_relativo" == "producto" {
+		capture confirm variable ieps_producto, exact
+		if _rc != 0 {
+			noisily _log aviso, tipo(IMPORTANTE) texto("NTA: households.dta no trae ieps_producto, que pide ieps_relativo = producto; corre Expenditure.do y Households.do") rojo
+			exit 459
+		}
+		replace ieps_producto = 0 if ieps_producto == .
+	}
 	* v8.15b: las variables ROW y los impuestos embebidos ya no existen con la firma (suborrow = off, sin Altimir con impuestos): valen 0 *
 	foreach v in ing_jubila ing_PAM ing_dona ing_heren ing_benef ing_prest ing_otrocap ing_ahorro ///
 		ing_autor ing_trabmenor ing_remesas ing_t4_cap9 ing_t4_cap5 ing_estim_alqu gasto_anualDepreciacion ///
@@ -748,11 +757,12 @@ replace nta_CUOTAS = 0 if nta_CUOTAS == .
 Distribucion nta_OTROSK, relativo(ISR_PM) macro(`OTROSK')
 Distribucion nta_IVA, relativo(IVA) macro(`IVA')
 Distribucion nta_ISAN, relativo(ISAN) macro(`ISAN')
-* 8.16b (ieps_relativo = micro; CUAD-1 §8 bis ficha 4): IEPS no petrolero ∝ IEPS micro por categoria, petrolero ∝ gasolinas + combustibles (base_iepsp);
-* con proxy (v8.15.3) ∝ bebidas alcoholicas y ∝ compra de vehiculos *
-local rel_iepsnp = cond("$ieps_relativo" == "micro", "IEPS", "gas_pc_BebA")
-local rel_iepsp = cond("$ieps_relativo" == "micro", "base_iepsp", "gas_pc_Vehi")
-if "$ieps_relativo" != "micro" local flags `"`flags' "ieps_relativo = $ieps_relativo: IEPS repartido ∝ `rel_iepsnp' / `rel_iepsp' (proxy de v8.15.3)""'
+* ieps_relativo: el mismo reparto que PerfilesSim.do §6, donde se describe. producto (omisión; 31-dic-2026, decisión de Ricardo Cantú): lo recaudado
+* de cada producto ∝ el IEPS de ley de ese producto (ieps_producto). micro: un solo total ∝ IEPS. Petrolero ∝ gasolinas + combustibles (base_iepsp).
+* proxy (v8.15.3): ∝ bebidas alcohólicas y ∝ compra de vehículos *
+local rel_iepsnp = cond("$ieps_relativo" == "producto", "ieps_producto", cond("$ieps_relativo" == "micro", "IEPS", "gas_pc_BebA"))
+local rel_iepsp = cond("$ieps_relativo" == "proxy", "gas_pc_Vehi", "base_iepsp")
+if "$ieps_relativo" != "producto" local flags `"`flags' "ieps_relativo = $ieps_relativo: IEPS repartido ∝ `rel_iepsnp' / `rel_iepsp', no por producto""'
 Distribucion nta_IEPSNP, relativo(`rel_iepsnp') macro(`IEPSNP')
 Distribucion nta_IEPSP, relativo(`rel_iepsp') macro(`IEPSP')
 Distribucion nta_IMPORT, relativo(Importaciones) macro(`IMPORT')
