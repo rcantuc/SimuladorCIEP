@@ -392,7 +392,16 @@ if "`cambioisrpf'" == "1" {
 
 
 ** 4.5 Submódulo IVA (web) **
-matrix IVAT = (16 \     ///  1  Tasa general 
+* Qué hace: la tasa general, el tratamiento de cada renglón del formulario y la evasión e informalidad. Son los valores por omisión del sitio.
+* Qué hay en cada renglón desde el 31-dic-2026 (Expenditure.do §2.12; decisión de Ricardo Cantú del 31-dic-2026). Los tratamientos no cambian; cambia
+*   lo que abarcan:
+*   2, alimentos: salen jugos, agua mineral y otras bebidas, cerveza, alcohol y tabaco.
+*   4, canasta básica: salen las comidas en restaurante, los refrescos y el agua en compras de menos de 10 litros.
+*   6, consumo fuera del hogar: entran desayunos, comidas, cenas y los demás alimentos preparados.
+*   10, otros: entran las bebidas distintas de la leche, la cerveza, el alcohol y el tabaco; salen los juegos.
+*   Juegos con apuestas y sorteos: exentos y sin renglón; no se pueden cambiar desde el sitio (IVACategorias.ado).
+* Dónde se usa: IVA_Mod.do y output.do (llave IVA).
+matrix IVAT = (16 \     ///  1  Tasa general
 	1  \     							///  2  Alimentos, 1: Tasa Cero, 2: Exento, 3: Gravado
 	2  \     							///  3  Alquiler, idem
 	1  \     							///  4  Canasta basica, idem
