@@ -3798,13 +3798,16 @@ merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consum
 merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps.dta", nogen keepus(IEPS ieps_producto)
 * ieps_producto: lo recaudado del IEPS no petrolero, repartido producto por producto (Expenditure.do §6.2d). Por qué viaja aquí: PerfilesSim.do §6 y
 * NTA.do §4 lo leen de households.dta. Cuándo cambió y quién lo aprobó: 31-dic-2026; decisión de Ricardo Cantú. IEPS, el de ley, se conserva. *
-* 8.16b (ieps_relativo = producto o micro; CUAD-1 §8 bis ficha 4, FLAG 26/34): el relativo del IEPS petrolero es el gasto en gasolinas y combustibles de la base
-* micro pre-ancla (consumption_categ_ieps_pc.dta, categorias del IEPS), como en TasasEfectivasMicro.ado; el del no petrolero, ieps_producto o IEPS.
-* Se agregan en una variable para que PerfilesSim.do y NTA.do la lean de households.dta; no entra a gastoanualTOT (no es gas_pc_*). *
-merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", nogen keepus(gas_pc_Gasolinas gas_pc_Combustibles) keep(master match)
-egen double base_iepsp = rsum(gas_pc_Gasolinas gas_pc_Combustibles)
-label var base_iepsp "Relativo del IEPS petrolero: gasto per capita en gasolinas y combustibles (categorias IEPS, pre-ancla)"
-drop gas_pc_Gasolinas gas_pc_Combustibles
+* 8.16b (ieps_relativo = producto o micro; CUAD-1 §8 bis ficha 4, FLAG 26/34): el relativo del IEPS petrolero es el gasto en gasolinas y diésel de la base
+* micro pre-ancla (consumption_categ_ieps_pc.dta, categorias del IEPS); el del no petrolero, ieps_producto o IEPS.
+* Se agregan en una variable para que PerfilesSim.do y NTA.do la lean de households.dta; no entra a gastoanualTOT (no es gas_pc_*).
+* Sin gas LP (gas_pc_Combustibles). Por qué: el gas LP no paga la cuota de gasolinas y diésel (LIEPS, artículo 2, fracción I, inciso D); paga la de
+*   combustibles fósiles (inciso H), que Hacienda cuenta en el no petrolero y que reparte Expenditure.do §6.2d. Cuándo cambió y quién lo aprobó:
+*   1-ene-2027; decisión de Ricardo Cantú del 1-ene-2027. Dónde se usa: IEPSP en PerfilesSim.do §6 y nta_IEPSP en NTA.do §4. *
+merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anioenigh'/consumption_categ_ieps_pc.dta", nogen keepus(gas_pc_Gasolinas) keep(master match)
+egen double base_iepsp = rsum(gas_pc_Gasolinas)		// gasolinas y diésel (Expenditure.do §2.13)
+label var base_iepsp "Relativo del IEPS petrolero: gasto per capita en gasolinas y diesel (categorias IEPS, pre-ancla)"
+drop gas_pc_Gasolinas
 
 tempvar tot_integ
 egen `tot_integ' = count(edad), by(folioviv foliohog)
