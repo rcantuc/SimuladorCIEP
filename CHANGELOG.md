@@ -18,6 +18,15 @@ Formato de cada entrada:
 
 ## [Unreleased]
 
+- **Libro — cifras de ingresos y elasticidades, desde el código vigente (2-ene-2027; decisión de Ricardo Cantú, 28-dic-2026; rama `noche/libro-ingresos`):** el capítulo de Ingresos y el anexo de elasticidades leían cifras generadas en noviembre de 2025 y enero de 2026 con programas que ya no corren. Dos programas nuevos las rehacen con los comandos de hoy y el año de `aniovp`. Cuando cambie la Ley de Ingresos, basta actualizar el archivo de Hacienda y volver a correrlos. El Simulador no cambia: `SIM.do` no los llama.
+  1. **`01_modulos/libro/Ingresos.do`.** Ingresos por concepto en 2015 y en `aniovp`, lo que paga cada decil y las tasas efectivas al consumo. Exporta `statalatex_ingresos.tex`. Sustituye a `legacy/Cap_Ingresos_30.do`, menos las renuncias, que ya hace `Renuncias.do`.
+  2. **`01_modulos/libro/Elasticidades.do`.** Los ingresos con un punto más y un punto menos de crecimiento. Exporta `statalatex_anexos.tex`. Sustituye a `legacy/Ejercicio_Elasticidades_Ingresos_beta.do`.
+  3. **Mismos nombres de macro.** El LaTeX no se toca.
+  - **Lo que estaba escrito a mano.** El deflactor de 2015, 0.5597, sale ahora del deflactor del PIB: 0.5631 en pesos de 2027. La elasticidad del total, 1.771, sale de `LIF`: 1.416 desde 2013.
+  - **Errores corregidos.** Tres macros del año reciente traían el valor de 2015: ventas, participaciones y transferencias, en % del PIB. La tasa efectiva del IVA traía el IVA como % del PIB. Las cifras por impuesto incluían deuda.
+  - **Comprobado.** En los dos programas, los conceptos suman los ingresos sin deuda de `LIF`, 9,156.529 miles de millones de pesos en 2027. Lo repartido entre personas es lo de `LIF`, y `TasasEfectivas` usa los mismos impuestos. Si algo no cierra, no exportan.
+  - **POR CONFIRMAR.** El año inicial es 2015 en el capítulo y 2013 en el anexo, así que el mismo concepto tiene dos elasticidades. Los escenarios de un punto más y un punto menos tampoco traen fuente.
+  - **Falta.** Las cifras de 2027 son las de la Iniciativa de Ley de Ingresos; cambian cuando el archivo de Hacienda traiga la ley aprobada.
 - **Comandos — `PerfilDeVida` sustituye a `Simulador` y a `Perfiles` (2-ene-2027; decisión de Ricardo Cantú, 30-dic-2026; rama `noche/perfil-de-vida`):** los dos comandos hacían lo mismo: tomar una variable por persona y dar su perfil por edad, su reparto por decil, su ciclo de vida y su proyección. «Simulador» es además el nombre de todo el proyecto. Ninguna cifra cambia, ni el nombre de ningún archivo de salida, llave o gráfica.
   1. **Cambio de nombre.** `PerfilDeVida.ado` es `Simulador.ado` con otro nombre. Quien llame a `Simulador` en sus propios programas tiene que escribir `PerfilDeVida`; las opciones son las mismas. No hay alias.
   2. **Opción nueva, apagada: `grupos`.** Viene de `Perfiles.ado`: el promedio por persona de hombres, de mujeres y de quienes tienen de 0 a 18, de 19 a 64 y 65 años o más. Los devuelve también en `r()`.
