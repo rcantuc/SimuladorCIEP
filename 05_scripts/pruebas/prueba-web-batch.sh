@@ -33,7 +33,7 @@
 #   master/isr-cocientes.do y master/iva-cociente.do
 #   Qué hace: en vez de la paridad de las 47 llaves, corre «Calcular» con un submódulo encendido (moduloCambio o moduloCambioIva = 1)
 #   y comprueba la regla de tres: resultado = módulo con los parámetros de la persona × (cifra de Hacienda / módulo con los
-#   parámetros por omisión). Trece casos: uno estático y doce corridas de Stata; escribe <evidencia>/regla-de-tres.md.
+#   parámetros por omisión). Diecinueve casos: uno estático y dieciocho que salen de quince corridas de Stata; escribe <evidencia>/regla-de-tres.md.
 #     0  estático, sin Stata: las tasas por omisión del formulario (value= de ISRTASA0..10 en index.php e index-en.php)
 #        son las que usa esta prueba (ISRTASA_HTML de perfilar-web.py). Si alguien cambia una y no la otra, falla aquí.
 #        Desde el 30-dic-2026 también los límites y las cuotas fijas que pinta el formulario, contra 01_modulos/ISR_Tarifa.do:
@@ -51,13 +51,21 @@
 #        informalidad. La recaudación se mueve en la proporción que se calcula aparte, sin el módulo, y el ISR y las cuotas no
 #        se mueven. Tolerancia 1e-9; en el 7, 1e-6, porque la parte de esa categoría sale de un cuadro con tres decimales.
 #     9a, 9b y 9c: los controles negativos de 4a, 4b y 4c, sobre iva-cociente.do. El 9b altera el cociente del IVA en 1 %.
+#     10a y 11a tasa tope del IVA, con 16 y con 10: todo gravado y sin informalidad, el IVA entre el gasto da t/(1+t), a 1e-9. Antes del cociente.
+#     10b y 11b ISR de salarios con una tasa pareja, de 30 y de 20, sin deducciones personales, cuotas, subsidio ni informalidad: entre su base
+#        gravable da la tasa, a 1e-9. Antes del cociente, y sin contar los centavos que la tarifa deja sin gravar entre renglones.
+#     12a y 12b controles negativos: con una categoría exenta (Mascotas), el 10a sale en rojo por debajo; con la última tasa en 31, el 10b, por arriba.
+#   Pruebas apagadas: las mismas dos propiedades donde hoy no se cumplen: después del cociente, en personas físicas, con los juegos adentro y con los
+#     centavos. Se miden y se imprimen con su razón, y no deciden. --con-apagadas las cuenta como casos. Mide prueba-tasa-tope.do. Lo pidió
+#     Ricardo Cantú el 2-ene-2027.
 #   Los controles corren sobre una raíz espejo temporal (enlaces simbólicos a <root>, con una copia propia del archivo):
 #   nunca tocan los cocientes de master/. Un control que truena por otra causa no cuenta como corrido, y la prueba es
 #   roja. No hay caso 2: «sin cambios y con el submódulo apagado» es la paridad de 47 llaves, la prueba sin esta opción.
 #   Cuándo cambió y quién lo aprobó: 29-dic-2026; método aprobado por Ricardo Cantú el 28-dic-2026. Los casos del IVA, 1-ene-2027,
 #   con la misma decisión.
 #   Dónde se usa: ritual.sh, paso web, siempre después de la paridad. Si falla, no hay versión.
-#   Exit 0 = los trece casos corrieron y pasaron; 1 = alguno falló o no corrió; 2 = faltan insumos.
+#   Exit 0 = los diecinueve casos corrieron y pasaron; 1 = alguno falló o no corrió; 2 = faltan insumos.
+# --con-apagadas (solo con --regla-de-tres, sin --solo-medir): las pruebas apagadas también deciden. Sirve para encenderlas cuando cambie el módulo.
 # --a-la-vez <1 a 3> (solo con --regla-de-tres; default 3): cuántas corridas de Stata van al mismo tiempo. Son independientes: cada
 #   una escribe en su carpeta de users/. Con 1 van en fila, para comparar los segundos entre versiones. 1-ene-2027.
 # --solo-medir (solo con --regla-de-tres): corre únicamente «Calcular» sin cambios y con los dos submódulos encendidos, imprime
@@ -74,7 +82,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$HERE")")"
-ROOT="$REPO_ROOT"; ID="webbatch"; EVID=""; CONSERVAR=false; REGLA=false; MEDIR=false; CAMBIOS=(); A_LA_VEZ=3
+ROOT="$REPO_ROOT"; ID="webbatch"; EVID=""; CONSERVAR=false; REGLA=false; MEDIR=false; CAMBIOS=(); A_LA_VEZ=3; APAGADAS=0
 STATA="${STATA:-/Applications/StataNow/StataSE.app/Contents/MacOS/stata-se}"
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -87,10 +95,12 @@ while [[ $# -gt 0 ]]; do
         --solo-medir) MEDIR=true; shift ;;
         --cambio) CAMBIOS+=("$2"); shift 2 ;;
         --a-la-vez) A_LA_VEZ="$2"; shift 2 ;;
+        --con-apagadas) APAGADAS=1; shift ;;
         *) echo "Argumento desconocido: $1" >&2; exit 2 ;;
     esac
 done
 if $MEDIR && ! $REGLA; then echo "--solo-medir solo vale con --regla-de-tres" >&2; exit 2; fi
+if (( APAGADAS )) && { ! $REGLA || $MEDIR; }; then echo "--con-apagadas solo vale con --regla-de-tres, sin --solo-medir" >&2; exit 2; fi
 [[ "$A_LA_VEZ" =~ ^[1-3]$ ]] || { echo "--a-la-vez va de 1 a 3 (con más, las corridas de Stata compiten por la memoria)" >&2; exit 2; }
 if (( ${#CAMBIOS[@]} )) && ! $MEDIR; then echo "--cambio solo vale con --solo-medir" >&2; exit 2; fi
 ROOT="$(cd "$ROOT" && pwd)"
@@ -139,11 +149,12 @@ for kv in sys.argv[3:]:
 json.dump(e, open(sys.argv[2], 'w', encoding='utf-8'), indent=1, sort_keys=True)
 PYEOF
     }
-    correr_web() {   # correr_web <caso> <sufijo del id> <escenario.json> [raíz]: lo que hace calculaStata.php; evidencia en <evidencia>/<caso>/
+    correr_web() {   # correr_web <caso> <sufijo del id> <escenario.json> [raíz] [tope]: lo que hace calculaStata.php; evidencia en <evidencia>/<caso>/. Con tope, al final mide la tasa (prueba-tasa-tope.do)
         local caso="$1" id="$ID$2" esc="$3" raiz="${4:-$ROOT}" dir t0
         dir="$ROOT/users/$id"
         rm -rf "$dir" "$EVID/$caso"; mkdir -p "$dir" "$EVID/$caso"
         python3 "$PY" generar "$TEMPLATE" "$dir/$id.do" "$raiz" "$id" "$esc" || die "generar $id"
+        if [[ "${5:-}" == tope ]]; then printf '\nnoisily run "%s/prueba-tasa-tope.do"\n' "$HERE" >> "$dir/$id.do"; fi
         t0=$(date +%s)
         ( cd "$dir" && "$STATA" -b do "$id.do" < /dev/null >/dev/null 2>&1 )
         echo "$(( $(date +%s) - t0 ))" > "$EVID/$caso/segundos.txt"
@@ -200,6 +211,19 @@ PYEOF
         variante "$EVID/escenario-iva-tasa-17.json" "${IVA_SOLO[@]}" IVAT0=17.00 || die "no pude armar el escenario del IVA con la tasa de 17"
         variante "$EVID/escenario-iva-fuera-del-hogar.json" "${IVA_SOLO[@]}" IVAT5=1 || die "no pude armar el escenario del consumo fuera del hogar a tasa cero"
         variante "$EVID/escenario-iva-informalidad.json" "${IVA_SOLO[@]}" "IVAT12=$INF_MENOS" || die "no pude armar el escenario de la informalidad del IVA"
+        # Tasa tope (casos 10 a 12): los dos submódulos encendidos, todo gravado, una sola tasa en la tarifa y en cero lo demás que pide el formulario
+        tope() {   # tope <salida.json> <tasa del IVA> <tasa pareja del ISR> [llave=valor ...]: el escenario de tasa tope; lo último cambia una llave
+            local sale="$1" iva="$2" isr="$3" i; shift 3
+            local kv=(moduloCambioIva=1 "IVAT0=$iva" IVAT12=0 DED0=0 DED1=0 DED2=0 DED3=0)
+            for i in {1..11}; do kv+=("IVAT$i=3"); done
+            for i in {0..10}; do kv+=("ISRTASA$i=$isr" "SE$i=0"); done
+            for i in {0..20}; do kv+=("CSSIMSS$i=0"); done
+            for i in {0..23}; do kv+=("CSSISSSTE$i=0"); done
+            variante "$sale" "${kv[@]}" "$@"
+        }
+        tope "$EVID/escenario-tope-16-30.json" 16 30 || die "no pude armar el escenario de tasa tope, 16 y 30"
+        tope "$EVID/escenario-tope-10-20.json" 10 20 || die "no pude armar el escenario de tasa tope, 10 y 20"
+        tope "$EVID/escenario-tope-control.json" 16 30 IVAT6=2 ISRTASA10=31 || die "no pude armar el control de la tasa tope"
         # Controles negativos: cada uno en su raíz espejo, con su propia copia (o sin copia) del archivo de cocientes que le toca
         ESPEJOS="$(mktemp -d "${TMPDIR:-/tmp}/regla-de-tres.XXXXXX")" || die "no pude crear la carpeta temporal de los controles"
         trap 'wait; rm -rf "$ESPEJOS"' EXIT
@@ -222,10 +246,13 @@ PYEOF
         lanzar 9a-iva-sin-archivo rt9a "$EVID/escenario-iva-sin-cambios.json" "$ESPEJOS/9a-iva-sin-archivo"
         lanzar 9b-iva-cociente-alterado rt9b "$EVID/escenario-iva-sin-cambios.json" "$ESPEJOS/9b-iva-cociente-alterado"
         lanzar 9c-iva-anio-distinto rt9c "$EVID/escenario-iva-sin-cambios.json" "$ESPEJOS/9c-iva-anio-distinto"
+        lanzar 10-tope-16-30 rt10 "$EVID/escenario-tope-16-30.json" "$ROOT" tope
+        lanzar 11-tope-10-20 rt11 "$EVID/escenario-tope-10-20.json" "$ROOT" tope
+        lanzar 12-tope-control rt12 "$EVID/escenario-tope-control.json" "$ROOT" tope
     fi
     wait   # todas las corridas terminan antes de leer la evidencia
 
-    python3 - "$PY" "$EVID" "$COC" "$SITIO" "$($MEDIR && echo 1 || echo 0)" "$COCIVA" "$A_LA_VEZ" ${CAMBIOS[@]+"${CAMBIOS[@]}"} <<'PYEOF'
+    CON_APAGADAS="$APAGADAS" python3 - "$PY" "$EVID" "$COC" "$SITIO" "$($MEDIR && echo 1 || echo 0)" "$COCIVA" "$A_LA_VEZ" ${CAMBIOS[@]+"${CAMBIOS[@]}"} <<'PYEOF'
 import importlib.util, json, os, re, sys
 py, evid, coc, sitio, medir = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == '1'
 cociva, a_la_vez = sys.argv[6], sys.argv[7]
@@ -328,7 +355,7 @@ if medir:
     print('RESULTADO: medición hecha, sin veredicto (%s/regla-de-tres-medicion.md)' % evid)
     sys.exit(0)
 
-# ---------------------------------------------------------------- la prueba: trece casos, seis del ISR y siete del IVA
+# ---------------------------------------------------------------- la prueba: diecinueve casos; seis del ISR, siete del IVA y seis de la tasa tope de los dos
 esc = pw.leer_escalares_do(coc)
 H = {k: esc.get('ISRCocHacienda' + k) for k, _, _ in CONCEPTOS}
 casos = []   # (caso, corrió, pasó, detalle)
@@ -522,12 +549,64 @@ L += tabla(['Control', 'Corrió', 'Resultado'], [[c[0], 'sí' if c[1] else 'NO',
 if fila9b:
     L += ['Caso 5 evaluado con el cociente alterado en 1 %:', ''] + tabla(CAB5, [fila9b], {1, 2, 3}) + NOTAS5
 
+# Casos 10 a 12: tasa tope. El impuesto entre su base, que arma prueba-tasa-tope.do sin leer el módulo; lo que se espera sale del formulario
+def tope(carpeta, esc):
+    """-> (corrida, {nombre: (a, b)} de las líneas TOPE, tasa esperada del IVA, tasa pareja del ISR, por qué no corrió)."""
+    r = corrida(carpeta)
+    d = {k: (pw.hex_stata(a), pw.hex_stata(b)) for k, a, b in re.findall(r'^TOPE\|(\w+)\|(\S+)\|(\S+)\s*$', r['log'], re.M)}
+    f = json.load(open(os.path.join(evid, esc), encoding='utf-8'))
+    falta = [k for k in ('IVA', 'IVAJUEGOS', 'ISRAS', 'ISRASCENT', 'ISRPF') if k not in d]
+    motivo = por_que_no(r) if not r['td'] else ('prueba-tasa-tope.do no midió ' + ', '.join(falta) if falta or 'TOPE|FIN' not in r['log'] else '')
+    return r, d, float(f['IVAT0'])/(100 + float(f['IVAT0'])), float(f['ISRTASA0'])/100, motivo
+t16, t10, tctl = tope('10-tope-16-30', 'escenario-tope-16-30.json'), tope('11-tope-10-20', 'escenario-tope-10-20.json'), tope('12-tope-control', 'escenario-tope-control.json')
+pct = lambda x: '%.9f' % (100*x)
+filas_tope, filas_apag = [], []
+def caso_tope(nombre, t, llave, espera, control=0):
+    """control = 0: pasa si la tasa es la esperada a 1e-9. Control negativo: pasa si queda por debajo (-1) o por arriba (1), o sea, si la prueba sale en rojo."""
+    if t[4]:
+        casos.append((nombre, False, False, t[4]))
+        return
+    x = t[1][llave][0]
+    bien = abs(x - espera) <= TOL if control == 0 else (x - espera)*control > TOL
+    casos.append((nombre, True, bien, ('da la tasa tope' if bien else 'no da la tasa tope') if control == 0 else ('sale en rojo, como debe' if bien else 'la prueba no acusó el cambio')))
+    filas_tope.append([nombre, pct(espera), pct(x), '%.1e' % (100*(x - espera)), 'igual' if control == 0 else ('menor' if control < 0 else 'mayor'), 'sí' if bien else 'NO'])
+caso_tope('10a IVA, todo gravado al 16', t16, 'IVA', t16[2])
+caso_tope('10b ISR de salarios, parejo de 30', t16, 'ISRASCENT', t16[3])
+caso_tope('11a IVA, todo gravado al 10', t10, 'IVA', t10[2])
+caso_tope('11b ISR de salarios, parejo de 20', t10, 'ISRASCENT', t10[3])
+caso_tope('12a control: Mascotas, exento', tctl, 'IVA', tctl[2], -1)
+caso_tope('12b control: la última tasa en 31', tctl, 'ISRASCENT', tctl[3], 1)
+# Pruebas apagadas: (nombre, línea TOPE, 0 antes o 1 después del cociente, esperada: 2 IVA o 3 ISR, razón). Para encender una sin la opción: pásala arriba con caso_tope
+R_COC = 'el cociente de la regla de tres multiplica también la tasa'
+APAGADAS = [('IVA, después del cociente', 'IVA', 1, 2, R_COC),
+            ('IVA, con los juegos adentro', 'IVAJUEGOS', 0, 2, 'los juegos con apuestas van exentos y el formulario no los puede gravar'),
+            ('ISR de salarios, con los centavos', 'ISRAS', 0, 3, 'la tarifa empieza en 0.01 y deja un centavo sin gravar entre renglones'),
+            ('ISR de salarios, después del cociente', 'ISRAS', 1, 3, R_COC),
+            ('ISR de personas físicas, antes del cociente', 'ISRPF', 0, 3, 'parte de lo que Hacienda recauda, no de lo que da la tarifa'),
+            ('ISR de personas físicas, después del cociente', 'ISRPF', 1, 3, 'lo mismo, por el cociente')]
+for t in (t16, t10):
+    for nombre, llave, lado, esp, razon in APAGADAS:
+        if t[4]:
+            filas_apag.append([nombre, '—', '—', '—', 'no corrió: ' + t[4]])
+            if os.environ.get('CON_APAGADAS') == '1':
+                casos.append((nombre, False, False, t[4]))
+            continue
+        x, e = t[1][llave][lado], t[esp]
+        cumple = abs(x - e) <= TOL
+        filas_apag.append([nombre, pct(e), pct(x), 'sí' if cumple else 'no', '' if cumple else razon])
+        if os.environ.get('CON_APAGADAS') == '1':
+            casos.append(('%s, tope de %.3f %%' % (nombre, 100*e), True, cumple, 'da la tasa tope' if cumple else razon))
+L += ['## Casos 10 a 12. Tasa tope', '', 'Impuesto entre su base, en por ciento y antes del cociente. IVA: entre el gasto con IVA, sin juegos con apuestas. ISR de salarios: entre la base gravable, sin los centavos que la tarifa no grava. Tolerancia: 1e-9 de la tasa; la diferencia va en puntos porcentuales.', '']
+L += tabla(['Caso', 'Tasa tope', 'Tasa obtenida', 'Diferencia', 'Se espera', 'Pasa'], filas_tope, {1, 2, 3}) + [''] if filas_tope else ['No corrieron: ver el resumen.', '']
+L += ['### Pruebas apagadas', '', 'Escritas y medidas; no deciden. Con `--con-apagadas` cuentan como casos.' if os.environ.get('CON_APAGADAS') != '1' else 'Encendidas en esta corrida con `--con-apagadas`.', '']
+L += tabla(['Propiedad', 'Tasa tope', 'Tasa obtenida', 'Se cumple', 'Por qué no'], filas_apag, {1, 2}) + ['']
+
 # Resumen
 corridos, pasados = sum(1 for c in casos if c[1]), sum(1 for c in casos if c[1] and c[2])
 verde = corridos == len(casos) and pasados == len(casos)
 L += ['## Resumen', '', '**%d de %d casos corrieron; %d de %d pasaron (%s).**' % (corridos, len(casos), pasados, len(casos), 'VERDE' if verde else 'ROJO'), '']
 L += tabla(['Caso', 'Corrió', 'Pasó', 'Detalle'], [[c[0], 'sí' if c[1] else 'NO', 'sí' if c[1] and c[2] else 'NO', c[3]] for c in casos], set()) + ['']
-L += ['## Segundos', ''] + tiempos([r1, r3, r4a, r4b, r4c] + rs_iva + [r9a, r9b, r9c])
+L += ['## Segundos', ''] + tiempos([r1, r3, r4a, r4b, r4c] + rs_iva + [r9a, r9b, r9c, t16[0], t10[0], tctl[0]])
 open(os.path.join(evid, 'regla-de-tres.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 for c in casos:
     print('%s %s: %s' % ('OK    ' if c[1] and c[2] else 'ROJO  ', c[0], c[3] if c[1] else 'NO CORRIÓ, ' + c[3]))
