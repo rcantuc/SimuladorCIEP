@@ -1,4 +1,4 @@
-*! version 8.1 CIEP 08nov2026 (8.16b: isrpm_incidencia = propiedad -> denominador de ISRPMTE = B.2n S.11 + S.12; cuadro de anclas al estandar §D)
+*! version 8.2 CIEP 01ene2027 (cada tasa es impuesto en pesos / base en pesos y las dos columnas de «% PIB» llevan el mismo PIB, §1.1; antes 8.1, 08nov2026, 8.16b: isrpm_incidencia = propiedad -> denominador de ISRPMTE = B.2n S.11 + S.12; cuadro de anclas al estandar §D)
 program define TasasEfectivas, return
 quietly {
 
@@ -20,7 +20,27 @@ quietly {
 	**# 1 Cuentas macroeconómicas ***
 	*********************************
 	SCN, anio(`anio') nographs
-	
+
+	* 1.1 Un solo PIB: pesos entre pesos.
+	*   Qué hace: lleva las bases, que SCN da en % de su PIB, a % del PIB con el que se miden los impuestos. Así cada tasa es impuesto en pesos /
+	*     base en pesos, y en los cuadros se comprueba a mano: % PIB del impuesto / % PIB de la base.
+	*   Qué significan los valores: pibley, el escalar pibY de PIBDeflactor, entre el que están los <impuesto>PIB; en 2027 es la cifra de los CGPE 2027,
+	*     39,419 miles de millones de pesos, que parte del PIB trimestral que publicaba el INEGI antes de noviembre de 2026. pibscn, el escalar PIB de
+	*     SCN, entre el que están los <base>PIB: 40,114, que parte del PIB anual de 2025 de la edición de diciembre de 2026. Los dos crecen igual;
+	*     difieren en el punto de partida. auno = pibscn / pibley.
+	*   Por qué: se dividía un % de un PIB entre un % del otro, y las tasas salían cerca de 1.8 % más altas. Ningún impuesto ni base de SCN cambia en
+	*     pesos. El ingreso de capital privado sí se corrige: es una resta, y restaba los ingresos de los organismos en % del otro PIB.
+	*   Cuándo cambió y quién lo aprobó: 1-ene-2027; decisión de Ricardo Cantú.
+	*   Dónde se usa: las bases de §3 a §6, los escalares <concepto>TE que lee output.do (llave INGRESOSTEF del sitio), Graphs_TE.do y
+	*     TasasEfectivasMicro.ado, y los escalares ISRPMBasePIB e IngKPrivadoPIB, que solo escribe este comando. Los escalares de SCN no se tocan. *
+	local pibley = scalar(pibY)
+	local pibscn = scalar(PIB)
+	if !(`pibley' > 0 & `pibley' < .) | !(`pibscn' > 0 & `pibscn' < .) {
+		noisily di as err "TasasEfectivas: falta el PIB de `anio' (pibY de PIBDeflactor: `pibley'; PIB de SCN: `pibscn')."
+		exit 459
+	}
+	local auno = `pibscn'/`pibley'
+	local notapib "% PIB: las dos columnas, entre el mismo PIB, `=strtrim(string(`pibley'/1e9, "%12.3fc"))' miles de millones. TE = impuesto en pesos / base en pesos"
 
 
 	*********************
@@ -63,15 +83,14 @@ quietly {
 	noisily _log cuadro col, titulo("TE %") fmt(%7.3f)
 
 	** 3.1 ISR (asalariados) **
-	local RemSalPIB = scalar(RemSalPIB)
 	local ISRASPIB = scalar(ISRASPIB)
-	local RemSalSSPIB = scalar(RemSalPIB)+scalar(SSImputadaPIB)+scalar(SSEmpleadoresPIB)+scalar(ImpNetProduccionLPIB)
+	local RemSalSSPIB = (scalar(RemSalPIB)+scalar(SSImputadaPIB)+scalar(SSEmpleadoresPIB)+scalar(ImpNetProduccionLPIB))*`auno'
 
 	noisily _log cuadro fila "Remuneración de los asalariados y contribuciones" "`RemSalSSPIB'" "ISR por salarios" "`ISRASPIB'" "`ISRASPIB'/`RemSalSSPIB'*100"
 	escalar pct ISRASTE = `ISRASPIB'/`RemSalSSPIB'*100
 
 	** 3.2 ISR (personas físicas) **
-	local MixLPIB = scalar(MixLPIB)
+	local MixLPIB = scalar(MixLPIB)*`auno'
 	local ISRPFPIB = scalar(ISRPFPIB)
 
 	noisily _log cuadro fila "Ingreso mixto neto, parte laboral" "`MixLPIB'" "ISR de personas físicas" "`ISRPFPIB'" "`ISRPFPIB'/`MixLPIB'*100"
@@ -84,10 +103,11 @@ quietly {
 	escalar pct CUOTASTE = `CUOTASPIB'/`RemSalSSPIB'*100
 
 	** 3.4 TOTAL LABORALES **
-	local YlPIB = scalar(YlPIB)
+	local YlPIB = scalar(YlPIB)*`auno'
 	local YlImpPIB = `ISRASPIB'+`ISRPFPIB'+`CUOTASPIB'
 
 	noisily _log cuadro fila "(=) Ingresos laborales" "`YlPIB'" "(=) Recaudación" "`YlImpPIB'" "`YlImpPIB'/`YlPIB'*100", sep negrita
+	noisily _log cuadro nota "`notapib'"
 	noisily _log cuadro print, titulo("A. Impuestos al trabajo, año `anio'") unidad("% del PIB `anio'") ref("CUAD-1 §4; /metodo tasas efectivas")
 	escalar pctpib YlImpPIB = `YlImpPIB'
 	escalar pct YlImpTE = `YlImpPIB'/`YlPIB'*100
@@ -98,7 +118,7 @@ quietly {
 	**# 4 Impuestos al capital ***
 	******************************
 	* Convertir scalars de string a real
-	local CapIncImpPIB = scalar(CapIncImpPIB)
+	local CapIncImpPIB = scalar(CapIncImpPIB)*`auno'
 	local PEMEXPIB = scalar(PEMEXPIB)
 	local CFEPIB = scalar(CFEPIB)
 	local IMSSPIB = scalar(IMSSPIB)
@@ -118,7 +138,7 @@ quietly {
 	if "$isrpm_incidencia" == "propiedad" {
 		capture confirm scalar B2nNoFin
 		if _rc == 0 {
-			local ISRPMBasePIB = (scalar(B2nNoFin) + scalar(B2nFin))/scalar(PIB)*100
+			local ISRPMBasePIB = (scalar(B2nNoFin) + scalar(B2nFin))/`pibley'*100		// en pesos en SCN: entre el PIB de los impuestos, §1.1
 			local ISRPMBaseTxt "B.2n S.11 + S.12"
 		}
 		else noisily _log aviso, tipo(FLAG) texto("TasasEfectivas: SCN sin B2nNoFin/B2nFin para `anio'; ISRPMTE sobre el capital privado BIE") ref("CUAD-1 §4.0") rojo
@@ -149,6 +169,7 @@ quietly {
 	local ImpKPrivadoPIB = `ISRPMPIB'+`OTROSKPIB'+`FMPPIB'
 
 	noisily _log cuadro fila "Ingreso de capital privado" "`IngKPrivadoPIB'" "(=) Recaudación" "`ImpKPrivadoPIB'" "`ImpKPrivadoPIB'/`IngKPrivadoPIB'*100", sep negrita
+	noisily _log cuadro nota "`notapib'"
 	noisily _log cuadro print, titulo("B. Impuestos al capital, año `anio'") unidad("% del PIB `anio'") ref("CUAD-1 §4; /metodo tasas efectivas")
 	escalar pctpib IngKPrivadoPIB = `IngKPrivadoPIB'
 	escalar pct IngKPrivadoTotTE = `ImpKPrivadoPIB'/`IngKPrivadoPIB'*100
@@ -187,6 +208,7 @@ quietly {
 
 	** 5.5 TOTAL INGRESOS DE CAPITAL PUBLICOS **
 	noisily _log cuadro fila "Ingresos de capital, neto más impuestos" "`CapIncImpPIB'" "(=) Ingresos propios" "`ImpKPublicosPIB'" "`ImpKPublicosPIB'/`CapIncImpPIB'*100", sep negrita
+	noisily _log cuadro nota "`notapib'"
 	noisily _log cuadro print, titulo("C. Organismos y empresas públicas, ingresos propios, año `anio'") unidad("% del PIB `anio'") ref("CUAD-1 §4; /metodo tasas efectivas")
 	escalar pctpib IngKPublicosTotPIB = `ImpKPublicosPIB'
 	escalar pct IngKPublicosTotTE = `ImpKPublicosPIB'/`CapIncImpPIB'*100
@@ -198,12 +220,12 @@ quietly {
 	**# 6 Impuestos al consumo ***
 	******************************
 	* Convertir scalars de string a real
-	local ConHogPIB = scalar(ConHogPIB)
-	local VehiPIB = scalar(VehiPIB)
-	local BebAPIB = scalar(BebAPIB)
-	local TabaPIB = scalar(TabaPIB)
-	local Recre7132PIB = scalar(Recre7132PIB)
-	local ConsPriv21PIB = scalar(ConsPriv21PIB)
+	local ConHogPIB = scalar(ConHogPIB)*`auno'
+	local VehiPIB = scalar(VehiPIB)*`auno'
+	local BebAPIB = scalar(BebAPIB)*`auno'
+	local TabaPIB = scalar(TabaPIB)*`auno'
+	local Recre7132PIB = scalar(Recre7132PIB)*`auno'
+	local ConsPriv21PIB = scalar(ConsPriv21PIB)*`auno'
 
 	local IVAPIB = scalar(IVAPIB)
 	local ISANPIB = scalar(ISANPIB)
@@ -244,6 +266,7 @@ quietly {
 	local ingconsumoPIB = `IEPSPPIB'+`IEPSNPPIB'+`IVAPIB'+`ISANPIB'+`IMPORTPIB'
 
 	noisily _log cuadro fila "Consumo de hogares e ISFLSH" "`ConHogPIB'" "(=) Recaudación" "`ingconsumoPIB'" "`ingconsumoPIB'/`ConHogPIB'*100", sep negrita
+	noisily _log cuadro nota "`notapib'"
 	noisily _log cuadro print, titulo("D. Impuestos al consumo, año `anio'") unidad("% del PIB `anio'") ref("CUAD-1 §4; /metodo tasas efectivas")
 	escalar pctpib ingconsumoPIB = `ingconsumoPIB'
 	escalar pct ingconsumoTE = `ingconsumoPIB'/`ConHogPIB'*100

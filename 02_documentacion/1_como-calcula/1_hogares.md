@@ -2,7 +2,7 @@
 
 Cómo el Simulador reparte entre las personas el ingreso que mide el INEGI.
 
-**Estado:** aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con las decisiones del 27 de diciembre de 2026. Describe la v8.20.0, publicada el 28 de diciembre de 2026. Es el texto con el que abre el capítulo en la página de método; los memos CUAD-0 y CUAD-3 quedan como detalle técnico.
+**Estado:** aprobado por Ricardo Cantú el 25 de diciembre de 2026. Al día con las decisiones del 27 de diciembre de 2026. Describe la v8.20.0, publicada el 28 de diciembre de 2026. La progresividad del ajuste ya es la que Ricardo Cantú decidió el 1 de enero de 2027; las demás cifras son de la v8.20.0 y cambian con la próxima versión. Es el texto con el que abre el capítulo en la página de método; los memos CUAD-0 y CUAD-3 quedan como detalle técnico.
 
 **Unidades:** miles de millones de pesos de 2024. El PIB de ese año es <!--c:PIB-->33,667.023<!--/c-->.
 
@@ -36,7 +36,7 @@ El tamaño del ajuste cambia mucho según el tipo de ingreso:
 | Ingreso por persona | ENIGH 2024, INEGI | El reparto |
 | Cuenta del sector hogares | Cuentas por sectores institucionales, INEGI, base 2018, 2024 revisada | Los totales |
 | PIB y transferencias del exterior | Banco de Información Económica, INEGI | Los totales |
-| ISR por rango de ingreso | Informes Trimestrales de Hacienda, cuarto trimestre de 2024 | Elegir cuánto ajustar arriba |
+| ISR por rango de ingreso | Informes Trimestrales de Hacienda, cuarto trimestre de 2024 | Comprobar cuánto se ajusta arriba |
 
 Todos están congelados con su fecha y su huella. Un cambio del INEGI no mueve los resultados hasta que decidamos actualizar.
 
@@ -72,9 +72,9 @@ Las remesas se suman aparte: son ingreso de los hogares, pero no del trabajo ni 
 
 Un ajuste parejo supone que todos omiten la misma proporción de su ingreso. Los datos fiscales dicen otra cosa: con un ajuste parejo, nadie en el Simulador debería ISR en el rango de más de <!--c:MetHItanPisoAlto-->500<!--/c--> millones de pesos, donde Hacienda recauda <!--c:MetHItanPctAlto-->10.7<!--/c--> % del ISR de las personas físicas.
 
-Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = <!--c:MetHProgresividadPareja-->1<!--/c-->, a quien reporta el doble se le suma el doble. Con <!--c:Progresividad-->1.45<!--/c-->, <!--c:MetHDobleVeces-->2.7<!--/c--> veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas.
+Por eso el ajuste crece con el ingreso. Qué tanto crece lo fija un número, la **progresividad del ajuste**, ε. Con ε = <!--c:MetHProgresividadPareja-->1<!--/c-->, a quien reporta el doble se le suma el doble. Con <!--c:Progresividad-->1.75<!--/c-->, <!--c:MetHDobleVeces-->3.4<!--/c--> veces. Es una regla de reparto que elegimos: no mide cómo se comportan las personas.
 
-Usamos **<!--c:Progresividad-->1.45<!--/c-->**, la que más acercó el reparto del ISR al de Hacienda entre las que probamos sin tope. Con el tope, <!--c:MetHProgresividadMasCercana-->1.75<!--/c--> se acerca más. No la usamos: lo que falta arriba es lo que recortó el tope, y eso no lo debe compensar ε.
+Usamos **<!--c:Progresividad-->1.75<!--/c-->**, la que publicó Del Castillo Negrete (2023, p. 238). Con ella, el reparto del ISR se acerca al de Hacienda, y la mejora se sostiene sin los registros más altos de la encuesta. Hacienda es la comprobación, no de donde sale el número.
 
 ### El tope
 
@@ -94,6 +94,22 @@ El factor deja de crecer en el percentil <!--c:MetHTopePercentil-->99.9<!--/c-->
 
 El total no cambia. Lo que ya no reciben los más altos se reparte entre los demás, también según su ingreso.
 
+### Qué tomamos de Del Castillo y qué es distinto
+
+La regla viene de Del Castillo Negrete (2023, pp. 237-239): la diferencia entre la encuesta y cuentas nacionales se reparte según el ingreso elevado a <!--c:MetHProgresividadMasCercana-->1.75<!--/c-->. Él no estima ese número: lo propone, lo compara con sueldos de mercado y lo considera algo conservador.
+
+| | Del Castillo | Simulador |
+|---|---|---|
+| Regla | Ingreso elevado a <!--c:MetHProgresividadMasCercana-->1.75<!--/c--> | La misma |
+| A qué se aplica | Salarios e ingreso mixto | Lo mismo |
+| Negocios | Ingreso mixto más retiros de cuasisociedades | Lo mismo, pero después de depreciación; él, antes |
+| Ingresos más altos | Sin tope | Con tope en el percentil <!--c:MetHTopePercentil-->99.9<!--/c--> |
+| Salarios de la encuesta | Como se reportan | Antes de ISR y cuotas, por eso falta menos por repartir |
+| Cómo se comprueba | Sueldos de directivos, 2018 | ISR por rango de ingreso de Hacienda, 2024 |
+| Encuestas | 1984 a 2020 | 2016 a 2024 |
+
+El tope hace que nuestro ajuste sea menos progresivo que el suyo en la punta: arriba del percentil <!--c:MetHTopePercentil-->99.9<!--/c--> todos reciben el mismo factor.
+
 ### La fórmula
 
 Para cada persona *i* con ingreso *Y* de un mismo tipo:
@@ -103,7 +119,7 @@ factor_i = 1 + brecha × min(Y_i, Y_tope)^(ε − 1) / Σ_j [ w_j × Y_j × min(
 ```
 
 - `brecha`: total de cuentas nacionales menos total de la ENIGH.
-- `ε`: progresividad del ajuste, <!--c:Progresividad-->1.45<!--/c-->. En el código se llama `altimir_elasticidad`: es la elasticidad del monto agregado respecto al ingreso reportado.
+- `ε`: progresividad del ajuste, <!--c:Progresividad-->1.75<!--/c-->. En el código se llama `altimir_elasticidad`: es la elasticidad del monto agregado respecto al ingreso reportado.
 - `Y_tope`: percentil <!--c:MetHTopePercentil-->99.9<!--/c--> de *Y* entre quienes tienen ese ingreso.
 - `w`: a cuántas personas representa cada registro.
 
@@ -152,6 +168,6 @@ La tolerancia es de <!--c:MetHTolerancia-->una milmillonésima<!--/c-->.
 | Decisiones y razones | `../2_decisiones/decisiones.md` |
 | Resultado | `master/2024/households.dta` |
 
-**Referencia:** Del Castillo (2023), CEPAL, LC/TS.2023/44, pp. 232 y 238. De ahí vienen el ajuste progresivo y el tratamiento de las rentas. El tope es del CIEP.
+**Referencia:** del Castillo Negrete, M. (2023), «La distribución del ingreso y la riqueza: nuevas aproximaciones conceptuales y metodológicas», Documentos de Proyectos (LC/TS.2023/44-LC/MEX/TS.2023/8), CEPAL, Ciudad de México. https://hdl.handle.net/11362/48821. Páginas impresas: 232 (celdas), 237 a 239 (ajuste; fórmulas 3 y 4 en la 238). En el visor del PDF van dos adelante. De ahí vienen el ajuste progresivo y el tratamiento de las rentas. El tope es del CIEP.
 
 **Procedencia de las cifras:** montos y factores de la tabla inicial y del tope, corrida `01-sim-completo` del PR #97. Remesas y totales de trabajo y capital, CUAD-3. Pensiones, cálculo del 24 de diciembre de 2026.
