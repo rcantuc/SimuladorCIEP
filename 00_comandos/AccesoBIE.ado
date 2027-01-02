@@ -1,4 +1,4 @@
-*! version 8.7 CIEP 18nov2026 (sin $SIMROOT descarga en c(tmpdir)/AccesoBIE/, sin crear nada en la raíz; antes v8.6: token de cortesía CIEP: cascada token() > $BIE_API_TOKEN > cortesía; fuente BIE-BISE en la API; respaldo .aspx para los tres niveles; antes v8.15.2: dentro de UpdateSCN ($SCN_SOLO_ASSET) una serie sin asset aborta, salvo rawwip, que la baja y la declara en $SCN_CALIENTE; antes v8.15b: asset congelado raw/SCN/bie/<serie>.csv antes de la red)
+*! version 8.8 CIEP 01ene2027 (beautifulsoup4 se pide solo al leer la página web del INEGI; antes v8.7: sin $SIMROOT descarga en c(tmpdir)/AccesoBIE/, sin crear nada en la raíz; antes v8.6: token de cortesía CIEP: cascada token() > $BIE_API_TOKEN > cortesía; fuente BIE-BISE en la API; respaldo .aspx para los tres niveles; antes v8.15.2: dentro de UpdateSCN ($SCN_SOLO_ASSET) una serie sin asset aborta, salvo rawwip, que la baja y la declara en $SCN_CALIENTE; antes v8.15b: asset congelado raw/SCN/bie/<serie>.csv antes de la red)
 *! AccesoBIE - Acceso al Banco de Indicadores del INEGI via API oficial
 *! (con respaldo automático vía la consulta pública de exportación .aspx)
 *! Sintaxis: AccesoBIE serie1 [serie2 ...] [, nombres(string) token(string) area(##)]
@@ -348,7 +348,6 @@ import re
 import os
 import time
 import unicodedata
-from bs4 import BeautifulSoup
 from sfi import Macro
 
 MAX_RETRIES = 3
@@ -356,6 +355,19 @@ RETRY_DELAY = 2  # segundos entre reintentos
 AAMIN = '1980'   # primer año que pide la consulta pública (aamin); la API se recorta al mismo piso
 
 EXPORT_URL = 'https://www.inegi.org.mx/app/indicadores/exportacion.aspx'
+
+
+def leer_html(texto):
+    """Abre una página web del INEGI con beautifulsoup4. El módulo se pide aquí y
+    no al cargar el comando: las series del paquete congelado, del caché y de la
+    API no lo usan, y sin él el comando se detenía aunque no hiciera falta.
+    Cambió el 1-ene-2027. Lo usan fetch_area_table y try_scraping."""
+    try:
+        from bs4 import BeautifulSoup
+    except ImportError:
+        print("  Falta beautifulsoup4, que hace falta para leer la página web del INEGI: python3 -m pip install beautifulsoup4")
+        raise
+    return BeautifulSoup(texto, 'html.parser')
 
 
 def inegi_area(serie):
@@ -467,7 +479,7 @@ def fetch_area_table(serie):
         'ag': '0', 'subapp': 'BIE', 'tematica': '3', 'tyExp': '1', 'view': 'filas'}
     response = requests.get(EXPORT_URL, params=params, timeout=60)
     response.raise_for_status()
-    soup = BeautifulSoup(response.text, 'html.parser')
+    soup = leer_html(response.text)
     table = soup.find('table', {'id': 'tableContainerSinScroll'})
     if not table:
         raise FormatoInesperado('la consulta pública no devolvió tabla (¿clave inexistente?)')
@@ -628,7 +640,7 @@ def try_scraping(serie):
         response = requests.get(url, params=params, timeout=60)
         response.raise_for_status()
         
-        soup = BeautifulSoup(response.text, 'html.parser')
+        soup = leer_html(response.text)
         table = soup.find('table', {'id': 'tableContainerSinScroll'})
         
         if not table:
