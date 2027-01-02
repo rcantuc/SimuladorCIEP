@@ -8,7 +8,7 @@
 **   pensiones ni resta impuestos. Households.do conserva la variable Ahorro (la lee visualizations/Sankey.do) pero ya no la publica.
 ** §2 Entradas: users/<id>/NTA/nta-persona.dta (NTA.do §6: S_hh, decil, sexo, edad, factor) y master/<anioenigh>/households.dta (escol,
 **   rural, ingconpension: el ingreso del «% del ingreso», Households.do §12).
-** §3 Procedimiento: AhorroNeto = S_hh; Simulador AhorroNeto (deciles de households.dta, reparto puntual por sexo y grupos de deciles).
+** §3 Procedimiento: AhorroNeto = S_hh; PerfilDeVida AhorroNeto (deciles de households.dta, reparto puntual por sexo y grupos de deciles).
 ** §6 Salidas: escalares AhorroNeto* (con textbook: statalatex_nta.tex, macros \AhorroNeto…nta) y la gráfica Usos (gasto anual y ahorro neto
 **   por decil: $export/Usos.png o users/<id>/graphs/Usos.png).
 ** Uso: run 01_modulos/AhorroNeto.do [<anioenigh>]   (default: el escalar anioenigh, si no 2024). SIM.do §3.2c lo llama tras NTA.do.
@@ -25,7 +25,7 @@ if "$nographs" == "" {
 	capture graph describe gastoanual_dec
 	if _rc != 0 {
 		use "${SIMROOT}/master/`anio'/households.dta", clear
-		noisily Simulador gastoanualTOT [fw=factor], aniope(`anio') aniovp(`anio') title("Gasto total (anual)") reboot boot($bootstrap)
+		noisily PerfilDeVida gastoanualTOT [fw=factor], aniope(`anio') aniovp(`anio') title("Gasto total (anual)") reboot boot($bootstrap)
 	}
 }
 
@@ -36,7 +36,7 @@ g double AhorroNeto = S_hh
 label var AhorroNeto "Ahorro neto de los hogares"
 merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anio'/households.dta", ///
 	keepus(escol rural ingconpension) keep(master match) nogen nolabel
-noisily Simulador AhorroNeto [fw=factor], aniope(`anio') aniovp(`anio') title("Ahorro neto") reboot boot($bootstrap)
+noisily PerfilDeVida AhorroNeto [fw=factor], aniope(`anio') aniovp(`anio') title("Ahorro neto") reboot boot($bootstrap)
 
 ** 3 Salidas **
 if "$textbook" == "textbook" {

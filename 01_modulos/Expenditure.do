@@ -35,7 +35,7 @@
 ****   consumo_precios = comprador «C a precios de comprador» — unico implementado; basicos (C − D.21 + D.31 por categoria) es de 8.17.
 ****   iepsnp_macro = divsim       «IEPS no petrolero macro = IEPSNP de divSIM (224.780)» — §1.2 suma IEPS (no petrolero) + IEPS (salud) de divCIEP;
 ****                               divciep (24.075, v8.15.3) comparaba el micro (alcohol, tabaco, bebidas, alimentos) contra el grupo que no lo contiene.
-****   FLAG 20 (cerrado 8.16b)     Simulador.ado restaura la variable sin deflactar: la cache consumption_*_pc.dta ya no lleva 1/deflactor.
+****   FLAG 20 (cerrado 8.16b)     PerfilDeVida.ado restaura la variable sin deflactar: la cache consumption_*_pc.dta ya no lleva 1/deflactor.
 ****   FLAG 33 (8.16b)             gastotarjetas (TB01-TB16, sin tipo_gasto) fuera de la base del consumo: es el pago de la tarjeta (flujo
 ****                               financiero), no el consumo del trimestre; el monto se declara (escalar ExpTarjetas).
 ****                               libro27 (entregable 5): las tarjetas se identifican con la clave del propio año: clave_2018 en la ENIGH 2024
@@ -1551,10 +1551,7 @@ foreach categ in categ categ_iva categ_ieps {
 				quietly count if o`vars'pc_`k' != 0 & o`vars'pc_`k' < .
 				local con_datos = r(N) > 0
 				if "`nohouseholds'" == "" & "$nographs" != "nographs" & `con_datos' {
-					//noisily Perfiles ``vars'pc_`k'' [fw=factor] ///
-					//	if ``vars'pc_`k'' != 0 & hogar_outlier == . & ind_outlier == ., ///
-					//	aniope(`anioenigh')
-					noisily Simulador o`vars'pc_`k' [fw=factor] ///
+					noisily PerfilDeVida o`vars'pc_`k' [fw=factor] ///
 						if o`vars'pc_`k' != 0 & hogar_outlier == 0 & ind_outlier == 0, ///
 						aniope(`anioenigh') ///
 						title("`label'") reboot boot($bootstrap)
@@ -1581,11 +1578,7 @@ foreach categ in categ categ_iva categ_ieps {
 				quietly count if `vars'pc_`k' != 0 & `vars'pc_`k' < .
 				local con_datos = r(N) > 0
 				if "`nohouseholds'" == "" & "$nographs" != "nographs" & `con_datos' {
-					//noisily Perfiles `vars'pc_`k' [fw=factor] ///
-					//	if `vars'pc_`k' != 0 & hogar_outlier == . & ind_outlier == ., ///
-					//	aniope(`anioenigh') ///
-					//	title(`title' en `k')
-					noisily Simulador `vars'pc_`k' [fw=factor] ///
+					noisily PerfilDeVida `vars'pc_`k' [fw=factor] ///
 						if `vars'pc_`k' != 0 & hogar_outlier == 0 & ind_outlier == 0, ///
 						aniope(`anioenigh') ///
 						title("`label'") reboot boot($bootstrap)

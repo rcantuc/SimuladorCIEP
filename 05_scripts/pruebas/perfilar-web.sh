@@ -4,7 +4,7 @@
 # Reproduce localmente lo que dispara calculaStata.php cuando el usuario pulsa «Calcular»
 # con el escenario default nacional: el mismo .do (01_modulos/Web.Stata.do con las {{llaves}}
 # sustituidas por los valores que el sitio carga de users/ciepmx/output.txt), los mismos
-# globals (bootstrap 250, idbase ricardo, seed 1111 por default de Simulador), los mismos
+# globals (bootstrap 250, idbase ricardo, seed 1111 por default de PerfilDeVida), los mismos
 # <var>RECprom.dta precomputados, y la misma invocación: cd users/<id> && stata -b do <id>.do.
 #
 # Produce, en <evidencia>/:
@@ -19,7 +19,7 @@
 #
 # La instrumentación vive en la COPIA de trabajo del .do de la sesión (perfilar-web.py generar
 # --instrumentar); Web.Stata.do y los .ado versionados NO se tocan. Los .ado ya traen
-# timer on/off propios (LIF 4, PEF 5, Simulador 7, TasasEfectivas 8, GastoPC 9, FiscalGap 11):
+# timer on/off propios (LIF 4, PEF 5, PerfilDeVida 7, TasasEfectivas 8, GastoPC 9, FiscalGap 11):
 # se dejan como están; el profiler los desglosa.
 #
 # Uso: bash 05_scripts/pruebas/perfilar-web.sh [--root <clon con master/ raw/ users/ricardo/>]
@@ -110,7 +110,7 @@ fi
 : > "$EVID/identicos.txt"
 if ! $SIN_BASE; then
     # perftraza queda fuera: set trace ecoa los comandos dentro de cualquier log abierto
-    # (Simulador hace log on output para INCD/APORT*), así que su output.txt no es comparable
+    # (PerfilDeVida hace log on output para INCD/APORT*), así que su output.txt no es comparable
     for d in "$EVID"/perfrun*; do
         [[ -f "$d/output.txt" ]] || continue
         if cmp -s "$EVID/perfbase/output.txt" "$d/output.txt"; then

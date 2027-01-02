@@ -991,9 +991,9 @@ log_ok "Fase 3b-ter: manifiesto local fresco (${#DEFAULT_MANIFEST[@]}/${#DEFAULT
 
 # Gate de CONTENIDO del output.txt (2026-10-01, deploy v8.4). El gate de
 # frescura solo mira mtime: el default del 28-sep era de una corrida que se
-# quedó en Perfiles (11 llaves: INCD/APORT*/PROY) y la página abrió con los
+# quedó en PerfilDeVida (11 llaves: INCD/APORT*/PROY) y la página abrió con los
 # valores vacíos del JS (GASTOS[40] undefined). Se exige que estén las llaves
-# que escriben FiscalGap/output.do y Perfiles; si falta una, la corrida de
+# que escriben FiscalGap/output.do y PerfilDeVida; si falta una, la corrida de
 # SIM.do no llegó al final (global output activa, §4-§8 completos).
 _llaves_req=(GASTOS INGRESOS GASTOSPC PIBY DEUDAPARAM CRECPIB CRECDEF PROYSHRFSP1 PROYSHRFSP2 PROYSHRFSP3 PROYMAX INCD APORTHIV IVA ISRTASA)
 _llaves_faltan=()
@@ -1159,7 +1159,7 @@ MOTOR_LECTURAS_VPS=(
     "01_modulos/output.do"                          # Web.Stata.do §8
     "01_modulos/visualizations/SankeySF.do"          # Web.Stata.do §7.2
     "00_comandos/Precache.ado" "00_comandos/_precache_usa.ado" "00_comandos/_precache_bytes.ado" "00_comandos/_precache_manifest.ado"
-    "00_comandos/FiscalGap.ado" "00_comandos/GastoPC.ado" "00_comandos/PEF.ado" "00_comandos/TasasEfectivas.ado" "00_comandos/Simulador.ado" "00_comandos/PIBDeflactor.ado"
+    "00_comandos/FiscalGap.ado" "00_comandos/GastoPC.ado" "00_comandos/PEF.ado" "00_comandos/TasasEfectivas.ado" "00_comandos/PerfilDeVida.ado" "00_comandos/PIBDeflactor.ado"
     "00_comandos/scheme-ciep.scheme"
     "00_comandos/IVACategorias.ado"                  # IVA_Mod.do: el IVA de cada categoría, con su renglón de IVAT por nombre (29-dic-2026)
     "master/PEF.dta"                                 # PEF.ado §1 (use in 1) + insumo del sello

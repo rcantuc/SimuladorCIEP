@@ -84,7 +84,7 @@ program define _c32_neto_pibe
 		"divisor|saldo_nominal|1000000" ///
 		"criterio|denominador_pib|PIBE de la entidad: scalar pibY<ABREV> de PIBDeflactor por entidad (base master/PIBDeflactor<ABREV>.dta, BIE 750453), anio de valor presente" ///
 		"criterio|cobertura_institucional|hogares residentes en la entidad (substr(folioviv,1,2) == clave INEGI), corte por residencia del flujo nacional" ///
-		"criterio|moneda_y_valuacion|pesos corrientes de anio_vp (AportacionesNetas de aportaciones.dta, Simulador.ado)" ///
+		"criterio|moneda_y_valuacion|pesos corrientes de anio_vp (AportacionesNetas de aportaciones.dta, PerfilDeVida.ado)" ///
 		"fuente|saldo_nominal|users/<id>/<ABREV>/ciclo-vida.json totales.entidad.neto (CicloEntidad.do; registro NetoCiclo<ABREV>)" ///
 		"fuente|saldo_pib|NetoCicloPIBE<ABREV> = NetoCiclo<ABREV> / pibY<ABREV> * 100 (05_scripts/pruebas/contrato-32.do §4b)" ///
 		"fuente|poblacion|users/<id>/<ABREV>/ciclo-vida.json totales.entidad.pob (registro PobCiclo<ABREV>)" ///

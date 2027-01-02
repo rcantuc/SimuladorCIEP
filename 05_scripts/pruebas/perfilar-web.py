@@ -77,7 +77,7 @@ SECCIONES = [
     (r'^\*\* 3\.2\.2 Gasto per c', '3.2.2 GastoPC (save gastos.dta)'),
     (r'^\*\* 3\.3 Saldo Hist', '3.3 matrices deuda + globals + tasaEfectiva'),
     (r'^\*\*# 6\. CICLO DE VIDA', '6 use ingresos + merge gastos + save aportaciones'),
-    (r'^\*\* 7\.1 \(\+\) Impuestos', '6.7 egen + Simulador(reboot, B=1) + save aportaciones'),
+    (r'^\*\* 7\.1 \(\+\) Impuestos', '6.7 egen + PerfilDeVida(reboot, B=1) + save aportaciones'),
     (r'^\*\* 7\.1 Brecha fiscal', '7.1 FiscalGap'),
     (r'^\*\* 7\.2 Sankey', '7.2 SankeySF x5 (decil grupoedad sexo rural escol)'),
     (r'^\*\*\*\* Touchdown', '8 output.do (log on -> output.txt + filefilter)'),

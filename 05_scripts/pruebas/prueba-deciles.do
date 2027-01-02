@@ -1,6 +1,6 @@
 *! prueba-deciles.do  v1.0 (libro27-cinco-cambios, 2026-12-24) — deciles, pesos por hogar y reparto por sexo de §7 y del ahorro neto
 *
-* Recalcula con Simulador.ado (el que esté primero en el adopath) y bootstrap(1), en un usuario aparte ($id = pruebadeciles: no toca
+* Recalcula con PerfilDeVida.ado (el que esté primero en el adopath) y bootstrap(1), en un usuario aparte ($id = pruebadeciles: no toca
 * users/ricardo/bootstraps), lo mismo que publica una corrida:
 *   - las diez variables de SIM.do §7 sobre users/<base>/aportaciones.dta (que ya trae gastos.dta y Pensiones + Pensión_AM), con
 *     `if <var> != 0`, como SIM.do §7;
@@ -63,7 +63,7 @@ foreach k in AlTrabajo AlCapital AlConsumo Pensiones IngBasico Educacion Salud T
 	use `"`ubase'/aportaciones.dta"', clear
 	capture confirm numeric variable sexo
 	if _rc != 0 destring sexo, replace
-	noisily Simulador `k' if `k' != 0 [fw=factor], aniovp(2027) aniope(2027) nographs reboot title("") bootstrap(1)
+	noisily PerfilDeVida `k' if `k' != 0 [fw=factor], aniovp(2027) aniope(2027) nographs reboot title("") bootstrap(1)
 	_pd_escribe `fh' `k'
 	_pd_tabstat `fh' `k' "if `k' != 0"
 }
@@ -73,7 +73,7 @@ use `"`ubase'/NTA/nta-persona.dta"', clear
 g double AhorroNeto = S_hh
 label var AhorroNeto "Ahorro neto de los hogares"
 merge 1:1 (folioviv foliohog numren) using `"${SIMROOT}/master/2024/households.dta"', keepus(escol rural ingconpension) keep(master match) nogen nolabel
-noisily Simulador AhorroNeto [fw=factor], aniope(2024) aniovp(2024) nographs reboot title("Ahorro neto") bootstrap(1)
+noisily PerfilDeVida AhorroNeto [fw=factor], aniope(2024) aniovp(2024) nographs reboot title("Ahorro neto") bootstrap(1)
 _pd_escribe `fh' AhorroNeto
 _pd_tabstat `fh' AhorroNeto ""
 file close `fh'

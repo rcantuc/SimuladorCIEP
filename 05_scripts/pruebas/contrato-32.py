@@ -5,7 +5,7 @@ Lee lo que dejó la sesión (users/<id>/<ABREV>/{sankey-*.json, ciclo-vida.json,
 <evidencia>/contrato-32.tsv) y escribe <evidencia>/contrato-32.md con:
   (a) PARIDAD: output.txt y sankey-*.json nacionales byte-idénticos a --refs (sha256).
   (b) ADITIVIDAD de lo aditivo: ciclo de vida (Σ32 pct_nac celda a celda = APORT* sin redondear, leídos de
-      users/<id>/aportaciones-nacional.json que escribe Simulador.ado desde v8.16.0 —no del %8.3f de output.txt,
+      users/<id>/aportaciones-nacional.json que escribe PerfilDeVida.ado desde v8.16.0 —no del %8.3f de output.txt,
       cuyo medio milésimo de redondeo agotaba la tolerancia—; tolerancia 0.0005; Σ32 neto = neto nacional a 1e-9) — port de
       gate-aditividad.py (F3, 2026-10-11). Los Sankeys los compara compuertas-entidad.py (reuso).
   (c) TASAS EFECTIVAS (no aditivas): PROPUESTA de gate de consistencia, con FLAG — los montos sí son
@@ -87,7 +87,7 @@ def main():
 
     # ---------------- (b) ciclo de vida ----------------
     P('## 2 Aditividad del ciclo de vida: Σ32 pct_nac = APORT* sin redondear (aportaciones-nacional.json)')
-    # 8.16b: el gate compara contra los vectores sin redondear que Simulador.ado escribe junto a output.txt (los APORT* de
+    # 8.16b: el gate compara contra los vectores sin redondear que PerfilDeVida.ado escribe junto a output.txt (los APORT* de
     # output.txt van a %8.3f y su medio milésimo de redondeo es exactamente la tolerancia: cinco corridas en 0.000499 y
     # 8.16b en 0.000501, sin que la aditividad hubiera cambiado). Sin el archivo el gate FALLA (motor anterior a v8.16.0).
     apn = os.path.join(U, 'aportaciones-nacional.json')
@@ -96,7 +96,7 @@ def main():
         apj = json.load(open(apn, encoding='utf-8'))
         apv = {k: [float(x) for x in v] for k, v in apj['vectores'].items()}
     except Exception as e:
-        falta_apn = f'falta o es ilegible {apn} (lo escribe Simulador.ado desde v8.16.0; el %8.3f de output.txt ya no es el comparando): {e}'
+        falta_apn = f'falta o es ilegible {apn} (lo escribe PerfilDeVida.ado desde v8.16.0; el %8.3f de output.txt ya no es el comparando): {e}'
     names = {('Hombres', 'Deciles I-V'): 'APORTHIV', ('Hombres', 'VI-IX'): 'APORTHVIIX', ('Hombres', 'X'): 'APORTHX',
              ('Mujeres', 'Deciles I-V'): 'APORTMIV', ('Mujeres', 'VI-IX'): 'APORTMVIIX', ('Mujeres', 'X'): 'APORTMX'}
     ciclos = {}

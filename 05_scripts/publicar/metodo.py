@@ -83,7 +83,9 @@ MODULOS = [
     dict(slug='Precache', archivos=['00_comandos/Precache.ado'], invoca=r'^\s*noisily Precache\b'),
     dict(slug='GastoPC', archivos=['00_comandos/GastoPC.ado'], invoca=r'^\s*noisily GastoPC\b'),
     dict(slug='SHRFSP', archivos=['00_comandos/SHRFSP.ado'], invoca=r'^\s*noisily SHRFSP\b'),
-    dict(slug='Simulador', archivos=['00_comandos/Simulador.ado'], invoca=r'^\s*noisily Simulador\b'),
+    # El comando se llama PerfilDeVida desde el 2-ene-2027. El slug sigue siendo «Simulador» porque es la dirección pública del capítulo,
+    # /metodo/Simulador/: cambiarla pide regenerar las páginas y una redirección, y eso lo decide Ricardo Cantú.
+    dict(slug='Simulador', archivos=['00_comandos/PerfilDeVida.ado'], invoca=r'^\s*noisily PerfilDeVida\b'),
     dict(slug='FiscalGap', archivos=['00_comandos/FiscalGap.ado'], invoca=r'^\s*noisily FiscalGap\b'),
     dict(slug='SankeySF', archivos=['01_modulos/visualizations/SankeySF.do'], invoca=r'visualizations/SankeySF\.do'),
     dict(slug='Entidades', archivos=['05_scripts/pruebas/contrato-32.do', '01_modulos/TasasEfectivasEntidad.do',

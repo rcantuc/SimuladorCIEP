@@ -48,11 +48,10 @@ Este índice documenta las dependencias entre los diferentes programas del Simul
 | **GastoPC.ado** | Poblacion | Datos demográficos |
 | **CuentasGeneracionales.ado** | Poblacion | Proyecciones demográficas |
 | **CuentasGeneracionales.ado** | SHRFSP | Balance fiscal intergeneracional |
-| **Perfiles.ado** | SCN | Cuentas nacionales |
-| **Perfiles.ado** | Poblacion | Datos demográficos |
+| **PerfilDeVida.ado** | PIBDeflactor | Deflactor, PIB y productividad de la proyección |
+| **PerfilDeVida.ado** | Poblacion | Poblaciones de CONAPO, en `master/Poblacion.dta` |
 | **TasasEfectivas.ado** | LIF | Recaudación por impuesto |
 | **TasasEfectivas.ado** | PIBDeflactor | PIB para tasas efectivas |
-| **Simulador.ado** | *Múltiples* | Prácticamente todos los módulos |
 | **SankeySumLoop.ado** | LIF | Ingresos para diagramas |
 | **SankeySumLoop.ado** | PEF | Gastos para diagramas |
 | **SankeySumSim.ado** | LIF | Ingresos simulados |
@@ -112,8 +111,8 @@ Este índice documenta las dependencias entre los diferentes programas del Simul
 | **Poblacion.dta** | Poblacion.ado | FiscalGap, GastoPC, CuentasGeneracionales |
 | **Poblaciontot.dta** | Poblacion.ado | DatosAbiertos, Expenditure |
 | **DatosAbiertos.dta** | DatosAbiertos.ado | LIF, SHRFSP, TasasEfectivas |
-| **households.dta** | Households.do | Simulador, análisis distributivos |
-| **expenditures.dta** | Expenditure.do | Simulador, análisis fiscales |
+| **households.dta** | Households.do | PerfilDeVida, análisis distributivos |
+| **expenditures.dta** | Expenditure.do | PerfilDeVida, análisis fiscales |
 
 ---
 

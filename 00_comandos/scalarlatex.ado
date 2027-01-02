@@ -91,7 +91,7 @@ program define scalarlatex
 			if "`xfmt'" != "" {
 				* Registrado: formato canonico. Si el valor NO es numerico
 				* (nombre registrado pisado por un scalar string, p.ej.
-				* Simulador.ado/SIM.do guardan strings preformateados),
+				* PerfilDeVida.ado/SIM.do guardan strings preformateados),
 				* NO tronar: exportar as-is y reportarlo al final. *
 				capture local value = string(scalar(`name')/`xdiv',"`xfmt'")
 				if _rc {

@@ -387,7 +387,7 @@ if [[ "$MODE" == "zip" ]]; then
     {
         printf 'global SIMROOT "%s"\nadopath ++ "${SIMROOT}"\nadopath ++ "${SIMROOT}/00_comandos"\nset scheme ciep\n' "$ZIPDIR"
         printf 'capture mkdir "${SIMROOT}/raw"\ncapture mkdir "${SIMROOT}/raw/temp"\ncd "${SIMROOT}/raw/temp"\n'
-        for a in ensure_asset Poblacion PIBDeflactor SCN LIF PEF TasasEfectivas GastoPC perfilpc Simulador FiscalGap escalar; do
+        for a in ensure_asset Poblacion PIBDeflactor SCN LIF PEF TasasEfectivas GastoPC perfilpc PerfilDeVida FiscalGap escalar; do
             printf 'which %s\n' "$a"
         done
         printf 'di "SMOKE_OK"\n'

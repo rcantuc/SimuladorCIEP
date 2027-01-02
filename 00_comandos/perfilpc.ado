@@ -42,7 +42,7 @@
 *     y por tanto el total nacional ponderado; lo único que cambia es cómo se
 *     reparte dentro del hogar. Es lo que se verifica con tabstat [fw] antes/después.
 *   - El perfil m_c es la "forma" del consumo por edad que el usuario ve en las
-*     gráficas de Perfiles/Simulador; la iteración lo va afinando: parte del
+*     gráficas de PerfilDeVida; la iteración lo va afinando: parte del
 *     perfil igualitario (iteración 0) y converge hacia uno consistente con la
 *     composición de los hogares que sí reportan consumo en esa categoría.
 *   - El número de iteraciones lo decide cada variable: el criterio es relativo

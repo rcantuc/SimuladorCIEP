@@ -21,7 +21,7 @@ quietly {
 		ANIOMIN(int 2000) DIScount(real 5) DESDE(int `=`=aniovp'-1')]
 	noisily _log modulo "FiscalGap  ·  brecha fiscal $pais `anio'-`end', tasa de descuento `discount' %" ref("runbook §9; /metodo")
 
-	* Escenario base (4.2 y 5.2): el PROMEDIO de las réplicas de Simulador que escribe
+	* Escenario base (4.2 y 5.2): el PROMEDIO de las réplicas de PerfilDeVida que escribe
 	* PerfilesSim.do §8, users/<idbase>/bootstraps/<bootstrap>/<var>RECprom.dta. Hasta
 	* v8.9 se leía una réplica suelta de users/ricardo/bootstraps/1/. Sin fallback: si
 	* el producto falta, _FGrecprom aborta diciendo qué correr. idbase = $idbase
@@ -1301,7 +1301,7 @@ program define _FGrecprom
 	capture confirm file `"`dirprom'/`var'RECprom.dta"'
 	if _rc {
 		noisily _log aviso, tipo(IMPORTANTE) texto(`"FiscalGap: no existe `dirprom'/`var'RECprom.dta"') rojo
-		noisily _log aviso, tipo(IMPORTANTE) texto("es el promedio de las `bootstrap' réplicas de Simulador `var' que escribe PerfilesSim.do §8 para el id `idbase'") rojo
+		noisily _log aviso, tipo(IMPORTANTE) texto("es el promedio de las `bootstrap' réplicas de PerfilDeVida `var' que escribe PerfilesSim.do §8 para el id `idbase'") rojo
 		noisily _log aviso, tipo(IMPORTANTE) texto("corre SIM.do con global bootstrap `bootstrap' e id `idbase' desde §3 (PerfilesSim.do), o ajusta global idbase") rojo
 		exit 601
 	}
