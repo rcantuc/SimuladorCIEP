@@ -783,10 +783,7 @@ foreach categ in categ categ_iva categ_ieps {
 				g o`vars'pc_`k' = `vars'pc_`k'
 				label var o`vars'pc_`k' "`label' (original)"
 				if "`nohouseholds'" == "" | "$nographs" != "nographs" {
-					//noisily Perfiles ``vars'pc_`k'' [fw=factor] ///
-					//	if ``vars'pc_`k'' != 0 & hogar_outlier == . & ind_outlier == ., ///
-					//	aniope(`anioenigh')
-					noisily Simulador o`vars'pc_`k' [fw=factor] ///
+					noisily PerfilDeVida o`vars'pc_`k' [fw=factor] ///
 						if o`vars'pc_`k' != 0 & hogar_outlier == 0 & ind_outlier == 0, ///
 						aniope(`anioenigh') ///
 						title("`label'") reboot //boot(25)
@@ -823,11 +820,7 @@ foreach categ in categ categ_iva categ_ieps {
 				*noisily tabstat `vars'pc_`k' `vars'hog`k' `vars'ind`k' [fw=factor], stat(sum) f(%20.0fc)
 
 				if "`nohouseholds'" == "" | "$nographs" != "nographs" {
-					//noisily Perfiles `vars'pc_`k' [fw=factor] ///
-					//	if `vars'pc_`k' != 0 & hogar_outlier == . & ind_outlier == ., ///
-					//	aniope(`anioenigh') ///
-					//	title(`title' en `k')
-					noisily Simulador `vars'pc_`k' [fw=factor] ///
+					noisily PerfilDeVida `vars'pc_`k' [fw=factor] ///
 						if `vars'pc_`k' != 0 & hogar_outlier == 0 & ind_outlier == 0, ///
 						aniope(`anioenigh') ///
 						title("`label'") reboot //boot(25)

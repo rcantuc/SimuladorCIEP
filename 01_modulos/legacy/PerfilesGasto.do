@@ -97,25 +97,25 @@ g ing_pc = ing_hog/tamhog
 xtile decil = ing_pc [pw=factor], nq(10)
 
 label var ing_tri "Ingreso trimestral"
-//noisily Simulador ing_tri [fw=factor], aniope(2024) aniovp(2024) title("Ingresos por persona") reboot
+//noisily PerfilDeVida ing_tri [fw=factor], aniope(2024) aniovp(2024) title("Ingresos por persona") reboot
 
 ** 3.2 Perfiles de gasto **
 g gasto_pc_orig = gasto_hog_pc + gasto_ind
 label var gasto_pc_orig "Gasto (original)"
-noisily Simulador gasto_pc_orig if costeras == 1 [fw=factor], aniope(2024) aniovp(2024) reboot
-noisily Simulador gasto_pc_orig if costeras == 0 [fw=factor], aniope(2024) aniovp(2024) reboot
+noisily PerfilDeVida gasto_pc_orig if costeras == 1 [fw=factor], aniope(2024) aniovp(2024) reboot
+noisily PerfilDeVida gasto_pc_orig if costeras == 0 [fw=factor], aniope(2024) aniovp(2024) reboot
 
 g tabaco_pc_orig = tabaco_hog_pc + tabaco_ind
 label var tabaco_pc_orig "Tabaco (original)"  
-noisily Simulador tabaco_pc_orig [fw=factor], aniope(2024) aniovp(2024) reboot
+noisily PerfilDeVida tabaco_pc_orig [fw=factor], aniope(2024) aniovp(2024) reboot
 
 g alcohol_pc_orig = alcohol_hog_pc + alcohol_ind
 label var alcohol_pc_orig "Alcohol (original)"
-noisily Simulador alcohol_pc_orig [fw=factor], aniope(2024) aniovp(2024) reboot
+noisily PerfilDeVida alcohol_pc_orig [fw=factor], aniope(2024) aniovp(2024) reboot
 
 g mujeres_pc_orig = mujeres_hog_pc + mujeres_ind
 label var mujeres_pc_orig "Mujeres (original)"
-noisily Simulador mujeres_pc_orig [fw=factor], aniope(2024) aniovp(2024) reboot
+noisily PerfilDeVida mujeres_pc_orig [fw=factor], aniope(2024) aniovp(2024) reboot
 
 * Iteraciones *
 local salto = 1
@@ -144,11 +144,11 @@ foreach var in parto consultas medicinas combustibles Apps streaming cuidado /*g
 		
 		g `var'_`iter' = `var'_hog_pc + `var'_ind
 		label var `var'_`iter' "`=proper("`var'")' (iteración: `iter')"
-		noisily Simulador `var'_`iter' [fw=factor], aniope(2024) aniovp(2024) reboot
+		noisily PerfilDeVida `var'_`iter' [fw=factor], aniope(2024) aniovp(2024) reboot
 	}
 	replace `var'_hog_pc = `var'_hog_pc + `var'_ind
 	label var `var'_hog_pc "`=proper("`var'")' (final)"
-	noisily Simulador `var'_hog_pc [fw=factor], aniope(2024) aniovp(2024) reboot
+	noisily PerfilDeVida `var'_hog_pc [fw=factor], aniope(2024) aniovp(2024) reboot
 }
 
 
@@ -159,4 +159,4 @@ foreach var in parto consultas medicinas combustibles Apps streaming cuidado /*g
 g ahorro = ing_tri - gasto_hog_pc
 
 label var ahorro "Ahorro trimestral"
-noisily Simulador ahorro [fw=factor], aniope(2024) aniovp(2024) title("Ahorro por persona") reboot
+noisily PerfilDeVida ahorro [fw=factor], aniope(2024) aniovp(2024) title("Ahorro por persona") reboot

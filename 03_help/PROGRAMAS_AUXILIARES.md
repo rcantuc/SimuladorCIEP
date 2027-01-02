@@ -119,26 +119,8 @@ anterior de esta ayuda (Gini/Theil por percentiles) correspondía a un programa 
 
 ## 9. Perfiles.ado
 
-**Descripción:** Programa extenso para generar perfiles demográficos y económicos detallados.
-
-**Sintaxis:** `Perfiles [, anio(int) tipo(string) grafico]`
-
-**Funcionalidades:**
-- Perfiles etarios de consumo e ingreso
-- Transferencias intergeneracionales
-- Cuentas nacionales de transferencias (NTA)
-- Déficit de ciclo de vida
-
-**Variables generadas:**
-- `perfil_consumo`: Consumo promedio por edad
-- `perfil_ingreso`: Ingreso laboral promedio por edad  
-- `transferencias_privadas`: Transferencias familiares
-- `transferencias_publicas`: Transferencias gubernamentales
-
-**Dependencias:**
-- Households.do
-- SCN.ado
-- Poblacion.ado
+Retirado el 2-ene-2027: se unió con `Simulador.ado` en `PerfilDeVida.ado` (§13). Sus promedios por sexo
+y por grupo de edad son ahora la opción `grupos`.
 
 ---
 
@@ -176,7 +158,9 @@ anterior de esta ayuda (Gini/Theil por percentiles) correspondía a un programa 
 
 ---
 
-## 13. Simulador.ado
+## 13. PerfilDeVida.ado
+
+Hasta el 2-ene-2027 se llamaba `Simulador.ado`. Las cifras son las mismas. En Stata: `help PerfilDeVida`.
 
 **Descripción:** Para una variable per cápita de la base de individuos
 (ingresos, impuestos, gasto por categoría), produce y guarda el total y per
@@ -190,13 +174,13 @@ remuestreados y reporta errores estándar e intervalos. Desde v2.0 (octubre
 
 **Sintaxis:**
 ```
-Simulador varname [if] [fw=factor], [bootstrap(1) cluster(upm|hogar|persona) seed(1111)
-    aniope(#) aniovp(#) title(string) reboot nographs nooutput legacy ...]
+PerfilDeVida varname [if] [fw=factor], [bootstrap(1) cluster(upm|hogar|persona) seed(1111)
+    aniope(#) aniovp(#) title(string) reboot nographs nooutput grupos ...]
 ```
 
 **Archivos (en `users/$id/bootstraps/<B>/`, una fila por réplica):**
 `<var>PC`, `<var>PERF`, `<var>INCI`, `<var>CICLO`, `<var>REC`
-(los leen `Perfiles.ado`, `FiscalGap.ado` y `CuentasGeneracionales.ado`) y
+(los leen `FiscalGap.ado` y `CuentasGeneracionales.ado`) y
 `<var>PT` (estimadores puntuales de la muestra completa, nuevo en v2.0).
 
 **Bootstrap (v2.0):**
@@ -219,16 +203,18 @@ Simulador varname [if] [fw=factor], [bootstrap(1) cluster(upm|hogar|persona) see
   3.0 s (5.6 s en v1.x); **B=100 en ~24 s** (v1.x: ~3.7 s por réplica, ~6 min).
   El motor no depende del ancho de la base: v1.x hacía `preserve`/`collapse`
   de la base completa cuatro veces por réplica.
-- *Devuelve*: `r(monto)`, `r(monto_se)`, `r(montopc)`, `r(montopc_se)`.
+- *Devuelve*: `r(monto)`, `r(monto_se)`, `r(montopc)`, `r(montopc_se)`; con
+  `grupos`, además, el promedio por persona de hombres, de mujeres y de tres
+  grupos de edad.
 
 **Compatibilidad:** con `bootstrap(1)` no hay remuestreo y los cinco archivos
 coinciden con los de v1.x a precisión de máquina (diferencias relativas
-≤ 4e-14, mismas filas, mismos missing); `legacy` corre el bloque v1.x
-completo. Verificación: el test dorado de v8.4.x (`05_scripts/test-simulador-dorado.do`,
+≤ 4e-14, mismas filas, mismos missing). La opción `legacy`, que corría el
+bloque v1.x, se retiró el 2-ene-2027: nadie la llamaba. Verificación: el test dorado de v8.4.x (`05_scripts/test-simulador-dorado.do`,
 retirado en 8.18a-2; resultado en el CHANGELOG; `git log --all -- 05_scripts/test-simulador-dorado.do`).
 
-**Pendientes conocidos:** `Perfiles.ado` y `CuentasGeneracionales.ado`
-siguen usando `ci means` sobre las réplicas (mismo defecto √B); `ProyGraph`
+**Pendientes conocidos:** `CuentasGeneracionales.ado`
+sigue usando `ci means` sobre las réplicas (mismo defecto √B); `ProyGraph`
 promedia las réplicas por año para la proyección puntual.
 
 ---
@@ -385,7 +371,7 @@ claro a oscuro y el final en color:
 - `<name>_pc` — gasto **per cápita** anual por edad y sexo.
 - `<name>_tot` — **distribución del gasto total** de la encuesta por edad y
   sexo (% del total; barras = final), el mismo contraste que la pirámide de
-  `Simulador.ado`.
+  `PerfilDeVida.ado`.
 - `<name>_conv` — convergencia en términos relativos (escala log): el criterio
   con su línea de tolerancia, el cambio relativo máximo en una celda, y
   |Δx| máximo y medio relativos a la media de x; la nota dice en cuántas

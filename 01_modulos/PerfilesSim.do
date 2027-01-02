@@ -7,7 +7,7 @@
 ** §1 Propósito (procedencia: SIM.do §3.3 «Perfiles de la política económica actual (Paquete Económico)»; secciones §1–§8 de este archivo; README.md
 **   «Opciones globales», bootstrap): perfiles de la política económica actual (Paquete Económico): reparte a las personas de la ENIGH armonizada los
 **   agregados del PEF (§1 macros: educación, otros gastos, infraestructura) y de la LIF (§2) del año del Paquete, ajusta la población (§3) y el SCN (§4),
-**   construye las variables de ingresos y gastos totales por persona (§5) y promedia las réplicas bootstrap de Simulador en
+**   construye las variables de ingresos y gastos totales por persona (§5) y promedia las réplicas bootstrap de PerfilDeVida en
 **   users/<id>/bootstraps/<bootstrap>/<var>RECprom.dta (§8), que es lo que lee FiscalGap (sin fallback: si falta, aborta con la receta).
 ** §4 Decisiones: salud_reparto (SIM.do §0.8; decisión de Ricardo, 27-dic-2026) = bolsillo (Salud ∝ gasto de bolsillo en salud, gas_pc_Salu) | uso (el
 **   presupuesto de cada institución entre quienes se atendieron en ella: SaludUso.ado), igual que GastoPC §4 y NTA §4.5. El total es el del PEF con
@@ -55,7 +55,7 @@ else {
 
 
 
-** Perfil y Gini de un grupo. Un grupo sin ningún valor distinto de cero (p. ej. DEUDA en las LIF 2013 y 2014) no tiene perfil: Simulador trona con
+** Perfil y Gini de un grupo. Un grupo sin ningún valor distinto de cero (p. ej. DEUDA en las LIF 2013 y 2014) no tiene perfil: PerfilDeVida trona con
 *  r(2000) sin beneficiarios. Se omite con una nota y se borran sus réplicas y su promedio si quedaron de otro año, para que §8 no los promedie y
 *  FiscalGap no los lea como si fueran del año en curso. *
 capture program drop _perfil_grupo
@@ -63,13 +63,13 @@ program define _perfil_grupo
 	syntax varname, ANIO(integer)
 	quietly count if `varlist' != 0 & `varlist' < .
 	if r(N) == 0 {
-		noisily _log aviso, tipo(Nota) texto("PerfilesSim: `varlist' vale cero en `anio'; sin Simulador ni Gini")
+		noisily _log aviso, tipo(Nota) texto("PerfilesSim: `varlist' vale cero en `anio'; sin PerfilDeVida ni Gini")
 		foreach s in REC RECprom {
 			capture erase `"${SIMROOT}/users/$id/bootstraps/$bootstrap/`varlist'`s'.dta"'
 		}
 		exit
 	}
-	noisily Simulador `varlist' if `varlist' != 0 [fw=factor], aniope(`anio') aniovp(`anio') reboot bootstrap($bootstrap)
+	noisily PerfilDeVida `varlist' if `varlist' != 0 [fw=factor], aniope(`anio') aniovp(`anio') reboot bootstrap($bootstrap)
 	noisily Gini `varlist', hogar(folioviv foliohog) factor(factor)
 end
 
@@ -694,7 +694,7 @@ capture drop __*
 compress
 keep ISRAS ISRPF CUOTAS ISRPM OTROSK FMP PEMEX CFE IMSS ISSSTE IVA IEPSNP IEPSP ISAN IMPORT /// Ingresos
 	Pension* Educacion Salud IngBasico Pension_AM Otros_gastos Otras_inversiones Federalizado Energia infra_entidad /// Gastos
-	folio* numren edad sexo factor decil escol formal* ingbrutotot rural grupoedad /// Perfiles.ado
+	folio* numren edad sexo factor decil escol formal* ingbrutotot rural grupoedad /// PerfilDeVida.ado
 	disc* gas_pc_Salu asis_esc tipoesc nivel inst_* ing_jubila jubilado /// GastoPC.ado
 	sbc dias_cot cuotasTPF infonavit deduc_isr ing_bruto_tax *_tpm exen_tot prop* ing_subor base_isr_pf ing_subor_isr // ISR_Mod.do (infonavit: FLAG-5 v8.14, cuotasTPF del web = batch; dias_cot: días cotizados, Households.do §6.1, 29-dic-2026; base_isr_pf e ing_subor_isr: ISR de personas físicas, 30-dic-2026)
 save "${SIMROOT}/master/perfiles`1'.dta", replace
@@ -707,7 +707,7 @@ save "${SIMROOT}/master/perfiles`1'.dta", replace
 **# 8 PROMEDIO DE RÉPLICAS (escenario base de FiscalGap) ***
 ***                                               ***
 ******************************************************
-* Cada Simulador con bootstrap(B > 1) deja B réplicas por año en
+* Cada PerfilDeVida con bootstrap(B > 1) deja B réplicas por año en
 * users/$id/bootstraps/B/<var>REC.dta (la réplica 0, muestra completa, no se guarda
 * en ese archivo). FiscalGap no debe leer una réplica suelta ni promediar en cada
 * llamada: aquí se colapsan UNA vez a su promedio por (modulo, anio, aniobase) y se

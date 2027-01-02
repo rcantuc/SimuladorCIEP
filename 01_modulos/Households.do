@@ -3829,7 +3829,7 @@ egen `tot_integ' = count(edad), by(folioviv foliohog)
 * Deciles brutos SIMULADOR *
 * libro27 (entregable 1, decisión de Ricardo 2026-12-24): el decil se ordena con el ingreso bruto más las pensiones contributivas y la
 * Pensión del Bienestar ajustadas a cuentas nacionales (PensionNTA.ado, la regla de NTA.do §4.7). Con pensiones_en_yl = off la pensión
-* no está en ingbrutotot; Yl, Yk e ingbrutotot no cambian. Simulador.ado usa ingconpension como ingreso del «% del ingreso». *
+* no está en ingbrutotot; Yl, Yk e ingbrutotot no cambian. PerfilDeVida.ado usa ingconpension como ingreso del «% del ingreso». *
 capture drop ingconpension
 PensionNTA, anio(`anioenigh') pensiones(`Pensiones') penbienestar(`PenBienestar')
 egen double ingconpension = rsum(ingbrutotot TpubPens TpubPAM)
@@ -3939,13 +3939,11 @@ egen ImpuestosConsumoTOT = rsum(IVA IEPS ISAN Importaciones)
 egen double Yl = rsum(ing_subor ing_mixtoL)
 label var Yl "Ingreso laboral (anual)"
 
-*noisily Perfiles Yl [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso laboral")
-noisily Simulador Yl [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso laboral (anual)") reboot boot($bootstrap)
+noisily PerfilDeVida Yl [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso laboral (anual)") reboot boot($bootstrap)
 
 egen double Yk = rsum(ing_capital ing_mixtoK ing_estim_alqu `cap3b2n' gasto_anualDepreciacion)
 label var Yk "Ingresos de capital (anual)"
-*noisily Perfiles Yk [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso de capital")
-noisily Simulador Yk [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingresos de capital (anual)") reboot boot($bootstrap)
+noisily PerfilDeVida Yk [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingresos de capital (anual)") reboot boot($bootstrap)
 
 * Gates de Yl y Yk contra las celdas S.14 (1e-9 relativo) *
 tabstat Yl Yk gasto_anualDepreciacion [aw=factor], stat(sum) save
@@ -3962,27 +3960,23 @@ if "$TA_GATES_OK" != "1" {
 escalar mxn CuadYlNac = `SumYl'
 escalar mxn CuadYkNetoNac = `SumYkNeto'
 
-*noisily Perfiles ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total")
-noisily Simulador ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total") reboot boot($bootstrap)
-noisily Simulador ingconpension [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto más pensiones") reboot boot($bootstrap)
+noisily PerfilDeVida ingbrutotot [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto total") reboot boot($bootstrap)
+noisily PerfilDeVida ingconpension [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso bruto más pensiones") reboot boot($bootstrap)
 
-*noisily Perfiles gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto anual total")
-noisily Simulador gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto total (anual)") reboot boot($bootstrap)
+noisily PerfilDeVida gastoanualTOT [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Gasto total (anual)") reboot boot($bootstrap)
 
 * v8.15b (suborrow): con "off" (firmado) D.1 y D.4 de S.14 ya son netos del mundo y las variables ROW no existen *
 local rowL = 0
 local rowK = 0
 if "$suborrow" == "on" {
-	*noisily Perfiles ing_suborROW [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso laboral ROW")
-	noisily Simulador ing_suborROW [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso laboral ROW") reboot boot($bootstrap)
+	noisily PerfilDeVida ing_suborROW [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ingreso laboral ROW") reboot boot($bootstrap)
 	local rowL "ing_suborROW"
 	local rowK "ing_capitalROW"
 }
 
 g Ciclodevida = Yl + Yk + ing_remesas + `rowL' - gastoanualTOT
 label var Ciclodevida "Ciclo de vida"
-*noisily Perfiles Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida")
-noisily Simulador Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida") reboot boot($bootstrap)
+noisily PerfilDeVida Ciclodevida [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Ciclo de vida") reboot boot($bootstrap)
 
 * libro27 (entregable 4a): Ahorro se conserva (lo lee visualizations/Sankey.do) pero ya no se publica: el ahorro que se publica es el neto
 * de los hogares de la cuenta NTA (S_hh, B.8n S.14), en 01_modulos/AhorroNeto.do, que también arma la gráfica Usos *
@@ -3991,8 +3985,7 @@ g Ahorro = ingbrutotot + `rowK' + `rowL' ///
 label var Ahorro "Ahorro (anual)"
 
 label var cuotasTPF "Cuotas a la Seguridad Social"
-*noisily Perfiles cuotasTPF [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Cuotas a la Seguridad Social")
-noisily Simulador cuotasTPF [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Cuotas a la Seguridad Social") reboot boot($bootstrap)
+noisily PerfilDeVida cuotasTPF [fw=factor], aniope(`anioenigh') aniovp(`anioenigh') title("Cuotas a la Seguridad Social") reboot boot($bootstrap)
 
 if "$export" == "" {
 	local graphtitle "{bf:Entradas (recursos)}"

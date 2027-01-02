@@ -333,7 +333,7 @@ FiscalGap, anio(2024) aniomin(2010) desde(2020) discount(4)
 
 ### Archivos de configuración:
 - **`profile.do`**: Define parámetros globales y scalars base
-- **`Simulador.ado`**: Programa principal que orquesta la secuencia completa
+- **`PerfilDeVida.ado`**: Perfil por edad y proyección de cada ingreso y gasto; sus réplicas, promediadas por `PerfilesSim.do`, son lo que lee `FiscalGap`
 
 ## Notas técnicas
 

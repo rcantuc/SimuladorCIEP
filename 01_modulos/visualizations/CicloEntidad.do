@@ -2,7 +2,7 @@
 *** CICLO DE VIDA DE UNA ENTIDAD ***
 *********************************
 * CicloEntidad.do — v1.0 (2026-10-11). Datos de la gráfica "La carga fiscal por edades" del
-* sitio nacional (Simulador.ado §5.1 poblaciongini → graphpiramide → familias APORTHIV, APORTHVIIX,
+* sitio nacional (PerfilDeVida.ado §5.1 poblaciongini → graphpiramide → familias APORTHIV, APORTHVIIX,
 * APORTHX, APORTMIV, APORTMVIIX, APORTMX de output.txt), FILTRADOS a una entidad federativa.
 * Unificación, no invención: la definición es la del nacional y aquí no se rediseña.
 *
@@ -10,7 +10,7 @@
 *   run CicloEntidad.do <anioPE> "<entidad>"
 * Con el global vacío SIM.do no llega a esta línea: cero efecto en la corrida nacional.
 *
-* §3 Procedimiento — DEFINICIÓN HEREDADA (SIM.do §7.1–7.3; Simulador.ado):
+* §3 Procedimiento — DEFINICIÓN HEREDADA (SIM.do §7.1–7.3; PerfilDeVida.ado):
 *   neto   = AportacionesNetas = ImpuestosAportaciones − Transferencias, por persona, [fw=factor]
 *   aporta = ImpuestosAportaciones = ISRPM + ISRAS + ISRPF + CUOTAS + IVA + IEPSNP + IEPSP + ISAN + IMPORT
 *            (variables *_Sim; NO entran FMP_Sim ni OTROSK_Sim)
@@ -21,7 +21,7 @@
 *   unidad nacional = porcentaje del TOTAL NACIONAL de aportaciones netas: Σ de las 132 celdas
 *            = 100 (graphpiramide: POR = neto/Σneto*100; output.txt lo escribe con %8.3f, del
 *            quinquenio más alto al más bajo, un vector por sexo × grupo)
-*   valor presente: Simulador.ado divide la variable por el deflactor de anioPE respecto a anioVP
+*   valor presente: PerfilDeVida.ado divide la variable por el deflactor de anioPE respecto a anioVP
 *            ANTES de guardar aportaciones.dta (la variable ya viene en pesos de anioVP; con
 *            anioVP = anioPE el deflactor es 1). aporta y recibe se deflactan aquí con el mismo
 *            cociente para que neto = aporta − recibe se cumpla también cuando anioVP != anioPE.
@@ -63,7 +63,7 @@ local grupos "decil"
 
 quietly {
 	***********************************************************
-	*** 1 Deflactor anioVP → anioPE (como Simulador.ado §0.1) ***
+	*** 1 Deflactor anioVP → anioPE (como PerfilDeVida.ado §0.1) ***
 	PIBDeflactor, anio(`=aniovp') nographs nooutput
 	local deflator = .
 	local pibY = .
@@ -93,7 +93,7 @@ quietly {
 	else {
 		g byte sexon = sexo
 	}
-	g double w_neto = AportacionesNetas*factor						// ya en pesos de anioVP (Simulador.ado)
+	g double w_neto = AportacionesNetas*factor						// ya en pesos de anioVP (PerfilDeVida.ado)
 	g double w_ap = ImpuestosAportaciones/`deflator'*factor
 	g double w_re = Transferencias/`deflator'*factor
 
@@ -239,7 +239,7 @@ quietly {
 	file open `fh' using `"`json'"', write replace text
 	file write `fh' `"{"esquema":"ciclo-vida/v1","entidad":{"nombre":"`enombrej'","clave":"`eclave'","abrev":"`eabrev'"},"' _n
 	file write `fh' `""anio_politica":`anio',"anio_vp":`=aniovp',"paquete":"$paqueteEconomico","anio_enigh":`=anioenigh',"' _n
-	file write `fh' `""definicion":{"grafica":"La carga fiscal por edades (Simulador.ado graphpiramide; output.txt APORTHIV, APORTHVIIX, APORTHX, APORTMIV, APORTMVIIX, APORTMX)","' _n
+	file write `fh' `""definicion":{"grafica":"La carga fiscal por edades (PerfilDeVida.ado graphpiramide; output.txt APORTHIV, APORTHVIIX, APORTHX, APORTMIV, APORTMVIIX, APORTMX)","' _n
 	file write `fh' `""neto":"AportacionesNetas = ImpuestosAportaciones - Transferencias, por persona, ponderado por factor (SIM.do 7.3)","' _n
 	file write `fh' `""aporta":"ImpuestosAportaciones = ISRPM_Sim + ISRAS_Sim + ISRPF_Sim + CUOTAS_Sim + IVA_Sim + IEPSNP_Sim + IEPSP_Sim + ISAN_Sim + IMPORT_Sim (SIM.do 7.1; sin FMP ni OTROSK)","' _n
 	file write `fh' `""recibe":"Transferencias = Pensiones (con Pension_AM) + IngBasico + Educacion + Salud + OtrasInversiones (SIM.do 7.2; sin OtrosGastos ni Energia)","' _n
@@ -247,7 +247,7 @@ quietly {
 	file write `fh' `""unidad_nacional":"pct_nac = % del total nacional de aportaciones netas; la suma de las 32 entidades celda a celda reproduce APORT* del output.txt (alli con %8.3f, del quinquenio mas alto al mas bajo)","' _n
 	file write `fh' `""unidad_entidad":"pct = % del total de aportaciones netas de la entidad (suma de celdas = 100); pesos = pesos de anio_vp","' _n
 	file write `fh' `""orden_nacional":"descendente (105-109 ... 0-4); aqui ascendente","' _n
-	file write `fh' `""deflactor":`=trim(string(`deflator', "`fd'"))',"nota_deflactor":"AportacionesNetas ya viene dividida por este deflactor en aportaciones.dta (Simulador.ado); aporta y recibe se dividen aqui"},"' _n
+	file write `fh' `""deflactor":`=trim(string(`deflator', "`fd'"))',"nota_deflactor":"AportacionesNetas ya viene dividida por este deflactor en aportaciones.dta (PerfilDeVida.ado); aporta y recibe se dividen aqui"},"' _n
 	file write `fh' `""parametros":{"entidad_ciclo_grupos":"`grupos'","sello_n":`sello_n',"sello_top1":`sello_top1',"regla_sello":"por celda quinquenio x sexo: n (personas de la muestra de la entidad) < sello_n, o una sola persona aporta mas de sello_top1 % del aporta o del recibe de la celda (regla P5 de SankeySF.do)"},"' _n
 	file write `fh' `""grupos":{"titulo":"`grptit'","etiquetas":["'
 	forvalues g = 1/`ngrp' {
@@ -298,7 +298,7 @@ quietly {
 		}
 	}
 	file write `fh' `"],"' _n
-	file write `fh' `""procedencia":{"modulo":"01_modulos/visualizations/CicloEntidad.do v1.0","base":"users/$id/aportaciones.dta (la misma del nacional)","generado_el":"`fecha' `hora'","stata":"`c(stata_version)' `c(edition_real)'","definicion_de":"Simulador.ado graphpiramide (nacional); filtro substr(folioviv,1,2) == clave INEGI, como SankeySF.do (PR #20)"}}"' _n
+	file write `fh' `""procedencia":{"modulo":"01_modulos/visualizations/CicloEntidad.do v1.0","base":"users/$id/aportaciones.dta (la misma del nacional)","generado_el":"`fecha' `hora'","stata":"`c(stata_version)' `c(edition_real)'","definicion_de":"PerfilDeVida.ado graphpiramide (nacional); filtro substr(folioviv,1,2) == clave INEGI, como SankeySF.do (PR #20)"}}"' _n
 	file close `fh'
 }
 

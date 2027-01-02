@@ -13,7 +13,7 @@
 #        [--reporte] [--igual-a <prueba-deciles.csv>] [--stata <ruta stata-se>]
 #   --reporte   solo imprime los valores (con altimir_tope ≠ off las tablas no aplican); exit 0 si el .do terminó.
 #   --igual-a   además exige que los pesos por hogar de AlConsumo, Educacion, Transferencias, ImpuestosAportaciones y AportacionesNetas
-#               y los dis*/inc* de las diez variables sean iguales (1e-9 relativo) a los de otro CSV (el Simulador.ado anterior al
+#               y los dis*/inc* de las diez variables sean iguales (1e-9 relativo) a los de otro CSV (el comando anterior al
 #               entregable 2) y cuenta cuántos no son byte-idénticos (las dos versiones de Mata difieren en el redondeo, ~1e-14).
 # Exit 0 = VERDE; 1 = ROJO; 2 = no evaluable (faltan archivos o Stata no terminó).
 set -uo pipefail
@@ -40,7 +40,7 @@ done
 CSV="$EVID/prueba-deciles.csv"
 {
     printf 'capture set processors 1\nset linesize 200\nset type double\nsysdir set SITE "%s/"\nadopath ++SITE\nadopath ++ "%s/00_comandos"\n' "$ROOT" "$ROOT"
-    [[ -n "$ADO" ]] && printf 'adopath ++ "%s"\t// --ado: va delante de 00_comandos para que su Simulador.ado mande\n' "$ADO"
+    [[ -n "$ADO" ]] && printf 'adopath ++ "%s"\t// --ado: va delante de 00_comandos para que su PerfilDeVida.ado mande\n' "$ADO"
     printf 'cd "%s"\nglobal SIMROOT "%s"\nglobal PD_BASE "%s"\nglobal PD_CSV "%s"\nrun "%s/05_scripts/pruebas/prueba-deciles.do"\n' "$ROOT" "$ROOT" "$BASE" "$CSV" "$ROOT"
 } > "$EVID/prueba-deciles-wrap.do"
 ( cd "$EVID" && "$STATA" -b do "$EVID/prueba-deciles-wrap.do" < /dev/null )

@@ -8,7 +8,7 @@
 **   pensiones ni resta impuestos. Households.do conserva la variable Ahorro (la lee visualizations/Sankey.do) pero ya no la publica.
 ** §2 Entradas: users/<id>/NTA/nta-persona.dta (NTA.do §6: S_hh, decil, sexo, edad, factor) y master/<anioenigh>/households.dta (escol,
 **   rural, ingconpension: el ingreso del «% del ingreso», Households.do §12).
-** §3 Procedimiento: AhorroNeto = S_hh; Simulador AhorroNeto (deciles de households.dta, reparto puntual por sexo y grupos de deciles).
+** §3 Procedimiento: AhorroNeto = S_hh; PerfilDeVida AhorroNeto (deciles de households.dta, reparto puntual por sexo y grupos de deciles).
 ** §6 Salidas: escalares AhorroNeto* (con textbook: statalatex_nta.tex, macros \AhorroNeto…nta) y la gráfica Usos (gasto anual y ahorro neto
 **   por decil: $export/Usos.png o users/<id>/graphs/Usos.png).
 ** Uso: run 01_modulos/AhorroNeto.do [<anioenigh>]   (default: el escalar anioenigh, si no 2024). SIM.do §3.2c lo llama tras NTA.do.
@@ -25,7 +25,7 @@ if "$nographs" == "" {
 	capture graph describe gastoanual_dec
 	if _rc != 0 {
 		use "${SIMROOT}/master/`anio'/households.dta", clear
-		noisily Simulador gastoanualTOT [fw=factor], aniope(`anio') aniovp(`anio') title("Gasto total (anual)") reboot boot($bootstrap)
+		noisily PerfilDeVida gastoanualTOT [fw=factor], aniope(`anio') aniovp(`anio') title("Gasto total (anual)") reboot boot($bootstrap)
 	}
 }
 
@@ -46,7 +46,7 @@ quietly g double `ahorropond' = AhorroNeto*factor
 summarize `ahorropond', meanonly
 local pctuno = strtrim(string(r(max)/r(sum)*100, "%5.1f"))
 drop `ahorropond'
-noisily Simulador AhorroNeto [fw=factor], aniope(`anio') aniovp(`anio') title("Ahorro neto") reboot boot($bootstrap)
+noisily PerfilDeVida AhorroNeto [fw=factor], aniope(`anio') aniovp(`anio') title("Ahorro neto") reboot boot($bootstrap)
 noisily _log aviso, tipo(Nota) texto("El ahorro por decil, sexo y edad depende de muy pocos registros de la encuesta.")
 noisily _log aviso, tipo(Nota) texto("Uno solo explica `pctuno' % del ahorro de los hogares. El total no depende de él.") ref("NTA.do §5.1")
 

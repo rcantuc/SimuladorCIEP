@@ -5,7 +5,7 @@
 # contiene una continuación de Stata («> » al inicio: una línea que no cupo en linesize y se partió). Cuenta también las
 # líneas vacías consecutivas (> 2) como aviso, no como falla.
 #
-# Exentas, declaradas: las líneas del contrato output.txt que Simulador.ado, FiscalGap.ado y output.do imprimen con
+# Exentas, declaradas: las líneas del contrato output.txt que PerfilDeVida.ado, FiscalGap.ado y output.do imprimen con
 # `log on output` (47 llaves: `LLAVE: [ … ]`, p. ej. INCD, APORTHIV, GASTOS, PROYLABOR) y sus continuaciones «> » (GASTOS y
 # GASTOSPC rebasan los 255 de linesize). Su forma la fija cargaDefault.php (unión de continuaciones) y compuerta-numeros.sh las
 # vigila byte a byte: no son parte del log legible. Nada más queda exento.

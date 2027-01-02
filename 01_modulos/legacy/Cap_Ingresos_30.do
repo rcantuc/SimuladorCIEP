@@ -230,7 +230,7 @@ egen AlConsumo = rsum(IVA_Sim IEPSNP_Sim IEPSP_Sim ISAN_Sim IMPORT_Sim)
 label var AlConsumo "Impuestos al consumo"
 
 foreach k of varlist AlTrabajo AlCapital AlConsumo {
-	noisily Simulador `k' [fw=factor], aniovp(`=aniovp') aniope(`=anioPE') $nographs reboot
+	noisily PerfilDeVida `k' [fw=factor], aniovp(`=aniovp') aniope(`=anioPE') $nographs reboot
 }
 
 

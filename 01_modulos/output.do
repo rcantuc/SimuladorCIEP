@@ -4,7 +4,7 @@
 *   flujo canónico SIM.do (gate prueba-web-batch.sh), así que lo que output.do imprime lo tienen que producir los dos flujos y lo invariante al
 *   usuario se escribe como producto de master/ (master/<anioenigh>/cuadratura.do) que Web.Stata.do carga.
 * §2 Entradas (procedencia: runbook §12 inventario; comentario de este archivo l. 38–40): los escalares y globals vivos al final de la corrida (SIM.do §2
-*   CRECPIB/CRECDEF/DEUDA0, LIF, PEF, FiscalGap, Simulador, TasasEfectivas) y master/<anioenigh>/cuadratura.do (los diez Cuad*/Cuad*PIB de Households.do §9.1).
+*   CRECPIB/CRECDEF/DEUDA0, LIF, PEF, FiscalGap, PerfilDeVida, TasasEfectivas) y master/<anioenigh>/cuadratura.do (los diez Cuad*/Cuad*PIB de Households.do §9.1).
 * §6 Salidas (procedencia: CUAD-0 §6 fila «users/<id>/output.txt»; runbook §14.1 lección 7; 05_scripts/pruebas/compuerta-numeros.sh header):
 *   | Archivo / JSON / figura | Qué contiene | Quién lo consume | Check de CI que lo protege |
 *   | users/<id>/output.txt (INCD*, APORT*, PROY*, INGRESOS*, GASTOS*, PIBY, CRECPIB*, CRECDEF*, DEUDA*, CUADRATURA, …: 47 llaves) | default del sitio: lo que cargaDefault.php devuelve y Web.Stata.do reproduce | sitio (cargaDefault.php, checkStataStatus.php); sidecar datos-<v>.zip | compuerta-numeros.sh byte a byte contra fixtures/output-default.txt (sesión); prueba-web-batch.sh N/N llaves web = batch; sitio-transitorios lo usa como Stata falso |

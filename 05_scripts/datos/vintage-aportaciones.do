@@ -12,7 +12,7 @@
 *   construyen si faltan y se reutilizan); §4 LIF y TasasEfectivas SIN los escalares <X>PIB de SIM.do §4.1 (TasasEfectivas
 *   toma lo observado en LIF <t> y lo declara); §5 PEF y GastoPC SIN los escalares de SIM.do §5.1 (GastoPC toma el PEF <t>;
 *   sin cache: no se corre Precache); §7 el ciclo de vida exacto de SIM.do (AlTrabajo, AlCapital, AlConsumo,
-*   ImpuestosAportaciones, Transferencias, AportacionesNetas; Simulador ... if != 0, bootstrap(1)) → aportaciones.dta.
+*   ImpuestosAportaciones, Transferencias, AportacionesNetas; PerfilDeVida ... if != 0, bootstrap(1)) → aportaciones.dta.
 *   Salud y Pensiones: sin los escalares de SIM.do §5.1, GastoPC las lee del PEF del año. Hasta el 27-dic-2026 quedaban en cero (pedía los
 *   ramos con minúsculas y PEF no las devolvía); la compuerta del final se detiene si alguna suma cero e imprime las tres sumas.
 *   salud_reparto (28-dic-2026, decisión de Ricardo): la banda usa el mismo reparto de salud que el punto. El valor se lee de la línea
@@ -164,7 +164,7 @@ label var OtrosGastos "Otros gastos"
 label var Transferencias "Transferencias públicas"
 label var AportacionesNetas "Ciclo de vida de las aportaciones netas"
 foreach k of varlist AportacionesNetas {
-	noisily Simulador `k' if `k' != 0 [fw=factor], aniovp(`=aniovp') aniope(`=anioPE') $nographs reboot title("") bootstrap(1)
+	noisily PerfilDeVida `k' if `k' != 0 [fw=factor], aniovp(`=aniovp') aniope(`=anioPE') $nographs reboot title("") bootstrap(1)
 }
 
 * El ingreso que ordena los quintiles estatales de la banda (SankeySF.do): ingconpension de Households.do §12, el de los deciles nacionales *
