@@ -36,7 +36,19 @@ g double AhorroNeto = S_hh
 label var AhorroNeto "Ahorro neto de los hogares"
 merge 1:1 (folioviv foliohog numren) using "${SIMROOT}/master/`anio'/households.dta", ///
 	keepus(escol rural ingconpension) keep(master match) nogen nolabel
+* Reserva del ahorro por decil, sexo y edad.
+*   Qué hace: mide qué parte del ahorro de los hogares viene del registro más alto de la encuesta (ahorro × factor) y lo dice junto al cuadro.
+*   Por qué: el total está anclado a cuentas nacionales; su reparto depende de muy pocos registros. Con altimir_elasticidad = 1.75 depende más.
+*   Cuándo cambió y quién lo aprobó: 1-ene-2027; la pidió Ricardo Cantú.
+*   Dónde se usa: solo el aviso. Es la misma medida que MetHAhorroPctRegistro de NTA.do §5.1. *
+tempvar ahorropond
+quietly g double `ahorropond' = AhorroNeto*factor
+summarize `ahorropond', meanonly
+local pctuno = strtrim(string(r(max)/r(sum)*100, "%5.1f"))
+drop `ahorropond'
 noisily Simulador AhorroNeto [fw=factor], aniope(`anio') aniovp(`anio') title("Ahorro neto") reboot boot($bootstrap)
+noisily _log aviso, tipo(Nota) texto("El ahorro por decil, sexo y edad depende de muy pocos registros de la encuesta.")
+noisily _log aviso, tipo(Nota) texto("Uno solo explica `pctuno' % del ahorro de los hogares. El total no depende de él.") ref("NTA.do §5.1")
 
 ** 3 Salidas **
 if "$textbook" == "textbook" {

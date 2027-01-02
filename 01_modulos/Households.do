@@ -15,7 +15,7 @@
 **** Parametros de Cuadratura (v8.15b, 2026-10-31; CUAD-0 §4 y §4.0, la firma). Globals que SIM.do §0.8 declara y este
 **** archivo lee en §0.0; sueltos, el default es el valor FIRMADO. Cada valor es un FLAG declarado (tambien en users/$id/NTA/nta-identidad.txt):
 ****   (SIM.do §0.8, resumen de alternativas) pensiones_en_yl off | on (v8.14.0); ing_mixto_depurado transf_negocios | off (cap5-cap9 dentro,
-****   v8.14.0); rentas_celda b2n (CUAD-3: SNA §24.55, del Castillo cuadro 69) | b3n (v8.15b-v8.17.1); ing_mixto_ancla b3n_d422 | b3n; altimir_elasticidad 1.45 | 1 (uniforme, v8.17.1) | 1.75 (del Castillo); alq_en_capital off
+****   v8.14.0); rentas_celda b2n (CUAD-3: SNA §24.55, del Castillo cuadro 69) | b3n (v8.15b-v8.17.1); ing_mixto_ancla b3n_d422 | b3n; altimir_elasticidad 1.75 (del Castillo) | 1.45 (v8.17.2-v8.21) | 1 (uniforme, v8.17.1); alq_en_capital off
 ****   (único valor); d4_relativo proxy_propiedad (SELLO ROJO) | enigh (cap6 + cap8); yk_ancla b2n_b3n_d4 | actual (ExNOpSoc residuo BIE +
 ****   impuestos − OyE); cap4 fuera (enajenaciones con factor 1, fuera de Yl/Yk, siguen en ing_bruto_tax) | dentro; suborrow off (D.1 S.14 ya
 ****   incluye el exterior) | on (v8.14.0); cuotas_d614 neto | actual; oye_en_hub off («Empresas públicas → Gobierno» en los Sankeys) | on.
@@ -45,18 +45,29 @@
 ****                                  se compara con B.3b + D.422 retiros de ingresos de cuasisociedades) — la ancla de ing_mixto es B.3n (f.70) + D.422 S.14
 ****                                  (f.99 R/P, dentro de D.42) y D.422 sale de la celda D.4 de ing_capital: YL sube 2/3 D.422 y YA baja lo mismo; el total
 ****                                  YL + YA = B.5n S.14 − D.442 no cambia. Alternativa b3n (v8.15b-v8.17.1). Sello amarillo: la ENIGH no identifica cuasisociedades.
-****   altimir_elasticidad = 1.45     «brecha ENIGH–SCN repartida ∝ Y^ε dentro de la celda» (CUAD-3 §4.0, decision 3; del Castillo 2023 p. 238, ecs. 3-4) —
+****   altimir_elasticidad = 1.75     «brecha ENIGH–SCN repartida ∝ Y^ε dentro de la celda» (CUAD-3 §4.0, decision 3; del Castillo 2023 p. 238, ecs. 3-4) —
 ****                                  en D.1 y en B.3n (+ D.422) cada persona recibe brecha × Y_i^ε / Σ_j w_j Y_j^ε: g_i = 1 + brecha × Y_i^(ε−1) / Σ w Y^ε;
 ****                                  con ε = 1 es Altimir uniforme (g_i = ancla / Σ, byte-identico a v8.17.1). No aplica a B.2n, D.4 (d4_relativo entre
-****                                  declarantes) ni ROWTrans. Numerico en [1, 3]; firmado 1.45 = ε* (minimo del estadistico L1 contra el ITAN 4T 2024, CUAD-3 §4.3; 1.75 es el
-****                                  valor de del Castillo). Las chars TaltimirSal/TaltimirSelf siguen siendo ancla / Σ (factor medio); NTA.do las usa solo
-****                                  en las alternativas pensiones_en_yl = on e ing_mixto_depurado = off, que con ε ≠ 1 son aproximadas (FLAG).
+****                                  declarantes) ni ROWTrans. Numerico en [1, 3]. Las chars TaltimirSal/TaltimirSelf siguen siendo ancla / Σ (factor medio);
+****                                  NTA.do las usa solo en las alternativas pensiones_en_yl = on e ing_mixto_depurado = off, que con ε ≠ 1 son aproximadas
+****                                  (FLAG).
+****                                  Por qué 1.75 (decisión de Ricardo Cantú, 1-ene-2027; antes 1.45): es la elasticidad que publicó del Castillo (2023, p. 238).
+****                                  Acerca el reparto del ISR de personas físicas, por rango de ingreso, al de Hacienda (ITAN 4T 2024): la distancia, estadístico
+****                                  L1 de CUAD-3 §4.3, baja de 52.5 a 29.1 puntos, y la mejora se sostiene sin los registros más altos de la encuesta. Con 1.95
+****                                  no se sostiene: sin el registro más alto queda más lejos que 1.75. Hacienda es la comprobación, no de donde sale el número.
+****                                  Qué es distinto de del Castillo: la fórmula es la suya; el tope, altimir_tope, es del CIEP y él no lo usa. Sin tope, 1.75 se
+****                                  aleja de Hacienda. Él propone el número, lo compara con sueldos de mercado y lo considera algo conservador; no lo estima.
+****                                  Cita: del Castillo Negrete, M. (2023), «La distribución del ingreso y la riqueza: nuevas aproximaciones conceptuales y
+****                                  metodológicas», Documentos de Proyectos (LC/TS.2023/44-LC/MEX/TS.2023/8), CEPAL, Ciudad de México.
+****                                  https://hdl.handle.net/11362/48821. Páginas impresas: 232 (celdas), 237 a 239 (ajuste; fórmulas 3 y 4 en la 238). En el visor
+****                                  del PDF van dos adelante.
 ****   altimir_tope = 0.999           «tope del factor de subreporte en el percentil 99.9» (decisión de Ricardo, 24-dic-2026; CUAD-3 §4.0, nota) — con
 ****                                  ε ≠ 1, Y_cap = percentil 99.9 de Y (ponderado con factor, personas con Y > 0 de la celda) y g_i = 1 + brecha ×
 ****                                  min(Y_i, Y_cap)^(ε−1) / Σ_j w_j Y_j min(Y_j, Y_cap)^(ε−1): nadie recibe un factor mayor que T = g(Y_cap), la celda cierra
 ****                                  igual al ancla y el reparto entre los demás sigue la misma regla. Alternativas 0.99 y off (sin tope, v8.17.2-v8.19.4,
 ****                                  byte-idéntico). Motivo: con ε = 1.45 un registro de la ENIGH 2024 con ingresos muy altos llegaba a 1,679 millones.
-****                                  Con el tope puesto ε se queda en 1.45 (decisión de Ricardo, 25-dic-2026; CUAD-3 §4.0, nota; §4.3 es sin tope).
+****                                  El tope no cambia con ε = 1.75 (decisión de Ricardo Cantú, 1-ene-2027, que reemplaza la del 25-dic-2026). Hace que este ajuste
+****                                  sea menos progresivo que el de del Castillo en la punta: arriba del percentil 99.9 todos reciben el mismo factor.
 ****   yk_ancla = b2n_b3n_d4          «Yk = B.2n + 1/3 B.3n + D.4 neto de S.14» — Yk = ing_capital + ing_mixtoK + ing_estim_alqu (+ cap3 con b2n) +
 ****                                  depreciacion (CapFij BIE ∝ ing_capital). Gate: Σ Yk − CCF = YAHogS14 (− D.442) a 1e-9. Alternativa actual (v8.14.0).
 ****   cap4 = fuera                   «enajenaciones fuera de la cuenta corriente» — ing_t4_cap4 con factor 1, fuera de Yl/Yk; sigue en ing_bruto_tax.
@@ -99,7 +110,7 @@
 ****                                  (hasta v8.15.3 formal_asalariados se calculaba y no se usaba). probabilistica (λ·p·obligacion) no esta implementada.
 ****   ancla_formales = imss          «N formales = cotizantes IMSS + ISSSTE al 31-dic del año de la ENIGH» (25,500,447 en 2024) — el corte toma a los N de
 ****                                  mayor p. N se lee de 05_scripts/formales-por-anio.csv (libro27, 25-dic-2026; hasta v8.19.4 el de 2024 se usaba en toda
-****                                  encuesta); un año sin dato usa lif con FLAG. Solo con la ENIGH 2024, donde se calibro ε, el residuo se interpreta: el residuo
+****                                  encuesta); un año sin dato usa lif con FLAG. Solo con la ENIGH 2024, donde se comprobo ε contra Hacienda, el residuo se interpreta: el residuo
 ****                                  Σ obligacion(formales) − LIF (escalar ISRASSubreporte) es, desde CUAD-3 §4 (8.17.2), la EVASION IDENTIFICABLE si sale ≥ 0
 ****                                  (FLAG 27 cerrado; entra al cuadro de cuatro componentes de CUAD-1 §4 bis) y, si sigue < 0 con el ε firmado, se declara como
 ****                                  subreporte residual con SELLO ROJO. TasasEfectivas/PerfilesSim reparten la LIF ∝ ISR_asalariados de los formales. Alternativa lif.
@@ -280,8 +291,9 @@ foreach p of local cuad_params {
 	local cuad_linea "`cuad_linea' `nombre'=${`nombre'}"
 	if "${`nombre'}" != "`firmado'" local cuad_flag = 1
 }
-* 8.17.2 (CUAD-3 §4.0, decision 3): altimir_elasticidad es numerico, ε ∈ [1, 3]; firmado 1.45 (ε* calibrado contra el ITAN 4T 2024, CUAD-3 §4.3; 1.75 = del Castillo 2023, p. 238); 1 = Altimir uniforme (v8.17.1) *
-local cuad3_eps_firmado = 1.45
+* 8.17.2 (CUAD-3 §4.0, decision 3): altimir_elasticidad es numerico, ε ∈ [1, 3]; firmado 1.75, la que publicó del Castillo (2023, p. 238). Decisión de
+* Ricardo Cantú, 1-ene-2027; antes 1.45. Por qué: encabezado §4. 1 = Altimir uniforme (v8.17.1) *
+local cuad3_eps_firmado = 1.75
 if "$altimir_elasticidad" == "" global altimir_elasticidad "`cuad3_eps_firmado'"
 capture confirm number $altimir_elasticidad
 if _rc != 0 {
@@ -3064,7 +3076,8 @@ if "`altimir'" == "yes" {
 	else noisily _log cuadro fila "B.2n" "Excedente neto de operación" "1" "`ExNOpHogS14'" "`alqmotor'" "`=`ExNOpHogS14' - `alqmotor''" "TaltimirAlqu" "TaltimirAlqu" "TaltimirAlqu" "TaltimirAlqu"
 	noisily _log cuadro fila "D.4" "Renta de la propiedad" "1" "`MacroCap'" "`ALTIMIR0'[1,6]" "`=`MacroCap' - `ALTIMIR0'[1,6]'" "TaltimirCap" "TaltimirCap" "TaltimirCap" "TaltimirCap", nota("D.4 neto − D.442 − D.422 (b3n_d422): Distribucion ∝ ing_d4_rel entre declarantes, sin ε (sello rojo)")
 	noisily _log cuadro nota "g_i = 1 + brecha × Y_i^(ε−1) / Σ_j w_j Y_j^ε (del Castillo 2023, p. 238); con ε = 1, g_i = ancla / Σ ENIGH (Altimir uniforme, v8.17.1)"
-	noisily _log cuadro nota "altimir_elasticidad = $altimir_elasticidad (firmado 1.45 = ε* calibrado contra el ITAN, CUAD-3 §4.3); B.2n, D.4 y ROWTrans sin ε"
+	noisily _log cuadro nota "altimir_elasticidad = $altimir_elasticidad (firmado `cuad3_eps_firmado', la que publicó del Castillo 2023, p. 238; Hacienda la comprueba, no la fija); B.2n, D.4 y ROWTrans sin ε"
+	noisily _log cuadro nota "La fórmula es la de del Castillo; el tope es del CIEP y él no lo usa"
 	if "$altimir_tope" != "off" & `eps' != 1 {
 		foreach c in Sal Self {
 			if "`T`c''" == "" continue
@@ -3077,8 +3090,9 @@ if "`altimir'" == "yes" {
 	* Cifras del texto para personas (02_documentacion/1_como-calcula/1_hogares.md; decisión de Ricardo, 28-dic-2026: ninguna cifra publicada se escribe a
 	* mano). Nombres MetH*; NTA.do §9 los escribe con scalarjson en master/<anioenigh>/metodo-hogares.json y 05_scripts/publicar/cifras-metodo.py llena
 	* el texto. Solo registran lo que este bloque ya calculó: no cambian ninguna variable. TaltimirSal y TaltimirSelf no se registran (el libro los
-	* exporta as-is; el texto los lee de nta-grupoedad.json). Constantes: 1 es el reparto parejo (la rama ε = 1 de arriba) y 1.75 es la orilla de la
-	* malla que se probó con el tope puesto (CUAD-3 §4.0, nota del 25-dic-2026): esa comparación no se mide en esta corrida. *
+	* exporta as-is; el texto los lee de nta-grupoedad.json). Constantes: 1 es el reparto parejo (la rama ε = 1 de arriba) y 1.75 es la
+	* elasticidad que publicó del Castillo (2023, p. 238): el texto la cita como suya aunque la del modelo, CUAD3Elasticidad, cambie. El nombre
+	* MetHProgresividadMasCercana es de cuando era la que más se acercaba a Hacienda entre las probadas; lo lee cifras-metodo.py. 1-ene-2027. *
 	escalar mxn MetHEnighSalarios = `ALTIMIR0'[1,1]
 	escalar mxn MetHScnSalarios = `D1Hog'
 	escalar mxn MetHEnighNegocios = `ALTIMIR0'[1,2]
@@ -3342,8 +3356,8 @@ escalar mxn MetHIsrAsalariadosFaltante = `ISRSalarios' - `oblig_formales'	// tex
 escalar pct ISRASSubreportePct = (`oblig_formales'/`ISRSalarios' - 1)*100
 * 8.17.2 (CUAD-3 §4; FLAG 27 reescrito): con el ε firmado el residuo Σ obligacion(formales) − LIF es la EVASION IDENTIFICABLE si sale ≥ 0 (entra al
 * cuadro de cuatro componentes de CUAD-1 §4 bis); si sigue < 0 se declara como subreporte residual con sello rojo. Solo se lee asi con la ENIGH 2024,
-* donde se calibro ε (libro27): en las demas encuestas el residuo queda sin interpretar y ISRASEvasion no se define. *
-local lee_residuo = cond(`anioenigh' != 2024, "residuo sin interpretar, porque ε se calibró con la ENIGH 2024", ///
+* donde se comprobo ε contra Hacienda (libro27): en las demas encuestas el residuo queda sin interpretar y ISRASEvasion no se define. *
+local lee_residuo = cond(`anioenigh' != 2024, "residuo sin interpretar, porque ε se comprobó con la ENIGH 2024", ///
 	cond(`oblig_formales' >= `ISRSalarios', "evasión identificable (FLAG 27 cerrado, CUAD-3 §4)", "subreporte residual con ε = $altimir_elasticidad, sello rojo (FLAG 27, CUAD-3 §4)"))
 if `anioenigh' == 2024 escalar mxn ISRASEvasion = max(`oblig_formales' - `ISRSalarios', 0)
 if "`ancla_f'" == "imss" {

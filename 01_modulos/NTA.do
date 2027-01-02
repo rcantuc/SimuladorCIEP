@@ -188,8 +188,9 @@ local cuad_firma "`cuad_firma' consumo_ancla p3_s14 consumo_precios comprador cu
 local cuad_firma "`cuad_firma' hub inbd retenido_a_personas on deficit_a_personas per_capita isflsh_regla sector circuito_d442 neto vintage_nodo si bruto_neto neto financiamiento un_nodo_4 discrepancia_gasto fuera inter_hogar balance"
 * 8.17.2 (CUAD-3 §4.0): rentas efectivas en B.2n (rentas_celda b2n), celda de negocios B.3n + D.422 (ing_mixto_ancla) y la brecha ENIGH-SCN repartida ∝ Y^ε
 * (altimir_elasticidad; 1 = Altimir uniforme). Con ε ≠ 1 los chars TaltimirSal/TaltimirSelf son factores MEDIOS: las reconstrucciones de §3-§4 que los usan
-* (pensiones_en_yl = on, ing_mixto_depurado = off: alternativas, 0 con la firma) son aproximadas y lo declaran (FLAG). *
-local cuad_firma "`cuad_firma' ing_mixto_ancla b3n_d422 altimir_elasticidad 1.45"
+* (pensiones_en_yl = on, ing_mixto_depurado = off: alternativas, 0 con la firma) son aproximadas y lo declaran (FLAG). La elasticidad firmada es 1.75 desde
+* el 1-ene-2027, decisión de Ricardo Cantú; antes 1.45 (Households.do, encabezado §4). *
+local cuad_firma "`cuad_firma' ing_mixto_ancla b3n_d422 altimir_elasticidad 1.75"
 local adulto = 18
 local tol = 1e-9
 capture mkdir "${SIMROOT}/users/$id"
@@ -1182,6 +1183,39 @@ if "$TA_GATES_OK" != "1" {
 noisily _log linea "ConGob partido (bn): individual D.63 Σ `=strtrim(string(`TOT'[1,13]/1e9, "%14.3fc"))' vs TransfEspecie `=strtrim(string(`TransfEspecie'/1e9, "%14.3fc"))' (reldif `=strtrim(string(reldif(`TOT'[1,13], `TransfEspecie'), "%9.2e"))')"
 noisily _log linea "ConGob partido (bn): colectivo ConGob − D.63 Σ `=strtrim(string(`TOT'[1,14]/1e9, "%14.3fc"))'; Σ Cpub `=strtrim(string(`TOT'[1,4]/1e9, "%14.3fc"))'"
 
+* 5.1 Concentración del ahorro neto de los hogares en pocos registros (de 01_modulos/ColaPareto.do §3.3, rama noche/cola-pareto: solo la medición).
+* «Más alto» = ahorro por persona × factor (CUAD-3 §4.0, nota del 25-dic-2026). No ordena la base: busca el máximo MetHAhorroRegistros veces.
+*   Por qué está aquí y no en §9: la leen la nota 10 de nta-identidad.txt (§6.1), AhorroNeto.do y el texto para personas (§9.2). Cambió de lugar el
+*   1-ene-2027, con la nota que pidió Ricardo Cantú; el cálculo es el mismo. *
+quietly {
+	tempvar methS methLibre
+	tempname methMax methTot methAcum methUno
+	local methN = 10
+	g double `methS' = S_hh*factor
+	g byte `methLibre' = `methS' < .
+	summarize `methS', meanonly
+	scalar `methTot' = r(sum)
+	scalar `methAcum' = 0
+	scalar `methUno' = .
+	local faltan = `methN'
+	while `faltan' > 0 {
+		summarize `methS' if `methLibre', meanonly
+		if r(N) == 0 continue, break
+		scalar `methMax' = r(max)
+		if scalar(`methUno') >= . scalar `methUno' = scalar(`methMax')
+		count if `methLibre' & `methS' == scalar(`methMax')
+		local k = min(r(N), `faltan')
+		scalar `methAcum' = scalar(`methAcum') + `k'*scalar(`methMax')
+		replace `methLibre' = 0 if `methS' == scalar(`methMax')
+		local faltan = `faltan' - `k'
+	}
+	drop `methS' `methLibre'
+}
+escalar pct MetHAhorroPctRegistro = scalar(`methUno')/scalar(`methTot')*100
+escalar pct MetHAhorroPctRegistros = scalar(`methAcum')/scalar(`methTot')*100
+escalar custom(%4.0f) MetHAhorroRegistros = `methN'
+scalar drop `methMax' `methTot' `methAcum' `methUno'
+
 
 
 **********************************
@@ -1268,7 +1302,7 @@ tempname fh
 file open `fh' using `"`dirnta'/nta-identidad.txt"', write replace text
 file write `fh' "NTA `anio' — cuenta de Transferencias Nacionales por individuo: identidad, anclas S.14 y descomposición de la brecha de S (miles de millones de MXN corrientes de `anio'; sumas [fw=factor])" _n
 file write `fh' "`raya'" _n
-file write `fh' "Cuadro 1. Σ S micro (residual de los hogares, sin ajuste) por grupo de edad vs B.8n S.14, y el ahorro de las personas con lo atribuido de los otros sectores vs B.8n S.1^1^2" _n
+file write `fh' "Cuadro 1. Σ S micro (residual de los hogares, sin ajuste) por grupo de edad vs B.8n S.14, y el ahorro de las personas con lo atribuido de los otros sectores vs B.8n S.1^1^2^10" _n
 file write `fh' "`raya'" _n
 file write `fh' %-12s ("Grupo") %9s ("Pob (M)") %11s ("S sin aj.") %11s ("S hogar") %11s ("Ajuste") %11s ("S retenido") %11s ("S déficit") %11s ("S ISFLSH") %11s ("S persona") %11s ("déf∝τ⁻") _n
 forvalues g = 1/5 {
@@ -1287,11 +1321,13 @@ forvalues d = 1/10 {
 }
 file write `fh' "." _n
 file write `fh' "Nota 3: parámetros de Households (CUAD-0 firma 2026-10-31 y CUAD-1 firma 2026-11-07; FLAG si difieren del firmado):$cuad_params." _n
-file write `fh' "Nota 4: parámetros de NTA: nta_anclaS = $nta_anclaS, nta_YA = $nta_YA, nta_cuotas = $nta_cuotas, nta_d8 = $nta_d8, nta_anclaTau = $nta_anclaTau, nta_alqu = $nta_alqu, nta_tauCash = $nta_tauCash, nta_otorgado = $nta_otorgado, nta_mixto = $nta_mixto." _n _n
+file write `fh' "Nota 4: parámetros de NTA: nta_anclaS = $nta_anclaS, nta_YA = $nta_YA, nta_cuotas = $nta_cuotas, nta_d8 = $nta_d8, nta_anclaTau = $nta_anclaTau, nta_alqu = $nta_alqu, nta_tauCash = $nta_tauCash, nta_otorgado = $nta_otorgado, nta_mixto = $nta_mixto." _n
+* Nota 10: reserva sobre el ahorro por edad y por sexo. La cifra la mide §5.1 en cada corrida. 1-ene-2027; la pidió Ricardo Cantú. *
+file write `fh' "Nota 10: el ahorro por edad y por sexo, en este cuadro y en los cuadros 2a y 4, depende de muy pocos registros. Uno solo explica `=strtrim(string(scalar(MetHAhorroPctRegistro), "%5.1f"))' % del ahorro de los hogares, y los `=scalar(MetHAhorroRegistros)' más altos, `=strtrim(string(scalar(MetHAhorroPctRegistros), "%5.1f"))' %. El total no depende de ellos: está anclado a B.8n S.14." _n _n
 file write `fh' "`raya'" _n
 * log legible (2026-11-09): el cuadro 2 se parte en 2a (consumo e ingreso), 2b (τ⁻) y 2c (τ⁺, transferencias privadas, intra y R) para
 * caber en 110 columnas; mismos escalares, mismos formatos, misma precisión. *
-file write `fh' "Cuadro 2a. Identidad por grupo de edad sin ancla, consumo e ingreso: C − YL − ImpProd − (τ⁺ − τ⁻) − (YA − YA_ajuste − S sin ancla) − intra = R^5^6" _n
+file write `fh' "Cuadro 2a. Identidad por grupo de edad sin ancla, consumo e ingreso: C − YL − ImpProd − (τ⁺ − τ⁻) − (YA − YA_ajuste − S sin ancla) − intra = R^5^6^10" _n
 file write `fh' "`raya'" _n
 file write `fh' %-12s ("Grupo") %9s ("Pob (M)") %11s ("Cpriv") %11s ("Cpub") %11s ("C") %11s ("YL") %11s ("ImpProd") %11s ("YA") %11s ("YA D.8") %11s ("S") _n
 forvalues g = 1/5 {
@@ -1444,7 +1480,7 @@ file close `fh'
 * 6.3b S e intra-hogar por quinquenio × sexo al reporte de texto (NTA-1b pieza 7) *
 file open `fh' using `"`dirnta'/nta-identidad.txt"', write append text
 file write `fh' _n "`raya'" _n
-file write `fh' "Cuadro 4. S e intra-hogar por quinquenio × sexo (S con el ancla salvo nta_anclaS = off)^8" _n
+file write `fh' "Cuadro 4. S e intra-hogar por quinquenio × sexo (S con el ancla salvo nta_anclaS = off)^8^10" _n
 file write `fh' "`raya'" _n
 file write `fh' %-6s ("Edad") %-8s ("Sexo") %8s ("Pob (M)") %11s ("C") %11s ("YL") %11s ("YA") %11s ("τ⁻ públ.") %11s ("τ⁺ públ.") %11s ("S") %11s ("intra") %11s ("R") _n
 forvalues i = 1/`=_N' {
@@ -2694,38 +2730,9 @@ if `ok' == 0 {
 **********************************
 * Decisión de Ricardo (28-dic-2026): ninguna cifra publicada se escribe a mano. Las de 02_documentacion/1_como-calcula/1_hogares.md se registran con
 * escalar (nombres MetH*) en el módulo que las calcula y aquí se escriben todas juntas. Este bloque solo mide y escribe: no cambia ningún resultado.
-* 9.1 Concentración del ahorro neto de los hogares en pocos registros (de 01_modulos/ColaPareto.do §3.3, rama noche/cola-pareto: solo la medición).
-* «Más alto» = ahorro por persona × factor (CUAD-3 §4.0, nota del 25-dic-2026). No ordena la base: busca el máximo MetHAhorroRegistros veces. *
-quietly {
-	tempvar methS methLibre
-	tempname methMax methTot methAcum methUno
-	local methN = 10
-	g double `methS' = S_hh*factor
-	g byte `methLibre' = `methS' < .
-	summarize `methS', meanonly
-	scalar `methTot' = r(sum)
-	scalar `methAcum' = 0
-	scalar `methUno' = .
-	local faltan = `methN'
-	while `faltan' > 0 {
-		summarize `methS' if `methLibre', meanonly
-		if r(N) == 0 continue, break
-		scalar `methMax' = r(max)
-		if scalar(`methUno') >= . scalar `methUno' = scalar(`methMax')
-		count if `methLibre' & `methS' == scalar(`methMax')
-		local k = min(r(N), `faltan')
-		scalar `methAcum' = scalar(`methAcum') + `k'*scalar(`methMax')
-		replace `methLibre' = 0 if `methS' == scalar(`methMax')
-		local faltan = `faltan' - `k'
-	}
-	drop `methS' `methLibre'
-}
-escalar pct MetHAhorroPctRegistro = scalar(`methUno')/scalar(`methTot')*100
-escalar pct MetHAhorroPctRegistros = scalar(`methAcum')/scalar(`methTot')*100
-escalar custom(%4.0f) MetHAhorroRegistros = `methN'
-scalar drop `methMax' `methTot' `methAcum' `methUno'
+* 9.1 Concentración del ahorro en pocos registros: se mide en §5.1, para que la nota 10 de nta-identidad.txt y AhorroNeto.do la impriman. *
 
-* 9.2 Una sola llamada a scalarjson escribe todas las MetH* de la sesión: las de Households.do §9, §9.1, §11 y §12 y las tres de arriba. Solo dentro de
+* 9.2 Una sola llamada a scalarjson escribe todas las MetH* de la sesión: las de Households.do §9, §9.1, §11 y §12 y las tres de §5.1. Solo dentro de
 * la corrida de SIM.do: NTA.do suelto no trae las de Households.do y no debe pisar el archivo. scalarjson ordena su serie de una fila, y cada sort
 * mueve el generador con el que Stata desempata los siguientes: su estado se guarda y se repone, para que el resto de la corrida no se entere. *
 capture confirm scalar MetHEnighSalarios
