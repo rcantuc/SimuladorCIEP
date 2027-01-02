@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 8.0 CIEP 03jul2026}{...}
+{* *! version 8.2 CIEP 01ene2027}{...}
 {viewerjumpto "Descripción" "TasasEfectivas##description"}{...}
 {viewerjumpto "Primeros pasos" "TasasEfectivas##quickstart"}{...}
 {viewerjumpto "Sintaxis" "TasasEfectivas##syntax"}{...}
@@ -32,6 +32,14 @@ comparando la recaudación observada con las bases imponibles del
 {it:realmente recauda} y la base económica sobre la que recae ese impuesto.
 Por ejemplo, si el ISR de asalariados recauda 3% del PIB y las remuneraciones
 representan 30% del PIB, la tasa efectiva sobre el trabajo asalariado es 10%.
+{p_end}
+
+{pstd}
+{bf:Pesos entre pesos.} Cada tasa es el impuesto en pesos entre la base en pesos.
+En los cuadros, las dos columnas de % del PIB se dividen entre el mismo PIB, el de
+{view "help/Stata/PIBDeflactor.sthlp":PIBDeflactor}. El PIB de
+{view "help/Stata/SCN.sthlp":SCN} puede ser otro para el mismo año: por eso
+{cmd:YlPIB} o {cmd:ConHogPIB}, que deja SCN, no son los porcentajes de los cuadros.
 {p_end}
 
 {pstd}
