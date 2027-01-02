@@ -15,9 +15,10 @@
 #                     manifest.baseline = <v> y que la entrada [<v>] del CHANGELOG lo declare).
 #   4 web             prueba-web-batch.sh → 02-test-web-batch: N/N llaves, N = llaves de output.txt (no se fija). Después, siempre,
 #                     prueba-web-batch.sh --regla-de-tres → 02b-regla-de-tres: con el submódulo ISR o el del IVA encendido y sin
-#                     cambios, el sitio da la cifra de Hacienda; con cambios, se mueve lo que se espera; y los seis controles
-#                     negativos salen como deben. Si falla, no hay versión (29-dic-2026; método aprobado por Ricardo Cantú el
-#                     28-dic-2026; el IVA, desde el 1-ene-2027).
+#                     cambios, el sitio da la cifra de Hacienda; con cambios, se mueve lo que se espera; con una sola tasa, da
+#                     la tasa tope; y los ocho controles negativos salen como deben. Si falla, no hay versión (29-dic-2026;
+#                     método aprobado por Ricardo Cantú el 28-dic-2026; el IVA, desde el 1-ene-2027; la tasa tope, que pidió
+#                     Ricardo Cantú, desde el 2-ene-2027).
 #   5 c32             contrato-32.sh --evidencia c32 --refs 01-ritual (~42 min): PASÓ y 32 meta.json.
 #   6 precache        si users/<id>/cache/sello.txt ≠ manifest (data_updated, baseline): Precache suelto → 04-precache.
 #   7 sidecar         publicar.sh <v> --empaquetar-datos; manifest-datos.json lleva el commit del hash.
