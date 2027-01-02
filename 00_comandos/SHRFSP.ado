@@ -609,6 +609,111 @@ quietly {
 	escalar mxnpc SHRFSPlastPC = shrfsp_pc[`obslastexo']
 	escalar mxnpc SHRFSPlastLIF = shrfsp_lif[`obslastexo']
 
+	** 7.1 Escalares para las frases del capítulo de deuda del libro **
+	* Qué hace: guarda mínimos, máximos, promedios y años de la serie que ya está en memoria. No cambia ninguna variable ni ningún escalar anterior.
+	* Qué significan los valores: la serie va del año siguiente a ultanio() al último de la proyección. Las parejas <nombre> y <nombre>Anio son el
+	*   valor y su año; si el valor se repite, el primero. Todo va en % del PIB, salvo SHRFSPPCmin (pesos por persona, como SHRFSPPC), SHRFSPLIFmin
+	*   (% de la recaudación) y SHRFSPExt* (% de la deuda). Suponen los parámetros de SIM.do §6: sin ellos no hay proyección, el año en curso trae
+	*   solo los meses publicados y los escalares del último año salen vacíos, como SHRFSPlastPIB.
+	* Por qué: esas cifras estaban escritas a mano en el libro. Así se actualizan con los archivos de Hacienda y una corrida.
+	* Cuándo cambió y quién lo aprobó: 2-ene-2027; decisión de Ricardo Cantú del 28-dic-2026, ninguna cifra publicada se escribe a mano.
+	* Dónde se usa: el capítulo de deuda del libro, desde statalatex_shrfsp.tex (scalarlatex, al final de este programa). La macro lleva el sufijo
+	*   shrfsp y letras en lugar de dígitos: RFSPprom0916 es \RFSPpromAJBGshrfsp.
+	local serie "anio > `ultanio' & anio <= `lastexo'"
+
+	* Mínimos de la deuda: en % del PIB, por persona y en % de la recaudación *
+	summarize shrfsp_pib if `serie'
+	escalar pctpib SHRFSPPIBmin = r(min)
+	summarize anio if `serie' & shrfsp_pib < . & shrfsp_pib == r(min)
+	escalar anio SHRFSPPIBminAnio = r(min)
+	summarize costofinanciero_pib if anio == scalar(SHRFSPPIBminAnio)
+	escalar pctpib CostoFinancieroPIBmin = r(mean)			// costo financiero en el año del mínimo de la deuda, no el mínimo del costo
+
+	summarize shrfsp_pc if `serie'
+	escalar mxnpc SHRFSPPCmin = r(min)
+	summarize anio if `serie' & shrfsp_pc < . & shrfsp_pc == r(min)
+	escalar anio SHRFSPPCminAnio = r(min)
+
+	summarize shrfsp_lif if `serie'
+	escalar pct SHRFSPLIFmin = r(min)
+	summarize anio if `serie' & shrfsp_lif < . & shrfsp_lif == r(min)
+	escalar anio SHRFSPLIFminAnio = r(min)
+
+	* Parte externa de la deuda. El mínimo y el repunte son el principio y el final de la mayor alza de la serie: el valor más bajo previo y el más
+	*   alto que le sigue. No es el mínimo de toda la serie, porque la parte externa vuelve a bajar después del repunte. Se calcula con shrfspExterno:
+	*   porExterno viene en proporción en los años observados y en por ciento en los proyectados *
+	tempvar ext
+	g double `ext' = shrfspExterno/shrfsp*100 if `serie'
+	local kini = 0
+	local kbajo = 0
+	local kmin = 0
+	local krep = 0
+	forvalues k = 1(1)`=_N' {
+		if `ext'[`k'] < . {
+			if `kini' == 0 {
+				foreach j in kini kbajo kmin krep {
+					local `j' = `k'
+				}
+			}
+			if `ext'[`k'] < `ext'[`kbajo'] {
+				local kbajo = `k'
+			}
+			if `ext'[`k'] - `ext'[`kbajo'] > `ext'[`krep'] - `ext'[`kmin'] {
+				local kmin = `kbajo'
+				local krep = `k'
+			}
+		}
+	}
+	escalar pct SHRFSPExtIni = `ext'[`kini']
+	escalar pct SHRFSPExtMin = `ext'[`kmin']
+	escalar anio SHRFSPExtMinAnio = anio[`kmin']
+	escalar pct SHRFSPExtRep = `ext'[`krep']
+	escalar anio SHRFSPExtRepAnio = anio[`krep']
+	escalar pct SHRFSPExtLast = `ext'[`obslastexo']
+
+	* Recaudación desde 2004, con la proyección *
+	tempvar lif
+	g double `lif' = ingresos/pibY*100
+	summarize `lif' if anio >= 2004 & anio <= `lastexo'
+	escalar pctpib LIFPIBmin = r(min)
+	escalar pctpib LIFPIBmax = r(max)
+
+	* Proyección. El costo financiero va de un año después del Paquete al último; el año del Paquete ya está en CostoFinancieroPIB *
+	summarize costofinanciero_pib if anio > `anio' & anio <= `lastexo'
+	escalar pctpib CostoFinPIBminLP = r(min)
+	escalar pctpib CostoFinPIBmaxLP = r(max)
+	escalar pctpib RFSPlastPIB = rfsp_pib[`obslastexo']
+	escalar pct rfspBalancePorTotLast = rfspBalance[`obslastexo']/rfsp[`obslastexo']*100
+
+	* Balance primario: positivo es superávit. La variable balprimario lleva el signo contrario, porque suma a la deuda. El primer año de la
+	*   proyección es el del Paquete *
+	escalar pctpib PrimarioIniPIB = -balprimario_pib[`obsvp']
+	escalar pctpib PrimarioLastPIB = -balprimario_pib[`obslastexo']
+
+	* Efecto del déficit primario sobre la deuda, 2009 a 2014: positivo la aumenta, como en la gráfica efectoDeuda *
+	summarize balprimario_pib if anio >= 2009 & anio <= 2014
+	escalar pctpib EfectoPrimarioMin = r(min)
+	escalar pctpib EfectoPrimarioMax = r(max)
+
+	* Déficit (RFSP) por periodo. El último va de 2020 al último año con los doce meses publicados: no entran ni el año en curso ni la proyección *
+	summarize anio if mes == 12 & rfsp_pib < .
+	local aniocierre = r(max)
+	summarize rfsp_pib if anio >= 2009 & anio <= 2016
+	escalar pctpib RFSPprom0916 = r(mean)
+	summarize rfsp_pib if anio >= 2017 & anio <= 2019
+	escalar pctpib RFSPmin1719 = r(min)
+	escalar pctpib RFSPmax1719 = r(max)
+	summarize rfsp_pib if anio >= 2020 & anio <= `aniocierre'
+	escalar pctpib RFSPmin20 = r(min)
+	escalar pctpib RFSPmax20 = r(max)
+
+	* Déficits continuos: el año más antiguo desde el que todos, hasta el último con doce meses, cierran con RFSP positivos. Si es el primero con dato,
+	*   la serie no dice si antes también los hubo *
+	summarize anio if rfsp_pib <= 0 & anio <= `aniocierre'
+	local aniosuperavit = cond(r(N) > 0, r(max), 0)
+	summarize anio if rfsp_pib < . & anio > `aniosuperavit' & anio <= `aniocierre'
+	escalar anio RFSPcontinuoAnio = r(min)
+
 	*replace balprimario_pib = -balprimario_pib + rfspOtros_pib
 
 	g shrfspExternoUSD = shrfspExterno/tipoDeCambio
